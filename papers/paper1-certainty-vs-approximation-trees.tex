@@ -1,0 +1,486 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prb}{\mathbb{P}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\Bern}{\mathrm{Bern}}
+\newcommand{\KL}{\mathrm{KL}}
+\newcommand{\OPT}{\mathrm{OPT}}
+\newcommand{\DFS}{\mathrm{DFS}}
+\newcommand{\AND}{\mathrm{AND}}
+\newcommand{\OR}{\mathrm{OR}}
+
+\title{\textbf{Certainty versus Approximation on Balanced Alternating Trees\\Under Hard Query Deadlines}}
+
+% TODO before arXiv upload: finalize author names, affiliations, and contact email.
+\author{Alexis \textit{et al.}\\
+\small (\texttt{github.com/monadic/complexity} --- Draft Preprint)}
+
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Tarsi (JACM 1983) proved that depth-first search ($\DFS$) minimizes the \emph{expected} number of leaf queries needed to evaluate any level-balanced read-once $\AND$--$\OR$ tree with i.i.d.\ $\Bern(p)$ leaves. We study the same trees under a \emph{hard deterministic query deadline} $B$, comparing the probability of achieving \emph{logical certainty} against two Bayesian approximation objectives: Bayes prediction accuracy and posterior Shannon entropy.
+
+We establish five main results. First, for every level-balanced alternating tree $B$ of arbitrary depth $d\ge 0$ and arbitrary level fan-ins $(f_1,\dots,f_d)$ ($f_i\ge 2$), and every unresolved local-$\DFS$ residual $A'$ of $B$, finishing $A'$ before opening $B$ dominates switching to $B$ first in every 2D Hamming-weight slice $(b,j)$ (Theorem~\ref{thm:no-abandon}), with identical equality iff $r(A')=r(B)$ (equivalently, $A'$ admits an all-zero $\DFS$ prefix). Second, we prove a universal \emph{all-heights minimum-rank priority theorem} for the interleaved-$\DFS$ game on the $\OR$ of finitely many copies of $B$ (Theorem~\ref{thm:min-rank}): advancing any copy of minimum 1-certificate rank $r(s)$ is exact-optimal in every 2D slice $(b,j)$ simultaneously for positive, negative, and two-sided certification, settling exact $\DFS$ optimality against arbitrary interleaved switching across children at every height and fan-in even though serial orders become incomparable at $64$ leaves (32 incomparable pairs, 20 prior-dependent reversals). Third, for unrestricted adaptive leaf policies on even-height binary alternating trees $\mathcal{T}_{2h}$ ($\AND$ root, bottom $\OR$ gates), $\DFS$ maximizes every geometrically discounted objective $\E[z^T\1_{\{\mathrm{root}=v\}}]$ ($0<z<1$) and exact hard-deadline certification at $B\in\{2^h, 2^h+1, 2^h+2, N-2, N-1\}$ for every $h\ge 1$ and $p\in(0,1)$ (Theorems~\ref{thm:discount}--\ref{thm:edge}); via a tilted-variance bound $s^2\sigma_s^2\le 2H(s)$, $\DFS$ matches the optimal leading log-probability ($-\ln D\sim -\ln P$) whenever certification becomes rare at any height and prior (Theorem~\ref{thm:leading-log}), with exact golden-point exponent $\alpha=\ln 2/\ln(\phi^2/2)\approx 2.57411$. Fourth, four exact rational counterexamples map the boundaries of non-interleaved envelopes and unbalanced read-once trees, establishing $7$ leaves as the exact minimal interleaving threshold among reduced alternating trees (and $6$ leaves under unreduced syntax; Theorem~\ref{thm:obstructions}). Fifth, greedy $1$-step Maximum Mutual Information coincides with $\DFS$ at all heights and all $p\in(0,1)$ (Theorem~\ref{thm:myopic}), whereas multi-step lookahead interleaving on $\mathcal{T}_4(\phi^{-2})$ strictly outperforms $\DFS$ and myopic information gain on Bayes accuracy ($B=4,\dots,12$, peak $+0.00712$ at $B=7$) and posterior Shannon entropy ($B=3,\dots,12$, peak $-0.01092$ bits at $B=6$; Proposition~\ref{prop:inversion}).
+\end{abstract}
+
+\noindent\textbf{Keywords:} read-once Boolean formulas, AND--OR trees, depth-first search, hard deadlines, stochastic Boolean function evaluation, minimum-rank priority, mutual information.
+
+\section{Introduction}\label{sec:intro}
+
+Read-once alternating $\AND$--$\OR$ trees with independent $\Bern(p)$ leaves provide a standard model for comparing adaptive search, nondeterminism, randomness, and workspace. Fix the convention that complete even-height binary alternating trees $\mathcal{T}_{2h}$ ($N=4^h$ leaves) have $\OR$ gates at the bottom level and an $\AND$ gate at the root (dual orientations follow by swapping $0\leftrightarrow 1$, $\AND\leftrightarrow\OR$, and $p\leftrightarrow 1-p$). At the golden-ratio fixed point $p^*=\phi^{-2}=(3-\sqrt{5})/2$, we have $\Prb[\mathrm{root}=1]=p^*$ at every even height $2h$, and five standard complexity measures take distinct values:
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Resource & Complexity on $\mathcal{T}_{2h}(p^*)$ & Reference \\
+\midrule
+Deterministic Space ($S$) & $O(\log N)$ (via $\DFS$) & Folklore \\
+Nondeterministic Query Time ($NT$) & $\sqrt{N}=2^h$ (exact threshold) & Min certificate \\
+Bayesian Expected Time ($BT$) & $\phi^{2h}=N^{\log_2\phi}\approx N^{0.6942}$ & Tarsi~\cite{Tarsi1983} \\
+Worst-Case Randomized Time ($RT$) & $\Theta(N^{\log_2((1+\sqrt{33})/4)})\approx \Theta(N^{0.7532})$ & Saks--Wigderson~\cite{SW1986} \\
+Worst-Case Deterministic Time & $\Theta(N)$ & Adversary bound \\
+\bottomrule
+\end{tabular}
+\end{center}
+(Here $RT$ denotes the maximum over inputs of expected leaf probes for a zero-error randomized decision tree.) Tarsi~\cite{Tarsi1983} showed that left-first $\DFS$ minimizes the expected number of queries to certify the root of any level-balanced read-once tree with i.i.d.\ leaves. We ask what happens when expected query count is replaced by a hard deterministic query deadline $B$:
+\begin{quote}
+\emph{Under a fixed query budget $B$, when do adaptive interleaving policies strictly outperform $\DFS$?}
+\end{quote}
+
+Our results show that logical certification and Bayesian approximation behave differently under a hard deadline:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Logical certainty.} Maximizing the probability of logically forcing the root to $1$, to $0$, or to either value within $B$ queries gains no improvement in the leading log-exponent over $\DFS$ at any height or common prior (Theorem~\ref{thm:leading-log}), gains nothing from arbitrary interleaved switching across children whose internal probes follow local $\DFS$ at any height or fan-in (Theorems~\ref{thm:no-abandon} and~\ref{thm:min-rank}), and admits exact unrestricted $\DFS$ optimality under every geometric deadline and at budgets $2^h, 2^h+1, 2^h+2, N-2, N-1$ (Theorems~\ref{thm:discount}--\ref{thm:edge}). Unrestricted exact equality is verified computationally through $32$ leaves for all priors, and at $64$ leaves ($\AND$ root) for positive certification (all priors) and negative/two-sided certification at $p=1/2$ (with additive excess $<8\times 10^{-18}$ at $p^*$).
+  \item \textbf{Bayesian approximation.} Maximizing Bayes prediction accuracy $\E[\max(q_{\mathrm{root}},1-q_{\mathrm{root}})]$ or minimizing posterior Shannon entropy $\E[h_2(q_{\mathrm{root}})]$ at budget $B$ strictly benefits from multi-step lookahead interleaving over $\DFS$ on $\mathcal{T}_4(p^*)$ (Proposition~\ref{prop:inversion}), even though greedy $1$-step Maximum Mutual Information coincides with $\DFS$ at every height and every common prior (Theorem~\ref{thm:myopic}). Note that this separates policy families ($\DFS$ and myopic information gain versus lookahead interleaving) rather than establishing a general lower bound against all $O(\log N)$-space strategies.
+\end{itemize}
+
+\subsection{Related Work}\label{sec:related}
+
+Classical game-tree evaluation studies both worst-case randomized query complexity~\cite{SW1986,Santha1995} and expected-cost distributional evaluation~\cite{Tarsi1983}. In operations research and algorithmic decision theory, the general \emph{Stochastic Boolean Function Evaluation} (SBFE) problem minimizes expected evaluation cost for arbitrary leaf probabilities and test costs~\cite{BorosUnluyurt1999,BorosUnluyurt2000,KaplanKM2005,DHK2016,AHKU2017,HKLW2022}. Greiner, Hayward, Jankowska, and Molloy~\cite{GHJM2006} showed that for unbalanced or heterogeneous $\AND$--$\OR$ trees, depth-first policies can be strictly suboptimal even for expected cost, while optimal evaluation on general $\AND$--$\OR$ DAGs is NP-hard.
+
+Priority index policies for multi-branch stochastic search trace back to Gittins~\cite{Gittins1979} and Dumitriu, Tetali, and Winkler~\cite{DTW2003}. Theorem~\ref{thm:min-rank} shows that in the hard-deadline interleaved-$\DFS$ game on balanced alternating trees, a budget- and prior-independent \emph{minimum-rank} priority index is exact-optimal at every height and fan-in, even though pairwise serial orders become incomparable at $64$ leaves. On the approximation side, greedy information-gain policies are standard in budgeted active learning and adaptive submodular optimization~\cite{GolovinKrause2011}; Theorem~\ref{thm:myopic} and Proposition~\ref{prop:inversion} show that on symmetric $\AND$--$\OR$ trees, myopic $1$-step mutual information remains depth-first while multi-step lookahead strictly improves Bayes accuracy and posterior entropy.
+
+\paragraph{Organization.}
+Section~\ref{sec:model} defines the hard-deadline problem and the 2D Hamming-weight slice ring (including the convolution upper envelope for the ``both children needed'' case). Section~\ref{sec:no-abandon} proves all-heights, arbitrary-$k$-ary slice no-abandonment (Theorem~\ref{thm:no-abandon}). Section~\ref{sec:deadlines} establishes geometric-deadline optimality, endpoint exact deadline optimality ($2^h, 2^h+1, 2^h+2, N-2, N-1$), and leading-log equivalence via the tilted-variance inequality (Theorems~\ref{thm:discount}--\ref{thm:leading-log}). Section~\ref{sec:obstructions} proves the all-heights minimum-rank priority theorem for interleaved-$\DFS$ (Theorem~\ref{thm:min-rank}) and presents the four exact rational counterexamples for serial envelopes and unbalanced trees (Theorem~\ref{thm:obstructions}). Section~\ref{sec:inversion} proves the myopic mutual-information collapse (Theorem~\ref{thm:myopic}) and the multi-step approximation gap on $\mathcal{T}_4(p^*)$ (Proposition~\ref{prop:inversion}). Section~\ref{sec:open} states two open problems.
+
+\section{Model and the 2D Slice Framework}\label{sec:model}
+
+Let $T$ be a finite read-once Boolean formula represented as a rooted tree whose internal nodes are labeled $\AND$ or $\OR$ and whose leaves are distinct Boolean variables $X_1,\dots,X_N \stackrel{\text{i.i.d.}}{\sim} \Bern(p)$ with common parameter $p\in(0,1)$. A tree is \emph{level-balanced alternating} with level fan-ins $(f_1,\dots,f_d)$ ($f_i\ge 2$) if all nodes at depth $r-1$ from the root share the same gate type (strictly alternating by level) and have arity $f_r$, with all leaves at depth $d$. Write $\mathcal{T}_{2h}$ for the complete even-height binary alternating tree ($N=4^h$, bottom $\OR$, root $\AND$); we explicitly note any $\OR$-rooted tree.
+
+An \emph{adaptive query policy} $\pi$ probes one unqueried leaf per step (possibly using private randomness and arbitrary working memory) for at most $B$ steps. For a nonempty target set $H\subseteq\{0,1\}$, $\pi$ \emph{certifies} $H$ by deadline $B$ if the observed leaf assignments logically force $T(X)=v$ for some $v\in H$ on every completion of the unqueried leaves. We study three certainty objectives: \emph{positive certification} ($H=\{1\}$), \emph{negative certification} ($H=\{0\}$), and \emph{two-sided certification} ($H=\{0,1\}$).
+
+\begin{definition}[The 2D Slice Game and Polynomial Ring]\label{def:slice}
+Generate $b$ i.i.d.\ $\Bern(p)$ responses in advance and reveal the next bit whenever an unopened leaf is queried, padding after early stopping. In the \emph{augmented slice game}, the planner is additionally told the exact Hamming weight $j\in\{0,\dots,b\}$ of the $b$-bit response stream (with all $\binom{b}{j}$ streams equally likely) and may perform dummy draws consuming a bit without changing the residual formula; logical certification still requires forcing $T$ on all completions of unread leaves (neither the announced weight nor dummy draws supply logical certificate information). For any residual state $s$, let $C_s(b,j)$ be the maximum number of weight-$j$ length-$b$ streams certifying $H$, with $C_s(b,j)=0$ whenever $j<0$ or $j>b$, $C_s(0,0)=0$ on unresolved $s$, $C_v(b,j)=\1[v\in H]\binom{b}{j}$ on constants $v\in\{0,1\}$, and for unresolved $s$ and $b>0$:
+\[
+  C_s(b,j) = \max_{(u,v)\in A_s}\bigl(C_u(b-1,j) + C_v(b-1,j-1)\bigr)
+\]
+(where $A_s$ contains all legal probe pairs and the dummy pair $(s,s)$). Define the optimal announced-slice envelope $F^{\mathrm{opt}}_s(b;z):=\sum_{j=0}^b C_s(b,j)z^j$ (with $F^{\mathrm{opt}}_s(-1;z):=0$). Any unannounced policy achieves success probability at most $\sum_{j=0}^b C_s(b,j)p^j(1-p)^{b-j}$; hence coefficientwise equality $F^{\DFS}_s(b;z)=F^{\mathrm{opt}}_s(b;z)$ proves $\OPT=\DFS$ simultaneously for all $p\in(0,1)$.
+\end{definition}
+
+For any tree $X$ evaluated under a fixed left-first $\DFS$ policy, work in the formal power series ring $\mathbb{Z}[[t,z]]$ where $t$ tracks query count and $z$ tracks $1$-responses. Let
+\[
+  P_X(t,z) = \sum_{n,k} d_X^1(n,k)\,t^n z^k, \qquad Q_X(t,z) = \sum_{n,k} d_X^0(n,k)\,t^n z^k
+\]
+be the exact first-stopping generating polynomials for certifying $X=1$ and $X=0$, respectively. The cumulative padded slice counts are $F_X^1(b;z)=[t^b]\frac{P_X(t,z)}{1-t(1+z)}$ and $F_X^0(b;z)=[t^b]\frac{Q_X(t,z)}{1-t(1+z)}$, and the \emph{undecided slice series} is
+\[
+  \widehat{U}_X(t,z) := \frac{1 - P_X(t,z) - Q_X(t,z)}{1 - t(1+z)} = \sum_{b\ge 0} U_X(b;z)\,t^b,
+\]
+where $U_X(b;z)=(1+z)^b - F_X^1(b;z) - F_X^0(b;z)$ counts length-$b$ streams that have not yet certified $X\in\{0,1\}$. Write $A\succeq B$ in $\mathbb{Z}[[t,z]]$ if every coefficient $[t^b z^j](A-B)\ge 0$. Clearly $P_X, Q_X, \widehat{U}_X \succeq 0$, and for every unresolved tree $X$ (including a single leaf $L$), $U_X(0;z)=1$, so $\widehat{U}_X\neq 0$.
+
+\begin{remark}[The ``Both Children Needed'' Convolution Envelope]\label{rem:both-children}
+For one-sided certification of $\AND(A,B)=1$ (or dually $\OR(A,B)=0$) on arbitrary independent residual trees $A,B$, let $F_A, F_B$ denote the single-sign optimal slice envelopes ($F(-1):=0$), and define $D_A(b;z):=F_A(b;z)-(1+z)F_A(b-1;z)\succeq 0$ (nonnegative by a dummy draw). The symmetric convolution $U_{A,B} := D_A * F_B = F_A * D_B$ obeys $U_{A,B}(b)\succeq U_{A_0,B}(b-1)+zU_{A_1,B}(b-1)$ (and symmetrically for probing $B$), bounding all unrestricted policies by budget induction. When $\DFS$ attains $F_A$ and $F_B$ at every deadline, its exact first-completion series equals $D_A$, so concatenation attains $U_{A,B}$ (proving exact positive $\DFS$ optimality on $\AND$-rooted $64$-leaf $\mathcal{T}_6$ directly from $32$-leaf slice tables). Note that this reduction does not by itself force local $\DFS$ inside arbitrary children during the complementary \emph{either-child} step $\OR(A,B)=1$ (dually $\AND(A,B)=0$).
+\end{remark}
+
+\section{All-Heights, Arbitrary-\texorpdfstring{$k$}{k}-ary Slice No-Abandonment}\label{sec:no-abandon}
+
+Suppose we evaluate $\OR(A',B)$ with target $1$, where $B$ is a fresh level-balanced tree and $A'$ is an unresolved local-$\DFS$ residual of an isomorphic copy of $B$. Running local $\DFS$ on $X$ to completion and then (upon $X=0$) local $\DFS$ on $Y$ has first-stopping $1$-series $S_{X\to Y}=P_X + Q_X P_Y$. The cumulative slice advantage of finishing $X$ first over switching to $Y$ first is therefore
+\begin{equation}\label{eq:delta-def}
+  \Delta(X,Y) := \frac{S_{X\to Y} - S_{Y\to X}}{1 - t(1+z)} = \frac{P_X(1-Q_Y) - P_Y(1-Q_X)}{1 - t(1+z)} = \sum_{b\ge 0}\bigl(V_{X\to Y}(b;z) - V_{Y\to X}(b;z)\bigr)t^b.
+\end{equation}
+For any read-once residual $s$, define its \emph{positive certificate rank} $r(s)$ as the minimum number of additional $1$-leaves needed to certify $s=1$: $r(1)=0$, $r(0)=+\infty$, $r(L)=1$, $r(\AND(s_1,\dots,s_m))=\sum_i r(s_i)$, and $r(\OR(s_1,\dots,s_m))=\min_i r(s_i)$.
+
+\begin{lemma}[Exact $k$-ary $\AND$-Gate and $\OR$-Gate Factorizations]\label{lem:factorizations}
+For any read-once trees $C, C', D, D'$ and integers $k\ge 1$, $0\le m\le k-1$ (setting $r:=k-1-m\ge 0$, with empty $\AND$ suffix interpreted as $P=1, Q=0$):
+\begin{align}
+  \Delta\!\bigl(\AND(C', C^m),\; \AND(C^k)\bigr) &= P_C^m\!\left[\left(\sum_{i=0}^{r-1} P_C^i\right)\!\bigl(P_{C'}\widehat{U}_C\bigr) + P_C^r\,\Delta(C', C)\right], \label{eq:and-fact}\\
+  \Delta\!\bigl(\OR(D', D^m),\; \OR(D^k)\bigr) &= \left(\sum_{i=0}^{k-1} Q_D^i\right)\Delta(D', D). \label{eq:or-fact}
+\end{align}
+Empty sums $\sum_{i=0}^{-1}$ equal $0$, and $\AND(C', C^0):=C'$, $\OR(D', D^0):=D'$.
+\end{lemma}
+
+\begin{proof}
+For any three trees $X, Y, R$, since $P_{\AND(X,R)}=P_X P_R$ and $Q_{\AND(X,R)}=Q_X + P_X Q_R$,
+\begin{align*}
+  P_{\AND(X,R)}(1-Q_{\AND(Y,R)}) - P_{\AND(Y,R)}(1-Q_{\AND(X,R)})
+  &= P_X P_R(1-Q_Y-P_Y Q_R) - P_Y P_R(1-Q_X-P_X Q_R) \\
+  &= P_R\bigl(P_X(1-Q_Y) - P_Y(1-Q_X)\bigr).
+\end{align*}
+Taking $R=\AND(C^m)$ ($P_R=P_C^m$), $X=C'$, and $Y=\AND(C^{r+1})$ (so $P_Y=P_C^{r+1}$ and $Q_Y=Q_C\sum_{i=0}^r P_C^i$), abbreviate $P'=P_{C'}, Q'=Q_{C'}, P=P_C, Q=Q_C$. Using $(1-P)\sum_{i=0}^{r-1}P^i = 1-P^r$, we obtain
+\begin{align*}
+  P'\!\left(\sum_{i=0}^{r-1} P^i(1-P-Q)\right) &+ P^r\bigl(P'(1-Q)-P(1-Q')\bigr) \\
+  &= P'(1-P^r) - P'Q\sum_{i=0}^{r-1}P^i + P'P^r - P'QP^r - P^{r+1}(1-Q') \\
+  &= P'\!\left(1-Q\sum_{i=0}^r P^i\right) - P^{r+1}(1-Q')
+  = P_X(1-Q_Y) - P_Y(1-Q_X).
+\end{align*}
+Multiplying by $P_C^m$ and dividing by $1-t(1+z)$ yields~\eqref{eq:and-fact}.
+
+For~\eqref{eq:or-fact}, abbreviate $P'=P_{D'}, Q'=Q_{D'}, P=P_D, Q=Q_D$, and set $S_n:=\sum_{i=0}^{n-1}Q^i$, so $(1-Q)S_n = 1-Q^n$. Then $P_{\OR(D',D^m)} = P' + Q' P S_m$, $Q_{\OR(D',D^m)} = Q' Q^m$, $P_{\OR(D^k)} = P S_k$, and $1-Q_{\OR(D^k)} = (1-Q)S_k$. Hence
+\begin{align*}
+  P_{\OR(D',D^m)}(1-Q_{\OR(D^k)}) - P_{\OR(D^k)}(1-Q_{\OR(D',D^m)})
+  &= S_k\Bigl[(P'+Q'P S_m)(1-Q) - P(1-Q'Q^m)\Bigr] \\
+  &= S_k\Bigl[P'(1-Q) + Q'P(1-Q^m) - P + P Q' Q^m\Bigr] \\
+  &= S_k\bigl(P'(1-Q) - P(1-Q')\bigr).
+\end{align*}
+Dividing by $1-t(1+z)$ proves~\eqref{eq:or-fact}.
+\end{proof}
+
+\begin{theorem}[All-Heights, Arbitrary-$k$-ary Slice No-Abandonment]\label{thm:no-abandon}
+Let $B$ be any level-balanced alternating tree of any depth $d\ge 0$ and arbitrary level fan-ins $(f_1,\dots,f_d)$ ($f_i\ge 2$). For every unresolved local-$\DFS$ residual $A'$ of $B$,
+\[
+  \Delta(A', B) \succeq 0 \qquad\text{(i.e., } V_{A'\to B}(b,j) \ge V_{B\to A'}(b,j) \;\text{ for all } b\ge 0,\; 0\le j\le b\text{)}.
+\]
+Moreover, the following are equivalent:
+\[
+  \Delta(A', B) \equiv 0 \quad\Longleftrightarrow\quad r(A') = r(B) \quad\Longleftrightarrow\quad A'\text{ admits an all-zero }\DFS\text{ prefix from }B
+\]
+(equivalently, no $\AND$ gate along the surviving active spine of $A'$ has a previously resolved $1$-child).
+\end{theorem}
+
+\begin{proof}
+Induct on $d$. At $d=0$ ($B=L$), $A'=L$ and $\Delta(L,L)=0$, $r(L)=1$, attained by the empty prefix. For $d\ge 1$, every unresolved $\DFS$ residual $A'$ of $B$ has the form $\AND(C', C^m)$ (if $B=\AND(C^{f_1})$) or $\OR(D', D^m)$ (if $B=\OR(D^{f_1})$) for some $0\le m\le f_1-1$ and some unresolved $\DFS$ residual $C'$ of $C$ (resp.\ $D'$ of $D$). Since $P_C, Q_D, P_{C'}, \widehat{U}_C \succeq 0$ and $\Delta(C',C), \Delta(D',D)\succeq 0$ by induction, Lemma~\ref{lem:factorizations} yields $\Delta(A', B)\succeq 0$.
+
+For equality, since every unresolved tree has $P\neq 0$, $S_k\neq 0$, and $\widehat{U}_C\neq 0$ (as $U_C(0;z)=1$), equation~\eqref{eq:and-fact} vanishes identically iff $r=0$ (i.e.\ $m=f_1-1$, all fresh $\AND$ siblings remain) and $\Delta(C',C)\equiv 0$, while~\eqref{eq:or-fact} vanishes identically iff $\Delta(D',D)\equiv 0$ regardless of $m$. Inductively, since $1\le r(C')\le r(C)$ and $r(\AND(C',C^m))=r(C')+m\,r(C)$, while $r(\OR(D',D^m))=r(D')$, this holds iff $r(A')=r(B)$. Replacing any failed preceding $\OR$-siblings by their all-zero stopping words and recursing produces an all-zero $\DFS$ prefix realizing $A'$ (note that a non-all-zero history such as \texttt{10} in $\OR(\AND_2,\AND_2)$ can still yield the same residual as \texttt{0} when a failed $\AND$ erases the earlier $1$). Conversely, an all-zero $\DFS$ prefix never decreases rank while $A'$ stays unresolved.
+\end{proof}
+
+\begin{corollary}[No Pure Abandonment Under Local $\DFS$]\label{cor:abandon}
+For certifying $\OR(A,B)=1$ (or dually $\AND(A,B)=0$, with complemented bits) on isomorphic level-balanced alternating trees of any height and fan-in under local $\DFS$ inside each child, abandoning an active residual $A'$ to run the fresh sibling $B$ to completion never outperforms finishing $A'$ first, in every 2D slice $(b,j)$ and for every $p\in(0,1)$.
+\end{corollary}
+
+\section{Geometric Deadlines, Endpoint Deadlines, and Leading-Log Equivalence}\label{sec:deadlines}
+
+We next establish four all-heights results for \emph{unrestricted} adaptive leaf policies on complete binary alternating trees.
+
+\begin{theorem}[Geometric-Deadline Optimality]\label{thm:discount}
+On any level-balanced alternating tree with i.i.d.\ $\Bern(p)$ leaves ($0<p<1$), for either verdict $v\in\{0,1\}$ and every discount factor $0<z<1$, $\DFS$ maximizes $\E[z^T\1_{\{\mathrm{root}=v\}}]$ (and any fixed nonnegative combination of the two verdicts) over all adaptive leaf policies, where $T$ is the first step at which a verdict is logically forced. Letting $z\downarrow 0$ shows that $\DFS$ is exact-optimal at the minimum feasible hard deadline ($2^h$ on $\mathcal{T}_{2h}$) at every height and every $p\in(0,1)$.
+\end{theorem}
+
+\begin{proof}
+Extend any adaptive policy to total evaluation after early stopping or timeout, assigning zero reward to paths that never logically certify $v$; here $T$ is the first query step at which the root verdict is logically forced, and the objective equals the probability of certifying $v$ before an independent unobserved geometric deadline with survival probability $\Prb[B\ge t]=z^t$. Repeated queries can be answered from memory, and any probe to an unqueried leaf already rendered irrelevant by earlier gate decisions can be simulated using a fresh private $\Bern(p)$ coin (remembered if revisited), which preserves the joint law of relevant leaf outcomes under the i.i.d.\ product prior and can only move logical certification earlier. Fixing private coins reduces the problem to pruned deterministic policies.
+
+We proceed bottom-up by induction on depth, adapting Tarsi's expected-cost exchange~\cite{Tarsi1983} to geometrically discounted rewards. Assume that all subtrees strictly below a given level are solved depth-first once entered. Their roots then act as independent macro-queries with identical joint cost and value laws (different $\DFS$ child orders inside untouched isomorphic subtrees induce the same conditional distribution by symmetry and independence). Because elapsed time multiplies all subsequent discounted rewards by a common positive factor and the internal history of a completed subtree is independent of all untouched subtrees, finite backward induction shows that we may optimize over deterministic macro-policies whose decisions between macro-queries depend solely on observed macro-values.
+
+Take an optimal policy $A$ in this class, and suppose at some reached history of positive weight it begins a fresh gate at the current level, observes $t\ge 1$ neutral children, and then detours outside the gate while at least one child remains untested. By exchangeability, number the gate's children in order of use. Let $x$ and $y$ denote the expected discount of one child's $\DFS$ computation multiplied by the indicator of a neutral and a decisive child outcome, respectively ($x,y>0$ and $x+y<1$). Then the discounted weights of all $t$ children being neutral and of at least one being decisive before the detour are
+\[
+  P := x^t, \qquad Q := y\frac{1-P}{1-x}.
+\]
+Conditioned on reaching this history, define five continuation quantities:
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt]
+  \item $V$: the optimal conditional discounted reward immediately after a decisive outcome of the gate, before the detour;
+  \item $G$: the expected discounted reward of the detour on paths that terminate without returning to the gate (zero on returning paths);
+  \item $H$: the expected discount accumulated along the detour on paths that return to the gate for the next child (zero on nonreturning paths);
+  \item $U, W$: the conditional continuation rewards after returning to the gate upon observing a decisive or neutral next child, respectively, averaged over returning detour histories with weights proportional to their discounted path probabilities (chosen arbitrarily if $H=0$).
+\end{itemize}
+Because the detour inspects only outside subtrees, its discounted path measure is independent of untested children of the gate, and neutral outcomes inside the gate convey no information about outside subtrees. Consequently, $V$ and $U$ are valid feasible continuations whenever the gate becomes decisively resolved at the corresponding point.
+
+Compare $A$ against two feasible alternatives: policy $B$, which delays all $t$ children until the detour returns (if the detour returns and any of those $t$ children is decisive, $B$ follows the decisive continuation $U$ at that return; if the detour terminates without returning, it has already forced the root independently of the unresolved gate), and policy $C$, which evaluates the $(t+1)$-st child immediately before the detour (following $V$ if decisive, and otherwise running the detour followed by $W$ on return). Even if $B$ or $C$ delays reporting an earlier certainty, reporting earlier can only raise discounted reward. Their conditional discounted rewards satisfy
+\begin{align*}
+  A &= Q V + P\bigl(G + H(y U + x W)\bigr), \\
+  B &= G + H\bigl(Q U + P(y U + x W)\bigr), \\
+  C &= (Q + P y) V + P x (G + H W).
+\end{align*}
+Eliminating $G+HW$ and $Q U$ directly yields the exact algebraic identity
+\[
+  C - A \;=\; \frac{P(1-x)}{1-P}(A - B).
+\]
+Since $0<x<1$ and $0<P<1$, the prefactor $\frac{P(1-x)}{1-P}$ is strictly positive. Optimality of $A$ at this reached history implies $A\ge B$, and hence $C\ge A$. Replacing the conditional action at this node leaves the prefix intact, retains the existing gate choice through its first $t$ neutral outcomes, and removes the switch without introducing any switch at the same or smaller macro-query depth. Eliminating the earliest violation in the finite macro-decision tree in increasing depth order yields an optimal policy that processes the entire current level depth-first; iterating bottom-up from single leaves establishes geometric-deadline optimality for every $0<z<1$ and every fixed nonnegative linear combination of the two verdicts.
+
+Finally, on $\mathcal{T}_{2h}$ every $1$-certificate and every $0$-certificate contains at least $m=2^h$ leaves (by induction: each $\AND$ requires both children for $1$ and one for $0$, reversing at $\OR$). Dividing $\E[z^T\1_{\{\mathrm{root}=v\}}]$ by $z^m$ and letting $z\downarrow 0$ isolates the exact coefficient $\Prb[T=m,\;\mathrm{root}=v]$, proving that $\DFS$ is exact-optimal at the minimum feasible hard budget $m=2^h$ for every height and prior (while pointwise Laplace dominance does not order later CDF coefficients).
+\end{proof}
+
+\begin{theorem}[Near-End Deadlines $2^h+1, 2^h+2$ and Far-End Deadlines $N-2, N-1$]\label{thm:edge}
+On any even-height complete binary alternating tree $\mathcal{T}_{2h}$ ($h\ge 1$, $N=4^h$, $m=2^h$, $d=m/2$, $q=1-p$, $\AND$ root and bottom $\OR$ gates; dually by swapping bits and gates) with i.i.d.\ $\Bern(p)$ leaves ($0<p<1$), $\DFS$ maximizes the certification probability for each prescribed verdict $v\in\{0,1\}$ (and for their sum) over all unrestricted adaptive leaf policies at $B\in\{m+1, m+2, N-2, N-1\}$. For $h\ge 2$, the exact optimal joint masses at $m+1$ and $m+2$ are:
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Budget & $\Prb[\mathrm{certify}\; 1]$ & $\Prb[\mathrm{certify}\; 0]$ \\
+\midrule
+$m+1$ & $p^{m+1}+(m+1)p^m q$ & $q^{m+1}+(d+1)q^m p$ \\[2pt]
+$m+2$ & $p^{m+2}+(m+2)p^{m+1}q+\bigl[\binom{m+2}{2}-d\bigr]p^m q^2$
+      & $q^{m+2}+(m+2)q^{m+1}p+\bigl[\binom{d+2}{2}-\frac{d}{2}\bigr]q^m p^2$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{theorem}
+
+\begin{proof}
+As in Theorem~\ref{thm:discount}, simulating irrelevant leaves with private coins, answering rereads from memory, and fixing private coins reduces every hard-deadline objective in the i.i.d.\ model to pruned deterministic policies that query only relevant unqueried leaves and stop upon certification. For a fixed budget $B$, feed fresh queries from a stream of $B$ independent $\Bern(p)$ responses and pad unused draws after stopping; all length-$B$ streams of a given Hamming weight are equiprobable, and padding conveys no logical certificate information.
+
+\medskip\noindent\textbf{Part I: Near-end deadlines $B\in\{m+1, m+2\}$.}
+By induction on depth, every forced $1$-certificate contains a minimal witness of $m=2^h$ ones (taking both children at $\AND$, one at $\OR$), and every forced $0$-certificate contains a minimal witness of $m$ zeros; hence on any tight stream containing exactly $m$ favorable bits, all $m$ must lie in a single minimal witness.
+
+\emph{Base case $h=1$ ($4$ leaves, $m=2$, $B\in\{3,4\}$).} At $B=4$ all leaves are read. At $B=3$, $\DFS$ certifies YES on all streams with $\ge 2$ ones (the maximum possible). For NO (requiring two zeros in one $\OR$-pair), among the three streams with exactly two zeros, any policy loses at least one: after a first zero, probing its twin loses on \texttt{010}, while switching pairs loses on \texttt{001}; $\DFS$ wins on \texttt{001}, \texttt{100}, and \texttt{000}, matching the upper bound.
+
+\emph{YES lemma for bottom-$\OR$ complete alternating trees of depth $\ge 3$.} Let $u$ be the minimum YES witness size ($u=2v$; this lemma applies to both even and odd depths $\ge 3$). Every minimal YES witness consists of $v$ four-leaf $\AND$-blocks, each contributing one $1$-leaf in each of its two bottom $\OR$-pairs. At $B=u+1$ and $B=u+2$, $\DFS$ certifies YES on every stream with at most one zero (if reached, the twin of the zero supplies the needed $1$). We prove that at $B=u+2$ on the tight slice with exactly two zeros, \emph{every} policy (even allowing irrelevant unread queries, needed for the virtual simulation below) misses at least $v$ strings.
+
+Follow the all-ones path through its first $u$ probes (which cannot certify earlier). While the observed ones still fit inside some minimal YES witness, each probe enters a fresh bottom $\OR$-pair; call a probe a \emph{second entry} if it enters a $4$-leaf $\AND$-block that already holds one observed $1$:
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt]
+  \item For each second entry at step $j$, place the first zero at step $j$. Any winning continuation on the tight slice must use the existing $1$ in that block and therefore must use the twin of probe $j$; supply ones until that twin is queried and place the second zero on that twin (or in the final slot $u+2$ if the twin is never queried), padding the remaining slots with ones. This produces a losing string whose first-zero position is uniquely $j$.
+  \item If all $u$ ones on the all-ones path fit a minimal witness, there are exactly $v$ second entries, yielding $v$ distinct losses. Otherwise let $t\le u$ be the first probe after which the observed ones cannot all fit inside a single minimal witness. Since at most $v$ blocks can be opened before step $t$, there are at least $t-1-v$ second entries strictly before $t$. Every stream with both zeros strictly after step $t$ also loses (as all $u$ ones must fit a minimal witness), giving $\binom{u+2-t}{2}\ge u+1-t$ additional losses disjoint from the earlier ones (which place their first zero before $t$). The total number of losses is at least $(t-1-v)+(u+1-t)=u-v=v$.
+\end{itemize}
+$\DFS$ attains $v$ losses: zeros consumed in distinct $\OR$-pairs are absorbed by their twins; unused padding zeros are harmless; a double zero hitting the first $\OR$-pair of an $\AND$-block kills that $\AND$ before spending any $1$, allowing its parent $\OR$ to switch to the fresh sibling $\AND$ (untouched along the all-ones prefix); only a double zero hitting the second $\OR$-pair of a block wastes the existing $1$, producing exactly $v$ losing strings. Taking $u=m$ establishes the YES column for all $h\ge 2$.
+
+\emph{NO compression for $h\ge 2$ at $B=m+r$ ($r\in\{1,2\}$).} On the tight slice with exactly $m$ zeros and $r$ ones, every winning stream places all $m$ zeros into $d=m/2$ complete bottom $\OR$-pairs. Define the depth-$(2h-1)$ \emph{virtual tree} (depth $\ge 3$, bottom $\OR$, minimum YES witness size $d$) by replacing each bottom $\OR$-pair with a single leaf and dualizing the remaining gates (so a virtual $1$ marks a $0$-pair and a virtual $0$ marks an $\OR$-pair killed immediately by an original $1$). Deleting the second zero of each $0$-pair, keeping every original $1$ (including padding), and complementing all bits maps each winning physical string to a length-$(d+r)$ virtual stream with $d$ ones and $r$ zeros.
+
+We show that for any pruned physical policy, this map is injective into the winning strings of a \emph{single} virtual policy. Simulate the physical policy as follows: on its first probe into a bottom $\OR$-pair, take one virtual probe; on virtual $1$, return physical $0$ and remember a second physical $0$ for the twin at no virtual cost; on virtual $0$, return physical $1$ (which resolves the pair). Because on the tight slice a $0$ followed by a $1$ in its pair cannot belong to any minimal NO witness, this simulation faithfully reproduces every winning physical run and forces virtual YES upon physical termination (truncating at budget $d+r$ on nonwinning runs). Crucially, if virtual certification occurs before the physical policy halts, the decoder continues simulating the physical policy from the padded virtual stream (answering even newly irrelevant first visits from the next padded virtual bit); this reconstructs every physical query response, and all remaining physical padding bits must be $1$. Hence the map is injective, bounding winning tight-slice NO strings by the virtual YES lemma ($d+1$ for $r=1$ and $\binom{d+2}{2}-d/2$ for $r=2$).
+
+Physical $\DFS$ attains this bound: it probes a twin immediately after any first zero, so expanding each virtual $1\mapsto 00$ and each virtual $0\mapsto 1$ (including padding) maps every winning virtual $\DFS$ string (which consumes all $d$ virtual ones) to a winning physical $\DFS$ string. For surplus-zero slices: $0$ ones always wins by budget $m$; at $B=m+2$ with one $1$ ($h\ge 2$), $\DFS$ loses at most two draws on the killed $\OR$-pair and redirects to the untouched sibling $\OR$ inside the same bottom $\AND$, winning all $m+2$ strings. Fewer than $m$ zeros cannot certify NO. This completes Part~I.
+
+\medskip\noindent\textbf{Part II: Far-end deadlines $B\in\{N-1, N-2\}$.}
+Work on pruned deterministic policies, keeping a binary tree representation even when adjacent gates share a type: when a probed leaf is neutral at its parent ($1$ at $\AND$, $0$ at $\OR$), delete the leaf and parent and promote the sibling; when decisive, delete the parent's sibling subtree and propagate any further gate decisions. Every surviving variable remains relevant on some completion.
+
+\emph{Full-length ($N$-query) traces and $B=N-1$.} Before a single leaf remains, the unique way to eliminate only the probed variable is to receive a neutral response at every step. Hence every pruned policy has a unique full-length response trace for each target verdict $v\in\{0,1\}$: the common neutral trajectory of length $N-1$ followed by final bit $v$. Writing $r$ for the initial number of $\AND$ gates, each $\AND$ is removed by one neutral $1$ and each $\OR$ by one neutral $0$, so the full-length trace for $v$ contains exactly $r+v$ ones and has policy-independent probability $p^{r+v}(1-p)^{N-r-v}$. Since the total prior mass of $\{\mathrm{root}=v\}$ is fixed, every policy misses the same mass at $B=N-1$, establishing $B=N-1$.
+
+\emph{Length-$(N-1)$ traces and shortcut opportunities.} A trace of length $N-1$ follows the common neutral trajectory until a single probe eliminates exactly \emph{two} variables, and then follows the neutral trajectory of the resulting residual tree through the final bit. Call such a departure an \emph{opportunity of type $d\in\{0,1\}$} when its decisive response is $d$. Because a larger sibling or a second decisive propagation eliminates at least three variables, there are exactly two kinds of opportunities:
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item With $>2$ variables remaining, the probed leaf's sibling is a leaf and its parent has a grandparent of the opposite gate type. The decisive response $d$ removes both leaves and their parent, and is neutral at the grandparent, removing the grandparent as well while leaving an unresolved residual tree that admits either target $v\in\{0,1\}$.
+  \item With $2$ variables remaining, a decisive response $d$ terminates immediately; it is usable iff $d=v$.
+\end{enumerate}
+Each usable opportunity produces a unique length-$(N-1)$ continuation for target $v$, and distinct opportunities depart at distinct steps along the neutral trajectory. Moreover, for fixed $(v,d)$, every such trace has exactly $r+v+d-1$ ones: in case~(1) the shortcut removes one $\AND$ and one $\OR$, replacing one neutral $1$ and one neutral $0$ by the single bit $d$; in case~(2) the unshortened ending would emit neutral bit $1-d$ then target $d$, whereas the shortcut emits only $d$. Every usable opportunity of type $d$ thus contributes identical probability $p^{r+v+d-1}(1-p)^{N-r-v-d}$, so maximizing certification at $B=N-2$ is equivalent to minimizing the count of usable opportunities of each type $d\in\{0,1\}$ along the common neutral path.
+
+\emph{Induction on height.} Height $1$ is immediate: the single opportunity is decisive at the root and usable iff its type equals $v$. At height $\ge 2$, let $g\in\{0,1\}$ be the decisive value at the root. Along the global neutral path, let $A$ be the root child that finishes first and $B$ the other child. Because $A$'s final leaf must give the root-neutral value $1-g$ (leaving $B$ standing alone to deliver $v$), the subsequences of probes inside $A$ and $B$ form local full-length paths with local targets $1-g$ and $v$, respectively (each extending to a valid local policy off that path), even when interleaved. Compare the global usable opportunities against the sum of local usable opportunities in $A$ (for target $1-g$) and $B$ (for target $v$):
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item Any local opportunity with $>2$ local variables remaining leaves its child unresolved and removes only one extra variable globally, so it survives as a global opportunity of the same type.
+  \item In $A$, a final $2$-variable local opportunity is usable only when it outputs $1-g$, which is neutral at the root and leaves $B$ unresolved; hence it survives globally.
+  \item In $B$, a usable final $2$-variable local opportunity outputs $v$. After $A$ finishes, it is already global; while $A$ is still live, it also survives if $v=1-g$. The sole lost case is $v=g$ while $A$ is still live (where $B$ would prematurely resolve the root and delete $A$). Follow the neutral path after that probe instead: $B$ now has exactly one leaf left and cannot be queried again before $A$ finishes (by definition of $A$). Thus, just before $A$'s last leaf is probed, the entire residual tree consists of two leaves at the original root, creating a \emph{replacement global opportunity of type $g=v$}. Because $A$'s last leaf is never counted as a local opportunity, this pairing is disjoint from all other contributions.
+\end{enumerate}
+Hence the global count of each type is at least the sum of the two children's local counts. For $\DFS$, during the first child's evaluation the second child retains at least two untouched leaves, so no nonneutral first-child resolution removes only one extra leaf and $A$'s final leaf never creates a two-leaf root, while $B$ is evaluated alone; by isomorphism the two $\DFS$ child counts are independent of which child is $A$, and their sum equals the global $\DFS$ count identically. Induction proves simultaneous minimality of both counts, completing Part~II.
+\end{proof}
+
+\begin{theorem}[Tilted-Variance Bound and All-Heights Leading-Log Equivalence]\label{thm:leading-log}
+On complete binary alternating trees $\mathcal{T}_{2h}$ ($\AND$ root, bottom $\OR$) with i.i.d.\ $\Bern(p)$ leaves ($0<p<1$), let $D_v(B)$ and $P_v(B)$ be the $\DFS$ and optimal conditional probabilities of certifying $v$ by budget $B$ given $\mathrm{root}=v$, and let $D_*(B), P_*(B)$ be the unconditional two-sided probabilities. Let $T$ be conditional $\DFS$ cost given $v$, $K(s):=-\ln\E[e^{-sT}]$, and $I(B):=\sup_{s\ge 0}\{K(s)-sB\}$. Then:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item For every tilt $s\ge 0$, the tilted mean $\mu_s$, variance $\sigma_s^2$, and relative entropy $H(s)=K(s)-s\mu_s$ (in nats) obey
+  \begin{equation}\label{eq:tilted-var}
+    s^2\sigma_s^2 \;\le\; 2H(s).
+  \end{equation}
+  \item For every feasible budget $B$ (with $P>0$),
+  \[
+    \tfrac{1}{2}\exp\!\bigl(-I(B)-6\sqrt{I(B)}-8\bigr) \;\le\; D_v(B) \;\le\; P_v(B) \;\le\; \exp(-I(B)),
+  \]
+  and $D_*(B)\ge \tfrac{1}{4}P_*(B)\exp(-6\sqrt{\ln(2/P_*(B))}-8)$. Thus $-\ln D\sim -\ln P$ whenever $P\to 0$ through positive values across any sequence of heights, budgets, and common priors.
+  \item At the golden fixed point $p^*=\phi^{-2}$ on $\mathcal{T}_{2h}(p^*)$ ($N=4^h$), for every $2^h\le B=o(\phi^{2h})$:
+  \[
+    -\ln D \;\sim\; -\ln P \;=\; \Theta\!\left(\left(\frac{\phi^{2h}}{B}\right)^{\alpha}\right), \qquad \alpha := \frac{\ln 2}{\ln(\phi^2/2)} \approx 2.57411.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part~(1): Tilted-variance inequality.} Call a child value \emph{decisive} if it settles the gate alone and \emph{neutral} otherwise. Conditional on a neutral gate outcome, $\DFS$ evaluates both children, so its cost is the sum of two independent neutral child costs. Conditional on a decisive gate outcome, conditioning on which child pattern occurred shows that the subtrees are independent with their respective conditional laws and the decisive child cost has the same distribution in either position, giving the exact distributional decomposition
+\[
+  T \;\stackrel{d}{=}\; A + J C,
+\]
+where $A$ is one decisive child cost, $C$ is one neutral child cost, $J\in\{0,1\}$ indicates whether the first child was neutral, and $(A,C,J)$ are mutually independent. If a child is neutral with probability $r\in(0,1)$, then
+\[
+  u := \Prb[J=1] = \frac{r(1-r)}{1-r^2} = \frac{r}{1+r} \;\le\; \frac{1}{2}.
+\]
+We prove~\eqref{eq:tilted-var} by induction on height. A leaf has deterministic cost $1$ ($\sigma_s^2=H(s)=0$), and both sides of~\eqref{eq:tilted-var} are additive across independent sums. For the optional term $J C$, set $L:=-\ln\E[e^{-sC}]\ge 0$ and $u_t := \frac{u e^{-t}}{1-u+u e^{-t}}$. Under the exponential tilt $e^{-s J C}/\E[e^{-s J C}]$, $J$ becomes $\Bern(u_L)$ and conditioned on $J=1$, $C$ acquires its own $s$-tilted law (with mean $\mu_C$, variance $\sigma_C^2$, and relative entropy $H_C = L - s\mu_C \ge 0$, whence $s\mu_C\le L$). By the law of total variance and the chain rule for relative entropy, $JC$ has tilted variance and relative entropy
+\[
+  \sigma_{JC}^2 = u_L\sigma_C^2 + u_L(1-u_L)\mu_C^2, \qquad
+  H_{JC}(s) = u_L H_C + \KL\bigl(\Bern(u_L)\,\Vert\,\Bern(u)\bigr).
+\]
+Differentiating $\KL(\Bern(u_t)\Vert\Bern(u))$ with respect to $t$ gives $\frac{d}{dt}\KL(\Bern(u_t)\Vert\Bern(u)) = t\,u_t(1-u_t)$. Since $u_t$ decreases with $t$ and $u_t\le u\le 1/2$, monotonicity of $x\mapsto x(1-x)$ on $[0,1/2]$ yields
+\[
+  \KL\bigl(\Bern(u_L)\,\Vert\,\Bern(u)\bigr)
+  = \int_0^L t\,u_t(1-u_t)\,dt
+  \;\ge\; \frac{1}{2}L^2 u_L(1-u_L)
+  \;\ge\; \frac{1}{2}s^2\mu_C^2\,u_L(1-u_L).
+\]
+Combining this with the induction hypothesis $s^2\sigma_C^2\le 2H_C$ proves $s^2\sigma_{JC}^2\le 2H_{JC}(s)$ and completes the induction for~\eqref{eq:tilted-var}.
+
+\medskip\noindent\emph{Part~(2): Finite bounds and leading-log equivalence.} For the upper bound, extend any budget-$B$ policy to complete evaluation; every certification by $B$ contributes at least $e^{-sB}$ to $\E[e^{-sT}\mid\mathrm{root}=v]$, which $\DFS$ maximizes for every $s>0$ by Theorem~\ref{thm:discount}. Optimizing over $s\ge 0$ gives $P_v(B)\le \inf_{s\ge 0}e^{sB-K(s)} = e^{-I(B)}$.
+
+For the lower bound, write $I:=I(B)$ and $J_0:=(\sqrt{I}+2)^2 = I+4\sqrt{I}+4$, and let $p_{\min}>0$ be the conditional $\DFS$ mass on the minimum feasible cost (which equals the minimum certificate size by the same recursion, so it lies in $[0,B]$). If $p_{\min}\ge e^{-J_0}$, then $D_v(B)\ge p_{\min}\ge e^{-J_0}$ immediately exceeds the stated lower bound. Otherwise, $H(0)=0$, $H'(s)=s\sigma_s^2\ge 0$, and by finite support $\lim_{s\to\infty}H(s)=-\ln p_{\min}>J_0$; by continuity there exists a finite tilt $s>0$ with $H(s)=J_0$. By the definition of $I$,
+\[
+  s(B-\mu_s) \;=\; H(s) - \bigl(K(s)-sB\bigr) \;\ge\; H(s) - I \;=\; 4\sqrt{I}+4 \;\ge\; 2\sqrt{J_0}.
+\]
+By~\eqref{eq:tilted-var}, $s^2\sigma_s^2\le 2J_0$, so Chebyshev's inequality places at least half of the $s$-tilted probability mass in the two-sided band $|s(T-\mu_s)|\le 2\sqrt{J_0}$, every point of which satisfies $T\le \mu_s + 2\sqrt{J_0}/s \le B$. On this band, the Radon--Nikodym ratio of original to tilted measure satisfies
+\[
+  e^{sT-K(s)} \;=\; e^{-H(s)+s(T-\mu_s)} \;\ge\; e^{-J_0-2\sqrt{J_0}} \;=\; \exp\!\bigl(-I-6\sqrt{I}-8\bigr),
+\]
+proving $D_v(B)\ge \tfrac{1}{2}\exp(-I-6\sqrt{I}-8)$. For the two-sided bound, let $v\in\{0,1\}$ be a verdict supplying at least half of $P_*(B)$; then both $\Prb[\mathrm{root}=v]P_v(B)\ge P_*(B)/2$ and $P_v(B)\ge P_*(B)/2$, so $I_v(B)\le -\ln P_v(B)\le \ln(2/P_*(B))$. Multiplying the conditional lower bound by $\Prb[\mathrm{root}=v]$ yields
+\[
+  D_*(B) \;\ge\; \Prb[\mathrm{root}=v]D_v(B)
+  \;\ge\; \tfrac{1}{2}\Prb[\mathrm{root}=v]P_v(B)\exp\!\bigl(-6\sqrt{I_v(B)}-8\bigr)
+  \;\ge\; \tfrac{1}{4}P_*(B)\exp\!\bigl(-6\sqrt{\ln(2/P_*(B))}-8\bigr).
+\]
+
+\medskip\noindent\emph{Part~(3): Exact golden-point exponent.} Set $p=p^*=\phi^{-2}$ and $\lambda=\phi^2=1/p$, so $\lambda^2-3\lambda+1=0$ and every even-height subtree repeats the identical law with root probability $p$. In each two-level expansion of an $\AND$-rooted even-height tree, conditional on the root sign there are between $2$ and $4$ required height-$(2h-2)$ subproblems (at least $2$ of the original sign, and exactly $2$ of that sign with no extras with probability at least $1/4$; conditional on the top pattern, subproblem costs are independent). In sign order $(1,0)$, a positive $\AND$ requires two positive $\OR$s each adding a negative grandchild with probability $p$ (so $2$ positive plus expected $2p$ negative subproblems), while a negative $\AND$ requires one negative $\OR$ (contributing $2$ negative grandchildren) plus an optional positive $\OR$ with probability $p$ (contributing $1$ positive plus expected $p$ negative grandchildren), giving expected offspring matrix
+\[
+  M \;=\; \begin{pmatrix} 2 & 2p \\ p & 2+p^2 \end{pmatrix}.
+\]
+Because $\lambda=1/p$ satisfies $\lambda+p=3$, $\lambda-2=1-p$, and $p^2=3p-1$, the positive vector $w:=(2p/(\lambda-2),\,1)^\top=(2p/(1-p),\,1)^\top$ satisfies $Mw=\lambda w$ (the first entry equals $2p\lambda/(\lambda-2)$, and the second equals $(2-2p+3p^2-p^3)/(1-p)=(2-p)/(1-p)=\lambda$, since $3p^2-p^3=(3-p)(3p-1)=p$ and $\lambda-1=2-p$). Comparing the all-ones vector against positive multiples of $w$ bounds both conditional means $\mu_h^{(v)}$ above and below by absolute constant multiples of $\lambda^h$. For the second moments $m_h=(m_h^{(1)},m_h^{(0)})^\top$, expanding the square of the $2$--$4$ independent subproblem costs gives $m_h \le M m_{h-1} + C_1\lambda^{2h-2}\mathbf{1}$ (cross terms are products of means), and iterating this geometric recursion yields $m_h = O(\lambda^{2h})$ uniformly. By Paley--Zygmund / Cauchy--Schwarz, conditional cost exceeds half its mean with uniform positive probability, so there exists an absolute constant $c\in(0,1)$ with $K_h^{(v)}(\lambda^{-h})\ge c$ for both signs and all $h\ge 0$.
+
+Put $r:=\lambda/2\in(1,2)$ and $j:=\lfloor\log_r(c\lambda^h/(2B))\rfloor$. For $2^h\le B=o(\lambda^h)$, eventually $0\le j\le h$. Expanding $j$ two-level steps produces at least $2^j$ independent subproblems of the original sign at height $2(h-j)$, so $K_h^{(v)}(\lambda^{-(h-j)})\ge 2^j K_{h-j}^{(v)}(\lambda^{-(h-j)})\ge c\,2^j$, while $B\lambda^{-(h-j)}\le (c/2)2^j$. Hence
+\[
+  I(B) \;\ge\; K_h^{(v)}(\lambda^{-(h-j)}) - B\lambda^{-(h-j)} \;\ge\; \frac{c}{2}\,2^j \;=\; \Omega\!\left(\left(\frac{\lambda^h}{B}\right)^{\alpha}\right),
+  \qquad \alpha = \frac{\ln 2}{\ln(\lambda/2)}.
+\]
+For the matching upper bound on $-\ln D_v(B)$, let $C'\ge 1$ be a uniform upper constant for $\mu_h^{(v)}/\lambda^h$, and let $j'\in\{0,\dots,h\}$ be the least index with $C'2^{j'}\lambda^{h-j'}\le B/2$ (or $j'=h$ if none exists), so $2^{j'}=O((\lambda^h/B)^\alpha)$. Force the top $j'$ two-step levels to take the minimal $2$-child same-sign branching pattern at every node; this costs probability at least $4^{-(2^{j'}-1)}$. Conditioned on this event, if $j'=h$ the total $\DFS$ cost is identically $2^h\le B$, while if $j'<h$ the conditional mean of the remaining $2^{j'}$ independent subproblems is at most $C'2^{j'}\lambda^{h-j'}\le B/2$, so Markov's inequality bounds the probability of finishing within $B$ from below by $1/2$. Thus $-\ln D_v(B)\le (2^{j'}-1)\ln 4 + \ln 2 = O((\lambda^h/B)^\alpha)$. Combining both bounds with Part~(2) proves~(3).
+\end{proof}
+
+\section{All-Heights Minimum-Rank Priority and Structural Obstructions}\label{sec:obstructions}
+
+We now resolve the entire interleaved-$\DFS$ game at every height and arbitrary level arity, and map the remaining structural boundaries for serial orders and unbalanced read-once trees.
+
+\begin{theorem}[All-Heights Minimum-Rank Optimality for Interleaved $\DFS$]\label{thm:min-rank}
+Take the $\OR$ of finitely many disjoint copies of the same level-balanced alternating read-once tree $B$ of arbitrary depth $d\ge 0$ and arbitrary level fan-ins $(f_1,\dots,f_d)$ ($f_i\ge 2$), each starting at any unresolved local-$\DFS$ residual (discarding copies already resolved to $0$). At each step the scheduler picks one live copy and advances it by one probe of its local $\DFS$ (with arbitrary switching across copies). Then in the 2D augmented slice game (Definition~\ref{def:slice}, including announced weight $j$ and dummy draws), advancing any copy of minimum positive certificate rank $r(s)$ is exact-optimal in every slice $(b,j)$ simultaneously for positive, negative, and two-sided certification, and hence for every common prior $p\in(0,1)$ and every fixed tie-breaking rule. In particular, starting from fresh copies (or one active copy plus fresh siblings), pure $\DFS$ beats arbitrary interleaved switching across children at every height, fan-in, deadline, and common prior. (Dually for outer $\AND$ seeking $0$.)
+\end{theorem}
+
+\begin{proof}
+For a copy starting at unresolved residual $s$ with finite positive rank $a=r(s)$, define an \emph{attempt} as advancing only this copy in local $\DFS$ until it certifies $1$ (a \emph{win}) or, after at least one probe, its rank returns to $\ge a$ (including death to $0$; a \emph{nonwinning exit}). Note that by induction on depth, in any local-$\DFS$ residual of a fresh child $C$ of rank $R=r(C)$, $1\le r(C')\le R$, a $1$-response decreases rank by exactly $1$, and a $0$-response never decreases rank.
+
+\emph{Claim (Attempt Stopping-Word Invariance).} For fixed $B$ and $a\ge 1$, every local-$\DFS$ residual $s$ of rank $a$ has the exact same two prefix-free sets of stopping words for an attempt (one for a win, one for a nonwinning exit), though the residual retained upon a nonwinning exit may depend on $s$.
+
+\emph{Proof of Claim.} For a leaf, the two sets are $\{1\}$ and $\{0\}$. At $B=\AND(C^{f_1})$ ($R=r(C)$), rank $a=r(C')+mR$ uniquely determines $m=\lfloor(a-1)/R\rfloor$ and $r(C')=a-mR$. Run the attempt in $C'$: a nonwinning exit in $C'$ is immediately a nonwinning exit at the parent; on a win in $C'$, run the remaining $m$ fresh copies of $C$ in $\DFS$ order until the gate resolves (every intermediate unresolved state has rank $\le mR < a$, so no earlier exit can occur), whose stopping words depend only on $m$ and $C$. At $B=\OR(D^{f_1})$, run the attempt in $D'$ (rank $a$): a win resolves the gate, while a nonwinning exit leaves rank $\ge a$ even if $D'$ dies (since any remaining fresh sibling has rank $r(D)\ge a$). Thus the stopping-word sets coincide with those of $D'$, independent of $m$.
+
+\emph{Positive optimality by induction on $b$.} Base cases $b=0$ and terminal tuples are immediate. Fix a minimum-rank copy $Y$ of rank $a$, giving every candidate first move an optimal minimum-rank continuation by induction:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{Nonminimal copy $X$ ($r(X)>a$) or dummy draw.} One probe of $X$ (or a dummy) cannot win and cannot reduce $r(X)$ below $a$, so $Y$ remains minimum-rank next; choosing $Y$ second and commuting the first two probes (swapping the first two bits, padding if $Y$ wins early) yields a weight-preserving comparison showing $Y$ first is at least as good.
+  \item \emph{Tied copy $X$ ($r(X)=a$).} Starting at $X$, an optimal continuation completes $X$'s attempt up to the deadline (since every interior step has rank $<a$), then runs $Y$'s attempt upon a nonwinning exit; compare with running $Y$'s attempt then $X$'s attempt. On any padded stream where the deadline cuts either attempt short or either wins, the two orders agree identically on success by the Claim. If both attempts exit without winning, write the stream as $uvw$ (prefix-free nonwinning words $u,v$); mapping $uvw\mapsto vuw$ is a weight-preserving bijection delivering each copy its exact original word, yielding identical post-attempt residuals, remaining budget, and remaining weight.
+\end{enumerate}
+
+\emph{Negative and two-sided optimality.} Certifying $0$ requires every copy to terminate at $0$. For any deterministic policy without wasted probes, winning length-$b$ streams biject with tuples of local $0$-stopping words of total length $\le b$ followed by padding; dummies inject into the same tuples by moving dummy/unused bits chronologically into the padding, so dummies cannot help. A minimum-rank rule attains the positive and negative maxima simultaneously, hence their sum. Starting from one active residual and fresh siblings, keeping tie-breaking on the active copy stays optimal since $r(s)\le r(B)$, yielding pure $\DFS$.
+\end{proof}
+
+\begin{remark}[Serial Incomparability at $64$ Leaves Does Not Break Interleaved Priority]\label{rem:serial-shatter}
+In contrast to Theorem~\ref{thm:min-rank}, restricting to \emph{non-interleaved serial} orders ($s_1\to s_2$ vs.\ $s_2\to s_1$) exhibits a sharp transition at $64$ leaves ($\OR(\AND_{32},\AND_{32})$): through $32$ leaves ($\AND_4,\AND_8,\AND_{16}$) the serial relation $\Delta(s_1,s_2)\succeq 0$ is a total preorder (with bottom equivalence class of all rank-$r(B)$ states: e.g., fresh, \texttt{0}, \texttt{00}, \texttt{000} at $32$ leaves), whereas at $64$ leaves ($\AND_{32}$, 32 unresolved states, 496 pairs) exactly $32$ pairs have both signs in their slice-difference arrays and $20$ pairs reverse preference across $p\in(0,1)$ (e.g., \texttt{1111110} vs.\ \texttt{11110001}, ranks $2$ and $3$, where serial orders flip between $b=2$ and $b=6$ at $p=1/2$: $1/4>0$ vs.\ $11/32<27/64$). Under Theorem~\ref{thm:min-rank}, allowing interleaving eliminates this reversal completely (at $b=6, p=1/2$, probing the rank-$2$ copy first then optimizing attains the full optimum $27/64$).
+\end{remark}
+
+\begin{theorem}[Four Exact Structural Obstructions for Serial Envelopes and Unbalanced Trees]\label{thm:obstructions}
+Write $\OPT_I$ for interleaved local-$\DFS$ across copies and $\OPT_U$ for unrestricted adaptive leaf probing. The following exact rational and slice counterexamples map the boundaries of serial envelopes and unbalanced read-once formulas:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Active balanced pairs violate $\max(V_{s_1\to s_2}, V_{s_2\to s_1})$.} On $\OR(\AND_{16},\AND_{16})$ ($32$ leaves), comparing against left-first serial $\DFS$:
+  \begin{align*}
+    \OPT_I(\texttt{'1'},\texttt{'1'};\,6) - V_{\texttt{'1'}\to\texttt{'1'}}(6) &= \frac{1}{16} \qquad\text{at } p=\tfrac{1}{2}, \\
+    \OPT_I(\texttt{'10'},\texttt{'10'};\,4) - V_{\texttt{'10'}\to\texttt{'10'}}(4) &= \frac{1029}{10000} \qquad\text{at } p=\tfrac{7}{10}
+  \end{align*}
+  (with $\OPT_U=\OPT_I$ attaining $19/32$ and $6517/10000$, respectively). Thus a pair-envelope proof for $\OR(A,B)$ cannot use $\max(V_{A\to B}, V_{B\to A})$.
+  \item \textbf{Minimal read-once interleaving threshold: $7$ leaves (reduced) vs.\ $6$ leaves (unreduced).} Across all $100$ \emph{reduced} alternating read-once trees (no adjacent equal gates) of sizes $4,5,6$ (counts $10,24,66$), the nondominated Pareto frontiers of winning slice-count vectors coincide identically between unrestricted $\OPT_U$ and optimal-order non-interleaving $\DFS$ for all budgets and objectives, proving equality for all $p\in(0,1)$. At $7$ leaves,
+  \[
+    T_7 := \OR\!\bigl(\AND(L,L),\; \AND(\OR(L,L),\; \OR(L, \AND(L,L)))\bigr)
+  \]
+  at $B=3, p=1/2$ beats every non-interleaving policy by exact margin $1/8$ on YES ($1/2$ vs.\ $3/8$) and two-sided ($5/8$ vs.\ $1/2$), while NO ties at $1/8$ (dualizing yields a strict NO gap). Under \emph{unreduced} syntax permitting adjacent equal gates, $\OR(C,C)$ with $C=\OR(L,\AND_2)$ ($6$ leaves) already separates $\OPT_U$ ($2p-p^2$) from non-interleaving ($p$) at $B=2$, while all $129$ unreduced trees through $5$ leaves match.
+  \item \textbf{Fixed-$p$ no-abandonment plus fixed-order certification monotonicity are insufficient.} On the $13$-leaf tree
+  \[
+    T_{13} := \OR\!\Bigl(\AND\bigl(\OR_2,\; \OR(\AND(L,\OR_2),\,\AND_2)\bigr),\; \AND(\OR_2,\OR_2,\OR_2)\Bigr)
+  \]
+  (minimal $1$-certificate size $3$), fixed-order $\DFS$ joint certification probabilities $f_v(s,b)$ obey $f_1(s_0,b)\le f_1(s,b)\le f_1(s_1,b)$, $f_0(s_1,b)\le f_0(s,b)\le f_0(s_0,b)$, and $\Delta(s,0;b)\ge 0$ for all residuals $s$ and all $b$ throughout $p\in(0,1/2]$. Yet on $\OR(T_{13},T_{13})$ at $p=1/2, B=7$, left-first $\DFS$, $\OPT_I$, and $\OPT_U$ give $36/64, 37/64, 39/64$ (gains $1/64$ and $3/64$; at $(0,s_{\texttt{10}}), B=4$ both gain $1/16$).
+  \item \textbf{Exact 2D-slice $\Delta(s,0)\succeq 0$ without single-tree optimality is insufficient.} The $9$-leaf tree $T_9 := \OR(\AND(L,L,\OR_2),\,\AND(L,\OR_2,L),\,L)$ satisfies exact 2D-slice $\Delta(s,0)\succeq 0$ for all $s,b,j$ under left-first $\DFS$, fails single-tree $\DFS$ optimality, and on $\OR(T_9,T_9)$ at $p=3/10, B=8$ yields exact gains $27{,}783/25{,}000{,}000$ ($\OPT_I$) and $5{,}658{,}471/100{,}000{,}000$ ($\OPT_U$).
+\end{enumerate}
+\end{theorem}
+
+\paragraph{Computational summary.}
+In addition to the all-heights proof of Theorem~\ref{thm:min-rank} (cross-checked in exact 2D slices across whole-tree sizes $8, 16, 32, 64, 128$ binary, $54$ ternary, and $24, 72$ mixed-arity trees with zero discrepancies), unrestricted adaptive probing $\OPT_U$ matches $\DFS$ identically in exact 2D slices through $32$ leaves (all priors, all three modes) and on $\AND$-rooted $64$-leaf $\mathcal{T}_6$ for YES (all priors, via Remark~\ref{rem:both-children}) and for NO/two-sided at $p=1/2$, with additive unrestricted joint NO excess bounded below $8\times 10^{-18}$ at $p^*=\phi^{-2}$.
+
+\section{Myopic Information Gain versus Multi-Step Lookahead}\label{sec:inversion}
+
+We now show that greedy $1$-step information maximization coincides with $\DFS$ at all heights and priors, whereas multi-step lookahead interleaving strictly improves Bayes accuracy and posterior entropy on $\mathcal{T}_4(p^*)$.
+
+\begin{theorem}[All-Heights, All-Priors Collapse of Myopic Mutual Information]\label{thm:myopic}
+On any finite level-balanced strictly alternating read-once $\AND$--$\OR$ tree with arbitrary level arities $\ge 2$ and i.i.d.\ $\Bern(p)$ leaves ($0<p<1$), the $1$-step myopic Maximum Mutual Information leaf $\arg\max_i I(\mathrm{root}; X_i \mid \text{history})$ (under any tie-breaking rule) remains strictly depth-first at every step until certification. Moreover, on binary $\mathcal{T}_{2h}(p^*)$ ($p^*=\phi^{-2}$, bottom $\OR$, root $\AND$), every active unresolved $\DFS$ subtree $u$ of height $k\ge 1$ obeys the sharp golden-ratio boost $M_{\mathrm{act}}(u)\ge \phi^{1-k} = \phi\cdot M_{\mathrm{fresh}}(k)$.
+\end{theorem}
+
+\begin{proof}
+Conditioned on any history, let an unresolved node have posterior probability $q\in(0,1)$ of equaling $1$, and let $d=\partial q/\partial p_i \ge 0$ be the influence of an unqueried leaf $i$. By continuity of binary entropy at the endpoints and differentiating on the interior, $I(\text{node}; X_i\mid\text{history}) = h_2(q) - p h_2(q+(1-p)d) - (1-p)h_2(q-pd)$ has derivative $p(1-p)[h_2'(q-pd)-h_2'(q+(1-p)d)]>0$ for $d>0$, so maximizing mutual information is strictly equivalent to maximizing influence $d$.
+
+Write $M$ for the maximum leaf influence at a node, and $q_0, M_0$ for its fresh values. Induct on height to show that at every unresolved node of a $\DFS$ history,
+\[
+  \frac{M}{q} \ge \frac{M_0}{q_0} \qquad\text{and}\qquad \frac{M}{1-q} \ge \frac{M_0}{1-q_0},
+\]
+with $M>M_0$ at every active internal node, the second inequality strict at an active $\AND$, and the first strict at an active $\OR$. Fresh nodes hold with equality. At an active $\AND$ of arity $r$ with fresh child values $(b,m_0)$ ($0<b<1$) and $j$ children resolved to $1$, let the uniquely active child (or any remaining child) have data $(a,m)$, and set $u=b^{r-j-1}\ge v=b^{r-1}>0$. Then $q=ua$, $q_0=vb$, $M\ge um$, $M_0=vm_0$, giving $M/q \ge m/a \ge m_0/b = M_0/q_0$ and $M>M_0$ (since either $j>0$ or the chosen child is active with $m>m_0$). For the second ratio,
+\[
+  \frac{1-q}{M} \le \frac{1/u - 1}{m} + \frac{1-a}{m} < \frac{1/v - 1}{m_0} + \frac{1-b}{m_0} = \frac{1-q_0}{M_0},
+\]
+strict in the first term (either $u>v$ or $u=v<1$ and $m>m_0$). Dualizing $0\leftrightarrow 1$ proves the $\OR$ case. At an $\AND$ with an active $\OR$ child and an untouched sibling, comparing root influences compares $m/a > m_0/b$ (strictly favoring the active child); dually at an $\OR$, $m/(1-a)>m_0/(1-b)$ strictly favors the active $\AND$ child. Thus no greedy maximizer ever leaves an active branch.
+
+For the sharp golden-ratio boost on $\mathcal{T}_{2h}(p^*)$, a fresh sibling is neutral with probability $\phi^{-1}$ at every level, giving $M_{\mathrm{fresh}}(k)=\phi^{-k}$. At height $1$ the remaining leaf has influence $1=\phi^0$. Inductively, an active node of height $k\ge 2$ either has a completed neutral child (leaving $\ge M_{\mathrm{fresh}}(k-1)=\phi^{1-k}$) or an active first child beside a fresh sibling (giving $\ge \phi^{-1}\cdot\phi^{2-k}=\phi^{1-k}$), with equality immediately after a neutral child completes.
+\end{proof}
+
+\begin{proposition}[Strict Multi-Step Lookahead Advantage for Bayesian Approximation]\label{prop:inversion}
+On the $16$-leaf symmetric tree $\mathcal{T}_4(p^*)$ ($\AND$ root, bottom $\OR$), let $q_{\mathrm{root}}$ be the posterior root probability after $B$ adaptive leaf queries.
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item For \textbf{exact certainty} ($H=\{1\}$, $\{0\}$, or $\{0,1\}$), $\DFS$ equals unrestricted Bellman $\OPT_U$ identically at every budget $B=1,\dots,16$.
+  \item For \textbf{Bayes accuracy} $\E[\max(q_{\mathrm{root}}, 1-q_{\mathrm{root}})]$, unrestricted multi-step lookahead $\OPT_U$ ties $\DFS$ at $B=3$ and \emph{strictly outperforms} $\DFS$ (and greedy $1$-step Mutual Information) at every budget $B=4,\dots,12$, peaking at $+0.00712$ at $B=7$.
+  \item For \textbf{posterior Shannon entropy} $\E[h_2(q_{\mathrm{root}})]$, unrestricted $\OPT_U$ \emph{strictly outperforms} $\DFS$ at every budget $B=3,\dots,12$, peaking at $-0.01092$ bits at $B=6$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[Proof by exact Bellman enumeration]
+Quotient the residual states of $\mathcal{T}_4$ by symmetry of isomorphic children (canonicalizing sibling multiset tuples at every internal gate). At budget $0$, each residual state $s$ is scored by its terminal posterior root probability $q(s)\in\mathbb{Z}[1-p^*]$ via $\max(q(s),1-q(s))$ (accuracy) or $h_2(q(s))$ (entropy), and for $b\ge 1$ the Bellman recursion maximizes (resp.\ minimizes) over all distinct unqueried leaf classes $(s_0,s_1)$ with exact algebraic transitions $p^* V(s_1,b-1) + (1-p^*)V(s_0,b-1)$. For accuracy, all Bellman values and transitions are computed exactly in the quadratic integer ring $\mathbb{Z}[\sqrt{5}]$ (equivalently $\mathbb{Z}[1-p^*]$). For posterior Shannon entropy, every binary logarithm is evaluated using certified rational interval bounds with explicit Taylor remainder control, certifying strict gaps far exceeding numerical tolerance across $B=3,\dots,12$ (and exact equality at $B\in\{0,1,2,13,14,15,16\}$). Part~(1) is exact in the 2D integer slice ring (Definition~\ref{def:slice}).
+\end{proof}
+
+\section{Open Problems}\label{sec:open}
+
+\begin{enumerate}[leftmargin=1.8em,itemsep=3pt]
+  \item \textbf{Unrestricted internal probing at depth $\ge 6$.} Theorem~\ref{thm:min-rank} settles $\OPT_I=\DFS$ at every height and fan-in when each child is explored in local $\DFS$. In unrestricted probing $\OPT_U$, a child may split into multiple partially explored descendants simultaneously (e.g.\ two rank-$1$ leaves inside one $\OR(\AND_2,\AND_2)$). Does $\OPT_U=\DFS$ hold for every balanced alternating tree at all heights and priors, or can internal splitting create a balanced counterexample at depth $\ge 6$?
+  \item \textbf{Unbalanced trees under slice dominance plus single-tree optimality.} Theorem~\ref{thm:obstructions}(3)--(4) shows that neither fixed-$p$ monotonicity nor 2D-slice $\Delta(s,0)\succeq 0$ alone suffices for $\OPT_I=\DFS$ on arbitrary unbalanced read-once trees. What structural characterization governs $\OPT_I=\DFS$ on unbalanced read-once formulas?
+  \item \textbf{Bounded-state semantic certainty on shared-node DAGs.} Moving from read-once trees to shared-node Boolean DAGs, how do bounded-state semantic certification and Bayesian approximation separate when every persistent state bit is charged?
+\end{enumerate}
+
+\section*{Code and Reproducibility}
+All computational verifications (exact integer, rational, and 2D-slice Python~3 standard-library suites) are released in the companion repository at \texttt{github.com/monadic/complexity}.
+
+\begin{thebibliography}{15}
+\bibitem{AHKU2017}
+S.~R. Allen, L.~Hellerstein, D.~Kletenik, and T.~\"Unl\"uyurt, \emph{Evaluation of monotone DNF formulas}, Algorithmica \textbf{77}(3) (2017), 661--685.
+\bibitem{BorosUnluyurt1999}
+E.~Boros and T.~\"Unl\"uyurt, \emph{Diagnosing double regular systems}, Annals of Mathematics and Artificial Intelligence \textbf{26} (1999), 171--191.
+\bibitem{BorosUnluyurt2000}
+E.~Boros and T.~\"Unl\"uyurt, \emph{Sequential testing of series-parallel systems of small depth}, in \emph{Computing Tools for Modeling, Optimization and Simulation}, Kluwer (2000), 39--73.
+\bibitem{DHK2016}
+A.~Deshpande, L.~Hellerstein, and D.~Kletenik, \emph{Approximation algorithms for stochastic submodular set cover with applications to Boolean function evaluation and min-knapsack}, ACM Trans.\ Algorithms \textbf{12}(3) (2016), Art.\ 42 (prelim.\ version, \emph{Approximation algorithms for stochastic Boolean function evaluation and stochastic submodular set cover}, SODA 2014).
+\bibitem{DTW2003}
+I.~Dumitriu, P.~Tetali, and P.~Winkler, \emph{On playing golf with two balls}, SIAM J.\ Discrete Math.\ \textbf{16}(4) (2003), 604--615.
+\bibitem{Gittins1979}
+J.~C. Gittins, \emph{Bandit processes and dynamic allocation indices}, J.\ Roy.\ Statist.\ Soc.\ Ser.\ B \textbf{41}(2) (1979), 148--164.
+\bibitem{GolovinKrause2011}
+D.~Golovin and A.~Krause, \emph{Adaptive submodularity: Theory and applications in active learning and stochastic optimization}, J.\ Artificial Intelligence Res.\ \textbf{42} (2011), 427--486.
+\bibitem{GHJM2006}
+R.~Greiner, R.~Hayward, M.~Jankowska, and M.~Molloy, \emph{Finding optimal satisficing strategies for AND--OR trees}, Artificial Intelligence \textbf{170}(1) (2006), 19--58.
+\bibitem{HKLW2022}
+L.~Hellerstein, D.~Kletenik, N.~Liu, and R.~T. Witter, \emph{Adaptivity gaps for the stochastic Boolean function evaluation problem}, Proc.\ WAOA 2022, arXiv:2208.03810 (2022).
+\bibitem{KaplanKM2005}
+H.~Kaplan, E.~Kushilevitz, and Y.~Mansour, \emph{Learning with attribute costs}, Proc.\ 37th STOC (2005), 356--365.
+\bibitem{SW1986}
+M.~Saks and A.~Wigderson, \emph{Probabilistic Boolean decision trees and the complexity of evaluating game trees}, Proc.\ 27th FOCS (1986), 29--38.
+\bibitem{Santha1995}
+M.~Santha, \emph{On the Monte Carlo Boolean decision tree complexity of read-once formulae}, Random Structures \& Algorithms \textbf{6}(1) (1995), 75--87.
+\bibitem{Tarsi1983}
+M.~Tarsi, \emph{Optimal search on some game trees}, Journal of the ACM \textbf{30}(3) (1983), 389--396.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,278 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prb}{\mathbb{P}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\YES}{\mathrm{YES}}
+\newcommand{\NO}{\mathrm{NO}}
+\newcommand{\supp}{\mathrm{supp}}
+
+\title{\textbf{Discovery-Order Dissipation and Tight Hard-Deadline Certainty Cliffs\\in Adaptive Mixed-Test Queries}}
+
+% TODO before arXiv upload: finalize author names, affiliations, and contact email.
+\author{Alexis \textit{et al.}\\
+\small (\texttt{github.com/monadic/complexity} --- Draft Preprint)}
+
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We study the separation between the posterior information of revealed variables, the expected work needed to discover which variables to query, and the probability of exact certification under a hard per-instance query deadline. Consider $S=4mR$ logical bits $Z_i = c_i \oplus \langle U_i, V_i\rangle$ ($U_i,V_i\in\F_2^a$, $c_i\in\F_2$ uniform), a deterministic public note $Y=Y(U)$ (with $U$ hidden), and unrestricted adaptive mixed queries $f_s(U)\oplus\ell_s(V,c)$ (arbitrary nonlinear $f_s$ plus affine $\ell_s$, independent private coins, unlimited workspace).
+
+Using a Lean-verified binary dual-quotient counting lemma inside a $(3/2)^S$ exponential-moment bound and a compact linear-form note encoding a hidden $m$-gadget automaton walk, we establish three results:
+(i)~zero-false-positive fluctuation inequalities $\E[t\mid E,Y=y]\ge \E[J_y\mid E,Y=y]-\log_2(1/p_y)-S\log_2(3/2)$ and $\E[t\mid E',Y=y]\ge \E[J_y+\Delta_{\mathrm{order}}\mid E',Y=y]-\log_2(1/p'_y)-S\log_2(3/2)$ on $E'=E\cap\{U\in\mathcal{C}(\vec B)\}$ (Theorem~\ref{thm:jarzynski});
+(ii)~an irreducible discovery-order cost $Q_\alpha - J_\alpha = \beta R D + O(Rm)$ beyond revealed posterior cylinder surprise $J_\alpha$ ($D=\log_2(m!)$, $\beta=2\alpha-1$), attaining $\Theta(S\log S)$ at linear block length $a=S$ and $\Omega_p(S\log\log S)$ at polylogarithmic block length $a=\lceil(\log S)^p\rceil$ (Theorem~\ref{thm:order-cost}); and
+(iii)~a tight expected-work versus hard-cap transition at budget $B=R(A+(1-\eta)D)+O(Rm)$ ($\eta\in(0,1]$), where the optimal zero-false-positive true-positive rate $\Prb[\YES\mid F=1,Y=y]$ under expected work $\E[t]\le B$ tends to $1$, whereas a per-instance hard cap $t\le B$ collapses it tightly to $2^{-\Theta(Rm^\eta)}$, and collapses two-sided advantage $\gamma$ to $2^{-\Theta(1+RD/a)}$ with $-\log_2\gamma\sim\eta RD/a$ as $RD/a\to\infty$ (Theorem~\ref{thm:hard-cap}).
+\end{abstract}
+
+\noindent\textbf{Keywords:} adaptive query complexity, information dissipation, zero-false-positive certainty, hard deadlines, martingales, hidden-order walks.
+
+\section{Introduction}\label{sec:intro}
+
+Expected query cost and posterior cylinder surprise can obscure sharp computational cliffs that appear once a solver faces a hard per-instance deadline or must discover which coordinates are worth reading next. In this paper, we analyze an adaptive mixed-test query model where a hidden public-side table $U$ determines an auxiliary deterministic note $Y=Y(U)$, secret-side coordinates $(V,c)$ encode fair logical letters $Z_i = c_i \oplus \langle U_i, V_i\rangle$, and each query may apply an arbitrary nonlinear Boolean function $f_s(U)$ combined with an arbitrary affine functional $\ell_s(V,c)$, using unlimited workspace and arbitrary adaptive reorganization across all coordinates.
+
+We prove that even in this generous model, knowing the posterior cylinder surprise $J_y(U,T)$ of the final revealed coordinate set $T$ does not bound the work required to discover $T$: forcing the solver to follow a hidden $m$-gadget automaton walk adds $\beta RD + O(Rm)$ irreducible discovery-order work beyond $J_\alpha$ (Sections~\ref{sec:mixed-model}--\ref{sec:order-cost}). Imposing a per-instance hard query cap $t\le B$ at a budget where expected-work zero-false-positive certification still achieves true-positive rate $1 - o(1)$ then drives exact certification probability tightly down to $2^{-\Theta(Rm^\eta)}$ via a chronological disjoint-pair martingale across arbitrarily interleaved copies (Section~\ref{sec:hard-cap}).
+
+\subsection{Related Work}\label{sec:related}
+
+The exponential-moment inequality~\eqref{eq:jarzynski-moment} plays a structural role analogous to nonequilibrium fluctuation relations~\cite{Jarzynski1997}, while the chronological disjoint-pair martingale of Lemma~\ref{lem:martingale} uses optional-stopping martingale control in the spirit of sequential testing and Ville's inequality~\cite{Ville1939}. Because all lower bounds here are proved in an adaptive mixed-test oracle model, they do not imply unrestricted deterministic Turing-machine lower bounds beyond Williams's square-root space simulation~\cite{Williams2025}. Section~\ref{sec:open} lists open problems.
+
+\section{The Adaptive Mixed-Test Model and Canonical Filtration}\label{sec:mixed-model}
+
+Fix $S\ge 1$ and block length $a\ge 1$. Each logical coordinate $i\in[S]$ carries independent uniform strings $U_i,V_i\in\F_2^a$ and a fair bit $c_i\in\F_2$, defining the logical letter
+\[
+  Z_i := c_i \oplus \langle U_i, V_i\rangle \in \F_2.
+\]
+Conditioned on $U=(U_1,\dots,U_S)$, the logical letters $Z_1,\dots,Z_S$ are mutually independent uniform fair bits. A deterministic public note $Y=Y(U)$ is published in advance while $U$ remains hidden from the solver. At each step $s=1,2,\dots$, an adaptive solver $\mathcal{A}$ (with independent private coins $\omega$, almost-sure termination, and unlimited workspace) selects an arbitrary Boolean function $f_s(U)$ and an arbitrary affine functional $\ell_s(V,c)$ (depending on $Y,\omega$, and past replies) and receives
+\[
+  r_s = f_s(U) \oplus \ell_s(V, c) \in \F_2.
+\]
+For a predicate $F(Z)\in\{0,1\}$, define the true-positive rate given $y$ as $\Prb[\mathcal{A}=\YES\mid F(Z)=1,Y=y]$; for balanced $F$ under zero false positives, $\Prb[\mathcal{A}=\YES\mid Y=y]$ is half this rate.
+
+\begin{lemma}[Canonical Simulator and $(3/2)^S$ Exponential-Moment Bound]\label{lem:canonical-moment}
+Fix $Y=y$ and coins $\omega$. Let $H_s$ be the $\F_2$-row space of the linear parts of $\ell_1,\dots,\ell_s$ on $(V,c)$, and let $M_U(C)$ denote the row giving $\bigoplus_{i\in C} Z_i$ for $C\subseteq[S]$. Define the canonical queried set at time $s$ by $T_s := \bigcup\{C\subseteq[S] : M_U(C)\in H_s\}$ and the fresh batch sequence $\vec B = (B_1,\dots,B_t)$ with $B_s := T_s\setminus T_{s-1}$ (final set $T=T_t$). Then:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{(Exact simulation)} Whenever the next linear row is independent of $H_{s-1}$ modulo $\{M_U(C)\}$, the reply is a fresh uniform fair bit even given the entire logical vector $Z$; otherwise it is determined by $U$, the affine constants, past replies, and the relevant old and fresh logical bits $Z_{T_s}$. Moreover, $(T,\vec B)$ is determined solely by $(t,\mathrm{leaf},U_T)$ (checking prefix spans inside $T$ by nesting), each fresh batch is chosen before reading its new letters, and conditioned on $(U,\omega,\mathrm{leaf},T,Z_T)$, all unqueried bits $Z_{[S]\setminus T}$ remain independent uniform fair bits.
+  \item \textbf{(Exponential-moment bound)} Let $J_y(u,T) := -\log_2\Prb_{U'}[U'_T = u_T \mid Y=y]$ be the posterior cylinder surprise, and for any canonical batch property $\vec B\mapsto \mathcal{C}(\vec B)$ define $\Delta_{\mathrm{order}}(u,T,\vec B) := -\log_2\Prb_{U'}[U'\in\mathcal{C}(\vec B)\mid U'_T=u_T, Y=y]$. Then
+  \begin{equation}\label{eq:jarzynski-moment}
+    \E\!\left[2^{\,J_y(U,T) - t}\;\Big|\; Y=y\right] \le \left(\frac{3}{2}\right)^S, \qquad
+    \E\!\left[\1_{U\in\mathcal{C}(\vec B)}\,2^{\,J_y(U,T) + \Delta_{\mathrm{order}}(U,T,\vec B) - t}\;\Big|\; Y=y\right] \le \left(\frac{3}{2}\right)^S.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{Part~(1): Exact simulation and canonical filtration.} Work with fixed $Y=y$ and private coins $\omega$, letting the simulator know $U$. Suppose after $s-1$ mixed tests, the linear parts of $\ell_1,\dots,\ell_{s-1}$ on $(V,c)$ span row space $H_{s-1}$, and the simulator has queried the logical bits $Z_{T_{s-1}}$ where $T_{s-1}=\bigcup\{C\subseteq[S]:M_U(C)\in H_{s-1}\}$. When the player submits $f_s(U)\oplus\ell_s(V,c)$ with linear row $h_s$:
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt]
+  \item If $h_s$ is linearly independent of $H_{s-1} + \mathrm{span}\{M_U(C):C\subseteq[S]\}$, then fixing $(U,Z)$ (equivalently all inner products $M_U(\{i\})\cdot(V,c)=Z_i$) and all previous linear constraints leaves $h_s\cdot(V,c)$ taking $0$ and $1$ equally often over uniform $(V,c)$. Hence $r_s$ is a fresh uniform fair bit independent of past replies and the entire logical vector $Z$.
+  \item Otherwise, $h_s$ decomposes as an affine combination of rows in $H_{s-1}$ plus $M_U(L)$ for some mask $L\subseteq[S]$ (unique modulo masks already in $H_{s-1}$). Requesting any unqueried logical bits in $L$ and restoring $f_s(U)$, affine constants, past replies, and the relevant old and fresh logical bits $Z_{T_s}$ produces the exact conditional reply by $\F_2$-linearity.
+\end{itemize}
+Because adjoining one row $h_s$ adds at most one new mask modulo earlier masks, every newly generated mask in $H_s$ differs from $L$ by an earlier mask, so the union of supports of all masks in $H_s$ equals $T_s=T_{s-1}\cup L$. By nesting ($T_1\subseteq\dots\subseteq T_t=T$), all masks appearing in any prefix $H_s$ are supported inside $T$; hence given $(t,\mathrm{leaf},U_T)$, testing prefix spans over subsets of $T$ uniquely recovers the entire batch sequence $\vec B=(B_1,\dots,B_t)$. By induction on $s$, each fresh batch $B_s$ is chosen using only $(U,\omega,Y,\text{past replies},Z_{T_{s-1}})$ before inspecting $Z_{B_s}$, so at stopping all unqueried bits $Z_{[S]\setminus T}$ remain mutually independent uniform fair bits given $(U,\omega,\mathrm{leaf},T,Z_T)$ (and therefore given the coarser real-player transcript).
+
+\medskip\noindent\emph{Part~(2): Exponential-moment bound.} Fix coins $\omega$ and a leaf of length $t$ with final row space $H=H_t$ of rank $\rho=\dim H$. For any fixed $U$, the affine system encoding the leaf replies holds over uniform $(V,c)$ with probability at most $2^{-\rho}$ (bounding the leaf probability \emph{before} relaxing the selection event). Fix a candidate final set $T\subseteq[S]$ and let $H_T\subseteq H$ be the subspace of rows supported on $T$, with dimension $p_T=\dim H_T$. Denote the coordinate functionals on $H_T$ corresponding to $c_i$ and $V_{iq}$ ($i\in T$, $q\in[a]$) by $\alpha_i$ and $\beta_{iq}$, respectively.
+
+For any projection $u_T$ realizable on $(H,T)$, every coordinate $i\in T$ belongs to some mask $C\subseteq T$ with $M_u(C)\in H_T$. Because $M_u(C)$ annihilates $\beta_{jq}+u_{jq}\alpha_j$ for every $j\in T, q\in[a]$ and evaluates to $1$ on $\alpha_i$, the span of $\{\beta_{jq}+u_{jq}\alpha_j : j\in T, q\in[a]\}$ inside the dual space $H_T^*$ must avoid every $\alpha_i$ ($i\in T$). We bound the number of such realizations $u_T$ by $2^{p_T}$ via induction on the remaining dual-quotient dimension (a binary dual-quotient counting lemma formalized in Lean~4, \texttt{AvoidanceCount.lean}): process the binary choices $u_{jq}\in\{0,1\}$ sequentially in the quotient of $H_T^*$ by previously selected forms. The two candidate forms $\beta_{jq}$ and $\beta_{jq}+\alpha_j$ differ by $\alpha_j$. If $\alpha_j$ has already vanished in the quotient, the branch is impossible; if one candidate vanishes, the other equals $\alpha_j$ and is forbidden; otherwise both surviving choices are nonzero in the quotient and each lowers the quotient dimension by $1$. Inducting down to dimension $0$ gives $\#\{u_T\text{ realizable for }(H,T)\}\le 2^{p_T}$.
+
+Next, construct a minimal set $B\subseteq[S]\setminus T$ of outside coordinate blocks whose vanishing reduces $H$ down to $H_T$: starting from $H$, repeatedly pick an outside block whose coordinates are not identically zero on the current subspace and restrict to rows vanishing on that block. Each step strictly reduces dimension, so $|B|\le \rho-p_T$, and the set $B$ uniquely determines $H_T$ and hence its support $T$ whenever a realizable projection exists (since every $i\in T$ is covered by a mask in $H_T$, so $\supp(H_T)=T$). Consequently,
+\[
+  2^{-\rho}\sum_{T\subseteq[S]} \#\{u_T\text{ realizable for }(H,T)\}
+  \;\le\; \sum_{T\subseteq[S]} 2^{p_T-\rho}
+  \;\le\; \sum_{B\subseteq[S]} 2^{-|B|}
+  \;=\; \left(\frac{3}{2}\right)^S.
+\]
+For each fixed leaf and realizable $(T,u_T)$, $(T,\vec B)$ is fixed; dropping the selection restriction after applying the $2^{-\rho}$ leaf bound leaves an unconditioned fresh posterior draw $U'\mid(Y=y)$, whose cylinder mass $\Prb[U'_T=u_T\mid Y=y]$ cancels $2^{J_y(u,T)}$ identically (setting zero-probability outcomes to $0$), and whose conditional event mass $\Prb[U'\in\mathcal{C}(\vec B)\mid U'_T=u_T,Y=y]$ likewise cancels $2^{\Delta_{\mathrm{order}}(u,T,\vec B)}$ on $\{U\in\mathcal{C}(\vec B)\}$. Summing over prefix-free leaves via Kraft's inequality $\sum_{\mathrm{leaf}}2^{-t}\le 1$ and averaging over independent coins $\omega$ yields~\eqref{eq:jarzynski-moment}.
+\end{proof}
+
+\begin{theorem}[Zero-False-Positive Fluctuation Inequality]\label{thm:jarzynski}
+Let $F(Z)\in\{0,1\}$ be any Boolean predicate and $\mathcal{A}$ any sound zero-false-positive adaptive mixed-test solver ($\mathcal{A}=\YES\implies F(Z)=1$ almost surely). Put $E:=\{\mathcal{A}=\YES\}$, $p_y:=\Prb[E\mid Y=y]>0$, and $E':=E\cap\{U\in\mathcal{C}(\vec B)\}$ with $p'_y:=\Prb[E'\mid Y=y]>0$. Then:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item Almost surely on every $\YES$-leaf, $(T, Z_T)$ is an exact $1$-certificate of $F$.
+  \item For every $r\in\mathbb{R}$, $\Prb[E\wedge t\le J_y-r\mid Y=y]\le (3/2)^S 2^{-r}$ and $\Prb[E'\wedge t\le J_y+\Delta_{\mathrm{order}}-r\mid Y=y]\le (3/2)^S 2^{-r}$.
+  \item $\E[t\mid E,Y=y]\ge \E[J_y(U,T)\mid E,Y=y] - \log_2(1/p_y) - S\log_2(3/2)$, and $\E[t\mid E',Y=y]\ge \E[J_y(U,T)+\Delta_{\mathrm{order}}(U,T,\vec B)\mid E',Y=y] - \log_2(1/p'_y) - S\log_2(3/2)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(1) follows from Lemma~\ref{lem:canonical-moment}(1): any unqueried completion giving $F(Z')=0$ would yield strictly positive false-positive probability. Part~(2) is Markov's inequality applied to~\eqref{eq:jarzynski-moment}. For~(3), divide $\E[\1_E 2^{J_y-t}\mid Y=y]\le (3/2)^S$ by $p_y$ (resp.\ $\1_{E'}$ by $p'_y$) and apply Jensen's inequality.
+\end{proof}
+
+\section{The Hidden-Order Automaton Game and Order Dissipation}\label{sec:order-cost}
+
+Take $R\ge 1$ independent copies of $m\ge 2$ four-bit gadgets ($S=4mR$). Each gadget has bits $(A_0,A_1,B_0,B_1)$ labeled $B_i\leftrightarrow(0,i)$, $A_i\leftrightarrow(1,i)$, and local predicate
+\[
+  g(A_0,A_1,B_0,B_1) := A_1 + B_1 + (A_0+A_1)(B_0+B_1) \pmod{2}.
+\]
+The global verdict $F(Z)$ is the XOR of $g$ over all $mR$ gadgets. On any full assignment to a gadget, there are exactly two certifying triples: in input state $0$, read $(A_0,A_1)$ and omit $B_{A_0\oplus A_1}$ (output state $A_0\oplus A_1$); in input state $1$, interchange $A$ and $B$. A cross pair (one $A$, one $B$) has absolute conditional bias $1/2$; every other uncertified subset has bias $0$. A triple set $T$ (omitting labels $l_j=(p_j,q_j)$) is \emph{compatible} with $\pi\in S_m$ (written $T\sim\pi$) if $p_{\pi_1}=0$ and $p_{\pi_r}=q_{\pi_{r-1}}$ for $r=2,\dots,m$.
+
+Set $D:=\log_2(m!)$, $d:=\lceil D\rceil$, $b:=10d+10m$, $a\ge 3b+d$, and $A:=3ma-b$. In each copy, every position $(j,l)$ of $U$ packs two independent $b$-bit strings $H_{j,l}=(H_{j,l,1},H_{j,l,2})$, a $b$-bit noise string, and a $d$-bit tag (padding any unused bits freely). The XOR of all $4m$ tags reduced modulo $m!$ specifies $\pi\in S_m$ with weights $p_\pi\in[\frac{1}{2m!},\frac{2}{m!}]$. With $W_j$ the XOR of the four noise strings in gadget $j$, formal argument $v=(s,t_1,\dots,t_m)$ where $s\in\F_2$ and $t_j=(x_j,y_j)\in\F_2^2$, and walk constraints $e_{\pi_1}(v)=x_{\pi_1}$, $e_{\pi_r}(v)=x_{\pi_r}+y_{\pi_{r-1}}$ ($r>1$), publish the values on a basis in the formal argument $v$ of the linear form
+\[
+  Y(v) := \sum_{j,l} H_{j,l}\cdot(t_j + s\,l) + \sum_{j=1}^m W_j e_j(v).
+\]
+Because $t_j+s\,l$ cannot vanish at all four labels $l\in\F_2^2$ unless $s=0$ and $t_j=0$, the transpose of the first sum has zero kernel; hence the first sum surjects onto all linear forms in $v$, making $Y$ uniform and independent of all noise and tag strings (including $\pi$).
+
+\paragraph{Projection surprise bounds.}
+Fix a copy and note value $y$. For any triple set $T$ omitting labels $l_1,\dots,l_m$, a linear combination $v$ of note equations has all $H$-coefficients supported inside $T$ iff $t_j=s\,l_j$ for every $j$, leaving only the line spanned by $v_T=(1,l_1,\dots,l_m)$. The missing tag leaves the prior distribution of $\pi$ unchanged, and one fresh noise string per gadget kills $v_T$ unless every $e_j(v_T)=0$, i.e.\ $T\sim\pi$. Whenever $T\sim\pi$, the single surviving $b$-bit note equation is independent of $\pi$:
+\begin{equation}\label{eq:note-eq}
+  \sum_{(j,l)\in T} H_{j,l}\cdot(l_j+l) \;=\; Y(v_T).
+\end{equation}
+By Bayes's rule, for fixed $(y,\pi)$ and any specified $u_T$, $\Prb[U_T=u_T\mid y,\pi]$ equals $2^{-A}$ if $T\sim\pi$ and~\eqref{eq:note-eq} passes, $0$ if $T\sim\pi$ and~\eqref{eq:note-eq} fails, and $2^{-3ma}$ if $T\not\sim\pi$. Call the copy \emph{clean} if no incompatible triple satisfies~\eqref{eq:note-eq}; since the left side of~\eqref{eq:note-eq} is a nonzero surjective linear combination on uniform $U_T$, a union bound over all $4^m$ triples bounds dirt probability by $\epsilon:=4^m 2^{-b}$ per copy (independent across copies given $y$). Whenever at least one order is compatible with $T$, permuting gadget names within each of the four edge types $l_j\in\F_2^2$ preserves compatibility, giving at least $m!/4^m$ compatible orders. Averaging over $\pi$ with $p_\pi\in[\frac{1}{2m!},\frac{2}{m!}]$ yields:
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt]
+  \item on any clean compatible triple, $J_y(u,T)\in[A,\;A+2m+1]$, and every single compatible order has fresh conditional probability at most $4\cdot 4^m/m!$ given $(y,u_T)$;
+  \item on any clean incompatible triple, $J_y(u,T)\ge 3ma = A+b$.
+\end{itemize}
+For an arbitrary subset $E$ with $f$ fully revealed gadgets, each nonfull gadget imposes $t_j=s\,l$ for every missing label $l$, restricting the surviving formal subspace to dimension at most $1+2f$ (and at most $2f$ whenever any gadget has $\ge 2$ missing labels, which forces $s=0$). Conditioning on all tags and noise values, the omitted read variables cover a uniform image of codimension at most $b(1+2f)$ (resp.\ $2fb$); averaging over consistent tags/noises and applying Bayes proves
+\begin{equation}\label{eq:general-proj}
+  J_y(u,E) \;\ge\; a|E| - b\bigl(2f + \1_{\{\text{every gadget has }\le 1\text{ missing}\}}\bigr).
+\end{equation}
+In particular: certifying every gadget with $f\ge 1$ gives $|E|=3m+f$ and hence $J_y\ge A+b$; any set with nonzero conditional bias on every gadget and $r_j\ge 1$ cross pairs (hence $|E|\ge 3m+f-r_j\ge 2m+2f$) gives $J_y\ge a(3m+f-r_j)-2fb \ge 2ma-b\ge A/2+b$; and every nonempty set gives $J_y\ge b$.
+
+\begin{theorem}[Order Dissipation Beyond Revealed Information]\label{thm:order-cost}
+For $\alpha\in(1/2,1]$ ($\beta=2\alpha-1$) and any note value $y$, let $Q_\alpha$ be the minimum expected mixed-test cost and $J_\alpha$ be the minimum expected final posterior cylinder surprise of an ideal player given $U$ for free and querying individual $Z_i$, both achieving conditional success probability at least $\alpha$ given $Y=y$. Then uniformly in $\beta$:
+\[
+  Q_\alpha - J_\alpha = \beta R D + O(Rm).
+\]
+Choosing $R=\lceil 16\log_2 m\rceil$ achieves $a=S$ with $Q_\alpha-J_\alpha=(\frac{\beta}{4}+o(1))S\log_2 S$; choosing $R=\lceil 2^{m^{2/p}}\rceil$ achieves polylogarithmic block length $a=\lceil(\log S)^p\rceil$ ($p>0$) with $Q_\alpha-J_\alpha=\Omega_p(S\log\log S)$.
+\end{theorem}
+
+\begin{proof}
+Fix a note value $y$ and any solver achieving conditional accuracy at least $\alpha=(1+\beta)/2$. Fix one copy $j\in[R]$ and condition on all inputs and coins outside copy $j$ (keeping copy $j$'s unqueried logical bits independent and uniform by Lemma~\ref{lem:canonical-moment}(1)). Classify copy $j$ at termination as \emph{certified} (every gadget determined), \emph{intermediate} (every gadget has nonzero conditional bias, with at least one undetermined), or \emph{blind} (some gadget has zero bias). By Lemma~\ref{lem:canonical-moment}(1), conditioned on the terminal state and all other copies, the global XOR has absolute bias at most $1$, $1/2$, and $0$ in these three cases, respectively. Letting $P_c, P_i$ denote the probabilities of the first two outcomes, achieving accuracy $\alpha$ forces
+\[
+  P_c + \tfrac{1}{2}P_i \;\ge\; \beta.
+\]
+Let $B_j$ be the combined probability of three disjoint bad outcomes in copy $j$: (i) certified with $f\ge 1$ full gadgets or on a clean incompatible triple, (ii) intermediate, or (iii) blind with nonempty $T_j$. Applying the projection bounds above (noting $J_y\ge A$ on every triple set, $\ge A+b$ in case~(i), $\ge A/2+b$ in case~(ii), and $\ge b$ in case~(iii)) yields
+\[
+  \E[J_j\mid Y=y] \;\ge\; P_c A + \tfrac{1}{2}P_i A + b B_j \;\ge\; \beta A + b B_j.
+\]
+Now define a \emph{first violation} in copy $j$ as the earliest batch step $s$ touching some gadget $\pi_r$ ($r>1$) while its predecessor $\pi_{r-1}$ was untouched strictly prior to step $s$ (including ties where both are first touched in batch $B_s$). At that step, all eight logical bits of $(\pi_{r-1},\pi_r)$ are fresh and uniform given the preceding simulation history and batch choice. Pick one newly touched coordinate of $\pi_r$: if it is $A_i$, the event that both side parities of $\pi_{r-1}$ equal $1$ and the $B$-parity of $\pi_r$ equals $i$ has probability $1/8$ and forces input state $1$ at $\pi_r$, mandating omission of the already touched $A_i$; if it is $B_i$, forcing both side parities of $\pi_{r-1}$ to $0$ and the $A$-parity of $\pi_r$ to $i$ likewise has probability $1/8$ and forbids any compatible certifying triple containing $B_i$. Hence conditional on a first violation, with probability at least $1/8$ copy $j$ must end uncertified (or blind nonempty), in bad case~(i), or dirty. Consequently $\Prb[\text{violation}]\le 8(B_j+\epsilon)$.
+
+Let $I_j$ be the event that copy $j$ finishes on a clean compatible triple set whose gadget first touches occur in strictly increasing $\pi_j$-order (which uniquely determines $\pi_j$ from $\vec B$). Every certified copy with no violation lies in $I_j$, bad case~(i), or dirt; adding the half-credit $P_i/2\le B_j$ gives
+\[
+  \beta \;\le\; \Prb[I_j] + \Prb[\text{violation}] + B_j + \epsilon \;\le\; \Prb[I_j] + 9(B_j+\epsilon).
+\]
+Holding $(T_j, u_{T_j}, \vec B)$ fixed, define $L_j := \1_{I_j}\log_2(1/p_j)$, where $p_j$ is the probability of $I_j$ in a fresh posterior extension of $u_{T_j}$ given $y_j$. Since a strict first-touch order specifies at most one permutation, our single-order fresh bound gives $L_j\ge L := (D-2m-2)_+$ on $I_j$. Because $b = 10d+10m \ge 9L$,
+\[
+  \E[J_j + L_j\mid Y=y] \;\ge\; \beta A + b B_j + \Prb[I_j] L \;\ge\; \beta(A+L) - 9\epsilon L.
+\]
+In the moment bound of Lemma~\ref{lem:canonical-moment}(2), after applying the $2^{-\rho}$ leaf bound and fixing $(T,u_T,\vec B)$, fresh posterior extensions factor across the $R$ copies, and each copy's binary partition $\{I_j, I_j^c\}$ contributes conditional mean $\E[2^{L_j}\mid T,u_T,Y=y]\le 2$. Thus $\E[2^{\sum_{j=1}^R(J_j+L_j)-t}\mid Y=y]\le 2^R(3/2)^S$. Applying Jensen's inequality and summing across $j=1,\dots,R$ yields
+\[
+  Q_\alpha \;\ge\; \sum_{j=1}^R \E[J_j+L_j\mid Y=y] - R - S\log_2(3/2) \;\ge\; \beta R(A+D) - O(Rm)
+\]
+uniformly in $\beta\in(0,1]$ (note that $9\epsilon L = o(1)$). For the ideal logical player, the same copy-classification bound gives $J_\alpha\ge \beta RA$, while following the known walks $\pi_j$ with probability $\beta$ (and guessing fairly otherwise) gives $J_\alpha\le \beta R(A+2m+1)$. For the real upper bound, with probability $\beta$ first read the $d$-bit tag XOR per copy via $f(U)$-tests (fixing $\pi_j$ and leaving a uniform affine fiber of dimension $A$ on each compatible triple), walk $\pi_j$ buying each needed linear coordinate of $U_i$ and one logical test for $Z_i$, and defer the final third position of each copy to recover its $b$ missing bits from~\eqref{eq:note-eq} (whose coefficient is nonzero on a kept position). Rank increments telescope to $A$ per copy, costing at most $A+d+3m$ tests per copy, so $Q_\alpha\le \beta R(A+d+3m)$. Subtracting proves $Q_\alpha-J_\alpha = \beta RD + O(Rm)$, and substituting $R=\lceil 16\log_2 m\rceil$ (resp.\ $R=\lceil 2^{m^{2/p}}\rceil$) yields the linear and polylogarithmic block-length corollaries.
+\end{proof}
+
+\section{Tight Expected-Work vs.\ Hard-Deadline Certainty Cliff}\label{sec:hard-cap}
+
+We now compare expected work against a per-instance hard cap $t\le B$ on the same game across arbitrarily interleaved copies $R\ge 1$.
+
+\begin{lemma}[Permutation-Run Bound]\label{lem:perm-runs}
+Given first-touch batch steps $\tau(1),\dots,\tau(m)$ (setting missing times to $+\infty$), let $V(\vec B,\pi):=\#\{r\in\{2,\dots,m\} : \tau(\pi_r)\le\tau(\pi_{r-1})\}$ count order violations (including ties). For every integer $k\ge 0$,
+\[
+  \#\{\pi\in S_m : V(\vec B,\pi)\le k\} \;\le\; (k+1)^m.
+\]
+\end{lemma}
+
+\begin{proof}
+If $V(\vec B,\pi)\le k$, then $\tau(\pi_1),\dots,\tau(\pi_m)$ decomposes into at most $k+1$ maximal \emph{strictly increasing} runs. Assigning each gadget $j\in[m]$ its run index in $\{1,\dots,k+1\}$ takes at most $(k+1)^m$ choices and uniquely reconstructs $\pi$ by sorting within each run in strictly increasing order of $\tau$.
+\end{proof}
+
+\begin{lemma}[Chronological Disjoint-Pair Martingale Across Interleaved Copies]\label{lem:martingale}
+Scan newly touched successors chronologically before revealing each batch $B_s$ (picking one touched coordinate per newly touched gadget by a fixed tie-break). Whenever a violation $(\pi_{r-1},\pi_r)$ in an unfailed copy has both endpoints unmarked, add it to $\mathcal{M}$ and mark both endpoints; stop marking in a copy upon its first local failure event $F_e$ (the $1/8$ event on the $8$ fresh logical bits of $(\pi_{r-1},\pi_r)$ forcing both predecessor side parities to mandate omitting the touched coordinate of $\pi_r$). Let $M$ be the total number of marked pairs and $H\le R$ the total number of failures across all $R$ copies. Then $(16/15)^M 2^{-H}$ is a bounded mean-$1$ martingale (and $(8/7)^{|\mathcal{M}|}\1_{\{\text{no }F_e\}}$ for $R=1$), giving $\Prb[M\ge u]\le 2^R(15/16)^u$. Moreover, every compatible certifying triple copy satisfies $|\mathcal{M}_j|\ge\lceil V_j/3\rceil$.
+\end{lemma}
+
+\begin{proof}
+Fix $U$, player coins, and simulator coins. Enlarge the analyst's filtration after each batch to reveal all eight logical bits of every previously marked pair; this does not alter the simulator's queries. Because a newly matched violation $(\pi_{r-1},\pi_r)$ has both endpoints unmarked and neither was touched prior to batch $B_s$ (even when both are first touched simultaneously in $B_s$), none of its eight logical bits has been previously exposed. Process the newly matched disjoint pairs sequentially before revealing $B_s$: conditioned on the enlarged history, each new pair's eight logical bits are uniform and independent of all earlier exposures (even across arbitrarily interleaved copies). For a chosen touched coordinate $A_i$ of $\pi_r$, forcing both side parities of $\pi_{r-1}$ to $1$ and the $B$-parity of $\pi_r$ to $i$ occurs with probability $32/256=1/8$ and forces input state $1$ at $\pi_r$, requiring omission of $A_i$; symmetrically for $B_i$, forcing both predecessor side parities to $0$ and the $A$-parity of $\pi_r$ to $i$ also occurs with probability $1/8$.
+
+Let $M_t, H_t$ track marked pairs and failures after sequential exposure $t$. At each unmarked pair in an unfailed copy, $M$ increments by $1$ deterministically while $H$ increments by $1$ with conditional probability $1/8$ and by $0$ with probability $7/8$, multiplying $(16/15)^M 2^{-H}$ by conditional expectation $(16/15)(7/8 + 1/16) = 1$ (and for $R=1$, $(8/7)(7/8 + 0)=1$). Since $M\le mR$ is bounded, optional stopping gives $\E[(16/15)^M 2^{-H}]=1$. Because marking halts in each copy at its first failure, $H\le R$ deterministically, so Markov's inequality yields $\Prb[M\ge u]\le 2^R(15/16)^u$ without conditioning in advance on which copies succeed. Finally, no compatible certifying triple copy can have suffered $F_e$, so greedy marking stayed active throughout that copy; since each chosen edge in the path $\pi_1\text{--}\dots\text{--}\pi_m$ shares endpoints with at most three violating edges, maximality gives $|\mathcal{M}_j|\ge\lceil V_j/3\rceil$.
+\end{proof}
+
+\begin{theorem}[Tight Expected-Work vs.\ Hard-Deadline Transition]\label{thm:hard-cap}
+Fix $\eta\in(0,1]$, constant $C>0$, and any budget satisfying $|B - R(A + (1-\eta)D)|\le CRm$. Uniformly in $R\ge 1$, $a\ge 3b+d$, and every note value $y$ as $m\to\infty$:
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Objective at $B = R(A+(1-\eta)D)\pm CRm$ & Exact Optimum \\
+\midrule
+Zero-FP TP rate, \textbf{expected} work $\E[t]\le B$ & $1 - \dfrac{\eta D}{A+D} + O\!\left(\dfrac{m}{A+D}\right) \to 1$ \\[8pt]
+Zero-FP TP rate, \textbf{hard cap} $t\le B$ & $2^{-\Theta(R m^\eta)}$ \\
+Two-sided accuracy, hard cap $t\le B$, $R=1$ & $\frac{3}{4} + [0,\; 2^{-\Omega(m^\eta)}]$ \\
+Two-sided advantage $\gamma$, hard cap $t\le B$ & $2^{-\Theta(1 + RD/a)}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Here $\gamma := \Prb[\text{correct}\mid y]-\frac{1}{2}$, and when $RD/a\to\infty$ we have $-\log_2\gamma\sim\eta RD/a$.
+\end{theorem}
+
+\begin{proof}
+\emph{Expected work.} A sound zero-FP rule with true-positive rate $c$ has conditional accuracy $(1+c)/2$, hence by the uniform affine lower bound of Theorem~\ref{thm:order-cost} satisfies $\E[t]\ge cR(A+D)-O(Rm)$, giving $c\le 1-\eta D/(A+D)+O(m/(A+D))$. Conversely, running the exact strategy (cost $\le R(A+d+3m)$) with probability $B/[R(A+d+3m)]\in(0,1)$ and outputting $\NO$ otherwise attains this rate, including at $\eta=1$.
+
+\medskip\noindent\emph{Hard-cap upper bounds.} For each copy $j$, let $r_j$ count cross pairs at stopping ($r:=\sum_j r_j$), set $v_j:=V_j$ if copy $j$ finishes on a compatible triple set and $v_j:=0$ otherwise, and holding $(T,\vec B,u_T)$ fixed partition fresh posterior extensions of copy $j$ into $m+1$ classes: the $m$ classes of compatible triple sets with specified violation count $V_j\in\{0,\dots,m-1\}$ (keeping the compatibility restriction inside each class), plus one default class. Define $L_j$ as the negative log fresh posterior probability of copy $j$'s realized class. By Lemma~\ref{lem:canonical-moment}(2) (factoring fresh extensions across copies, each paying at most $m+1$ in conditional expectation),
+\[
+  \E\!\left[2^{\sum_{j=1}^R(J_j+L_j)-t}\;\Big|\;Y=y\right] \;\le\; (m+1)^R\left(\frac{3}{2}\right)^{4mR}.
+\]
+By~\eqref{eq:general-proj}, on every nonblind copy ($f_j$ full gadgets, $r_j$ cross pairs), $J_j\ge a(3m+f_j-r_j)-b(2f_j+\1_{r_j=0})$, which gives $J_j\ge A+b-ar_j$ whenever $r_j>0$ or $f_j>0$ (and $\ge A+b$ on clean incompatible triples). On a compatible triple set, each compatible order has fresh mass $\le 4\cdot 4^m/m!$, and Lemma~\ref{lem:perm-runs} bounds the count with $V_j=v_j$ by $(v_j+1)^m$. Combining all cases with $b\ge D$ yields, on every nonblind path,
+\[
+  J_j + L_j \;\ge\; A + D - 2m - 2 - m\log_2(v_j+1) - a r_j - D\1_{\mathrm{dirty}_j}.
+\]
+Write $B\le R(A+(1-\eta)D+Cm)$. By Markov's inequality on the exponential moment, $\Prb[\sum_j(J_j+L_j)>B+8Rm\mid Y=y]\le 2^{-\Omega(Rm)}$; by independence of copies given $y$ and $\epsilon=4^m 2^{-b}$, a union bound bounds $\Prb[D\#\{\mathrm{dirty}\}>Rm\mid Y=y]\le 2^R(4^m 2^{-b})^{Rm/D} = 2^{-\Omega(Rm)}$. On the complement of these two events, any nonblind path with $ar\le (\eta-\delta)RD$ (for fixed $0<\delta\le\eta$) must satisfy
+\[
+  \frac{1}{R}\sum_{j=1}^R \log_2(v_j+1) \;\ge\; \frac{\delta D}{m} - (12+C).
+\]
+By AM--GM and $m!\ge (m/e)^m$, this forces $\sum_{j=1}^R v_j \ge c_{\delta,C} R m^\delta$ for large $m$. Every copy with $v_j>0$ is a compatible certifying triple copy (as the path is nonblind), so Lemma~\ref{lem:martingale} guarantees $M\ge\sum_j v_j/3$ and hence
+\[
+  \Prb\bigl[\text{nonblind},\; ar\le (\eta-\delta)RD\;\big|\;Y=y\bigr] \;\le\; 2^{-\Omega_{\delta,C}(Rm^\delta)}.
+\]
+Taking $\delta=\eta$ (since sound zero-FP $\YES$ requires nonblindness and $r=0$ almost surely) proves the hard-cap zero-FP upper bound $2^{-\Omega(Rm^\eta)}$. On any nonblind path with $r$ cross pairs, the conditional XOR bias is $2^{-r}$ (advantage $2^{-1-r}$); taking $\delta=\varepsilon\eta$ for fixed $\varepsilon\in(0,1)$ yields $\gamma\le 2^{-1-(1-\varepsilon)\eta RD/a}+2^{-\Omega_{\varepsilon,\eta,C}(Rm^{\varepsilon\eta})}$, giving accuracy $\le 3/4+2^{-\Omega(m^\eta)}$ at $R=1$ and the stated asymptotic upper bound as $RD/a\to\infty$ (sending $\varepsilon\downarrow 0$).
+
+\medskip\noindent\emph{Matching hard-cap constructions.} Fix an integer $K>C+12$ (enlarging $C$ if needed so $B\ge R(A+(1-\eta)D-Cm)$) and put $h:=\max(1,\lfloor m^{1-\eta}/2^K\rfloor)$. In each copy, lay $\pi$ in rows of $h$ columns left-to-right; learn every gadget's column index in $\lceil m\log_2 h\rceil$ $f(U)$-queries, then visit gadgets in increasing column order (breaking ties by gadget name). Only row starts have an unvisited predecessor, creating at most $\lfloor(m-1)/h\rfloor=O(m^\eta)$ risks. At each visit, buy one $f(U)$ bit returning the predecessor's output state if already visited (known from public history, identity known from $U$) and $0$ otherwise; read the full side dictated by that state to determine the new output state, and read the third letter (deferring the last gadget's third letter). Conditional on $U$, sequential exposure of fresh sides makes all output states independent fair bits, so each risk succeeds with independent probability $1/2$. One final $f(U)$ bit verifies every guessed risk, succeeding with probability $\ge 2^{-\lfloor(m-1)/h\rfloor}$ given $U$. On failure output $\NO$; on success read all but $b$ bits of the deferred final raw $U$ position, recover the missing $b$ bits via~\eqref{eq:note-eq}, and buy its logical bit (keeping the final XOR fair). Total cost per copy is at most $A+4m+1+\lceil m\log_2 h\rceil$, fitting $B$ for all fixed $\eta<1$ and large $m$ (since $D\ge m\log_2(m/e)$). At $\eta=1$, additionally guess $\lceil(C+5)m\rceil+2$ raw $U$-bits of the first position, verify all guesses via one $f(U)$ bit before continuing, and output $\NO$ on failure (costing $\le A-Cm$ per copy and factor $2^{-O(m)}$). Running across all $R$ copies (aborting on any failure) attains true-positive rate $2^{-O(Rm^\eta)}$.
+
+For two-sided accuracy at $R=1$, read the tag XOR, solve the first $m-1$ gadgets in $\pi$-order, and read only a cross pair of the final gadget (cost $\le A+d+3m-(a-b+1)<A-Cm$), attaining accuracy $3/4$. For general $R$, run the standard exact strategy (cost $A+d+3m$) on all copies except $\lceil q/m\rceil$ modified copies that skip the tag query, follow a fixed order, and pack $q$ cross pairs (costing $\le (3m-s)(a+1)$ for $s$ cross pairs in a modified copy). The saving relative to exact play is at least $q(a+1)-\lceil q/m\rceil(b-d)\ge q(a+1-b/m)-b$; choosing
+\[
+  q \;:=\; \left\lceil\frac{\eta RD + R((C+3)m+1) + b}{a + 1 - b/m}\right\rceil
+\]
+fits $B$, satisfies $q\le Rm$ and $q\le (\eta RD/a)(1+O_{\eta,C}(1/\log m))+O(1)$ eventually, and predicting the XOR via the product of signed conditional biases attains advantage $\gamma = 2^{-1-q}$, matching both the constant-order and $RD/a\to\infty$ regimes.
+\end{proof}
+
+\section{Open Problems}\label{sec:open}
+
+\begin{enumerate}[leftmargin=1.8em,itemsep=3pt]
+  \item \textbf{Non-oracle realizations.} Can discovery-order dissipation (Theorem~\ref{thm:order-cost}) or the tight expected-work versus hard-cap transition (Theorem~\ref{thm:hard-cap}) be realized in an explicit non-oracle model such as bounded-pass streaming or algebraic branching programs?
+  \item \textbf{Sharp constants in the hard-cap exponent.} Determine the exact leading constant in $-\log_2(\Prb[\YES\mid F=1,Y=y]) = \Theta(Rm^\eta)$ at $t\le B$, tightening the factor-$3$ maximal path-matching bound of Lemma~\ref{lem:martingale}.
+\end{enumerate}
+
+\section*{Code and Reproducibility}
+All finite controls, exact rational checks, Lean~4 counting modules (\texttt{AvoidanceCount.lean}, \texttt{AutomatonCounterexample.lean}), and verification suites are self-contained in the companion repository at \texttt{github.com/monadic/complexity}.
+
+\begin{thebibliography}{5}
+\bibitem{Jarzynski1997}
+C.~Jarzynski, \emph{Nonequilibrium equality for free energy differences}, Phys.\ Rev.\ Lett.\ \textbf{78}(14) (1997), 2690--2693.
+\bibitem{Ville1939}
+J.~Ville, \emph{\'Etude critique de la notion de collectif}, Gauthier-Villars, Paris (1939).
+\bibitem{Williams2025}
+R.~Williams, \emph{Simulating time with square-root space}, Proc.\ 57th STOC (2025), arXiv:2502.17779.
+\end{thebibliography}
+
+\end{document}

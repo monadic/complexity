@@ -1,0 +1,197 @@
+We investigate how workspace constraints separate near-perfect Bayesian prediction from sound logical certainty under a linear hard deadline, contrasting structural pebble games on shared-node DAGs against order-free bounded-state semantic computation (branching programs charging every persistent state bit).
+
+First, in the structural short-circuiting black-pebble model on shared-node DAGs, we establish a tightened bit-reversal lower bound X valid with sliding for X (Theorem~) and an unconditional separation on the uniform family X (Theorem~): full space X certifies X in X placements, a memoryless X -pebble marker strategy achieves exact Bayes accuracy X in X placements, yet every adaptive X -pebble certifier at any linear clock X suffers schedule-free collapse X . However, an explicit pure-Boolean bit-reversal XOR DAG satisfies the identical physical pebble separation while collapsing semantically to X probes and X bits (Proposition~), demonstrating that structural pebbling does not imply semantic certainty hardness.
+
+Second, moving to order-free bounded-state semantic computation on public zero-oracle DAGs, we analyze a shifted-Hankel checksum exception rule X via the decision-forest framework of Beame, Saks, Sun, and Vee (JACM 2003): reading X alone gives accuracy X , whereas every X -probe X -bit Boolean branching program (and up to X at X bits) has sound certification coverage X (Theorem~, with repaired parameter X ). Using a single squaring in X and Cantor--Kaltofen multiplication, we shrink the explicit fan-in- X Boolean DAG size for X from X down to X gates (Theorem~), reducing the gate-to-clock gap against growing- X branching programs to X .
+
+Third, we resolve exact linear-gate calibration in the arithmetic-DAG / X -way symbol-probe model over prime fields X ( X ). Proving an exact X -line Schur-complement diagonal-perturbation rank bound X (Lemma~) and combining an explicit X -gate linear expander--MDS code of relative distance X with Edmonds's Matroid Intersection Theorem (Lemma~), we construct a single explicit X -gate fan-in- X X -DAG with X charged sweep, X -probe accuracy X , and sound certification X against every X -symbol-probe, X -bit X -way branching program up to X (Theorem~).
+
+ Keywords: pebble games, time-space trade-offs, branching programs, bounded-state semantic certainty, Bayesian approximation, Schur complement, matroid intersection, expander codes.
+
+Introduction
+
+When a deterministic algorithm operates under both a tight workspace bound and a linear time deadline, guessing the answer with probability X can be dramatically cheaper than certifying the answer with zero false positives. On read-once alternating Boolean trees, depth-first search already uses X space and matches optimal hard-deadline certainty up to the leading log-exponent, while extra workspace strictly improves Bayesian approximation. Once intermediate results are shared inside a directed acyclic graph (DAG), however, the picture inverts: small space suffices for near-perfect Bayesian prediction, while exact logical certification demands polynomial space to avoid recomputing shared nodes.
+
+Care is essential when formalizing this inversion. Classical black-pebble lower bounds restrict the order of physical evaluation along DAG edges while leaving the underlying semantics opaque; an explicit Boolean circuit can obey an exact X physical pebble bound yet collapse semantically to X probes and X bits of state (Proposition~). To obtain a genuine computational separation that charges every persistent state bit and allows arbitrary adaptive probe order, one must work in the order-free branching-program model on a public zero-oracle DAG.
+
+This paper develops both regimes side by side and establishes where exact gate-count calibration succeeds and where it meets the classical Boolean branching-program frontier:
+
+ Structural short-circuiting black pebbling (Section~): We sharpen the Bit-Reversal DAG pebbling bound to X (valid with sliding), prove an unconditional pebble-space separation on the uniform family X ( X pebbles achieve Bayes accuracy X while X pebbles suffer X ), contrast noise-stable majority with golden-ratio trees, and exhibit the pure-Boolean XOR countercontrol showing why structural pebbling does not imply semantic certainty hardness.
+ Order-free Boolean semantic certainty and X -gate Hankel circuits (Section~): On public Boolean DAGs, we establish an exponential certainty-vs.-prediction gap via a shifted-Hankel checksum and the inquisitive decision-forest machinery of Beame, Saks, Sun, and Vee~, and reduce the explicit fan-in- X Boolean circuit size from X down to X gates via a single X polynomial squaring.
+ Exact linear-gate calibration in the X -DAG / X -way symbol-probe model (Section~): Using a X -line Schur-complement diagonal-perturbation rank theorem, explicit linear-time expander--MDS codes of relative distance X , and Edmonds's Matroid Intersection Theorem, we construct a single explicit X -gate X -DAG whose probe lower bound simultaneously defeats X -symbol-probe X -bit X -way branching programs for every constant X (and up to X ). We conclude by diagnosing why closing the remaining X gap for Boolean X -way circuits hits the open Ajtai--BSSV frontier.
+
+Related Work
+
+Time-space trade-offs in the black pebble game originate with Cook~, Paul and Tarjan~, and Lengauer and Tarjan~, who introduced the Bit-Reversal DAG X . For order-free semantic computation without oracles, Ajtai~ established the first super-linear time-space lower bounds for deterministic branching programs, extended to randomized and X -way branching programs (via inquisitive decision forests and Hankel-matrix rank bounds) by Beame, Saks, Sun, and Vee~. Our Boolean gate reduction invokes Cantor--Kaltofen multiplication over arbitrary commutative rings~. Our explicit linear-gate X -DAG construction combines Spielman's linear-time expander codes~ (instantiated explicitly via lossless expanders of Capalbo, Reingold, Vadhan, and Wigderson~), Ramanujan spectral expanders~, and Edmonds's Matroid Intersection Theorem~. All lower bounds proved here apply to black-pebble and bounded-state branching-program models and do not imply general multi-tape Turing-machine separations.
+
+Models: Structural Pebbling versus Semantic Bounded State
+
+To prevent conflating physical DAG evaluation rules with unconstrained semantic computation, we specify both models precisely.
+
+Let X be a rooted DAG whose source nodes carry inputs and whose internal gates evaluate functions over an alphabet X containing an absorbing short-circuit symbol X (or standard Boolean gates X ).
+
+ Adaptive Short-Circuit Black Pebbling ( X ): At each step X , the player maintains a pebble set X with X . Legal moves are: removing any pebble ( X steps); placing a pebble on a source node ( X step, observing its value); or placing a pebble on an internal gate X ( X step, optionally sliding a pebble from an enabled predecessor when sliding is allowed) provided either all predecessors of X lie in X or a decisive predecessor lies in X ( X for X , X for X , or X for a short-circuiting gate). Decisions may depend on unlimited branching control history. We distinguish three success events: (a)~physical root placement ( X for some X ), (b)~current-pebble logical certainty (the values currently pebbled in X logically force the root), and (c)~all-history semantic certainty (the full transcript of observed values forces the root).
+ Memoryless Register-Bounded Pebbling ( X ): Identical legal pebble moves, except that the action at step X and final prediction X at step X depend solely on X , with zero hidden history RAM.
+
+Write X for DAG families admitting an X strategy with physical root-placement (and hidden-gate semantic certification) probability at least X , and X for families admitting an X predictor with Bayes accuracy X .
+
+Let X be a Boolean function over a finite alphabet X (either X for Boolean bit probes or X for X -way symbol probes), represented by a public bounded-fan-in DAG of X gates. A bounded-state semantic player of state size X bits and probe budget X is a leveled X -way branching program of length at most X and width at most X (allowing arbitrary nonuniform transition tables, arbitrary adaptive probe order, rereading, and zero-error randomization; computation between probes is free, while every persistent bit of memory must reside in the current state and layer). At termination, each sink outputs X , X , or X . An output X is sound iff X for every input X reaching that sink. The sound certification coverage is the probability (over uniform X ) of reaching a sound non-abstaining sink.
+
+Structural Bayesian Pebbling on Shared-Node DAGs
+
+For X ( X ), the Bit-Reversal DAG X ( X vertices) consists of a bottom chain X , a top chain X , and cross-edges X for X , where X reverses the X -bit binary representation of X ~.
+
+For every X ( X , X ) and every epoch X covering top indices X , the set of bottom targets X is identically X , where X is the X -bit reversal of X .
+
+Writing X with X , reversing the X bits of X maps the X low bits X to the X high bits X (spanning all X values once) and maps the X high bits X to the identical X low bits X .
+
+For every X and integer X with X , every valid X -pebble evaluation of X from empty (with or without sliding pebbles, and with unlimited control memory) uses at least
+ [EQUATION] 
+pebble placements, whereas X pebbles completes in X placements and X pebbles completes in X placements.
+
+Fix any valid X -pebble schedule placing a pebble on X , and let X be the first steps at which X receive pebbles (strictly increasing along the top chain). Choose a power of two X (possible since X ), and set X . For each epoch X , let X be the step interval opening just after X (or at step X for X ) and closing at X inclusive. Because X , the X step intervals X are pairwise disjoint and count bottom placements before each epoch's final top placement.
+
+Fix epoch X . By Lemma~, the X bottom targets demanded during X are X for X with one common offset X . Consider the X pairwise disjoint intervals of exact length X ending at each target for X :
+ [EQUATION] 
+At the opening cut of epoch X , at most X pebbles occupy the entire DAG, so at least X of these intervals are clean (contain zero pebbles at the opening cut). For any clean interval X , its right endpoint X is absent at the opening cut and must hold a pebble immediately before some top move in X (even if that top move slides the pebble away, the pebble must be present immediately before the move). Following the unary bottom-chain dependencies backwards, every vertex X must receive a pebble during X : the first step in X placing a pebble on X can only target X itself, because every X in that interval has sole predecessor X inside the empty interval (valid with sliding). Thus each clean interval contributes at least X bottom placements during X , giving at least X bottom placements per epoch.
+
+Summing over all X disjoint epochs and adding the X disjoint top-chain placements on X yields
+ [EQUATION] 
+The quasiconcave function X on X attains its minimum at both endpoints, where X . This proves X .
+
+Unconditional Structural Separation on X 
+
+For odd X , X , and X (with X ), define the shared-node DAG X of total size X as follows. Each of the X vertex-disjoint copies X carries: (i)~a uniform polarity source bit X ; (ii)~a bottom chain X where X is a source and X are compulsory unary hidden gates whose independent outputs equal X (outside the payload alphabet) with probability X or an independent uniform payload with probability X (fixed for all revisits; a copy is live with probability X if all X bottom outputs are non- X , and dead otherwise); (iii)~a top chain X of hidden short-circuiting gates outputting X when any predecessor is X (requiring only one X -predecessor pebbled) and an independent uniform payload when both predecessors are non- X (requiring both pebbled); and (iv)~copy verdict X if X , else X (uniform and independent of all flags, polarities, and other copies). Above X sits an explicit fan-in- X sequential majority tally circuit of X gates and pebbling number X outputting X .
+
+On X ( X , X , X , total size X ):
+
+ Full-space certainty: X pebbles achieve X physical and semantic certainty in X placements.
+ X -pebble memoryless approximation ( X ): Four pebbles (zero sliding, zero hidden RAM, X total bits including clock) in X placements achieve exact Bayes accuracy
+ [EQUATION] 
+ uniformly over X .
+ Schedule-free small-space certainty collapse ( X ): For any X with X and any hard placement budget X , write X and X . Every adaptive X -pebble policy (with sliding, unlimited control memory, and arbitrary cross-copy interleaving) has both physical root-placement and all-history semantic certification probability bounded by
+ [EQUATION] 
+ whenever X . Moreover, whenever X is bounded above and X , X , X , and X , the optimal all-history semantic certification probability obeys the exact leading exponent X .
+
+Part~(1). For each copy X , sweep X keeping all X pebbles, sweep X using X extra pebbles, and advance stage X of the ripple majority tally ( X data bits plus carry/output peak X ). Total pebbles X , total steps X .
+
+ Part~(2): X -pebble marker X and uniform correlation. Represent the signed dead-copy tally X purely by the location of a single marker pebble: no marker if X , source X if X , and source X if X (value ignored). Before copy X , X , so the marker is disjoint from copy X . Process copy X in exactly X placements with at most X pebbles and no sliding: (i)~sweep X retaining the old marker, the latest bottom vertex, and the first observed X (discarding each superseded latest vertex after placing its successor; peak X pebbles); (ii)~place X (retaining old marker, first X if seen, and X ; X is now determined purely by the physical pebble state); (iii)~place the new marker (or an unused polarity filler if X or unchanged) and delete all other pebbles. Output the sign of the final marker.
+
+For exact uniform accuracy, condition on X dead copies (whose polarities reveal X of X i.i.d.\ fair signs). The Bayes-optimal correlation X changes upon revealing one more sign only at a tie (otherwise both continuations share the same weak sign and average to the old value); a tie after X observations occurs with probability X , and the next observation contributes conditional majority bias X , giving
+ [EQUATION] 
+By Stirling's formula, X for X . Splitting the sum at X bounds the approximation error by X uniformly in X , while the Riemann sum of X on mesh X equals X uniformly in X . Averaging over X , the expected arc distance between X and X is at most X times expected chord distance, whose square is bounded by X . Hence X .
+
+ Part~(3): Schedule-free lower bound and exact exponent. On any execution, projecting the global X -pebble schedule onto any completed live copy X yields a valid X -pebble evaluation of X from empty (external moves only erase pebbles in copy X ), costing at least X paid placements by Theorem~. Since copies are vertex-disjoint, at most X live copies are completed on any path. Fixing flags, polarities, coins, and already-exposed live signs, altering any subset of unexposed live terminal signs preserves the entire execution prefix (hidden gates are accessible only through legal placement, and short-circuiting above copy roots ignores unseen predecessors). Thus all unexposed live signs remain unconstrained, so certifying majority (whether semantically or by physical root placement, inducting through the upper majority circuit with unpebbled inputs as formal variables) forces at least X dead copies to agree on one sign, where X . Each of the two dead-sign counts is marginally X (completely independent of the solver's schedule!). A union bound over the two signs and Hoeffding's inequality yield X .
+
+For the matching semantic lower bound when X , X , and X : X , so the upper bound gives X ; conversely, sweeping bottom chains and polarities with X pebbles in X placements certifies whenever X dead copies vote X , whose single-point binomial mass at X has negative log X .
+
+Choosing the single uniform family X (odd for X , X ) and X , simultaneously for every constant X and every X :
+ [EQUATION] 
+
+The boundary between structural pebbling and semantic computation is witnessed by three explicit constructions:
+
+ Pure-Boolean finite DAGs (zero hidden gates): On the X -leaf, X -node X -- X Cyclic-Butterfly-4 ( X ), non-sliding physical root-placement counts for X pebbles are X (sliding: X ), whereas memoryless X pebbles achieve Bayes accuracies X ( X ) and X ( X ); on MUX5-DAG ( X leaves, X nodes), non-sliding root placements for X are X (sliding: X ).
+ Why noise-stable X outperforms golden-ratio trees X : Composing X ( X , X , bottom X , root X ) with independent golden-prior copies ( X -live), both the X -live X -certificate map X and the X -live X -certificate map X share unstable derivative X . Drawing two independent completions of the erased signs, let X be the probability of observing ordered root values X (at height X , X ; optimal prediction error lies in X ). At one X gate the joint X probability is X , and the X above it squares this quantity, giving the exact two-level uncertainty map
+ [EQUATION] 
+ Since X , this map is increasing and strictly concave on X , fixes both endpoints, and has derivative X at X . Iterating X shows that both erasure uncertainty and X -live certification share the identical critical threshold X (leaving no asymptotic separation window, unlike X where influence X separates cleanly from X ).
+ Pure-Boolean XOR structural control and semantic countercontrol: On the same uniform family X , X , instantiate each copy purely with fan-in- X Boolean gates from fair strings X , fair bits X , and live flag X ( X ):
+ [EQUATION] 
+ with X and X . Projecting X pebbles onto X preserves Theorem~ with zero space increase, so this explicit zero-oracle Boolean DAG satisfies the identical physical separation of Corollary~. Yet algebraically X , which evaluates semantically in a single natural-order scan of X paired with permuted X using X source probes and X bits of state.
+
+Order-Free Bounded-State Semantic Certainty on Public Boolean DAGs
+
+Proposition~(3) shows that to obtain a genuine bounded-state separation without hidden-gate oracles, every persistent bit must be charged in an order-free branching program (Definition~).
+
+Shifted-Hankel Checksum Exception Rule (Repaired Parameters)
+
+Let X (or more generally X , X ) and draw independent uniform bits X , X , X , and X ( X fair source bits; two unused endpoints of X simplify indexing). Define the X shifted triangular Hankel checksums and rare-exception predicate:
+ [DISPLAY] 
+
+For X in~ with X :
+
+ X is fair; reading only the single bit X predicts X with exact accuracy X . An X -bit player computes X with X certainty in one pass, and an X -bit player computes X exactly in polynomial probes.
+ Fix any constant X . Every adaptive Boolean branching program (even given X for free, with arbitrary nonuniform transitions, rereading, and zero-error randomization) using at most X bit probes and X state bits achieves sound certification coverage at most X and full-coverage prediction accuracy at most X .
+ For any fixed X , every branching program with X state bits and at most X bit probes, where X ( X sufficiently small), achieves sound certification coverage at most X for all sufficiently large X .
+
+Part~(1) is immediate because X is independent of X . For Parts~(2)--(3), take integer X and set
+ [EQUATION] 
+(Note that choosing X would fail the rank inequality below by a factor X at X due to the X denominator; X ensures both small- X bounds hold cleanly for all X .)
+
+Step~1 (Simultaneous Hankel ranks). For every nonzero mask X with largest nonzero bit X , revealing X in increasing order X exposes a fresh uniform bit X at each step, so X . By the per-size Hankel rank bound in the proof of~BSSV2003, for each mask X and integer X , the random Hankel matrix X fails to have all X disjoint minors of rank X with probability at most X (for X ). Since X , our choice X guarantees X with factor X margin for all X . Taking a union bound over all X masks and all X yields a good event on X failing with probability at most X on which every disjoint X minor ( X ) for every nonzero mask has rank X .
+
+Step~2 (Unbalanced-rectangle character sums and Walsh inversion). Fix a good X and arbitrary X . On any combinatorial rectangle X with disjoint feet X of minimum size X and densities X (fixing exterior coordinates), for every nonzero X the exponent X equals a bilinear form X plus single-foot terms (the strict inequality X prevents cancellation). Absorbing single-foot terms into diagonal X matrices, the sign matrix X satisfies X , whose block size X gives X . Restricting by indicator vectors X yields X . By Walsh inversion, simultaneously for every X :
+ [EQUATION] 
+
+Step~3 (BSSV subset covering and semantic collapse). Hardwire X and contract fixed probes, leaving a deterministic branching program on X of length X and at most X nodes ( X ). Let X be any machine-recognized event (e.g.\ reaching a fixed output sink) and X any subset (not necessarily machine-recognizable) of uniform mass X . By~BSSV2003, X splits into X disjoint accepting sets of inquisitive forests with X probes per tree. Applying~BSSV2003 separately to each of the X classes X with X , X , X , and X retains at least X points per class, summing to at least X covered by full rectangles inside X with multiplicity at most X (as each class uses members of one rectangle partition). Every selected rectangle has foot sizes X and densities X ( X ). Our choice X ensures X and X uniformly for X , while X for large X , guaranteeing X .
+
+For soundness, let X be the accepting set of either output sign; if X , covering X and summing lower point masses gives X for every X , contradicting soundness (since one target triggers the exception and another avoids it). Averaging over X bounds sound coverage by X . For full-coverage accuracy, let X be the event of predicting X (mass X ) and set X ; if X , summing upper rectangle masses yields X , making the gain X for large X (and otherwise X ), proving accuracy X . For Part~(3), taking X and X keeps X , giving X and X while X and X , yielding sound coverage X .
+
+Reducing Shifted-Hankel Boolean DAG Size to X Gates
+
+Evaluating~ directly via pairwise products X uses X fan-in- X Boolean gates. We compress this to nearly linear size via a single squaring over X .
+
+There is an explicit uniform fan-in- X Boolean DAG of size X computing all X shifted Hankel checksums X and X in~.
+
+Identify X with X . Expanding X modulo X yields, for every X ,
+ [EQUATION] 
+using X on X . Subtracting X modulo X leaves an exact even residue in X whose high bit is identically the triangular parity X . By Cantor--Kaltofen polynomial multiplication over arbitrary commutative rings~ (where every X operation takes X fan-in- X Boolean gates), all X parities X are computed in X Boolean gates.
+
+Form X and the reversed selector polynomial X ( X ). For every X ,
+ [EQUATION] 
+One X multiplication~ computes all X outputs in X gates, and comparing X and XORing with X adds X gates.
+
+Compared against Theorem~(3)'s growing- X probe bound X , Theorem~ narrows the ratio between explicit Boolean DAG gate count X and provable branching-program probe clock X from X down to X .
+
+Exact Linear-Gate Calibration in the Fq-DAG / q-Way Model
+
+We now show that the remaining polylogarithmic gate-to-clock gap disappears completely in the arithmetic-DAG / X -way symbol-probe model over prime fields X ( X ), yielding a single explicit X -gate DAG defeating every X -symbol-probe, X -bit X -way branching program simultaneously for all constants X .
+
+For every finite field X , every integer X , every fixed matrix X , and every integer X ,
+ [EQUATION] 
+
+Induct on X (at X , X and X ). For X , partition
+ [EQUATION] 
+with X , X , X , and X independent of X . Condition on X :
+
+ If X (probability X ), deleting row~ X and column~ X cannot increase rank, so X , occurring w.p.\ at most X by induction ( X ).
+ If X (probability X ), Gaussian elimination on pivot X yields the exact Schur-complement identity X . Because X is fixed given X and independent of X , X , which by induction occurs w.p.\ at most X ( X when X ).
+
+Combining both cases via Pascal's identity yields
+ [EQUATION] 
+
+For every sufficiently large prime field X ( X an absolute constant), there exists an explicit family of X -linear maps X ( X ), computable by an explicit fan-in- X X -linear DAG of size X , with relative minimum distance X . Consequently, for every pair of disjoint subsets X of equal size X , there exists a row subset X of size X such that both X and X are invertible.
+
+Start with Spielman's explicit linear-time encodable expander code~Spielman1996 X ( X , relative minimum distance X ), instantiated with explicit constant-degree lossless expanders~. Because its unique-neighbor parity-check argument relies solely on a single nonzero entry surviving in an expander check, the exact same X -gate X -addition circuit achieves relative distance X over every field X .
+
+Next, let X be an explicit X -regular X -bipartite Ramanujan spectral expander~ with second singular value X (constant degree X ). For any nonzero X , X has size X . By the bipartite Expander Mixing Lemma~, the set X of right vertices with zero neighbors in X satisfies X . At each vertex X , apply a fixed X Vandermonde MDS matrix X over X ( X ) to the X -vector of neighbor coordinates of X , using X gates per vertex ( X gates total) and outputting X symbols. Every X has a nonzero input to X and hence output weight X , giving relative minimum distance X .
+
+Finally, let X be the linear matroids on ground set X represented by the rows of X and X , with rank functions X . Since X , any subset X of size X omits X rows and thus has X , forcing X . For every partition X , at least one side has size X , so X . By Edmonds's Matroid Intersection Theorem~, X and X share a common independent set X of size X , making both X and X invertible.
+
+Let X be an explicit odd prime, let X ( X ) be the explicit X -gate linear code of Lemma~, and draw independent uniform sources X , X , X , and X . Define
+ [EQUATION] 
+Then:
+
+ X is computed by a single explicit fan-in- X X -DAG of size X ( X an absolute constant), admitting an exact single-pass topological sweep in X charged arithmetic operations and X state bits.
+ Reading only the single bit X predicts X with exact accuracy X .
+ Fix any X . Every X -way branching program (even given X for free, with arbitrary nonuniform transitions, rereading, and zero-error randomization) using at most X bits of state and at most X symbol probes (simultaneously for every constant X and up to growing X ) has sound certification coverage at most X and full-coverage accuracy at most X .
+
+Parts~(1) and~(2) follow directly from Lemma~ (squaring and multiplying X scalars adds X arithmetic gates) and independence of X .
+
+For Part~(3), because X is odd, for any disjoint X of size X , the bilinear cross-term of X between X and X has X matrix X . Let X ( X ) be the common invertible basis of Lemma~. Conditioning on any fixed exterior values X , multiplying on the left by X and on the right by X preserves rank identically:
+ [EQUATION] 
+Applying Lemma~ to X with X gives X . Unioning over all X disjoint pairs X of size X bounds the bad-seed probability by X once X .
+
+Fix a good X , any nonzero additive character X ( X ), and any rectangle X with densities X on disjoint feet of size X . Since X has rank X , the unitary kernel matrix X obeys X , giving block size X , X , and X . By Fourier inversion over X , simultaneously for all X :
+ [EQUATION] 
+Finally, apply the X -way inquisitive decision-forest covering lemmas of~BSSV2003 over domain X (where X counts variable-index subsets with no factor of X ) using X , X , X , X , and X . Every covered rectangle satisfies X (for X , X , X , and X ), yielding pointwise discrepancy X . The subset-cover argument of Theorem~ immediately yields both bounds.
+
+Compiling Theorem~'s X -gate X -DAG ( X ) to Boolean gates yields X gates on X bits, where simulating a Boolean BP of X bit probes requires up to X symbol probes, exceeding BSSV's X ceiling. Similarly, replacing the shifted Hankel matrix by a single-scale sparse random Boolean graph of average degree X yields an X -gate existence result for each fixed X , but cannot beat all X simultaneously: surviving the rank union bound over all X cuts of size X requires X , contradicting X . Constructing a single explicit X -gate Boolean DAG beating every X -probe X -bit Boolean branching program directly hits the open Ajtai--BSSV frontier~.
+
+Open Problems
+
+ Explicit X -gate Boolean calibration. Close the remaining X gap between Theorem~'s X explicit Boolean DAG size and Theorem~(3)'s X Boolean branching-program clock.
+ Multi-pass streaming and read- X lower bounds. Does an explicit X -gate Boolean DAG achieve an exponential certainty-vs.-prediction separation against every X -pass streaming algorithm (or read- X branching program) of space X simultaneously for all constants X ?
+ Algebraic catalytic pebbling. Lift the structural pebble bounds of Section~ to algebraic pebble games permitting linear or low-degree catalytic register superpositions.
+
+Code and Reproducibility
+All finite controls, integer-certified binomial bounds, exact character-sum checks, and X / Schur-complement / matroid-intersection verification suites are self-contained in the companion repository at github.com/monadic/complexity.

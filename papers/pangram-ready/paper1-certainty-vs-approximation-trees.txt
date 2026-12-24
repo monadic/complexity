@@ -1,0 +1,156 @@
+Tarsi (JACM 1983) proved that depth-first search ( X ) minimizes the expected number of leaf queries needed to evaluate any level-balanced read-once X -- X tree with i.i.d.\ X leaves. We study the same trees under a hard deterministic query deadline X , comparing the probability of achieving logical certainty against two Bayesian approximation objectives: Bayes prediction accuracy and posterior Shannon entropy.
+
+We establish five main results. First, for every level-balanced alternating tree X of arbitrary depth X and arbitrary level fan-ins X ( X ), and every unresolved local- X residual X of X , finishing X before opening X dominates switching to X first in every 2D Hamming-weight slice X (Theorem~), with identical equality iff X (equivalently, X admits an all-zero X prefix). Second, we prove a universal all-heights minimum-rank priority theorem for the interleaved- X game on the X of finitely many copies of X (Theorem~): advancing any copy of minimum 1-certificate rank X is exact-optimal in every 2D slice X simultaneously for positive, negative, and two-sided certification, settling exact X optimality against arbitrary interleaved switching across children at every height and fan-in even though serial orders become incomparable at X leaves (32 incomparable pairs, 20 prior-dependent reversals). Third, for unrestricted adaptive leaf policies on even-height binary alternating trees X ( X root, bottom X gates), X maximizes every geometrically discounted objective X ( X ) and exact hard-deadline certification at X for every X and X (Theorems~--); via a tilted-variance bound X , X matches the optimal leading log-probability ( X ) whenever certification becomes rare at any height and prior (Theorem~), with exact golden-point exponent X . Fourth, four exact rational counterexamples map the boundaries of non-interleaved envelopes and unbalanced read-once trees, establishing X leaves as the exact minimal interleaving threshold among reduced alternating trees (and X leaves under unreduced syntax; Theorem~). Fifth, greedy X -step Maximum Mutual Information coincides with X at all heights and all X (Theorem~), whereas multi-step lookahead interleaving on X strictly outperforms X and myopic information gain on Bayes accuracy ( X , peak X at X ) and posterior Shannon entropy ( X , peak X bits at X ; Proposition~).
+
+ Keywords: read-once Boolean formulas, AND--OR trees, depth-first search, hard deadlines, stochastic Boolean function evaluation, minimum-rank priority, mutual information.
+
+Introduction
+
+Read-once alternating X -- X trees with independent X leaves provide a standard model for comparing adaptive search, nondeterminism, randomness, and workspace. Fix the convention that complete even-height binary alternating trees X ( X leaves) have X gates at the bottom level and an X gate at the root (dual orientations follow by swapping X , X , and X ). At the golden-ratio fixed point X , we have X at every even height X , and five standard complexity measures take distinct values:
+
+ [DISPLAY] 
+
+(Here X denotes the maximum over inputs of expected leaf probes for a zero-error randomized decision tree.) Tarsi~ showed that left-first X minimizes the expected number of queries to certify the root of any level-balanced read-once tree with i.i.d.\ leaves. We ask what happens when expected query count is replaced by a hard deterministic query deadline X :
+
+Under a fixed query budget X , when do adaptive interleaving policies strictly outperform X ?
+
+Our results show that logical certification and Bayesian approximation behave differently under a hard deadline:
+
+ Logical certainty. Maximizing the probability of logically forcing the root to X , to X , or to either value within X queries gains no improvement in the leading log-exponent over X at any height or common prior (Theorem~), gains nothing from arbitrary interleaved switching across children whose internal probes follow local X at any height or fan-in (Theorems~ and~), and admits exact unrestricted X optimality under every geometric deadline and at budgets X (Theorems~--). Unrestricted exact equality is verified computationally through X leaves for all priors, and at X leaves ( X root) for positive certification (all priors) and negative/two-sided certification at X (with additive excess X at X ).
+ Bayesian approximation. Maximizing Bayes prediction accuracy X or minimizing posterior Shannon entropy X at budget X strictly benefits from multi-step lookahead interleaving over X on X (Proposition~), even though greedy X -step Maximum Mutual Information coincides with X at every height and every common prior (Theorem~). Note that this separates policy families ( X and myopic information gain versus lookahead interleaving) rather than establishing a general lower bound against all X -space strategies.
+
+Related Work
+
+Classical game-tree evaluation studies both worst-case randomized query complexity~ and expected-cost distributional evaluation~. In operations research and algorithmic decision theory, the general Stochastic Boolean Function Evaluation (SBFE) problem minimizes expected evaluation cost for arbitrary leaf probabilities and test costs~. Greiner, Hayward, Jankowska, and Molloy~ showed that for unbalanced or heterogeneous X -- X trees, depth-first policies can be strictly suboptimal even for expected cost, while optimal evaluation on general X -- X DAGs is NP-hard.
+
+Priority index policies for multi-branch stochastic search trace back to Gittins~ and Dumitriu, Tetali, and Winkler~. Theorem~ shows that in the hard-deadline interleaved- X game on balanced alternating trees, a budget- and prior-independent minimum-rank priority index is exact-optimal at every height and fan-in, even though pairwise serial orders become incomparable at X leaves. On the approximation side, greedy information-gain policies are standard in budgeted active learning and adaptive submodular optimization~; Theorem~ and Proposition~ show that on symmetric X -- X trees, myopic X -step mutual information remains depth-first while multi-step lookahead strictly improves Bayes accuracy and posterior entropy.
+
+Organization.
+Section~ defines the hard-deadline problem and the 2D Hamming-weight slice ring (including the convolution upper envelope for the ``both children needed'' case). Section~ proves all-heights, arbitrary- X -ary slice no-abandonment (Theorem~). Section~ establishes geometric-deadline optimality, endpoint exact deadline optimality ( X ), and leading-log equivalence via the tilted-variance inequality (Theorems~--). Section~ proves the all-heights minimum-rank priority theorem for interleaved- X (Theorem~) and presents the four exact rational counterexamples for serial envelopes and unbalanced trees (Theorem~). Section~ proves the myopic mutual-information collapse (Theorem~) and the multi-step approximation gap on X (Proposition~). Section~ states two open problems.
+
+Model and the 2D Slice Framework
+
+Let X be a finite read-once Boolean formula represented as a rooted tree whose internal nodes are labeled X or X and whose leaves are distinct Boolean variables X with common parameter X . A tree is level-balanced alternating with level fan-ins X ( X ) if all nodes at depth X from the root share the same gate type (strictly alternating by level) and have arity X , with all leaves at depth X . Write X for the complete even-height binary alternating tree ( X , bottom X , root X ); we explicitly note any X -rooted tree.
+
+An adaptive query policy X probes one unqueried leaf per step (possibly using private randomness and arbitrary working memory) for at most X steps. For a nonempty target set X , X certifies X by deadline X if the observed leaf assignments logically force X for some X on every completion of the unqueried leaves. We study three certainty objectives: positive certification ( X ), negative certification ( X ), and two-sided certification ( X ).
+
+Generate X i.i.d.\ X responses in advance and reveal the next bit whenever an unopened leaf is queried, padding after early stopping. In the augmented slice game, the planner is additionally told the exact Hamming weight X of the X -bit response stream (with all X streams equally likely) and may perform dummy draws consuming a bit without changing the residual formula; logical certification still requires forcing X on all completions of unread leaves (neither the announced weight nor dummy draws supply logical certificate information). For any residual state X , let X be the maximum number of weight- X length- X streams certifying X , with X whenever X or X , X on unresolved X , X on constants X , and for unresolved X and X :
+ [EQUATION] 
+(where X contains all legal probe pairs and the dummy pair X ). Define the optimal announced-slice envelope X (with X ). Any unannounced policy achieves success probability at most X ; hence coefficientwise equality X proves X simultaneously for all X .
+
+For any tree X evaluated under a fixed left-first X policy, work in the formal power series ring X where X tracks query count and X tracks X -responses. Let
+ [EQUATION] 
+be the exact first-stopping generating polynomials for certifying X and X , respectively. The cumulative padded slice counts are X and X , and the undecided slice series is
+ [EQUATION] 
+where X counts length- X streams that have not yet certified X . Write X in X if every coefficient X . Clearly X , and for every unresolved tree X (including a single leaf X ), X , so X .
+
+For one-sided certification of X (or dually X ) on arbitrary independent residual trees X , let X denote the single-sign optimal slice envelopes ( X ), and define X (nonnegative by a dummy draw). The symmetric convolution X obeys X (and symmetrically for probing X ), bounding all unrestricted policies by budget induction. When X attains X and X at every deadline, its exact first-completion series equals X , so concatenation attains X (proving exact positive X optimality on X -rooted X -leaf X directly from X -leaf slice tables). Note that this reduction does not by itself force local X inside arbitrary children during the complementary either-child step X (dually X ).
+
+All-Heights, Arbitrary-k-ary Slice No-Abandonment
+
+Suppose we evaluate X with target X , where X is a fresh level-balanced tree and X is an unresolved local- X residual of an isomorphic copy of X . Running local X on X to completion and then (upon X ) local X on X has first-stopping X -series X . The cumulative slice advantage of finishing X first over switching to X first is therefore
+ [DISPLAY] 
+For any read-once residual X , define its positive certificate rank X as the minimum number of additional X -leaves needed to certify X : X , X , X , X , and X .
+
+For any read-once trees X and integers X , X (setting X , with empty X suffix interpreted as X ):
+ [DISPLAY] 
+Empty sums X equal X , and X , X .
+
+For any three trees X , since X and X ,
+ [DISPLAY] 
+Taking X ( X ), X , and X (so X and X ), abbreviate X . Using X , we obtain
+ [DISPLAY] 
+Multiplying by X and dividing by X yields~.
+
+For~, abbreviate X , and set X , so X . Then X , X , X , and X . Hence
+ [DISPLAY] 
+Dividing by X proves~.
+
+Let X be any level-balanced alternating tree of any depth X and arbitrary level fan-ins X ( X ). For every unresolved local- X residual X of X ,
+ [EQUATION] 
+Moreover, the following are equivalent:
+ [EQUATION] 
+(equivalently, no X gate along the surviving active spine of X has a previously resolved X -child).
+
+Induct on X . At X ( X ), X and X , X , attained by the empty prefix. For X , every unresolved X residual X of X has the form X (if X ) or X (if X ) for some X and some unresolved X residual X of X (resp.\ X of X ). Since X and X by induction, Lemma~ yields X .
+
+For equality, since every unresolved tree has X , X , and X (as X ), equation~ vanishes identically iff X (i.e.\ X , all fresh X siblings remain) and X , while~ vanishes identically iff X regardless of X . Inductively, since X and X , while X , this holds iff X . Replacing any failed preceding X -siblings by their all-zero stopping words and recursing produces an all-zero X prefix realizing X (note that a non-all-zero history such as 10 in X can still yield the same residual as 0 when a failed X erases the earlier X ). Conversely, an all-zero X prefix never decreases rank while X stays unresolved.
+
+For certifying X (or dually X , with complemented bits) on isomorphic level-balanced alternating trees of any height and fan-in under local X inside each child, abandoning an active residual X to run the fresh sibling X to completion never outperforms finishing X first, in every 2D slice X and for every X .
+
+Geometric Deadlines, Endpoint Deadlines, and Leading-Log Equivalence
+
+We next establish four all-heights results for unrestricted adaptive leaf policies on complete binary alternating trees.
+
+On any level-balanced alternating tree with i.i.d.\ X leaves ( X ), for either verdict X and every discount factor X , X maximizes X (and any fixed nonnegative combination of the two verdicts) over all adaptive leaf policies, where X is the first step at which a verdict is logically forced. Letting X shows that X is exact-optimal at the minimum feasible hard deadline ( X on X ) at every height and every X .
+
+Extend any adaptive policy to total evaluation after early stopping or timeout, assigning zero reward to paths that never logically certify X ; here X is the first query step at which the root verdict is logically forced, and the objective equals the probability of certifying X before an independent unobserved geometric deadline with survival probability X . Repeated queries can be answered from memory, and any probe to an unqueried leaf already rendered irrelevant by earlier gate decisions can be simulated using a fresh private X coin (remembered if revisited), which preserves the joint law of relevant leaf outcomes under the i.i.d.\ product prior and can only move logical certification earlier. Fixing private coins reduces the problem to pruned deterministic policies.
+
+We proceed bottom-up by induction on depth, adapting Tarsi's expected-cost exchange~ to geometrically discounted rewards. Assume that all subtrees strictly below a given level are solved depth-first once entered. Their roots then act as independent macro-queries with identical joint cost and value laws (different X child orders inside untouched isomorphic subtrees induce the same conditional distribution by symmetry and independence). Because elapsed time multiplies all subsequent discounted rewards by a common positive factor and the internal history of a completed subtree is independent of all untouched subtrees, finite backward induction shows that we may optimize over deterministic macro-policies whose decisions between macro-queries depend solely on observed macro-values.
+
+Take an optimal policy X in this class, and suppose at some reached history of positive weight it begins a fresh gate at the current level, observes X neutral children, and then detours outside the gate while at least one child remains untested. By exchangeability, number the gate's children in order of use. Let X and X denote the expected discount of one child's X computation multiplied by the indicator of a neutral and a decisive child outcome, respectively ( X and X ). Then the discounted weights of all X children being neutral and of at least one being decisive before the detour are
+ [EQUATION] 
+Conditioned on reaching this history, define five continuation quantities:
+
+ X : the optimal conditional discounted reward immediately after a decisive outcome of the gate, before the detour;
+ X : the expected discounted reward of the detour on paths that terminate without returning to the gate (zero on returning paths);
+ X : the expected discount accumulated along the detour on paths that return to the gate for the next child (zero on nonreturning paths);
+ X : the conditional continuation rewards after returning to the gate upon observing a decisive or neutral next child, respectively, averaged over returning detour histories with weights proportional to their discounted path probabilities (chosen arbitrarily if X ).
+
+Because the detour inspects only outside subtrees, its discounted path measure is independent of untested children of the gate, and neutral outcomes inside the gate convey no information about outside subtrees. Consequently, X and X are valid feasible continuations whenever the gate becomes decisively resolved at the corresponding point.
+
+Compare X against two feasible alternatives: policy X , which delays all X children until the detour returns (if the detour returns and any of those X children is decisive, X follows the decisive continuation X at that return; if the detour terminates without returning, it has already forced the root independently of the unresolved gate), and policy X , which evaluates the X -st child immediately before the detour (following X if decisive, and otherwise running the detour followed by X on return). Even if X or X delays reporting an earlier certainty, reporting earlier can only raise discounted reward. Their conditional discounted rewards satisfy
+ [DISPLAY] 
+Eliminating X and X directly yields the exact algebraic identity
+ [EQUATION] 
+Since X and X , the prefactor X is strictly positive. Optimality of X at this reached history implies X , and hence X . Replacing the conditional action at this node leaves the prefix intact, retains the existing gate choice through its first X neutral outcomes, and removes the switch without introducing any switch at the same or smaller macro-query depth. Eliminating the earliest violation in the finite macro-decision tree in increasing depth order yields an optimal policy that processes the entire current level depth-first; iterating bottom-up from single leaves establishes geometric-deadline optimality for every X and every fixed nonnegative linear combination of the two verdicts.
+
+Finally, on X every X -certificate and every X -certificate contains at least X leaves (by induction: each X requires both children for X and one for X , reversing at X ). Dividing X by X and letting X isolates the exact coefficient X , proving that X is exact-optimal at the minimum feasible hard budget X for every height and prior (while pointwise Laplace dominance does not order later CDF coefficients).
+
+On any even-height complete binary alternating tree X ( X , X , X , X , X , X root and bottom X gates; dually by swapping bits and gates) with i.i.d.\ X leaves ( X ), X maximizes the certification probability for each prescribed verdict X (and for their sum) over all unrestricted adaptive leaf policies at X . For X , the exact optimal joint masses at X and X are:
+
+ [DISPLAY] 
+ (with X attaining X and X , respectively). Thus a pair-envelope proof for X cannot use X .
+ Minimal read-once interleaving threshold: X leaves (reduced) vs.\ X leaves (unreduced). Across all X reduced alternating read-once trees (no adjacent equal gates) of sizes X (counts X ), the nondominated Pareto frontiers of winning slice-count vectors coincide identically between unrestricted X and optimal-order non-interleaving X for all budgets and objectives, proving equality for all X . At X leaves,
+ [EQUATION] 
+ at X beats every non-interleaving policy by exact margin X on YES ( X vs.\ X ) and two-sided ( X vs.\ X ), while NO ties at X (dualizing yields a strict NO gap). Under unreduced syntax permitting adjacent equal gates, X with X ( X leaves) already separates X ( X ) from non-interleaving ( X ) at X , while all X unreduced trees through X leaves match.
+ Fixed- X no-abandonment plus fixed-order certification monotonicity are insufficient. On the X -leaf tree
+ [EQUATION] 
+ (minimal X -certificate size X ), fixed-order X joint certification probabilities X obey X , X , and X for all residuals X and all X throughout X . Yet on X at X , left-first X , X , and X give X (gains X and X ; at X both gain X ).
+ Exact 2D-slice X without single-tree optimality is insufficient. The X -leaf tree X satisfies exact 2D-slice X for all X under left-first X , fails single-tree X optimality, and on X at X yields exact gains X ( X ) and X ( X ).
+
+Computational summary.
+In addition to the all-heights proof of Theorem~ (cross-checked in exact 2D slices across whole-tree sizes X binary, X ternary, and X mixed-arity trees with zero discrepancies), unrestricted adaptive probing X matches X identically in exact 2D slices through X leaves (all priors, all three modes) and on X -rooted X -leaf X for YES (all priors, via Remark~) and for NO/two-sided at X , with additive unrestricted joint NO excess bounded below X at X .
+
+Myopic Information Gain versus Multi-Step Lookahead
+
+We now show that greedy X -step information maximization coincides with X at all heights and priors, whereas multi-step lookahead interleaving strictly improves Bayes accuracy and posterior entropy on X .
+
+On any finite level-balanced strictly alternating read-once X -- X tree with arbitrary level arities X and i.i.d.\ X leaves ( X ), the X -step myopic Maximum Mutual Information leaf X (under any tie-breaking rule) remains strictly depth-first at every step until certification. Moreover, on binary X ( X , bottom X , root X ), every active unresolved X subtree X of height X obeys the sharp golden-ratio boost X .
+
+Conditioned on any history, let an unresolved node have posterior probability X of equaling X , and let X be the influence of an unqueried leaf X . By continuity of binary entropy at the endpoints and differentiating on the interior, X has derivative X for X , so maximizing mutual information is strictly equivalent to maximizing influence X .
+
+Write X for the maximum leaf influence at a node, and X for its fresh values. Induct on height to show that at every unresolved node of a X history,
+ [EQUATION] 
+with X at every active internal node, the second inequality strict at an active X , and the first strict at an active X . Fresh nodes hold with equality. At an active X of arity X with fresh child values X ( X ) and X children resolved to X , let the uniquely active child (or any remaining child) have data X , and set X . Then X , X , X , X , giving X and X (since either X or the chosen child is active with X ). For the second ratio,
+ [EQUATION] 
+strict in the first term (either X or X and X ). Dualizing X proves the X case. At an X with an active X child and an untouched sibling, comparing root influences compares X (strictly favoring the active child); dually at an X , X strictly favors the active X child. Thus no greedy maximizer ever leaves an active branch.
+
+For the sharp golden-ratio boost on X , a fresh sibling is neutral with probability X at every level, giving X . At height X the remaining leaf has influence X . Inductively, an active node of height X either has a completed neutral child (leaving X ) or an active first child beside a fresh sibling (giving X ), with equality immediately after a neutral child completes.
+
+On the X -leaf symmetric tree X ( X root, bottom X ), let X be the posterior root probability after X adaptive leaf queries.
+
+ For exact certainty ( X , X , or X ), X equals unrestricted Bellman X identically at every budget X .
+ For Bayes accuracy X , unrestricted multi-step lookahead X ties X at X and strictly outperforms X (and greedy X -step Mutual Information) at every budget X , peaking at X at X .
+ For posterior Shannon entropy X , unrestricted X strictly outperforms X at every budget X , peaking at X bits at X .
+
+Quotient the residual states of X by symmetry of isomorphic children (canonicalizing sibling multiset tuples at every internal gate). At budget X , each residual state X is scored by its terminal posterior root probability X via X (accuracy) or X (entropy), and for X the Bellman recursion maximizes (resp.\ minimizes) over all distinct unqueried leaf classes X with exact algebraic transitions X . For accuracy, all Bellman values and transitions are computed exactly in the quadratic integer ring X (equivalently X ). For posterior Shannon entropy, every binary logarithm is evaluated using certified rational interval bounds with explicit Taylor remainder control, certifying strict gaps far exceeding numerical tolerance across X (and exact equality at X ). Part~(1) is exact in the 2D integer slice ring (Definition~).
+
+Open Problems
+
+ Unrestricted internal probing at depth X . Theorem~ settles X at every height and fan-in when each child is explored in local X . In unrestricted probing X , a child may split into multiple partially explored descendants simultaneously (e.g.\ two rank- X leaves inside one X ). Does X hold for every balanced alternating tree at all heights and priors, or can internal splitting create a balanced counterexample at depth X ?
+ Unbalanced trees under slice dominance plus single-tree optimality. Theorem~(3)--(4) shows that neither fixed- X monotonicity nor 2D-slice X alone suffices for X on arbitrary unbalanced read-once trees. What structural characterization governs X on unbalanced read-once formulas?
+ Bounded-state semantic certainty on shared-node DAGs. Moving from read-once trees to shared-node Boolean DAGs, how do bounded-state semantic certification and Bayesian approximation separate when every persistent state bit is charged?
+
+Code and Reproducibility
+All computational verifications (exact integer, rational, and 2D-slice Python~3 standard-library suites) are released in the companion repository at github.com/monadic/complexity.

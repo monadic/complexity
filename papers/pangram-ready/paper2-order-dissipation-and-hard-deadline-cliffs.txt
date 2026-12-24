@@ -1,0 +1,139 @@
+We study the separation between the posterior information of revealed variables, the expected work needed to discover which variables to query, and the probability of exact certification under a hard per-instance query deadline. Consider X logical bits X ( X , X uniform), a deterministic public note X (with X hidden), and unrestricted adaptive mixed queries X (arbitrary nonlinear X plus affine X , independent private coins, unlimited workspace).
+
+Using a Lean-verified binary dual-quotient counting lemma inside a X exponential-moment bound and a compact linear-form note encoding a hidden X -gadget automaton walk, we establish three results:
+(i)~zero-false-positive fluctuation inequalities X and X on X (Theorem~);
+(ii)~an irreducible discovery-order cost X beyond revealed posterior cylinder surprise X ( X , X ), attaining X at linear block length X and X at polylogarithmic block length X (Theorem~); and
+(iii)~a tight expected-work versus hard-cap transition at budget X ( X ), where the optimal zero-false-positive true-positive rate X under expected work X tends to X , whereas a per-instance hard cap X collapses it tightly to X , and collapses two-sided advantage X to X with X as X (Theorem~).
+
+ Keywords: adaptive query complexity, information dissipation, zero-false-positive certainty, hard deadlines, martingales, hidden-order walks.
+
+Introduction
+
+Expected query cost and posterior cylinder surprise can obscure sharp computational cliffs that appear once a solver faces a hard per-instance deadline or must discover which coordinates are worth reading next. In this paper, we analyze an adaptive mixed-test query model where a hidden public-side table X determines an auxiliary deterministic note X , secret-side coordinates X encode fair logical letters X , and each query may apply an arbitrary nonlinear Boolean function X combined with an arbitrary affine functional X , using unlimited workspace and arbitrary adaptive reorganization across all coordinates.
+
+We prove that even in this generous model, knowing the posterior cylinder surprise X of the final revealed coordinate set X does not bound the work required to discover X : forcing the solver to follow a hidden X -gadget automaton walk adds X irreducible discovery-order work beyond X (Sections~--). Imposing a per-instance hard query cap X at a budget where expected-work zero-false-positive certification still achieves true-positive rate X then drives exact certification probability tightly down to X via a chronological disjoint-pair martingale across arbitrarily interleaved copies (Section~).
+
+Related Work
+
+The exponential-moment inequality~ plays a structural role analogous to nonequilibrium fluctuation relations~, while the chronological disjoint-pair martingale of Lemma~ uses optional-stopping martingale control in the spirit of sequential testing and Ville's inequality~. Because all lower bounds here are proved in an adaptive mixed-test oracle model, they do not imply unrestricted deterministic Turing-machine lower bounds beyond Williams's square-root space simulation~. Section~ lists open problems.
+
+The Adaptive Mixed-Test Model and Canonical Filtration
+
+Fix X and block length X . Each logical coordinate X carries independent uniform strings X and a fair bit X , defining the logical letter
+ [EQUATION] 
+Conditioned on X , the logical letters X are mutually independent uniform fair bits. A deterministic public note X is published in advance while X remains hidden from the solver. At each step X , an adaptive solver X (with independent private coins X , almost-sure termination, and unlimited workspace) selects an arbitrary Boolean function X and an arbitrary affine functional X (depending on X , and past replies) and receives
+ [EQUATION] 
+For a predicate X , define the true-positive rate given X as X ; for balanced X under zero false positives, X is half this rate.
+
+Fix X and coins X . Let X be the X -row space of the linear parts of X on X , and let X denote the row giving X for X . Define the canonical queried set at time X by X and the fresh batch sequence X with X (final set X ). Then:
+
+ (Exact simulation) Whenever the next linear row is independent of X modulo X , the reply is a fresh uniform fair bit even given the entire logical vector X ; otherwise it is determined by X , the affine constants, past replies, and the relevant old and fresh logical bits X . Moreover, X is determined solely by X (checking prefix spans inside X by nesting), each fresh batch is chosen before reading its new letters, and conditioned on X , all unqueried bits X remain independent uniform fair bits.
+ (Exponential-moment bound) Let X be the posterior cylinder surprise, and for any canonical batch property X define X . Then
+ [DISPLAY] 
+
+Part~(1): Exact simulation and canonical filtration. Work with fixed X and private coins X , letting the simulator know X . Suppose after X mixed tests, the linear parts of X on X span row space X , and the simulator has queried the logical bits X where X . When the player submits X with linear row X :
+
+ If X is linearly independent of X , then fixing X (equivalently all inner products X ) and all previous linear constraints leaves X taking X and X equally often over uniform X . Hence X is a fresh uniform fair bit independent of past replies and the entire logical vector X .
+ Otherwise, X decomposes as an affine combination of rows in X plus X for some mask X (unique modulo masks already in X ). Requesting any unqueried logical bits in X and restoring X , affine constants, past replies, and the relevant old and fresh logical bits X produces the exact conditional reply by X -linearity.
+
+Because adjoining one row X adds at most one new mask modulo earlier masks, every newly generated mask in X differs from X by an earlier mask, so the union of supports of all masks in X equals X . By nesting ( X ), all masks appearing in any prefix X are supported inside X ; hence given X , testing prefix spans over subsets of X uniquely recovers the entire batch sequence X . By induction on X , each fresh batch X is chosen using only X before inspecting X , so at stopping all unqueried bits X remain mutually independent uniform fair bits given X (and therefore given the coarser real-player transcript).
+
+ Part~(2): Exponential-moment bound. Fix coins X and a leaf of length X with final row space X of rank X . For any fixed X , the affine system encoding the leaf replies holds over uniform X with probability at most X (bounding the leaf probability before relaxing the selection event). Fix a candidate final set X and let X be the subspace of rows supported on X , with dimension X . Denote the coordinate functionals on X corresponding to X and X ( X , X ) by X and X , respectively.
+
+For any projection X realizable on X , every coordinate X belongs to some mask X with X . Because X annihilates X for every X and evaluates to X on X , the span of X inside the dual space X must avoid every X ( X ). We bound the number of such realizations X by X via induction on the remaining dual-quotient dimension (a binary dual-quotient counting lemma formalized in Lean~4, AvoidanceCount.lean): process the binary choices X sequentially in the quotient of X by previously selected forms. The two candidate forms X and X differ by X . If X has already vanished in the quotient, the branch is impossible; if one candidate vanishes, the other equals X and is forbidden; otherwise both surviving choices are nonzero in the quotient and each lowers the quotient dimension by X . Inducting down to dimension X gives X .
+
+Next, construct a minimal set X of outside coordinate blocks whose vanishing reduces X down to X : starting from X , repeatedly pick an outside block whose coordinates are not identically zero on the current subspace and restrict to rows vanishing on that block. Each step strictly reduces dimension, so X , and the set X uniquely determines X and hence its support X whenever a realizable projection exists (since every X is covered by a mask in X , so X ). Consequently,
+ [EQUATION] 
+For each fixed leaf and realizable X , X is fixed; dropping the selection restriction after applying the X leaf bound leaves an unconditioned fresh posterior draw X , whose cylinder mass X cancels X identically (setting zero-probability outcomes to X ), and whose conditional event mass X likewise cancels X on X . Summing over prefix-free leaves via Kraft's inequality X and averaging over independent coins X yields~.
+
+Let X be any Boolean predicate and X any sound zero-false-positive adaptive mixed-test solver ( X almost surely). Put X , X , and X with X . Then:
+
+ Almost surely on every X -leaf, X is an exact X -certificate of X .
+ For every X , X and X .
+ X , and X .
+
+Part~(1) follows from Lemma~(1): any unqueried completion giving X would yield strictly positive false-positive probability. Part~(2) is Markov's inequality applied to~. For~(3), divide X by X (resp.\ X by X ) and apply Jensen's inequality.
+
+The Hidden-Order Automaton Game and Order Dissipation
+
+Take X independent copies of X four-bit gadgets ( X ). Each gadget has bits X labeled X , X , and local predicate
+ [EQUATION] 
+The global verdict X is the XOR of X over all X gadgets. On any full assignment to a gadget, there are exactly two certifying triples: in input state X , read X and omit X (output state X ); in input state X , interchange X and X . A cross pair (one X , one X ) has absolute conditional bias X ; every other uncertified subset has bias X . A triple set X (omitting labels X ) is compatible with X (written X ) if X and X for X .
+
+Set X , X , X , X , and X . In each copy, every position X of X packs two independent X -bit strings X , a X -bit noise string, and a X -bit tag (padding any unused bits freely). The XOR of all X tags reduced modulo X specifies X with weights X . With X the XOR of the four noise strings in gadget X , formal argument X where X and X , and walk constraints X , X ( X ), publish the values on a basis in the formal argument X of the linear form
+ [EQUATION] 
+Because X cannot vanish at all four labels X unless X and X , the transpose of the first sum has zero kernel; hence the first sum surjects onto all linear forms in X , making X uniform and independent of all noise and tag strings (including X ).
+
+Projection surprise bounds.
+Fix a copy and note value X . For any triple set X omitting labels X , a linear combination X of note equations has all X -coefficients supported inside X iff X for every X , leaving only the line spanned by X . The missing tag leaves the prior distribution of X unchanged, and one fresh noise string per gadget kills X unless every X , i.e.\ X . Whenever X , the single surviving X -bit note equation is independent of X :
+ [DISPLAY] 
+By Bayes's rule, for fixed X and any specified X , X equals X if X and~ passes, X if X and~ fails, and X if X . Call the copy clean if no incompatible triple satisfies~; since the left side of~ is a nonzero surjective linear combination on uniform X , a union bound over all X triples bounds dirt probability by X per copy (independent across copies given X ). Whenever at least one order is compatible with X , permuting gadget names within each of the four edge types X preserves compatibility, giving at least X compatible orders. Averaging over X with X yields:
+
+ on any clean compatible triple, X , and every single compatible order has fresh conditional probability at most X given X ;
+ on any clean incompatible triple, X .
+
+For an arbitrary subset X with X fully revealed gadgets, each nonfull gadget imposes X for every missing label X , restricting the surviving formal subspace to dimension at most X (and at most X whenever any gadget has X missing labels, which forces X ). Conditioning on all tags and noise values, the omitted read variables cover a uniform image of codimension at most X (resp.\ X ); averaging over consistent tags/noises and applying Bayes proves
+ [DISPLAY] 
+In particular: certifying every gadget with X gives X and hence X ; any set with nonzero conditional bias on every gadget and X cross pairs (hence X ) gives X ; and every nonempty set gives X .
+
+For X ( X ) and any note value X , let X be the minimum expected mixed-test cost and X be the minimum expected final posterior cylinder surprise of an ideal player given X for free and querying individual X , both achieving conditional success probability at least X given X . Then uniformly in X :
+ [EQUATION] 
+Choosing X achieves X with X ; choosing X achieves polylogarithmic block length X ( X ) with X .
+
+Fix a note value X and any solver achieving conditional accuracy at least X . Fix one copy X and condition on all inputs and coins outside copy X (keeping copy X 's unqueried logical bits independent and uniform by Lemma~(1)). Classify copy X at termination as certified (every gadget determined), intermediate (every gadget has nonzero conditional bias, with at least one undetermined), or blind (some gadget has zero bias). By Lemma~(1), conditioned on the terminal state and all other copies, the global XOR has absolute bias at most X , X , and X in these three cases, respectively. Letting X denote the probabilities of the first two outcomes, achieving accuracy X forces
+ [EQUATION] 
+Let X be the combined probability of three disjoint bad outcomes in copy X : (i) certified with X full gadgets or on a clean incompatible triple, (ii) intermediate, or (iii) blind with nonempty X . Applying the projection bounds above (noting X on every triple set, X in case~(i), X in case~(ii), and X in case~(iii)) yields
+ [EQUATION] 
+Now define a first violation in copy X as the earliest batch step X touching some gadget X ( X ) while its predecessor X was untouched strictly prior to step X (including ties where both are first touched in batch X ). At that step, all eight logical bits of X are fresh and uniform given the preceding simulation history and batch choice. Pick one newly touched coordinate of X : if it is X , the event that both side parities of X equal X and the X -parity of X equals X has probability X and forces input state X at X , mandating omission of the already touched X ; if it is X , forcing both side parities of X to X and the X -parity of X to X likewise has probability X and forbids any compatible certifying triple containing X . Hence conditional on a first violation, with probability at least X copy X must end uncertified (or blind nonempty), in bad case~(i), or dirty. Consequently X .
+
+Let X be the event that copy X finishes on a clean compatible triple set whose gadget first touches occur in strictly increasing X -order (which uniquely determines X from X ). Every certified copy with no violation lies in X , bad case~(i), or dirt; adding the half-credit X gives
+ [EQUATION] 
+Holding X fixed, define X , where X is the probability of X in a fresh posterior extension of X given X . Since a strict first-touch order specifies at most one permutation, our single-order fresh bound gives X on X . Because X ,
+ [EQUATION] 
+In the moment bound of Lemma~(2), after applying the X leaf bound and fixing X , fresh posterior extensions factor across the X copies, and each copy's binary partition X contributes conditional mean X . Thus X . Applying Jensen's inequality and summing across X yields
+ [EQUATION] 
+uniformly in X (note that X ). For the ideal logical player, the same copy-classification bound gives X , while following the known walks X with probability X (and guessing fairly otherwise) gives X . For the real upper bound, with probability X first read the X -bit tag XOR per copy via X -tests (fixing X and leaving a uniform affine fiber of dimension X on each compatible triple), walk X buying each needed linear coordinate of X and one logical test for X , and defer the final third position of each copy to recover its X missing bits from~ (whose coefficient is nonzero on a kept position). Rank increments telescope to X per copy, costing at most X tests per copy, so X . Subtracting proves X , and substituting X (resp.\ X ) yields the linear and polylogarithmic block-length corollaries.
+
+Tight Expected-Work vs.\ Hard-Deadline Certainty Cliff
+
+We now compare expected work against a per-instance hard cap X on the same game across arbitrarily interleaved copies X .
+
+Given first-touch batch steps X (setting missing times to X ), let X count order violations (including ties). For every integer X ,
+ [EQUATION] 
+
+If X , then X decomposes into at most X maximal strictly increasing runs. Assigning each gadget X its run index in X takes at most X choices and uniquely reconstructs X by sorting within each run in strictly increasing order of X .
+
+Scan newly touched successors chronologically before revealing each batch X (picking one touched coordinate per newly touched gadget by a fixed tie-break). Whenever a violation X in an unfailed copy has both endpoints unmarked, add it to X and mark both endpoints; stop marking in a copy upon its first local failure event X (the X event on the X fresh logical bits of X forcing both predecessor side parities to mandate omitting the touched coordinate of X ). Let X be the total number of marked pairs and X the total number of failures across all X copies. Then X is a bounded mean- X martingale (and X for X ), giving X . Moreover, every compatible certifying triple copy satisfies X .
+
+Fix X , player coins, and simulator coins. Enlarge the analyst's filtration after each batch to reveal all eight logical bits of every previously marked pair; this does not alter the simulator's queries. Because a newly matched violation X has both endpoints unmarked and neither was touched prior to batch X (even when both are first touched simultaneously in X ), none of its eight logical bits has been previously exposed. Process the newly matched disjoint pairs sequentially before revealing X : conditioned on the enlarged history, each new pair's eight logical bits are uniform and independent of all earlier exposures (even across arbitrarily interleaved copies). For a chosen touched coordinate X of X , forcing both side parities of X to X and the X -parity of X to X occurs with probability X and forces input state X at X , requiring omission of X ; symmetrically for X , forcing both predecessor side parities to X and the X -parity of X to X also occurs with probability X .
+
+Let X track marked pairs and failures after sequential exposure X . At each unmarked pair in an unfailed copy, X increments by X deterministically while X increments by X with conditional probability X and by X with probability X , multiplying X by conditional expectation X (and for X , X ). Since X is bounded, optional stopping gives X . Because marking halts in each copy at its first failure, X deterministically, so Markov's inequality yields X without conditioning in advance on which copies succeed. Finally, no compatible certifying triple copy can have suffered X , so greedy marking stayed active throughout that copy; since each chosen edge in the path X shares endpoints with at most three violating edges, maximality gives X .
+
+Fix X , constant X , and any budget satisfying X . Uniformly in X , X , and every note value X as X :
+
+@ll@
+ 
+Objective at X & Exact Optimum \\
+ 
+Zero-FP TP rate, expected work X & X \ [EQUATION] 
+By~, on every nonblind copy ( X full gadgets, X cross pairs), X , which gives X whenever X or X (and X on clean incompatible triples). On a compatible triple set, each compatible order has fresh mass X , and Lemma~ bounds the count with X by X . Combining all cases with X yields, on every nonblind path,
+ [EQUATION] 
+Write X . By Markov's inequality on the exponential moment, X ; by independence of copies given X and X , a union bound bounds X . On the complement of these two events, any nonblind path with X (for fixed X ) must satisfy
+ [EQUATION] 
+By AM--GM and X , this forces X for large X . Every copy with X is a compatible certifying triple copy (as the path is nonblind), so Lemma~ guarantees X and hence
+ [EQUATION] 
+Taking X (since sound zero-FP X requires nonblindness and X almost surely) proves the hard-cap zero-FP upper bound X . On any nonblind path with X cross pairs, the conditional XOR bias is X (advantage X ); taking X for fixed X yields X , giving accuracy X at X and the stated asymptotic upper bound as X (sending X ).
+
+ Matching hard-cap constructions. Fix an integer X (enlarging X if needed so X ) and put X . In each copy, lay X in rows of X columns left-to-right; learn every gadget's column index in X X -queries, then visit gadgets in increasing column order (breaking ties by gadget name). Only row starts have an unvisited predecessor, creating at most X risks. At each visit, buy one X bit returning the predecessor's output state if already visited (known from public history, identity known from X ) and X otherwise; read the full side dictated by that state to determine the new output state, and read the third letter (deferring the last gadget's third letter). Conditional on X , sequential exposure of fresh sides makes all output states independent fair bits, so each risk succeeds with independent probability X . One final X bit verifies every guessed risk, succeeding with probability X given X . On failure output X ; on success read all but X bits of the deferred final raw X position, recover the missing X bits via~, and buy its logical bit (keeping the final XOR fair). Total cost per copy is at most X , fitting X for all fixed X and large X (since X ). At X , additionally guess X raw X -bits of the first position, verify all guesses via one X bit before continuing, and output X on failure (costing X per copy and factor X ). Running across all X copies (aborting on any failure) attains true-positive rate X .
+
+For two-sided accuracy at X , read the tag XOR, solve the first X gadgets in X -order, and read only a cross pair of the final gadget (cost X ), attaining accuracy X . For general X , run the standard exact strategy (cost X ) on all copies except X modified copies that skip the tag query, follow a fixed order, and pack X cross pairs (costing X for X cross pairs in a modified copy). The saving relative to exact play is at least X ; choosing
+ [EQUATION] 
+fits X , satisfies X and X eventually, and predicting the XOR via the product of signed conditional biases attains advantage X , matching both the constant-order and X regimes.
+
+Open Problems
+
+ Non-oracle realizations. Can discovery-order dissipation (Theorem~) or the tight expected-work versus hard-cap transition (Theorem~) be realized in an explicit non-oracle model such as bounded-pass streaming or algebraic branching programs?
+ Sharp constants in the hard-cap exponent. Determine the exact leading constant in X at X , tightening the factor- X maximal path-matching bound of Lemma~.
+
+Code and Reproducibility
+All finite controls, exact rational checks, Lean~4 counting modules (AvoidanceCount.lean, AutomatonCounterexample.lean), and verification suites are self-contained in the companion repository at github.com/monadic/complexity.
