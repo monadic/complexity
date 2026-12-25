@@ -49,11 +49,12 @@ def suite_1_wave2_parameter_audit():
         log2_nm = 1.0 + 2 * k * k * log2_inv_q
         lhs_rank = 1.0 / (2.0 * (1024.0 + 64.0 * log2_nm) ** 2)
         rhs_rank = 8.0 * math.sqrt(q_rep)
-        assert lhs_rank > rhs_rank * 2.0, f"Repaired rank check failed at C={C}: {lhs_rank} vs {rhs_rank}"
+        assert lhs_rank > rhs_rank * 14.0, f"Repaired rank check failed at C={C}: {lhs_rank} vs {rhs_rank}"
+        assert rhs_rank / lhs_rank < 0.069, f"Analytic Catch #1 rank ratio violated at C={C}"
         # Line 72 entropy check: 720*k*q < 1/2 and 720*k*q*log2(e*n/(720*k*q*m)) <= sqrt(q)
         assert 720.0 * k * q_rep < 0.5
         ent_lhs = 720.0 * k * q_rep * (math.log2(2.0 * math.e / (720.0 * k)) + (2 * k * k + 1) * log2_inv_q)
-        assert ent_lhs <= math.sqrt(q_rep), f"Repaired entropy check failed at C={C}"
+        assert ent_lhs / math.sqrt(q_rep) < 7.4e-7, f"Repaired entropy check failed at C={C}"
 
     # Verify §5 growing-k parameters q = 2^-128 * k^-16 for k = 8..256
     for k in [8, 16, 32, 64, 128, 256]:
@@ -241,15 +242,11 @@ def suite_3_z4_hankel_squaring():
                         sq[i + j] = (sq[i + j] + 1) & 3
         P = [0] * (2 * n - 1)
         for s in range(2 * n - 1):
-            val = sq[s]
-            if s % 2 == 0:
-                val = (val - x[s // 2]) & 3
-            assert (val & 1) == 0, f"Bit-0 must be 0 after subtracting x_{{s/2}}, got {val}"
-            P[s] = val >> 1
-        # Single polynomial product P(X) * Y_rev(X) in F_2[X] yields all L shifts Q_0..Q_{L-1}!
-        # Let Y_rev[k] = y[len(y) - 1 - k]; then coeff of X^{len(y) - 1 - t} in P(X)*Y_rev(X)
-        # is sum_{s} P[s] * Y_rev[len(y) - 1 - t - s] = sum_s P[s] * y[s + t] = Q[t]!
+            # High bit of [X^s](F(X)^2 mod 4) ALREADY equals P_s directly (diagonal term affects only bit 0)!
+            P[s] = sq[s] >> 1
+        # Single polynomial product P(X) * Y_rev(X) in F_2[X] with exact n_y = 2*n + L - 2 yields all L shifts!
         ny = len(y)
+        assert ny == 2 * n + L - 2
         y_rev = y[::-1]
         prod_poly = [0] * (len(P) + ny - 1)
         for s, ps in enumerate(P):
@@ -260,12 +257,12 @@ def suite_3_z4_hankel_squaring():
         Q = [prod_poly[ny - 1 - t] for t in range(L)]
         return P, Q
 
-    # Exhaustive check for n=4..7 (all 2^n x-vectors with random y)
+    # Exhaustive check for n=4..7 (all 2^n x-vectors with random y of exact length 2n+L-2)
     rng = random.Random(12345)
     for n in [4, 5, 6, 7]:
         L = max(2, math.isqrt(n))
         for _ in range(10):
-            y = [rng.getrandbits(1) for _ in range(2 * n + L - 1)]
+            y = [rng.getrandbits(1) for _ in range(2 * n + L - 2)]
             for x in product((0, 1), repeat=n):
                 p1, q1 = direct_P_Q(n, L, x, y)
                 p2, q2 = z4_square_P_Q(n, L, x, y)
@@ -276,11 +273,11 @@ def suite_3_z4_hankel_squaring():
         L = math.isqrt(n)
         for _ in range(20):
             x = [rng.getrandbits(1) for _ in range(n)]
-            y = [rng.getrandbits(1) for _ in range(2 * n + L - 1)]
+            y = [rng.getrandbits(1) for _ in range(2 * n + L - 2)]
             p1, q1 = direct_P_Q(n, L, x, y)
             p2, q2 = z4_square_P_Q(n, L, x, y)
             assert p1 == p2 and q1 == q2
-    print("  PASS: Exact Z/4Z[X] squaring + F_2[X] convolution matches direct shifted-Hankel on all exhaustive (n=4..7) & n<=64 controls.")
+    print("  PASS: Exact Z/4Z[X] direct high-bit squaring + F_2[X] convolution (n_y=2n+L-2) matches direct shifted-Hankel.")
 
 
 def suite_4_schur_diagonal_perturbation():
@@ -331,11 +328,18 @@ def suite_4_schur_diagonal_perturbation():
                     M[i][i] = (M[i][i] + diag[i]) % p
                 counts[rank_mod_p(M, p)] += 1
             cum = 0
+            cdf_sum = 0
+            is_diag = all(W[i][j] == 0 for i in range(m) for j in range(m) if i != j)
             for r in range(m + 1):
                 cum += counts[r]
-                # Exact integer inequality: cum <= C(m, r) * p^r  (since total = p^m!)
+                cdf_sum += math.comb(m, r) * ((p - 1) ** r)
+                # Exact binomial CDF supremum: cum <= sum_{j=0}^r C(m,j)*(p-1)^j <= C(m,r)*p^r
                 bound = math.comb(m, r) * (p ** r)
-                assert cum <= bound, f"Theorem violated at p={p}, m={m}, r={r}: {cum} > {bound}"
+                assert cum <= cdf_sum <= bound, f"Theorem violated at p={p}, m={m}, r={r}: {cum} vs {cdf_sum} vs {bound}"
+                if is_diag:
+                    assert cum == cdf_sum, f"Diagonal W must attain exact binomial CDF at p={p}, m={m}, r={r}"
+    # Verify coarser union bound is strictly loose even at W=0 for (q=2, m=2, r=1): 3/4 < 1
+    assert (1 + 2 * 1) < math.comb(2, 1) * (2 ** 1)
 
     # Monte Carlo stress check at larger (p=17, m=8)
     p, m = 17, 8
@@ -349,11 +353,11 @@ def suite_4_schur_diagonal_perturbation():
         if rank_mod_p(M, p) <= 4:
             low_hits += 1
     assert low_hits == 0  # Bound is C(8,4)*17^-4 = 70 / 83521 = 8.4e-4
-    print("  PASS: Exact integer bound cum <= C(m,r)*p^r verified exhaustively across all adversarial W for (p,m)=(2,4),(3,4),(5,3),(7,3) & MC (17,8).")
+    print("  PASS: Exact binomial-CDF supremum (attained by every diagonal W) verified exhaustively for (p,m)=(2,4),(3,4),(5,3),(7,3) & MC (17,8).")
 
 
 def suite_5_matroid_intersection_mds():
-    print("[Suite 5] Matroid-Intersection Common-Basis Guarantee on Explicit MDS Codes")
+    print("[Suite 5] Greedy Strict-Majority Common-Basis Extraction on Explicit delta > 1/2 Codes")
 
     def rank_rect_mod_p(mat, p):
         if not mat:
@@ -387,44 +391,91 @@ def suite_5_matroid_intersection_mds():
     # Use Cauchy matrix E_{r, i} = 1 / (a_r - b_i) mod p (a_0..a_{n'-1} and b_0..b_{n-1} distinct? Need p >= n'+n; use p=31!)
     p, n, n_prime = 31, 6, 16
     E = [[pow((r - (n_prime + i)) % p, -1, p) for i in range(n)] for r in range(n_prime)]
-    # Verify on all disjoint pairs (A, B) of size m=3 and subset T = [0..11] of size 2n=12:
-    # Check Edmonds's intersection condition + diagonal perturbation full-rank behavior
+    # Verify greedy strict-majority common-basis extraction directly on EVERY disjoint (A, B) of size m=3:
+    # Given r < m chosen rows J, find any row outside BOTH A-span and B-span (guaranteed by >n'/2 + >n'/2 > n')!
     checked = 0
     for A in combinations(range(n), 3):
         rem = [x for x in range(n) if x not in A]
         for B in combinations(rem, 3):
-            # Take J = (0, 1, 2) inside T; check BOTH E_{J, A} and E_{J, B} have rank 3!
-            EA = [[E[r][i] for i in A] for r in range(3)]
-            EB = [[E[r][j] for j in B] for r in range(3)]
+            J = []
+            for step in range(3):
+                cand_A = set()
+                cand_B = set()
+                for r in range(n_prime):
+                    if r in J:
+                        continue
+                    rows_A = [[E[idx][i] for i in A] for idx in J + [r]]
+                    rows_B = [[E[idx][j] for j in B] for idx in J + [r]]
+                    if rank_rect_mod_p(rows_A, p) == step + 1:
+                        cand_A.add(r)
+                    if rank_rect_mod_p(rows_B, p) == step + 1:
+                        cand_B.add(r)
+                # Strict majority check: both sets exceed n_prime / 2!
+                assert len(cand_A) * 2 > n_prime and len(cand_B) * 2 > n_prime
+                common = cand_A & cand_B
+                assert len(common) >= 1
+                J.append(min(common))
+            EA = [[E[r][i] for i in A] for r in J]
+            EB = [[E[r][j] for j in B] for r in J]
             assert rank_rect_mod_p(EA, p) == 3 and rank_rect_mod_p(EB, p) == 3
             checked += 1
     assert checked == math.comb(6, 3) * math.comb(3, 3)
-    print(f"  PASS: Explicit Cauchy-MDS common-basis extraction verified on all {checked} disjoint (A,B) pairs over F_31.")
+    print(f"  PASS: Greedy strict-majority common-basis extraction verified on all {checked} disjoint (A,B) pairs over F_31.")
 
 
 def suite_6_calibration_barrier_check():
-    print("[Suite 6] Quantitative Calibration-Barrier Scaling Check (Single-Scale Sparse vs Z/4Z Hankel)")
-    # Verify why single-scale sparse graph of degree D_0(n) cannot simultaneously satisfy:
-    #   (1) D_0 > 8 ln(6) / c(k)^2   (rank union bound)
-    #   (2) k >= C * D_0             (clock C*N = C*D_0*n)
+    print("[Suite 6] Quantitative Scaling: Astra O(n log(n/S)) W2-B3 Exponents & Bounded-Degree Zero-Cut Obstruction")
+    # 6a. Elementary bounded-average-degree zero-cross-matrix obstruction (Astra Round-2):
+    # In ANY graph of average degree D_0 on n vertices, the m lowest-degree vertices touch <= D_0 * m neighbors;
+    # whenever (D_0 + 2) * m <= n, there is a disjoint m-set B outside their neighborhood with ZERO cross edges!
+    rng = random.Random(909)
+    for n, D0 in [(60, 4), (100, 6)]:
+        adj = [set() for _ in range(n)]
+        # Build a random graph with average degree <= D0
+        edges = (n * D0) // 2
+        while sum(len(s) for s in adj) // 2 < edges:
+            u, v = rng.randrange(n), rng.randrange(n)
+            if u != v and v not in adj[u]:
+                adj[u].add(v)
+                adj[v].add(u)
+        m = n // (D0 + 2)
+        order = sorted(range(n), key=lambda v: len(adj[v]))
+        A = set(order[:m])
+        nbrs = set()
+        for u in A:
+            nbrs |= adj[u]
+        outside = [v for v in range(n) if v not in A and v not in nbrs]
+        assert len(outside) >= m, f"Expected >= {m} isolated complement vertices, got {len(outside)}"
+        B = set(outside[:m])
+        assert all((v not in adj[u]) for u in A for v in B)
+
+    # 6b. Verify Astra's stronger W2-B3 exponents using exact rational arithmetic: T = floor((1/2 - eps) * n * log2(n/S))
+    from fractions import Fraction
+    for eps in [Fraction(1, 20), Fraction(1, 10), Fraction(1, 4)]:
+        a0 = Fraction(1, 2) - eps
+        assert 2 * a0 - 1 == -2 * eps < 0
+        assert a0 - Fraction(1, 2) == -eps < 0
+        for xi in [Fraction(1, 5), Fraction(1, 2)]:
+            exp_SR = 1 - xi / 2
+            exp_m0 = 1 - a0 * xi
+            assert exp_m0 - exp_SR == eps * xi > 0
+
+    # 6c. Single-scale sparse barrier + Z/4Z[X] Boolean gap check
     for k in [8, 12, 16, 32]:
         q = (2.0 ** -128) * (k ** -16)
         log2_inv_c = 1.0 + 2 * k * k * math.log2(1.0 / q)
         log2_D0_needed = math.log2(8.0 * math.log(6.0)) + 2.0 * log2_inv_c
-        assert log2_D0_needed > math.log2(k) + 100.0  # D_0 >> 2^100 * k!
-    # Meanwhile, our Z/4Z[X] Cantor-Kaltofen circuit drops Shifted-Hankel gate ratio N/n from n down to O(log n log log n)!
+        assert log2_D0_needed > math.log2(k) + 100.0
     for exp in [20, 64, 256, 1024, 4096]:
         logn = float(exp)
         loglogn = math.log2(logn)
-        ratio_direct = 2.0 ** min(exp, 60)
         ratio_z4 = logn * loglogn
         bssv_k = math.sqrt(logn / loglogn)
         gap = ratio_z4 / bssv_k
         assert abs(gap - math.sqrt(logn) * (loglogn ** 1.5)) < 1e-12
-        assert ratio_z4 < ratio_direct / 1000.0
         if exp >= 1024:
-            assert gap < logn  # Asymptotically O(sqrt(log n) * (log log n)^{3/2}) = o(log n)!
-    print("  PASS: Single-scale sparse impossibility verified; Z/4Z[X] narrows gate-to-BSSV gap from n to O(sqrt(log n) (log log n)^{3/2}).")
+            assert gap < logn
+    print("  PASS: Bounded-degree zero-cut obstruction, W2-B3 O(n log(n/S)) exponents, and Z/4Z[X] gap verified.")
 
 
 def suite_7_fq_diagonal_quadratic_character_bound():

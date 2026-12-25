@@ -47,6 +47,7 @@
 \date{December 2026}
 
 \begin{document}
+\emergencystretch=2em
 \maketitle
 
 \begin{abstract}
@@ -54,9 +55,9 @@ We investigate how workspace constraints separate \emph{near-perfect Bayesian pr
 
 First, in the structural short-circuiting black-pebble model on shared-node DAGs, we establish a tightened bit-reversal lower bound $T(BR_n,s)\ge n+\frac{2n^2}{9(s+1)}$ valid with sliding for $3(s+1)\le n$ (Theorem~\ref{thm:br}) and an unconditional separation on the uniform family $\mathcal{M}_{n-1,n}(1/\log_2 n)=\MAJ_{n-1}(BR_n)$ (Theorem~\ref{thm:maj-sep}): full space $n+O(\log n)$ certifies $100\%$ in $O(N)$ placements, a memoryless $4$-pebble marker strategy achieves exact Bayes accuracy $1-\frac{1}{\pi}\arcsin\sqrt{q}+O(m^{-1/2})\to 1$ in $m(n+2)$ placements, yet every adaptive $O(N^{1/2-\delta})$-pebble certifier at any linear clock $CN$ suffers schedule-free collapse $-\ln P_{\mathrm{cert}}\sim q^2 m/2$. However, an explicit pure-Boolean bit-reversal XOR DAG satisfies the identical physical pebble separation while collapsing semantically to $O(N)$ probes and $O(\log N)$ bits (Proposition~\ref{prop:controls}), demonstrating that structural pebbling does not imply semantic certainty hardness.
 
-Second, moving to order-free bounded-state \emph{semantic} computation on public zero-oracle DAGs, we analyze a shifted-Hankel checksum exception rule $F=a\oplus\1[Q(x,y)=z]$ via the decision-forest framework of Beame, Saks, Sun, and Vee (JACM 2003): reading $a$ alone gives accuracy $1-2^{-\lceil\sqrt{n}\rceil}$, whereas every $Cn$-probe $o(n)$-bit Boolean branching program (and up to $k=\Theta(\sqrt{\log n/\log\log n})$ at $n^{1-\xi}$ bits) has sound certification coverage $2^{-\Omega_C(n)}$ (Theorem~\ref{thm:hankel-semantic}, with repaired parameter $q\le 2^{-64}k^{-10}$). Using a single squaring in $(\Z/4\Z)[X]$ and Cantor--Kaltofen multiplication, we shrink the explicit fan-in-$2$ Boolean DAG size for $F$ from $O(n^2)$ down to $O(n\log n\log\log n)$ gates (Theorem~\ref{thm:z4-circuit}), reducing the gate-to-clock gap against growing-$k$ branching programs to $O(\sqrt{\log n}(\log\log n)^{3/2})$.
+Second, moving to order-free bounded-state \emph{semantic} computation on public zero-oracle DAGs, we analyze a shifted-Hankel checksum exception rule $F=a\oplus\1[Q(x,y)=z]$ via the decision-forest framework of Beame, Saks, Sun, and Vee (JACM 2003): reading $a$ alone gives accuracy $1-2^{-\lceil\sqrt{n}\rceil}$, whereas every $Cn$-probe $o(n)$-bit Boolean branching program (and up to $k=\Theta(\sqrt{\log n/\log\log n})$ at $n^{1-\xi}$ bits) has sound certification coverage $2^{-\Omega_C(n)}$ (Theorem~\ref{thm:hankel-semantic}, with repaired parameter $p_{\mathrm{par}}\le 2^{-64}k^{-10}$). Using a single squaring in $(\Z/4\Z)[X]$ and Cantor--Kaltofen multiplication, we shrink the explicit fan-in-$2$ Boolean DAG size for $F$ from $O(n^2)$ down to $O(n\log n\log\log n)$ gates and depth $O(\log n)$ (Theorem~\ref{thm:z4-circuit}), reducing the gate-to-clock ratio against growing-$k$ branching programs to $O(\sqrt{\log n}(\log\log n)^{3/2})$.
 
-Third, we resolve exact linear-gate calibration in the arithmetic-DAG / $q$-way symbol-probe model over prime fields $\F_q$ ($q=\Theta(n^2)$). Proving an exact $6$-line Schur-complement diagonal-perturbation rank bound $\Prb[\rank(W+\diag(y))\le r]\le\binom{m}{r}q^{-(m-r)}$ (Lemma~\ref{lem:schur}) and combining an explicit $O(n)$-gate linear expander--MDS code of relative distance $\delta>45/64>1/2$ with Edmonds's Matroid Intersection Theorem (Lemma~\ref{lem:code-edmonds}), we construct a single explicit $O(N)$-gate fan-in-$2$ $\F_q$-DAG with $O(N)$ charged sweep, $1$-probe accuracy $1-\Theta(N^{-2})$, and sound certification $\le 2^{-\Omega(N^{1-\xi/2}\log N)}$ against every $kN$-symbol-probe, $N^{1-\xi}$-bit $q$-way branching program up to $k=\Theta(\sqrt{\log N/\log\log N})$ (Theorem~\ref{thm:fq-calibration}).
+Third, we resolve exact linear-gate calibration in the arithmetic-DAG / $q$-way symbol-probe model over odd prime fields $\F_q$ ($q=\Theta(n^2)$). Proving an exact Schur-complement diagonal-perturbation rank supremum $\Prb[\rank(W+\diag(y))\le r]\le q^{-m}\sum_{j=0}^r\binom{m}{j}(q-1)^j\le\binom{m}{r}q^{-(m-r)}$ (Lemma~\ref{lem:schur}) and combining a field-independent CRVW doubling code, Cohen's explicit bipartite expander, Vandermonde MDS amplification ($\delta>45/64>1/2$), and greedy strict-majority common-basis extraction (Lemma~\ref{lem:code-edmonds}), we construct a single explicit $O(N)$-gate fan-in-$2$ $\F_q$-DAG with $O(N)$ charged sweep and $1$-probe accuracy $1-\Theta(N^{-2})$. Via random stretch coloring and a disjoint-rectangle Cauchy--Schwarz argument, for any log-width $1\le S=o(n)$ and fixed $\varepsilon\in(0,1/2)$, every $q$-way branching program using $T=\lfloor(1/2-\varepsilon)n\log_2(n/S)\rfloor$ adaptive symbol probes ($\Omega_\xi(N\log N)$ probes at $S\le N^{1-\xi}$) has both sound coverage and prediction advantage above $1-1/q$ bounded by $2^{-\Omega_\varepsilon(m_0\log n)}$ where $m_0=\lfloor n/(4(n/S)^{1/2-\varepsilon})\rfloor$ (Theorem~\ref{thm:fq-calibration}).
 \end{abstract}
 
 \noindent\textbf{Keywords:} pebble games, time-space trade-offs, branching programs, bounded-state semantic certainty, Bayesian approximation, Schur complement, matroid intersection, expander codes.
@@ -71,12 +72,12 @@ This paper develops both regimes side by side and establishes where exact gate-c
 \begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
   \item \textbf{Structural short-circuiting black pebbling (Section~\ref{sec:structural}):} We sharpen the Bit-Reversal DAG pebbling bound to $T(BR_n,s)\ge n+\frac{2n^2}{9(s+1)}$ (valid with sliding), prove an unconditional pebble-space separation on the uniform family $\MAJ_{n-1}(BR_n, 1/\log_2 n)$ ($4$ pebbles achieve Bayes accuracy $1-o(1)$ while $O(N^{1/2-\delta})$ pebbles suffer $-\ln P_{\mathrm{cert}}\sim q^2 m/2$), contrast noise-stable majority with golden-ratio trees, and exhibit the pure-Boolean XOR countercontrol showing why structural pebbling does not imply semantic certainty hardness.
   \item \textbf{Order-free Boolean semantic certainty and $O(n\log n\log\log n)$-gate Hankel circuits (Section~\ref{sec:boolean-semantic}):} On public Boolean DAGs, we establish an exponential certainty-vs.-prediction gap via a shifted-Hankel checksum and the inquisitive decision-forest machinery of Beame, Saks, Sun, and Vee~\cite{BSSV2003}, and reduce the explicit fan-in-$2$ Boolean circuit size from $O(n^2)$ down to $O(n\log n\log\log n)$ gates via a single $(\Z/4\Z)[X]$ polynomial squaring.
-  \item \textbf{Exact linear-gate calibration in the $\F_q$-DAG / $q$-way symbol-probe model (Section~\ref{sec:fq-calibration}):} Using a $6$-line Schur-complement diagonal-perturbation rank theorem, explicit linear-time expander--MDS codes of relative distance $>1/2$, and Edmonds's Matroid Intersection Theorem, we construct a single explicit $O(N)$-gate $\F_q$-DAG whose probe lower bound simultaneously defeats $CN$-symbol-probe $N^{1-\xi}$-bit $q$-way branching programs for every constant $C$ (and up to $k=\Theta(\sqrt{\log N/\log\log N})$). We conclude by diagnosing why closing the remaining $O(\sqrt{\log n}(\log\log n)^{3/2})$ gap for Boolean $2$-way circuits hits the open Ajtai--BSSV frontier.
+  \item \textbf{Exact linear-gate calibration in the $\F_q$-DAG / $q$-way symbol-probe model (Section~\ref{sec:fq-calibration}):} Using a Schur-complement diagonal-perturbation rank supremum, a self-contained field-independent $O(n)$-gate expander--MDS code of relative distance $>45/64>1/2$, greedy common-basis extraction, and random stretch coloring with Cauchy--Schwarz rectangle summation, we construct a single explicit $O(N)$-gate $\F_q$-DAG whose symbol-probe lower bound reaches $T=\lfloor(1/2-\varepsilon)n\log_2(n/S)\rfloor$ ($\Omega_\xi(N\log N)$ at $S\le N^{1-\xi}$), strictly subsuming every $CN$-probe clock. We conclude by diagnosing why closing the remaining $O(\sqrt{\log n}(\log\log n)^{3/2})$ ratio for Boolean $2$-way circuits hits the open Ajtai--BSSV frontier.
 \end{enumerate}
 
 \subsection{Related Work}\label{sec:related}
 
-Time-space trade-offs in the black pebble game originate with Cook~\cite{Cook1974}, Paul and Tarjan~\cite{PaulTarjan1978}, and Lengauer and Tarjan~\cite{LengauerTarjan1982}, who introduced the Bit-Reversal DAG $BR_n$. For order-free semantic computation without oracles, Ajtai~\cite{Ajtai1999} established the first super-linear time-space lower bounds for deterministic branching programs, extended to randomized and $D$-way branching programs (via inquisitive decision forests and Hankel-matrix rank bounds) by Beame, Saks, Sun, and Vee~\cite{BSSV2003}. Our Boolean gate reduction invokes Cantor--Kaltofen multiplication over arbitrary commutative rings~\cite{CantorKaltofen1991}. Our explicit linear-gate $\F_q$-DAG construction combines Spielman's linear-time expander codes~\cite{Spielman1996} (instantiated explicitly via lossless expanders of Capalbo, Reingold, Vadhan, and Wigderson~\cite{CRVW2002}), Ramanujan spectral expanders~\cite{AlonChung1988,LPS1988}, and Edmonds's Matroid Intersection Theorem~\cite{Edmonds1970}. All lower bounds proved here apply to black-pebble and bounded-state branching-program models and do not imply general multi-tape Turing-machine separations.
+Time-space trade-offs in the black pebble game originate with Cook~\cite{Cook1974}, Paul and Tarjan~\cite{PaulTarjan1978}, and Lengauer and Tarjan~\cite{LengauerTarjan1982}, who introduced the Bit-Reversal DAG $BR_n$. For order-free semantic computation without oracles, Ajtai~\cite{Ajtai1999} established the first super-linear time-space lower bounds for deterministic branching programs, extended to randomized and $D$-way branching programs (via inquisitive decision forests and two-foot rectangle decompositions) by Beame, Saks, Sun, and Vee~\cite{BSSV2003}. Our Boolean gate reduction invokes Cantor--Kaltofen multiplication over arbitrary commutative algebras~\cite{CantorKaltofen1991}. Our explicit field-independent linear-gate $\F_q$-DAG construction builds on the expander-code paradigm of Spielman~\cite{Spielman1996} via explicit lossless expanders of Capalbo, Reingold, Vadhan, and Wigderson~\cite{CRVW2002}, the polynomial-time bipartite spectral expanders of Cohen~\cite{Cohen2016} with the Expander Mixing Lemma~\cite{AlonChung1988}, and elementary strict-majority intersection (also covered by Edmonds's Matroid Intersection Theorem~\cite{Edmonds1970}). All lower bounds proved here apply to black-pebble and bounded-state branching-program models and do not imply general multi-tape Turing-machine separations.
 
 \section{Models: Structural Pebbling versus Semantic Bounded State}\label{sec:models}
 
@@ -198,7 +199,7 @@ Proposition~\ref{prop:controls}(3) shows that to obtain a genuine bounded-state 
 
 \subsection{Shifted-Hankel Checksum Exception Rule (Repaired Parameters)}
 
-Let $L:=\lceil\sqrt{n}\rceil$ (or more generally $L\to\infty$, $L=o(n)$) and draw independent uniform bits $a\in\{0,1\}$, $x\in\{0,1\}^n$, $y\in\{0,1\}^{2n+L-1}$, and $z\in\{0,1\}^L$ ($D=3n+2L$ fair source bits; two unused endpoints of $y$ simplify indexing). Define the $L$ shifted triangular Hankel checksums and rare-exception predicate:
+Let $L:=\lceil\sqrt{n}\rceil$ (or more generally $L\to\infty$, $L=o(n)$) and draw independent uniform bits $a\in\{0,1\}$, $x\in\{0,1\}^n$, $y\in\{0,1\}^{n_y}$ with $n_y:=2n+L-2$, and $z\in\{0,1\}^L$ ($D=3n+2L-1$ fair source bits). Define the $L$ shifted triangular Hankel checksums and rare-exception predicate:
 \begin{equation}\label{eq:shifted-hankel}
   Q_t(x,y) \;:=\; \bigoplus_{0\le i<j<n} x_i x_j\, y_{i+j+t} \quad (0\le t<L), \qquad
   F(a,x,y,z) \;:=\; a \oplus \1\bigl[Q(x,y) = z\bigr].
@@ -221,7 +222,7 @@ Part~(1) is immediate because $z\sim\Unif(\{0,1\}^L)$ is independent of $(a,x,y)
 \]
 (Note that choosing $q=2^{-40}k^{-8}$ would fail the rank inequality below by a factor $>1000$ at $k=8$ due to the $(\log_2(1/q))^2$ denominator; $q\le 2^{-64}k^{-10}$ ensures both small-$q$ bounds hold cleanly for all $k\ge 8$.)
 
-\emph{Step~1 (Simultaneous Hankel ranks).} For every nonzero mask $u\in\{0,1\}^L\setminus\{0\}$ with largest nonzero bit $t_{\max}$, revealing $w_i:=\bigoplus_{t:u_t=1}y_{i+t}$ in increasing order $i=0,\dots,2n-2$ exposes a fresh uniform bit $y_{i+t_{\max}}$ at each step, so $(w_0,\dots,w_{2n-2})\sim\Unif(\{0,1\}^{2n-1})$. By the per-size Hankel rank bound in the proof of~\cite[Corollary~6.5]{BSSV2003}, for each mask $u$ and integer $cn\le m<n$, the random Hankel matrix $H_{ij}=w_{i+j}$ fails to have all $m\times m$ disjoint minors of rank $\ge \frac{m}{2(1024+64\log_2(n/m))^2}-2$ with probability at most $2^{-m/16}$ (for $m>(1024+64\log_2 n)^2$). Since $\log_2(n/m)\le 1+2k^2\log_2(1/q)$, our choice $q\le 2^{-64}k^{-10}$ guarantees $\frac{1}{2(1024+64\log_2(n/m))^2}\ge 8\sqrt{q}$ with factor $>2$ margin for all $k\ge 8$. Taking a union bound over all $2^L-1$ masks and all $m\in[cn,n)$ yields a good event on $y$ failing with probability at most $\beta := 2^L n 2^{-cn/16}$ on which every disjoint $m\times m$ minor ($m\ge cn$) for every nonzero mask has rank $R\ge 8\sqrt{q}\,m$.
+\emph{Step~1 (Simultaneous Hankel ranks).} For every nonzero mask $u\in\{0,1\}^L\setminus\{0\}$ with largest nonzero bit $t_{\max}$, revealing $w_i:=\bigoplus_{t:u_t=1}y_{i+t}$ in increasing order $i=0,\dots,2n-2$ exposes a fresh uniform bit $y_{i+t_{\max}}$ at each step, so $(w_0,\dots,w_{2n-2})\sim\Unif(\{0,1\}^{2n-1})$. By the per-size Hankel rank bound in the proof of~\cite[Corollary~6.5]{BSSV2003}, for each mask $u$ and integer $cn\le m<n$, the random Hankel matrix $H_{ij}=w_{i+j}$ fails to have all $m\times m$ disjoint minors of rank $\ge \frac{m}{2(1024+64\log_2(n/m))^2}-2$ with probability at most $2^{-m/16}$ (for $m>(1024+64\log_2 n)^2$). Setting $u_{\mathrm{par}}:=\log_2(1/q)\ge u_0:=64+10\log_2 k\ge 94$ ($k\ge 8$), we have $D_{\mathrm{par}}:=1024+64\log_2(n/m)\le 1088+128k^2 u_{\mathrm{par}}\le 129k^2 u_{\mathrm{par}}$, so $8\sqrt{q}/(1/(2D_{\mathrm{par}}^2))\le 16(129)^2 k^4 u_{\mathrm{par}}^2 2^{-u_{\mathrm{par}}/2}\le 16(129)^2\cdot 94^2/(8\cdot 2^{32}) < 0.069$ (as $u^2 2^{-u/2}$ decreases for $u\ge 94$ and $u_0^2/k$ decreases for $k\ge 8$), absorbing the subtractive $2$ once $m\sqrt{q}$ grows. Taking a union bound over all $2^L-1$ masks and all $m\in[cn,n)$ yields a good event on $y$ failing with probability at most $\beta := 2^L n 2^{-cn/16}$ on which every disjoint $m\times m$ minor ($m\ge cn$) for every nonzero mask has rank $R\ge 8\sqrt{q}\,m$.
 
 \emph{Step~2 (Unbalanced-rectangle character sums and Walsh inversion).} Fix a good $y$ and arbitrary $(a,z)$. On any combinatorial rectangle $U\times V\subseteq\{0,1\}^{m_1}\times\{0,1\}^{m_2}$ with disjoint feet $A,B$ of minimum size $m=\min(m_1,m_2)\ge cn$ and densities $\alpha_1,\alpha_2\ge 2^{-3\sqrt{q}\,m}$ (fixing exterior coordinates), for every nonzero $u\in\{0,1\}^L$ the exponent $u\cdot Q$ equals a bilinear form $x_A^\top H_{A,B} x_B$ plus single-foot terms (the strict inequality $i<j$ prevents cancellation). Absorbing single-foot terms into diagonal $\pm 1$ matrices, the sign matrix $K_{x_A,x_B}=(-1)^{x_A^\top H_{A,B} x_B}$ satisfies $(K K^\top)_{x,x'}=2^{m_2}\1[(x\oplus x')^\top H_{A,B}=0]$, whose block size $2^{m_1-R}$ gives $\|K\|_{\mathrm{op}} = 2^{(m_1+m_2-R)/2}$. Restricting by indicator vectors $\1_U,\1_V$ yields $|\E_{U\times V}[(-1)^{u\cdot Q}]|\le 2^{-R/2}/\sqrt{\alpha_1\alpha_2}\le 2^{-4\sqrt{q}\,m + 3\sqrt{q}\,m} = 2^{-\sqrt{q}\,m}\le \epsilon$. By Walsh inversion, simultaneously for every $w\in\{0,1\}^L$:
 \[
@@ -238,7 +239,7 @@ For soundness, let $E$ be the accepting set of either output sign; if $\Prb[E]\g
 Evaluating~\eqref{eq:shifted-hankel} directly via pairwise products $x_i x_j$ uses $\binom{n}{2}=\Theta(n^2)$ fan-in-$2$ Boolean gates. We compress this to nearly linear size via a single squaring over $\Z/4\Z$.
 
 \begin{theorem}[{$\Z/4\Z[X]$} Squaring Circuit for Shifted Hankel]\label{thm:z4-circuit}
-There is an explicit uniform fan-in-$2$ Boolean DAG of size $O(n\log n\log\log n)$ computing all $L\le n$ shifted Hankel checksums $Q_0(x,y),\dots,Q_{L-1}(x,y)$ and $F(a,x,y,z)$ in~\eqref{eq:shifted-hankel}.
+There is an explicit uniform fan-in-$2$ Boolean DAG of size $O(n\log n\log\log n)$ and depth $O(\log n)$ computing all $L\le n$ shifted Hankel checksums $Q_0(x,y),\dots,Q_{L-1}(x,y)$ and $F(a,x,y,z)$ in~\eqref{eq:shifted-hankel}.
 \end{theorem}
 
 \begin{proof}
@@ -247,57 +248,63 @@ Identify $x\in\{0,1\}^n$ with $F(X):=\sum_{i=0}^{n-1} x_i X^i\in(\Z/4\Z)[X]$. Ex
   [X^s]\bigl(F(X)^2\bmod 4\bigr) \;=\; \sum_{\substack{0\le i,j<n \\ i+j=s}} x_i x_j
   \;\equiv\; \1[s\text{ even}]\,x_{s/2} + 2\sum_{\substack{0\le i<j<n \\ i+j=s}} x_i x_j \pmod{4},
 \]
-using $x_{s/2}^2=x_{s/2}$ on $\{0,1\}$. Subtracting $\1[s\text{ even}]\,x_{s/2}$ modulo $4$ leaves an exact even residue in $\{0,2\}\subset\Z/4\Z$ whose high bit is identically the triangular parity $P_s(x):=\bigoplus_{0\le i<j<n,\,i+j=s} x_i x_j$. By Cantor--Kaltofen polynomial multiplication over arbitrary commutative rings~\cite{CantorKaltofen1991} (where every $\Z/4\Z$ operation takes $O(1)$ fan-in-$2$ Boolean gates), all $2n-1$ parities $P_0,\dots,P_{2n-2}$ are computed in $O(n\log n\log\log n)$ Boolean gates.
+using $x_{s/2}^2=x_{s/2}$ on $\{0,1\}$. Because the diagonal term $\1[s\text{ even}]\,x_{s/2}\in\{0,1\}$ affects only the low bit of the two-bit residue in $\Z/4\Z$, the high bit of $[X^s](F(X)^2\bmod 4)$ already equals the triangular parity $P_s(x):=\bigoplus_{0\le i<j<n,\,i+j=s} x_i x_j$ directly, with no subtraction or division by a nonunit. By Cantor--Kaltofen polynomial multiplication over arbitrary commutative algebras~\cite{CantorKaltofen1991} (where every $\Z/4\Z$ operation takes $O(1)$ fan-in-$2$ Boolean gates), all $2n-1$ parities $P_0,\dots,P_{2n-2}$ are computed in $O(n\log n\log\log n)$ Boolean gates and $O(\log n)$ depth.
 
-Form $P(X):=\sum_{s=0}^{2n-2} P_s X^s\in\F_2[X]$ and the reversed selector polynomial $Y^{\rev}(X):=\sum_{k=0}^{n_y-1} y_{n_y-1-k} X^k\in\F_2[X]$ ($n_y=2n+L-1$). For every $0\le t<L$,
+Form $P(X):=\sum_{s=0}^{2n-2} P_s X^s\in\F_2[X]$ and the reversed selector polynomial $Y^{\rev}(X):=\sum_{k=0}^{n_y-1} y_{n_y-1-k} X^k\in\F_2[X]$ ($n_y=2n+L-2$). For every $0\le t<L$, since $s\le 2n-2$ and $t\le L-1$ satisfy $s+t\le n_y-1$,
 \[
   [X^{n_y-1-t}]\bigl(P(X)\cdot Y^{\rev}(X)\bigr) \;=\; \bigoplus_{s=0}^{2n-2} P_s\,y_{s+t} \;=\; Q_t(x,y).
 \]
-One $\F_2[X]$ multiplication~\cite{CantorKaltofen1991} computes all $L$ outputs in $O(n\log n\log\log n)$ gates, and comparing $Q=z$ and XORing with $a$ adds $O(L)$ gates.
+One $\F_2[X]$ multiplication~\cite{CantorKaltofen1991} computes all $L$ outputs in $O(n\log n\log\log n)$ gates and $O(\log n)$ depth, and a balanced equality test $Q=z$ followed by XOR with $a$ adds $O(L)$ gates and $O(\log L)$ depth.
 \end{proof}
 
-Compared against Theorem~\ref{thm:hankel-semantic}(3)'s growing-$k$ probe bound $T=\Omega(n\sqrt{\log n/\log\log n})$, Theorem~\ref{thm:z4-circuit} narrows the ratio between explicit Boolean DAG gate count $N$ and provable branching-program probe clock $T$ from $\Theta(n\sqrt{\log\log n/\log n})$ down to $O(\sqrt{\log n}(\log\log n)^{3/2})$.
+Compared against Theorem~\ref{thm:hankel-semantic}(3)'s growing-$k$ probe bound $T=\Omega(n\sqrt{\log n/\log\log n})$, Theorem~\ref{thm:z4-circuit} narrows the ratio between explicit Boolean DAG gate count $N$ and provable branching-program probe clock $T$ from $\Theta(n\sqrt{\log\log n/\log n})$ down to $O(\sqrt{\log n}(\log\log n)^{3/2})$. (This compares an upper-bound construction against a probe lower bound; it does not claim $\Omega(n\log n\log\log n)$ Boolean gates are necessary.)
 
 \section{Exact Linear-Gate Calibration in the \texorpdfstring{$\F_q$}{Fq}-DAG / \texorpdfstring{$q$}{q}-Way Model}\label{sec:fq-calibration}
 
-We now show that the remaining polylogarithmic gate-to-clock gap disappears completely in the arithmetic-DAG / $q$-way symbol-probe model over prime fields $\F_q$ ($q=\Theta(n^2)$), yielding a single explicit $O(N)$-gate DAG defeating every $CN$-symbol-probe, $N^{1-\xi}$-bit $q$-way branching program simultaneously for all constants $C$.
+We now show that the remaining polylogarithmic gate-to-clock ratio disappears completely in the arithmetic-DAG / $q$-way symbol-probe model over odd prime fields $\F_q$ ($q=\Theta(n^2)$), yielding a single explicit $O(N)$-gate DAG defeating every $\lfloor(1/2-\varepsilon)n\log_2(n/S)\rfloor$-symbol-probe, $S$-bit $q$-way branching program.
 
-\begin{lemma}[Exact Schur-Complement Diagonal-Perturbation Rank Bound]\label{lem:schur}
+\begin{lemma}[Exact Schur-Complement Diagonal-Perturbation Rank Supremum]\label{lem:schur}
 For every finite field $\F_q$, every integer $m\ge 1$, every fixed matrix $W\in\F_q^{m\times m}$, and every integer $0\le r\le m$,
 \[
-  \Prb_{y\sim\Unif(\F_q^m)}\bigl[\rank(W + \diag(y)) \le r\bigr] \;\le\; \binom{m}{r}\,q^{-(m-r)}.
+  \Prb_{y\sim\Unif(\F_q^m)}\bigl[\rank(W + \diag(y)) \le r\bigr]
+  \;\le\; q^{-m}\sum_{j=0}^r \binom{m}{j}(q-1)^j
+  \;\le\; \binom{m}{r}\,q^{-(m-r)}.
 \]
+The middle expression (the $\Bin(m,1-1/q)$ cumulative distribution function) is the exact supremum over all $W\in\F_q^{m\times m}$, attained by every diagonal matrix $W$.
 \end{lemma}
 
 \begin{proof}
-Induct on $m$ (at $m=1$, $\Prb[w_{11}+y_1=0]=q^{-1}=\binom{1}{0}q^{-1}$ and $1=\binom{1}{1}q^0$). For $m\ge 2$, partition
+Write $F_m(r):=\sup_{W\in\F_q^{m\times m}}\Prb[\rank(W+\diag(y))\le r]$ for all integers $m\ge 0$ and $r\in\Z$. Dispose of the boundary regimes first: $F_m(r)=1$ for all $r\ge m$ and $F_m(r)=0$ for all $r<0$ (in particular at $m=0$). For $m\ge 1$ and $0\le r<m$, partition
 \[
   M(y) := W + \diag(y) = \begin{pmatrix} a + y_1 & u^\top \\ v & W' + \diag(y') \end{pmatrix},
 \]
 with $a=W_{1,1}$, $u,v\in\F_q^{m-1}$, $W'\in\F_q^{(m-1)\times(m-1)}$, and $y'=(y_2,\dots,y_m)$ independent of $y_1$. Condition on $y_1$:
 \begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
-  \item If $a+y_1=0$ (probability $q^{-1}$), deleting row~$1$ and column~$1$ cannot increase rank, so $\rank(M(y))\le r\implies\rank(W'+\diag(y'))\le r$, occurring w.p.\ at most $\binom{m-1}{r}q^{-(m-1-r)}$ by induction ($\binom{m-1}{m}:=0$).
-  \item If $s:=a+y_1\neq 0$ (probability $1-q^{-1}<1$), Gaussian elimination on pivot $s$ yields the exact Schur-complement identity $\rank(M(y)) = 1 + \rank((W'-s^{-1}vu^\top)+\diag(y'))$. Because $W_s:=W'-s^{-1}vu^\top$ is fixed given $y_1$ and independent of $y'$, $\rank(M(y))\le r \iff \rank(W_s+\diag(y'))\le r-1$, which by induction occurs w.p.\ at most $\binom{m-1}{r-1}q^{-(m-r)}$ ($0$ when $r=0$).
+  \item If $a+y_1=0$ (probability $q^{-1}$), deleting row~$1$ and column~$1$ cannot increase rank, so $\rank(M(y))\le r\implies\rank(W'+\diag(y'))\le r$, occurring w.p.\ at most $F_{m-1}(r)$.
+  \item If $s:=a+y_1\neq 0$ (probability $1-q^{-1}$), Gaussian elimination on pivot $s$ yields the exact Schur-complement identity $\rank(M(y)) = 1 + \rank((W'-s^{-1}vu^\top)+\diag(y'))$. Because $W_s:=W'-s^{-1}vu^\top$ is fixed given $y_1$ and independent of $y'$, $\rank(M(y))\le r \iff \rank(W_s+\diag(y'))\le r-1$, which occurs w.p.\ at most $F_{m-1}(r-1)$.
 \end{enumerate}
-Combining both cases via Pascal's identity yields
-\[
-  \Prb[\rank(M(y))\le r] \;\le\; \frac{1}{q}\binom{m-1}{r}q^{-(m-1-r)} + \left(1-\frac{1}{q}\right)\binom{m-1}{r-1}q^{-(m-r)} \;\le\; \binom{m}{r}q^{-(m-r)}. \qedhere
-\]
+Hence $F_m(r)\le q^{-1}F_{m-1}(r)+(1-q^{-1})F_{m-1}(r-1)$ for all $m\ge 1$ and $0\le r<m$. The binomial CDF $B_m(r):=q^{-m}\sum_{j=0}^r\binom{m}{j}(q-1)^j$ satisfies this exact recurrence and identical boundary values ($B_m(r)=1$ for $r\ge m$, $B_m(r)=0$ for $r<0$), proving $F_m(r)\le B_m(r)$ by induction on $m$. Every diagonal $W$ has $\rank(W+\diag(y))\sim\Bin(m,1-1/q)$ and attains equality. Finally, $B_m(r)=\Prb[\text{at least }m-r\text{ entries of }y\text{ vanish}]\le\binom{m}{m-r}q^{-(m-r)}=\binom{m}{r}q^{-(m-r)}$ by a union bound over $m-r$ prescribed zeros (this coarser right-hand bound is not generally attained even at $W=0$, e.g.\ $3/4<1$ at $q=m=2,r=1$).
 \end{proof}
 
-\begin{lemma}[Explicit $O(n)$-Gate $\delta>1/2$ Linear Code and Common-Basis Guarantee]\label{lem:code-edmonds}
-For every sufficiently large prime field $\F_q$ ($q\ge q_0$ an absolute constant), there exists an explicit family of $\F_q$-linear maps $E:\F_q^n\to\F_q^{n'}$ ($n'=O(n)$), computable by an explicit fan-in-$2$ $\F_q$-linear DAG of size $O(n)$, with relative minimum distance $\delta>45/64>1/2$. Consequently, for every pair of disjoint subsets $A,B\subseteq[n]$ of equal size $m$, there exists a row subset $J\subseteq[n']$ of size $m$ such that both $E_{J,A}\in\F_q^{m\times m}$ and $E_{J,B}\in\F_q^{m\times m}$ are invertible.
+\begin{lemma}[Explicit $O(n)$-Gate Field-Independent $\delta>45/64$ Code and Common Basis]\label{lem:code-edmonds}
+There exists an absolute constant $q_0$ such that for every field $\F_q$ with $q\ge q_0$ and every $n\ge 1$, there is an explicit polynomial-time constructible fan-in-$2$ $\F_q$-linear DAG of size $O(n)$ (with constants independent of $q$ and of any probe clock) computing an $\F_q$-linear map $E:\F_q^n\to\F_q^{n'}$ ($n'=O(n)$) of relative minimum distance $\delta>45/64>1/2$. Consequently, for every pair of disjoint subsets $A,B\subseteq[n]$ of equal size $m$, there exists a row subset $J\subseteq[n']$ of size $m$ such that both $E_{J,A}\in\F_q^{m\times m}$ and $E_{J,B}\in\F_q^{m\times m}$ are invertible.
 \end{lemma}
 
 \begin{proof}
-Start with Spielman's explicit linear-time encodable expander code~\cite[Theorem~19]{Spielman1996} $E_0:\F_q^n\to\F_q^{n_0}$ ($n_0=4n$, relative minimum distance $\delta_0=\Omega(1)$), instantiated with explicit constant-degree lossless expanders~\cite{CRVW2002}. Because its unique-neighbor parity-check argument relies solely on a single nonzero entry surviving in an expander check, the exact same $O(n)$-gate $\{0,1\}$-addition circuit achieves relative distance $\ge\delta_0$ over every field $\F_q$.
+\emph{Step~1 (Field-independent constant-distance doubling code).} For sufficiently large dyadic $b$, take an explicit lossless bipartite expander~\cite[\S 1.1]{CRVW2002} with $b$ left vertices, $b/2$ right vertices (padding isolated outputs if the expander uses a smaller constant right fraction), constant left degree $d_0$, and neighborhood size $|\Gamma(S)|\ge \frac{7}{8}d_0|S|$ for every $|S|\le\rho b$ (fixed $\rho>0$, halved if the size threshold is dyadic). Necessarily $d_0\ge 3$ for large $b$ (since a pair sharing a neighbor would otherwise violate expansion). Let $H_b:\F_q^b\to\F_q^{b/2}$ sum the incident inputs at each right vertex. For any nonzero $x$ with support $S$ of size $|S|\le\rho b$, at least $2|\Gamma(S)|-d_0|S|\ge \frac{3}{4}d_0|S|\ge 2|S|$ right vertices have a unique neighbor in $S$, and every unique neighbor survives over every field $\F_q$; thus $\mathrm{wt}(H_b x)\ge 2\mathrm{wt}(x)$ in $O(b)$ additions.
 
-Next, let $G=(L,R,\mathcal{E})$ be an explicit $d$-regular $(n_0,n_0)$-bipartite Ramanujan spectral expander~\cite{LPS1988} with second singular value $\lambda\le\frac{1}{4}\sqrt{\delta_0}\,d$ (constant degree $d=O(1/\delta_0)$). For any nonzero $x\in\F_q^n$, $S:=\supp(E_0 x)$ has size $\ge\delta_0 n_0$. By the bipartite Expander Mixing Lemma~\cite{AlonChung1988}, the set $R_0\subseteq R$ of right vertices with zero neighbors in $S$ satisfies $\frac{|R_0|}{n_0}\le \frac{(\lambda/d)^2}{\delta_0}\le\frac{1}{16}$. At each vertex $v\in R$, apply a fixed $4d\times d$ Vandermonde MDS matrix $C_{\mathrm{in}}$ over $\F_q$ ($q\ge 4d$) to the $d$-vector of neighbor coordinates of $E_0 x$, using $O(d^2)=O(1)$ gates per vertex ($O(n)$ gates total) and outputting $n'=4d n_0=O(n)$ symbols. Every $v\in R\setminus R_0$ has a nonzero input to $C_{\mathrm{in}}$ and hence output weight $\ge 4d-d+1>3d$, giving relative minimum distance $\delta>\frac{15}{16}\cdot\frac{3}{4}=\frac{45}{64}>\frac{1}{2}$.
+On finitely many small dyadic base lengths, map $x\mapsto (x,x,x,x)$ (length $4b$). Above the base, define $E_b^0:\F_q^b\to\F_q^{4b}$ recursively by
+\[
+  v \;:=\; E_{b/2}^0(H_b x), \qquad E_b^0(x) \;:=\; (x,\; v,\; H_{2b} v)
+\]
+(block lengths $b, 2b, b$). Choose $0<\tau\le\rho$ small enough that all finite bases give weight $\ge\tau b$ on nonzero inputs. Inductively, for $0<\mathrm{wt}(x)<\tau b$, we have $\mathrm{wt}(H_b x)\ge 2\mathrm{wt}(x)>0$, so $\mathrm{wt}(v)\ge\tau b/2$ by induction; if $\mathrm{wt}(v)<\tau b$, then $H_{2b}v$ has weight $\ge 2\mathrm{wt}(v)\ge\tau b$, whereas if $\mathrm{wt}(x)\ge\tau b$ the first block already suffices. Thus $E_b^0$ has relative distance $\delta_0\ge\tau/4$ over every field $\F_q$ and circuit size $T(b)=T(b/2)+O(b)=O(b)$. Zero-padding any $n$ to the next dyadic length $b<2n$ preserves $\delta_0$ and $O(n)$ size.
 
-Finally, let $M_A, M_B$ be the linear matroids on ground set $[n']$ represented by the rows of $E_{:,A}$ and $E_{:,B}$, with rank functions $\mathrm{rk}_A,\mathrm{rk}_B$. Since $d_{\min}=\delta n'>n'/2$, any subset $Y\subseteq[n']$ of size $|Y|\ge n'/2$ omits $\le n'/2<d_{\min}$ rows and thus has $\ker(E_Y)=\{0\}$, forcing $\mathrm{rk}_A(Y)=\mathrm{rk}_B(Y)=m$. For every partition $[n']=X\sqcup([n']\setminus X)$, at least one side has size $\ge n'/2$, so $\min_{X\subseteq[n']}(\mathrm{rk}_A(X)+\mathrm{rk}_B([n']\setminus X))\ge m$. By Edmonds's Matroid Intersection Theorem~\cite{Edmonds1970}, $M_A$ and $M_B$ share a common independent set $J\subseteq[n']$ of size $m$, making both $E_{J,A}$ and $E_{J,B}$ invertible.
+\emph{Step~2 (Spectral amplification to $\delta>45/64$).} Set $n_0:=4b$ and take an explicit polynomial-time constructible $d$-regular $(n_0,n_0)$-bipartite expander $G=(L,R,\mathcal{E})$~\cite{Cohen2016} of fixed degree $d\ge 64/\delta_0$, whose nontrivial singular ratio satisfies $\lambda/d\le 2\sqrt{d-1}/d\le\sqrt{\delta_0}/4$. For any nonzero $x\in\F_q^n$, $S:=\supp(E_b^0 x)$ has size $\ge\delta_0 n_0$; by the bipartite Expander Mixing Lemma~\cite{AlonChung1988}, the set $R_0\subseteq R$ of untouched right vertices satisfies $|R_0|/n_0\le(\lambda/d)^2/\delta_0\le 1/16$. At each right vertex $v\in R$, list its $d$ incident slots (including parallel edges) as coefficients of a polynomial of degree $\le d-1$ and evaluate it at $4d$ fixed distinct elements of $\F_q$ (requiring $q\ge q_0:=4d$), costing $O(d^2)=O(1)$ arithmetic gates per vertex ($O(n)$ gates total) and producing $n':=4d n_0=O(n)$ outputs. Every $v\in R\setminus R_0$ gives a nonzero polynomial and hence at least $3d+1$ nonzeros, yielding relative distance $\delta>\frac{15}{16}\cdot\frac{3}{4}=\frac{45}{64}>\frac{1}{2}$.
+
+\emph{Step~3 (Elementary greedy common-basis extraction).} Build $J\subseteq[n']$ of size $m$ greedily. Given $r<m$ rows simultaneously independent in both $E_{:,A}$ and $E_{:,B}$, pick a nonzero vector $u_A\in\F_q^m$ annihilating those $r$ rows in the $A$-projection and extend $u_A$ by zeros outside $A$ to a nonzero vector $\tilde u_A\in\F_q^n$. Since $\delta>1/2$, strictly more than $n'/2$ rows of $E$ have nonzero inner product with $\tilde u_A$ and therefore lie outside the $A$-span of the $r$ chosen rows. Repeating for $B$ yields a second strict majority of $>n'/2$ rows outside the $B$-span. The two strict majorities intersect in a new row simultaneously independent in both projections; repeating $m$ times produces $J$ with both $E_{J,A}$ and $E_{J,B}$ invertible. (This also follows from Edmonds's Matroid Intersection Theorem~\cite{Edmonds1970}.)
 \end{proof}
 
-\begin{theorem}[Explicit Linear-Gate $\F_q$-DAG Semantic Calibration]\label{thm:fq-calibration}
+\begin{theorem}[Explicit Linear-Gate $\F_q$-DAG Calibration up to $\Omega(n\log(n/S))$ Symbol Probes]\label{thm:fq-calibration}
 Let $q=\Theta(n^2)$ be an explicit odd prime, let $E:\F_q^n\to\F_q^{n'}$ ($n'=O(n)$) be the explicit $O(n)$-gate linear code of Lemma~\ref{lem:code-edmonds}, and draw independent uniform sources $a\in\{0,1\}$, $x\in\F_q^n$, $y\in\F_q^{n'}$, and $z\in\F_q$. Define
 \[
   Q(x,y) \;:=\; \sum_{r=0}^{n'-1} y_r\,(E x)_r^2 \in \F_q, \qquad
@@ -305,45 +312,83 @@ Let $q=\Theta(n^2)$ be an explicit odd prime, let $E:\F_q^n\to\F_q^{n'}$ ($n'=O(
 \]
 Then:
 \begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
-  \item $F$ is computed by a single explicit fan-in-$2$ $\F_q$-DAG of size $N=C_0 n=\Theta(n)$ ($C_0$ an absolute constant), admitting an exact single-pass topological sweep in $O(N)$ charged arithmetic operations and $O(N\log N)$ state bits.
+  \item $F$ is computed by a single explicit fan-in-$2$ $\F_q$-DAG of size $N=C_0 n=\Theta(n)$ ($C_0$ an absolute constant independent of any probe clock), admitting an exact single-pass topological sweep in $O(N)$ charged arithmetic operations and $O(N\log N)$ state bits.
   \item Reading only the single bit $a$ predicts $F$ with exact accuracy $1-1/q = 1-\Theta(N^{-2})$.
-  \item Fix any $\xi\in(0,1)$. Every $q$-way branching program (even given $(a,y,z)$ for free, with arbitrary nonuniform transitions, rereading, and zero-error randomization) using at most $s\le N^{1-\xi}$ bits of state and at most $k N$ symbol probes (simultaneously for every constant $C$ and up to growing $k=c_1\sqrt{\log_2 N/\log_2\log_2 N}$) has sound certification coverage at most $2^{-\Omega(N^{1-\xi/2}\log N)}$ and full-coverage accuracy at most $1-1/q+2^{-\Omega(N^{1-\xi/2}\log N)}$.
+  \item Let $1\le S=o(n)$ upper-bound log-width in bits (including persistent control), set $\Delta:=n/S$, fix any $\varepsilon\in(0,1/2)$, put $a_0:=1/2-\varepsilon$, and allow
+  \[
+    T \;:=\; \lfloor a_0 n\log_2\Delta\rfloor, \qquad m_0 \;:=\; \lfloor n/(4\Delta^{a_0})\rfloor.
+  \]
+  Every $q$-way branching program (even given $(a,y,z)$ for free, with arbitrary nonuniform transitions, rereading, and zero-error randomization) using at most $S$ state bits and $T$ adaptive symbol probes to $x$ has sound certification coverage at most $2^{-\Omega_\varepsilon(m_0\log n)}$ and full-coverage prediction accuracy at most $1-1/q+2^{-\Omega_\varepsilon(m_0\log n)}$. In particular, for any fixed $\xi\in(0,1)$ and state $s\le N^{1-\xi}$ (taking $\varepsilon=1/4$), the lower bound holds up to $T=\Omega_\xi(N\log N)$ symbol probes with both sound coverage and prediction advantage above $1-1/q$ at most $2^{-\Omega_\xi(N^{1-\xi/2}\log N)}$.
 \end{enumerate}
 \end{theorem}
 
 \begin{proof}
-Parts~(1) and~(2) follow directly from Lemma~\ref{lem:code-edmonds} (squaring and multiplying $n'$ scalars adds $3n'$ arithmetic gates) and independence of $z\sim\Unif(\F_q)$.
+Parts~(1) and~(2) follow directly from Lemma~\ref{lem:code-edmonds} and independence of $z\sim\Unif(\F_q)$: squaring and multiplying $n'$ scalars uses $3n'$ arithmetic gates, while testing equality and XORing with $a\in\{0,1\}\subset\F_q$ uses $O(\log q)$ gates via $e:=1-(Q-z)^{q-1}$ (repeated squaring) and $F=a+e-2ae$, keeping total size $N=C_0 n=\Theta(n)$.
 
-For Part~(3), because $q$ is odd, for any disjoint $A,B\subseteq[n]$ of size $m\ge cn$, the bilinear cross-term of $Q(x,y)$ between $x_A$ and $x_B$ has $m\times m$ matrix $M_{A,B}(y)=2 E_{:,A}^\top\diag(y)E_{:,B}$. Let $J\subseteq[n']$ ($|J|=m$) be the common invertible basis of Lemma~\ref{lem:code-edmonds}. Conditioning on any fixed exterior values $y_{[n']\setminus J}$, multiplying on the left by $(2 E_{J,A}^\top)^{-1}$ and on the right by $E_{J,B}^{-1}$ preserves rank identically:
+For Part~(3), we build on the two-foot rectangle method of Beame, Saks, Sun, and Vee~\cite{BSSV2003}; because the growing alphabet pays for specifying both entire exclusive index sets, we obtain an exact disjoint rectangle partition and sum errors directly via Cauchy--Schwarz without a density cutoff.
+
+\emph{Step~1 (Uniform good seed across all cuts).} For each disjoint equal-size cut $(A,B)$ of size $m\in[m_0,\lfloor n/2\rfloor]$, fix the common row basis $J\subseteq[n']$ ($|J|=m$) from Lemma~\ref{lem:code-edmonds} before drawing $y$. Because $q$ is odd, the bilinear cross-term of $Q(x,y)$ between $x_A$ and $x_B$ has $m\times m$ matrix $M_{A,B}(y)=2 E_{:,A}^\top\diag(y)E_{:,B}$. Conditioning on any exterior values $y_{[n']\setminus J}$ and multiplying on the left by $(2 E_{J,A}^\top)^{-1}$ and on the right by $E_{J,B}^{-1}$ preserves rank identically:
 \[
   \rank\bigl(M_{A,B}(y)\bigr) \;=\; \rank\bigl(W + \diag(y_J)\bigr),
   \qquad W := (E_{J,A}^\top)^{-1}\!\left(\sum_{r\notin J} y_r E_{r,A}^\top E_{r,B}\right)\! E_{J,B}^{-1}.
 \]
-Applying Lemma~\ref{lem:schur} to $y_J\sim\Unif(\F_q^m)$ with $r=\lfloor m/2\rfloor$ gives $\Prb_y[\rank(M_{A,B}(y))\le m/2]\le 2^m q^{-m/2}$. Unioning over all $\le 3^n$ disjoint pairs $(A,B)$ of size $m\ge cn$ bounds the bad-seed probability by $\beta\le 3^n 2^n q^{-cn/2} = 2^{-\Omega(cn\log n)}$ once $c\log_2 q\ge 4\log_2 6$.
-
-Fix a good $y$, any nonzero additive character $\chi_u(v):=\exp(2\pi i u v/q)$ ($u\in\F_q^\times$), and any rectangle $U\times V\subseteq\F_q^{m_1}\times\F_q^{m_2}$ with densities $\alpha_1,\alpha_2$ on disjoint feet of size $\ge m\ge cn$. Since $u\cdot M_{A,B}(y)$ has rank $R\ge m/2$, the unitary kernel matrix $K_{x_A,x_B}=\chi_u(x_A^\top(u M_{A,B})x_B)$ obeys $(KK^*)_{x_A,x'_A}=q^{m_2}\1[(x_A-x'_A)^\top M_{A,B}=0]$, giving block size $q^{m_1-R}$, $\|K\|_{\mathrm{op}}=q^{(m_1+m_2-R)/2}$, and $|\E_{U\times V}[\chi_u(Q)]|\le q^{-R/2}/\sqrt{\alpha_1\alpha_2}\le q^{-m/4}/\sqrt{\alpha_1\alpha_2}$. By Fourier inversion over $\F_q$, simultaneously for all $w\in\F_q$:
+Applying Lemma~\ref{lem:schur} to $y_J\sim\Unif(\F_q^m)$ with $r=\lfloor m/2\rfloor$ and taking a union bound over all $\binom{n}{m}^2$ ordered square cuts gives
 \[
-  \left|\Prb[Q=w\mid U\times V] - \frac{1}{q}\right| \;\le\; \left(1-\frac{1}{q}\right)\frac{q^{-m/4}}{\sqrt{\alpha_1\alpha_2}}.
+  \Prb_y\bigl[\exists\, m\ge m_0,\; A,B : \rank(M_{A,B}(y))\le m/2\bigr]
+  \;\le\; \sum_{m=m_0}^{\lfloor n/2\rfloor}\binom{n}{m}^2 2^m q^{-m/2}
+  \;\le\; 2^{-\Omega_\varepsilon(m_0\log n)},
 \]
-Finally, apply the $D$-way inquisitive decision-forest covering lemmas of~\cite[Lemmas~2.2, 4.2, 4.3, 4.11, and~4.12]{BSSV2003} over domain $\mathcal{D}^n=\F_q^n$ (where $A(n,720k'q_{\mathrm{param}}m)$ counts variable-index subsets with no factor of $q$) using $k'=C_0 k+2=O(\sqrt{\log n/\log\log n})$, $q_{\mathrm{param}}=2^{-32}(k')^{-4}$, $r=\lceil q_{\mathrm{param}}^{-5(k')^2}\rceil=n^{o(1)}$, $c=q_{\mathrm{param}}^{2(k')^2}/2=n^{-o(1)}$, and $\epsilon:=q^{-cn/16}=2^{-\Omega(N^{1-\xi/2}\log N)}$. Every covered rectangle satisfies $\alpha_1,\alpha_2\ge \frac{\eta 2^{-Sr}}{16(k')^2 A(n,720k'q_{\mathrm{param}}m)}\ge q^{-m/16}$ (for $\eta\ge\epsilon$, $s\le N^{1-\xi}$, $rS=o(m\log q)$, and $\log_2 A(n,720k'q_{\mathrm{param}}m)\le m\ll\frac{1}{16}m\log_2 q$), yielding pointwise discrepancy $\le q^{-3m/16}\ll\epsilon\ll 1/q$. The subset-cover argument of Theorem~\ref{thm:hankel-semantic} immediately yields both bounds.
+since $\log_2(en/m)\le a_0\log_2 n+O(1)$ and $\log_2 q = 2\log_2 n+O(1)$, making the leading exponent coefficient at most $2a_0-1+o(1) = -2\varepsilon+o(1)<0$. Fix a good seed $y$. For any disjoint pair $(A,B)$ of unequal sizes $m_1,m_2$ with $m:=\min(m_1,m_2)\ge m_0$, restricting the larger side to $m$ coordinates gives $\rank(M_{A,B}(y))\ge m/2$.
+
+\emph{Step~2 (Balanced exclusive sets on every input via random stretch coloring).} Fix $(a,z)$ and all random coins (for a zero-error randomized program, almost every coin fixing is sound on the entire finite domain by a finite union over inputs), absorbing free inputs into fixed time-dependent transition tables. Pad early halts while remembering the verdict and prepend an ignored full scan of $x$, so every run has $T+n$ slots and queries every coordinate at least once. Divide the $T+n$ slots into $R:=\lceil\sqrt{\Delta}\rceil$ consecutive stretches of maximum length $b:=\lceil(T+n)/R\rceil$, and independently color each stretch red or blue with probability $1/2$ each (for analysis only).
+
+On any fixed input $x$, let $h_i\ge 1$ count the stretches containing a query to $x_i$, and put $p_i:=2^{-h_i}$. Since $\sum_i h_i\le T+n\le a_0 n\log_2\Delta + n$, convexity of $2^{-t}$ gives expected size of the red-only indices $A$ (and identically the blue-only indices $B$)
+\[
+  \mu \;:=\; \sum_{i=1}^n p_i \;\ge\; n\,2^{-\sum_i h_i/n} \;\ge\; \frac{n}{2\Delta^{a_0}}.
+\]
+Indicators of two coordinates are independent when their stretch sets are disjoint; at most $b h_i$ coordinates (including $i$ itself) intersect the stretch set of $i$, each with covariance at most $p_i$. By concavity of $t\mapsto t\log_2(1/t)$,
+\[
+  \mathrm{Var}|A| \;\le\; b\sum_{i=1}^n h_i p_i \;\le\; b\mu\log_2(n/\mu).
+\]
+Since $b/\mu = O(\Delta^{a_0-1/2}\log\Delta) = O(\Delta^{-\varepsilon}\log\Delta)$ and $\log_2(n/\mu)=O(\log\Delta)$, the relative variance satisfies $\mathrm{Var}|A|/\mu^2 = O(\Delta^{-\varepsilon}(1+\log_2\Delta)^2) = o(1)$ uniformly across all inputs $x$. By Chebyshev's inequality with relative tolerance $\Delta^{-\varepsilon/4}$, both $|A|$ and $|B|$ lie within $(1\pm\Delta^{-\varepsilon/4})\mu$ except with probability $d=o(1)$. Call a size pair $(m_1,m_2)$ \emph{eligible} when $\min(m_1,m_2)\ge m_0$ and $\max(m_1,m_2)/\min(m_1,m_2)\le (1+\Delta^{-\varepsilon/4})/(1-\Delta^{-\varepsilon/4})$. Eligibility depends only on $(m_1,m_2)$, and every individual input $x\in\F_q^n$ is eligible with probability at least $1-d$.
+
+\emph{Step~3 (Exact disjoint rectangle partition).} Fix any coloring and any event $D\subseteq\F_q^n$ recognized by the program (such as reporting a specific bit). Name each eligible run in $D$ by its states at the $R$ stretch boundaries (including the final state; absorb finitely many halting flags into $S$ or $O(R)$ extra bits), its ordered pair $(A,B)$ of exact exclusive sets, and all exterior values $x_{[n]\setminus(A\cup B)}$. For each name, simulate every red stretch from its recorded start state, requiring its recorded end state and requiring the union of queried indices across all red stretches to equal $[n]\setminus B$ exactly (rejecting immediately upon any forbidden probe to $B$); impose the symmetric test with exact query union $[n]\setminus A$ on blue stretches, and require the final state to belong to $D$. Each red test depends solely on $x_A$ and the fixed exterior, each blue test depends solely on $x_B$ and that exterior, concatenating the replays reproduces the exact adaptive run, and exact equality of the query unions makes the name unique. Thus the eligible part of $D$ is partitioned into disjoint combinatorial rectangles $R_i$, with at most
+\[
+  2^{SR}\binom{n}{m_1}\binom{n}{m_2}q^{n-m_1-m_2}
+\]
+rectangles of any given size pair $(m_1,m_2)$.
+
+\emph{Step~4 (Cauchy--Schwarz error sum without density cutoff).} Write $w:=q^{-(n-m_1-m_2)}$ for the uniform mass of one exterior assignment and $p'_i:=w\alpha_i\beta_i$ for the uniform mass of rectangle $R_i$ with leg densities $\alpha_i,\beta_i$. For any nonzero additive character $\chi_u(v):=\exp(2\pi i u v/q)$ ($u\in\F_q^\times$), absorbing terms involving at most one foot into diagonal unitaries leaves the kernel matrix $K_{x_A,x_B}:=\chi_u(x_A^\top M_{A,B} x_B)$, whose squared operator norm is $q^{m_1+m_2-\rank(M_{A,B})}\le q^{m_1+m_2-m/2}$ (since $(KK^*)_{x_A,x'_A}=q^{m_2}\1[(x_A-x'_A)^\top M_{A,B}=0]$ has constant blocks of size $q^{m_1-\rank(M_{A,B})}$ on cosets of the left kernel). Cauchy--Schwarz on the leg indicators followed by Fourier inversion at target $z$ bounds the conditional discrepancy on $R_i$ by $q^{-m/4}/\sqrt{\alpha_i\beta_i}$. Summing over all disjoint rectangles $R_i$ of a fixed eligible size pair $(m_1,m_2)$ (using $\sum_i p'_i\le 1$, Cauchy--Schwarz, and cancellation of $q^{n-m_1-m_2}$ with $w$) gives
+\[
+  \sum_i\left|\Prb[R_i,\; Q=z] - \frac{p'_i}{q}\right|
+  \;\le\; q^{-m/4}\sum_i \sqrt{w p'_i}
+  \;\le\; q^{-m/4}\sqrt{2^{SR}\binom{n}{m_1}\binom{n}{m_2}}.
+\]
+Now $SR = O(n/\sqrt{\Delta}) = o(m_0)$, $m_1,m_2 = (1+o(1))m$, $\log_2(en/m)\le a_0\log_2 n+O(1)$, and $\log_2 q = 2\log_2 n+O(1)$, so the base-$2$ logarithm of the right-hand side is at most $(a_0 - 1/2 + o(1))m\log_2 n = (-\varepsilon + o(1))m\log_2 n$. Summing over at most $(n+1)^2$ eligible size pairs yields an absolute error $\tau := 2^{-\Omega_\varepsilon(m_0\log n)}$ uniform over all colorings.
+
+\emph{Step~5 (Multiplicative survival and semantic collapse).} Put $\rho:=\Prb_x[D]$ and $\theta:=\Prb_x[D,\; Q=z]$. Averaging the Step~4 inequality over the random coloring and using that every individual input $x$ survives eligibility with probability in $[1-d,1]$ yields the multiplicative enclosure
+\[
+  (1-d)\frac{\rho}{q} - \tau \;\le\; \theta \;\le\; \frac{\rho/q + \tau}{1-d}
+\]
+(crucially avoiding an additive $d$ loss that would swamp $\tau$). On a sound report of $a$, $\theta=0$ forces $\rho\le q\tau/(1-d)$. On a sound report of $1-a$, $\theta=\rho$ forces $\rho\le \tau/(1-d-1/q)$. For full-coverage prediction, taking $D$ to be the event of predicting $1-a$ bounds the accuracy gain over predicting $a$ by $2\theta-\rho \le 2\tau/(1-d)$ for large $n$. Averaging over random coins and free inputs $(a,z)$ and adding the bad-seed probability from Step~1 once preserves the exponent $2^{-\Omega_\varepsilon(m_0\log n)}$ since $q=\Theta(n^2)$ is polynomial. Specializing to $S=\lceil N^{1-\xi}\rceil$ and $\varepsilon=1/4$ gives $T=\Omega_\xi(N\log N)$ and $m_0=\Omega_\xi(N^{1-\xi/2})$, completing the proof.
 \end{proof}
 
 \begin{remark}[Why the Boolean $O(N)$-Gate Frontier Remains Open]\label{rem:boolean-frontier}
-Compiling Theorem~\ref{thm:fq-calibration}'s $O(n)$-gate $\F_q$-DAG ($q=\Theta(n^2)$) to Boolean gates yields $O(n\log n\log\log n)$ gates on $\Theta(n\log n)$ bits, where simulating a Boolean BP of $C n\log n$ bit probes requires up to $C n\log n$ symbol probes, exceeding BSSV's $k=\Theta(\sqrt{\log n/\log\log n})$ ceiling. Similarly, replacing the shifted Hankel matrix by a single-scale sparse random Boolean graph of average degree $D_0$ yields an $O_C(n)$-gate existence result for each \emph{fixed} $C$, but cannot beat all $C$ simultaneously: surviving the rank union bound over all $3^n$ cuts of size $m=c(k)n$ requires $D_0 > 8\ln 6/c(k)^2 = 2^{\Theta(k^2\log k)}$, contradicting $k\ge C D_0$. Constructing a single explicit $O(N)$-gate Boolean DAG beating every $CN$-probe $N^{1/2-\delta}$-bit Boolean branching program directly hits the open Ajtai--BSSV frontier~\cite{Ajtai1999,BSSV2003}.
+Theorem~\ref{thm:fq-calibration} is a growing-alphabet symbol-probe result and does not imply an unrestricted time lower bound or certify linear Boolean circuit size. Compiling the $O(n)$-gate $\F_q$-DAG ($q=\Theta(n^2)$) to Boolean gates yields $O(n\log n\log\log n)$ gates on $\Theta(n\log n)$ bits (and encoding uniform field symbols into bits also requires a distribution convention), while the Step~4 error sum loses its negative exponent at fixed $q$ with sublinear exclusive sets. Moreover, an elementary obstruction prevents any fixed bounded-average-degree Boolean graph from supplying an all-cuts rank certificate down to $m=o(n)$: in any graph of average degree $D_0$, the $m$ lowest-degree vertices touch at most $D_0 m$ neighbors, so whenever $(D_0+2)m\le n$, choosing a disjoint $m$-set outside their neighborhood forces the cross-matrix to vanish identically for every edge labeling. (Likewise, in single-scale sparse random graphs of degree $D_0(k)$, surviving the $3^n$ cut union bound at $m=c(k)n$ requires $D_0>8\ln 6/c(k)^2=2^{\Theta(k^2\log k)}\gg k$.) Constructing a single explicit $O(N)$-gate Boolean DAG beating every $CN$-probe $N^{1/2-\delta}$-bit Boolean branching program directly hits the open Ajtai--BSSV frontier~\cite{Ajtai1999,BSSV2003}.
 \end{remark}
 
 \section{Open Problems}\label{sec:open}
 
 \begin{enumerate}[leftmargin=1.8em,itemsep=3pt]
-  \item \textbf{Explicit $O(N)$-gate Boolean calibration.} Close the remaining $O(\sqrt{\log n}(\log\log n)^{3/2})$ gap between Theorem~\ref{thm:z4-circuit}'s $O(n\log n\log\log n)$ explicit Boolean DAG size and Theorem~\ref{thm:hankel-semantic}(3)'s $\Omega(n\sqrt{\log n/\log\log n})$ Boolean branching-program clock.
+  \item \textbf{Explicit $O(N)$-gate Boolean calibration.} Close the remaining $O(\sqrt{\log n}(\log\log n)^{3/2})$ ratio between Theorem~\ref{thm:z4-circuit}'s $O(n\log n\log\log n)$ explicit Boolean DAG size and Theorem~\ref{thm:hankel-semantic}(3)'s $\Omega(n\sqrt{\log n/\log\log n})$ Boolean branching-program clock.
   \item \textbf{Multi-pass streaming and read-$k$ lower bounds.} Does an explicit $O(N)$-gate Boolean DAG achieve an exponential certainty-vs.-prediction separation against every $C$-pass streaming algorithm (or read-$C$ branching program) of space $N^{1/2-\delta}$ simultaneously for all constants $C$?
   \item \textbf{Algebraic catalytic pebbling.} Lift the structural pebble bounds of Section~\ref{sec:structural} to algebraic pebble games permitting linear or low-degree catalytic register superpositions.
 \end{enumerate}
 
 \section*{Code and Reproducibility}
-All finite controls, integer-certified binomial bounds, exact character-sum checks, and $\Z/4\Z[X]$ / Schur-complement / matroid-intersection verification suites are self-contained in the companion repository at \texttt{github.com/monadic/complexity}.
+All finite controls, integer-certified binomial bounds, exact character-sum checks, and $\Z/4\Z[X]$ / Schur-complement / expander-code / random-coloring verification suites are self-contained in the companion repository at \texttt{github.com/monadic/complexity}.
 
-\begin{thebibliography}{15}
+\begin{thebibliography}{15}\raggedright
 \bibitem{Ajtai1999}
 M.~Ajtai, \emph{A non-linear time lower bound for Boolean branching programs}, Proc.\ 40th FOCS (1999), 60--70 (journal: Theory of Computing \textbf{1} (2005), 149--176).
 \bibitem{AlonChung1988}
@@ -354,14 +399,14 @@ P.~Beame, M.~Saks, X.~Sun, and E.~Vee, \emph{Time-space trade-off lower bounds f
 D.~G. Cantor and E.~Kaltofen, \emph{On fast multiplication of polynomials over arbitrary algebras}, Acta Informatica \textbf{28} (1991), 693--701.
 \bibitem{CRVW2002}
 M.~Capalbo, O.~Reingold, S.~Vadhan, and A.~Wigderson, \emph{Randomness conductors and constant-degree lossless expanders}, Proc.\ 34th STOC (2002), 659--668.
+\bibitem{Cohen2016}
+M.~B. Cohen, \emph{Ramanujan graphs in polynomial time}, Proc.\ 57th FOCS (2016), 276--281, arXiv:1604.03544.
 \bibitem{Cook1974}
 S.~A. Cook, \emph{An observation on time-storage trade off}, J.\ Comput.\ Syst.\ Sci.\ \textbf{9}(3) (1974), 308--316.
 \bibitem{Edmonds1970}
 J.~Edmonds, \emph{Submodular functions, matroids, and certain polyhedra}, in \emph{Combinatorial Structures and Their Applications}, Gordon and Breach (1970), 69--87.
 \bibitem{LengauerTarjan1982}
 T.~Lengauer and R.~E. Tarjan, \emph{Asymptotically tight bounds on time-space trade-offs in a pebble game}, Journal of the ACM \textbf{29}(4) (1982), 1087--1130.
-\bibitem{LPS1988}
-A.~Lubotzky, R.~Phillips, and P.~Sarnak, \emph{Ramanujan graphs}, Combinatorica \textbf{8}(3) (1988), 261--277.
 \bibitem{PaulTarjan1978}
 W.~J. Paul and R.~E. Tarjan, \emph{Time-space trade-offs in a pebble game}, Acta Informatica \textbf{10} (1978), 111--115.
 \bibitem{Spielman1996}

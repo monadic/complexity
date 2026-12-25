@@ -1,8 +1,11 @@
-For even X , X , X layouts X , and balanced functions X , define X ( X ) and the maximin R\'enyi entropy sum X . Writing X , X , and X , we determine X across the full R\'enyi spectrum X (Theorem~):
- [EQUATION] 
-and more generally X whenever X and X . Thus normalized entropy X undergoes a discontinuous phase transition at Shannon order X .
+=2em
+ 
 
-In the critical scaling window X ( X ), we determine the exact limiting optimum via a finite-dimensional variational formula X requiring at most three row classes per layout (Theorem~), strictly beating both X (via an explicit X -matrix shared-list construction, X at X ) and the single-atom benchmark X (via a designated-ordinary priority perturbation) at every fixed X , with exact small- X slope X at X , large- X limit X , and an exact initial plateau at X when X . We also establish an exact finite- X closed form for X valid for all even X and all X (Corollary~).
+For even X , X , X layouts X , and balanced functions X , define X ( X ) and the maximin R\'enyi entropy sum X . Writing X , X , and X , we determine X across the full R\'enyi spectrum X (Theorem~). For fixed X and even X ,
+ [EQUATION] 
+with X whenever X , and X if also X and X is fixed. For X with X and X , the scaled optimum X converges to X (taking X ). Hence the pointwise limit of X jumps discontinuously at Shannon order X from X to X .
+
+In the critical scaling window X with X , we determine the exact limiting value of X via a finite-dimensional variational formula X requiring at most three row classes per layout (Theorem~). For X and every fixed X , X strictly beats both X (via a two-label priority table, X at X ) and the single-atom benchmark X (via a designated-ordinary priority perturbation), with exact small- X slope X and large- X limit X . For X , X exhibits an exact initial plateau at X . Corollary~ gives an exact finite- X closed form for X valid for every even X and every X .
 
  Keywords: R\'enyi entropy, phase transitions, balanced Boolean functions, permutation layouts, hypergeometric concentration, variational optimization.
 
@@ -10,7 +13,7 @@ Introduction
 
 Evaluating X balanced sign functions X through suitable X -layout permutations supplies no fresh source bits, yet forces X bits of Shannon entropy for every choice of balanced functions. A natural question is whether this linear entropy amplification survives when uncertainty is measured by higher-order R\'enyi entropies X ( X ), such as collision entropy ( X ) or min-entropy ( X ).
 
-We prove that it collapses discontinuously right at Shannon order X : for every fixed X , the maximin sum X drops from linear growth X down to the X -independent constant X (and to X at X ), governed by a sharp X pole (Section~). Zooming into the critical window X reveals an exact finite-dimensional variational profile X with at most three row classes per layout (Section~, full proof in Appendix~), showing that the transition away from X begins immediately at X when X yet exhibits a genuine initial plateau at X whenever X .
+We prove that it collapses discontinuously right at Shannon order X : as X with X , for every fixed X the maximin sum X drops from linear growth X down to the X -independent constant X (and to X at X ), governed by a sharp X pole (Section~). Zooming into the critical window X ( X ) reveals an exact finite-dimensional variational profile X with at most three row classes per layout (Section~, full proof in Appendix~), showing that the transition away from X begins immediately at X when X yet exhibits a genuine initial plateau at X whenever X .
 
 Related Work
 
@@ -28,34 +31,46 @@ The Exact Discontinuous Phase Transition at alpha\_c = 1
 
 Set X , X , and X ( X , X , X ).
 
-For every integer X :
+For every fixed integer X and even X :
 
- Linear amplification ( X ): Uniformly for all even X and X , X . When X (in particular, fixing X and letting X ),
+ Linear amplification ( X ): Uniformly over X , X . If X , then
  [EQUATION] 
- (with sharp Shannon upper bound X for X ).
+ If in addition X , then X for every even X and every X ; consequently, for fixed X , X , and X , X .
  Constant collapse with X pole ( X ):
  [EQUATION] 
  and more generally X whenever X with X and X .
  Min-entropy floor ( X ):
  [EQUATION] 
 
-(Note that X is essential for the upper bound in~(2)--(3): at X and X using all permutations once, X .)
+(Without a growth restriction on X , the upper bound in~(2)--(3) can fail: at X and X using all permutations once, X .)
 
-Part~1 ( X ). Since X is non-increasing in X , X . After normalizing layout~ X to the identity, taking X gives X and X for X , proving X . For the lower bound, project to X columns (which cannot increase X ) and draw layouts X independently and uniformly per column. For any fixed tuple of X ordered balanced binary arrays, layout~ X fixes X and the remaining X layouts occur with probability X ( X ). Each array of row-type X lies in a class of size X , and there are X marginal row types per layout (with X , and X when X ). Summing over tuples with X gives violation probability at most X (and for fixed X , at most X ), proving the bound.
+Part~1 ( X ). Since X is non-increasing in X , X . After normalizing layout~ X to the identity and column~ X to the identity across all layouts, taking X gives X and X for X , proving X .
 
-Part~2 \& 3, Upper bound ( X , arbitrary X , X ). Fix any X , set X , and sample X independently and uniformly of size X . Exposing X sequentially per coordinate X , the uncovered complement X obeys X with conditional mean X . By Hoeffding's inequality for sampling without replacement~, each step falls below its conditional mean by X with probability X . Since X , a union bound over all X steps yields sets X with X for every X . Setting X on X and completing to balance forces X for all X , yielding X (resp.\ X at X ).
+For the sharper X upper bound at X , pick the common balanced sign X by taking whole cycles plus at most one contiguous arc of X , as in Corollary~. In layout~ X , the first two coordinates disagree on at most two rows, so by balance and X their joint law has order- X entropy at most X . Refining each of the four pair classes into at most X words adds at most X bits, by concavity of X for X and by the chain rule at X . Layout~ X costs X bit and each layout X costs at most X bits, proving X . (At X the remainder is X , and for any fixed X it tends to X as X ; at X , X , matching Corollary~.)
+
+For the lower bound, project to X columns (which cannot increase X ) and draw layouts X independently and uniformly per column. For any fixed tuple of X ordered balanced binary arrays, layout~ X fixes X and the remaining X layouts occur with probability X ( X ). Each array of row-type X lies in a class of size X , and there are X candidate marginal row types per layout (including infeasible ones, with X , and X when X by the ordinary binomial bound). Setting
+ [EQUATION] 
+summing over tuples with X yields violation probability at most X . Here X uniformly and X whenever X , proving all assertions of Part~1.
+
+Part~2 \& 3, Upper bound ( X , arbitrary X , X ). Fix any X , set X , and sample X independently and uniformly of size X . Put X and expose X sequentially per coordinate X ; the uncovered complement X obeys X with conditional mean X . By Hoeffding's inequality for sampling without replacement~, each step falls below its conditional mean by X with probability X . Since X , a union bound over all X steps yields sets X with X for every X . Setting X on X and completing to balance forces X for all X . Writing X with X , this yields the scaled bound
+ [EQUATION] 
+which implies the unscaled additive X bound for every fixed X .
+
+To verify the faster-growth remark at X and X , normalize layout~ X to the identity and let layout~ X list all X permutations across its columns. Let X be maximum-mass word fibers for X . Each is nonempty with size X , so some permutation X gives X . In that column the two fiber letters agree on the unique overlap, forcing X by balance, hence X and X .
 
 Part~2 \& 3, Matching lower bound (fixed X , random X ). Fix X and choose X and X so that X (resp.\ X ) and X (resp.\ X ). Draw X and X . For any balanced X , put X ( X ) with fibers X .
 
-Step~1 (Empty-heavy case). If X for any X , then X (resp.\ X ), giving X . Thus assume all X are nonempty.
+Step~1 (Empty-heavy case). If any X is empty, then
+ [EQUATION] 
+Hence X . We may assume all X are nonempty.
 
 Step~2 (Single-Cluster Rigidity Lemma). Put X . For fixed sets X of size X in distinct layouts X , opposite letters in a coordinate require X , which occurs with probability X independently across coordinates. A union bound over X choices at Hamming distance X fails with probability X as X . On the good event, since every X is nonempty, every pair X ( X ) has X , hence within-layout distances are X via a reference word in another layout. Thus the disagreeing coordinates X among X have size at most X , leaving at least X coordinates where all words in X share one sign X .
 
-Step~3 ( X -step hypergeometric concentration). For fixed sets X with X satisfying X , AM--GM yields X ( X ). Writing X for the uncovered density after step X and X ( X deterministic), X , so X forces some X , occurring with probability X per independent coordinate. Taking a union bound over all X fixed set tuples and X subsets X before applying to the post-selected heavy unions X gives failure probability X once X is large and X .
+Step~3 ( X -step hypergeometric concentration). Fix X sufficiently large depending on X before taking X . Outside the disagreeing coordinates X , the images of the heavy unions X all carry the common letter X and therefore cover at most X positions. For fixed sets X with X satisfying X , AM--GM yields X ( X ). Writing X for the uncovered density after step X and X ( X deterministic), X , so X forces some X , occurring with probability X per independent coordinate. Taking a union bound over all X fixed set tuples and X subsets X before applying to the post-selected heavy unions X gives failure probability X once X is large and X .
 
 Step~4 (Convexity and min-entropy conclusion). Hence w.h.p.\ every balanced X has X . For X , superadditivity of X ( X ) and X give X , yielding X . For X , X directly gives X .
 
-Moving order ( X , X ). Put X and X , so X and X . Replacing fixed- X heavy sets, describe all rows whose word has mass X by listing at most X words per layout and assigning each row either a list index or an outside marker; all descriptions across layouts cost X bits. For any fixed description and fixed X , opposite-sign subsets of density X in two distinct layouts force disjoint images with probability X per offending coordinate; hence w.h.p.\ no realizable description has X offending coordinates. If the product of listed masses X exceeds X by a fixed X , choose X with X and X smaller than half the AM--GM uncovered-density gap X . On each of the remaining X coordinates, comparing each layout's majority sign against a distinct layout forces all listed rows to share one common sign up to at most X exceptions per layout, so the union of listed images fits in at most X rows; the fixed-set X -step concentration bound (unioned over X choices) rules this out w.h.p. Thus X . Since every unlisted word has mass X , X . Taking X of the product yields X , matching the upper bound (valid for X ) after multiplying by X .
+Moving order ( X , X ). Put X (with X at X ) and X ; since X , we have X and X . Replacing fixed- X heavy sets, describe all rows whose word has mass X by listing at most X words per layout and assigning each row either a list index or an outside marker; all descriptions across layouts cost X bits (subexponential in X ). For any fixed description and fixed X , on each offending coordinate fix one first opposing pair of subsets of density X in two distinct layouts; disjointness of their images occurs with probability X independently across offending coordinates, so w.h.p.\ no realizable description has X offending coordinates. If the product of listed masses X exceeds X by a fixed X , choose X with X and X smaller than half the AM--GM uncovered-density gap X . On each of the remaining X nonoffending coordinates, comparing each layout's majority sign against a distinct layout forces all listed rows to share one common sign up to at most X exceptions per layout, so the union of listed images covers at most X positions; the fixed-set X -step concentration bound with slack X (unioned over X choices) rules this out w.h.p. Thus X . Every unlisted word has mass X . For finite X , X ; for X , directly X . Taking X of the product yields X , matching the scaled upper bound above.
 
 Critical Window alpha = 1 + lambda/m and Exact m=2 Formula
 
@@ -70,8 +85,8 @@ where:
 
 Furthermore:
 
- (Strict improvement over X at X ) Filling a fraction X of layout~ X equally with X and X and completing layout~ X via a common random X -matrix proves X for every X (at X , X gives X ).
- (Strict improvement over single-atom packing X at X ) Write X (which is itself a universal upper bound via Shannon subadditivity on the outside population). Taking ordinary/designated weights X near X , increasing X by X with X whenever any label is designated and X on the all-ordinary tuple, and giving layout~ X 's ordinary label priority changes the benchmark by X while saving X in X , proving X (and strictly below every asymmetric independent-tail packing) for every fixed X . (Note the two witnesses are genuinely distinct: at X , the X -matrix bound minimizes to X .)
+ (Strict improvement over X at X ) A two-label priority table with X (priority mass X and ordinary mass X in layout~ X , with layout~ X placed between them) yields X for every X , minimized uniquely at X (at X , X gives X ).
+ (Strict improvement over independent-tail benchmarks at X ) On the domain X with X , define the independent-tail rate benchmark X , whose symmetric point X is X (already attained directly inside~ at X on the all-ordinary tuple). Taking designated/ordinary weights X near a minimizer of X , increasing one coordinate X by X with X whenever any label is designated and X on the all-ordinary tuple, and giving layout~ X 's ordinary label priority changes X by X while saving X in X , proving X for every fixed X . (The two witnesses are distinct: at X , the two-label priority bound minimizes to X .)
  (Asymptotics and X plateau) At X , X as X , while for every X , X as X . When X , by contrast, X holds identically on a nontrivial initial interval X , dropping strictly below X once X .
 
 At X both sides vanish by the support bound X . For X , the complete self-contained proof is presented in Appendix~: Section~ proves the random-layout lower bound via simultaneous subset type counting and ordered Abel summation; Section~ proves the arbitrary-layout achievability upper bound via polynomial-pool shared-list rejection sampling and exact rebalancing; Section~ proves the extreme-point reduction to at most three labels per layout; and Section~ proves the strict improvements over X and X , the small- X right derivative, the large- X limit X , and the X plateau.
@@ -80,14 +95,14 @@ For every even X and every X ,
  [EQUATION] 
 attained by X and X .
 
-Upper bound. For any normalized X , decompose X into disjoint cycles, color whole cycles X until the next would exceed X , and color one contiguous arc of that single split cycle X to reach count X (and X elsewhere). Setting X yields X and at most X sign transitions across X , so X has probabilities X with X , giving X for all X .
+Write X and X . Upper bound. For any normalized X , decompose X into disjoint cycles, color whole cycles X until the next would exceed X , and color one contiguous arc of that single split cycle X to reach count X (and X elsewhere). Setting X yields X and at most X sign transitions across X , so X has probabilities X with X , giving X for all X .
 
 Lower bound. For X , any balanced X either has X (forcing X to be majorized by X and X by X , yielding the lower bound by Schur-concavity of X for all X , including X ) or X (giving X and X since X has one odd X -cycle and one fixed point, hence X ).
 
 Open Problems
 
- Explicit low-space Shannon layouts. Construct an explicit X -space computable family X achieving X , derandomizing Theorem~ at X .
- Minimizing tables of X . Characterize the exact minimizing tables X of Theorem~ analytically; in particular, for X , determine whether two labels per layout always suffice and locate the exact crossover between the asymmetric priority phase and the corner-zero phase observed numerically between X and X .
+ Explicit low-space Shannon layouts. In the regime X with X , construct an explicit family X whose map X (with binary index representations) is computable in X space and achieves X , derandomizing Theorem~ at X .
+ Minimizing tables of X . Characterize the exact minimizing tables X of Theorem~ analytically; in particular, for X , determine whether two labels per layout always suffice and describe how the exact optimal table transitions from the small- X priority regime to the large- X deterministic-atom regime.
 
 Code and Reproducibility
 All finite controls, exact rational checks, and verification suites are self-contained in the companion repository at github.com/monadic/complexity.
@@ -103,7 +118,7 @@ By H\"older's inequality (or direct differentiation), X is coordinatewise nondec
  [EQUATION] 
 If X is a mixture of word laws, superadditivity of X and R\'enyi monotonicity X give
  [DISPLAY] 
-For a fixed number of classes, replacing X by X changes each layout's sum by at most X against a lower floor X , costing X in normalized entropy.
+For a fixed number of classes, replacing X by X changes each layout's sum by at most X against a lower floor X (and X after replacement), costing X in normalized entropy.
 
 Random-Layout Lower Bound
 
@@ -116,7 +131,7 @@ For a fixed alphabet of size X , every type of entropy X has class size in X . M
 Applying~ with X forces X , hence X . Transfer each column's conditional probabilities X onto the exact product law X (arbitrarily on empty cells); its mean differs from X by at most X , so mixing toward constant X or X restores exact mean X via an X -shift equal to that discrepancy, producing balanced product tables X whose average joint-law distance from the originals vanishes. By uniform continuity of weighted entropies on finite alphabets (including at zero masses), dropping the nonnegative divergence yields
  [DISPLAY] 
 
-Binning and ordered Abel summation. Bin each row by its normalized surprisal X into upper endpoints X at successive multiples of X up to the largest multiple X , plus one final class of rate X per layout (nonfinal bins automatically use X words; final bins require no lists). Each assigned X exceeds actual surprisal by at most X , so the actual normalized R\'enyi sum is at least X . Order all nonfinal labels in nonincreasing order of X , then append all final labels in arbitrary order. For every prefix X of nonfinal labels, every tuple touching X has its X -first label inside X , so the bracket in~ equals X under the rates X of~. Multiplying the prefix inequalities by successive nonnegative differences of X (taking X after the last nonfinal label), clipping rates to X , and noting X on final labels gives X . By concavity of X , X , so at least one balanced product table attains value X . Sending the book size to infinity and then X establishes the lower bound by the infimum over finite tables.
+Binning and ordered Abel summation. Bin each row by its normalized surprisal X into upper endpoints X at successive multiples of X up to the largest multiple X , plus one final class of rate X per layout (nonfinal bins automatically use X words; final bins require no lists and may contain rows with X ). Dropping empty bins, every assigned row satisfies the one-sided bound X , so by monotonicity and the X -Lipschitz bound on X the actual normalized R\'enyi sum is at least X . Order all nonempty nonfinal labels in nonincreasing order of X (avoiding division by zero), then append all nonempty final labels in arbitrary order. For every prefix X of nonfinal labels, every tuple touching X has its X -first label inside X , so the bracket in~ equals X under the rates X of~. Multiplying the prefix inequalities by successive nonnegative differences of X (taking X after the last nonfinal label), clipping rates to X , and noting X on final labels gives X . By concavity of X , X , so at least one balanced product table attains value X . Sending the book size to infinity and then X establishes the lower bound by the infimum over finite tables.
 
 Arbitrary-Layout Achievability Upper Bound
 
@@ -131,7 +146,7 @@ Because the pool's list is independent of all earlier labels' work, conditioned 
  [EQUATION] 
 Expanding X as cross-entropy against X minus X and averaging over earlier labels and a uniform row of class X (using X and fixed X ) gives X . For any fixed realization of the pool seeds and count draws, a row's word is determined by its pool number and index X ; averaging and dropping conditioning gives X . Putting X , we have X (comparing X to a geometric law of equal mean), whence X .
 
-Exact rebalancing. All randomness resides in independent pool seeds (including their private draws) on a dependency graph fixed before the draws. A row depends on at most X earlier rows and feeds at most X later rows across at most X label stages, so each output bit depends on at most X pool seeds, and in any fixed column each seed influences at most X bits. Since bits with disjoint seed sets are independent and X , the variance of the X fraction in each column is at most X , while column means differ from X by X on average. Flipping the exact excess or deficit in every column modifies an expected X total bits, hence an expected X fraction of letters inside each fixed positive-weight class X . Specifying the change mask recovers the corrected word from the original and costs expected empirical entropy at most X by concavity of X . The corrected empirical class entropies remain capped by X and satisfy X . Applying~ with empirical weights X (replacing X by X at X cost) and applying Jensen's inequality to the concave nondecreasing function X yields an exactly balanced sign realization attaining X .
+Exact rebalancing. Treat each pool's entire shared list together with its rows' private count draws as a single independent pool seed on a dependency graph fixed before the draws (shared lists do not consume entries across rows). A row depends on at most X earlier rows and feeds at most X later rows across at most X label stages, so each output bit depends on at most X pool seeds, and in any fixed column each seed influences at most X bits. Since bits with disjoint seed sets are independent and X , the variance of the X fraction in each column is at most X , while column means differ from X by X on average. Flipping the exact excess or deficit in every column modifies an expected X total bits, hence an expected X fraction of letters inside each fixed positive-weight class X . Specifying the change mask recovers the corrected word from the original and costs expected empirical entropy at most X by concavity of X . The corrected empirical class entropies remain capped by X and satisfy X . Applying~ with the deterministic empirical weights X (replacing X by X at X cost) and applying Jensen's inequality to the concave nondecreasing function X yields an exactly balanced sign realization attaining X .
 
 Reduction to Three Labels per Layout
 
@@ -141,19 +156,19 @@ Witness Bounds, Asymptotics, and the 0<c<1 Plateau
 
 Strict improvement over X at X . Set X , give layout~ X a priority label of mass X and an ordinary label of mass X , put layout~ X 's sole label between them, and place layouts X last. The rates are X in layout~ X , X in layout~ X , and X in layouts X , giving
  [EQUATION] 
-for every X by strict Jensen on X (at X this is X ; at X its minimum over X is X ).
+for every X by strict Jensen on X . Differentiating in X yields strictly positive second derivative and unique stationary point X (at X , X gives X ; at X its minimum over X is X ).
 
-Strict improvement over X and all asymmetric independent-tail packings at X . Let X and X with X and X ( X ). Using designated/ordinary weights X with X whenever any label is designated and X on the all-ordinary tuple, giving layout~ X 's ordinary label priority yields X and X ( X ), achieving X . At any minimizer X of X (which satisfies X ), if only one X then X and the previous witness wins; otherwise relabel a coordinate with X as layout~ X and increase X to X . Then X , X , and X . Thus X changes by X (since X ), whereas X and X stays bounded away from X for fixed X , giving X for all sufficiently small X .
+Strict improvement over X and all asymmetric independent-tail rates X at X . On the domain X with X , define X and X with X . Both X and X are strictly increasing on X , and for X the function X increases in both X and X ; hence any slack X allows reducing some coordinate to strictly decrease X , proving that every minimizer of X satisfies X . Using designated/ordinary weights X with X whenever any label is designated and X on the all-ordinary tuple, giving layout~ X 's ordinary label priority yields X and X ( X ), achieving X (in particular, X has X and attains X directly). At any minimizer X of X ( X ), if only one X then X and the previous witness wins; otherwise relabel a coordinate with X as layout~ X and increase X to X . Then X , X , and X . Thus X changes by X (since X ), whereas X and X stays bounded away from X for fixed X , giving X for all sufficiently small X .
 
 Exact small- X right derivative at X . Writing X , uniform Taylor expansion yields
  [EQUATION] 
-For the shared fair bit X with kernel X , X , with equality iff X are independent conditional on X as well as unconditionally. Since the covariance of any two events from distinct layouts equals X times the product of their conditional probability shifts between X and X , at most one layout (relabel as layout~ X ) can depend on X ; hence X depends only on X . By compactness, the right derivative is X times the maximum of X ( X ) on this equality set. Setting X to award X to the layout of X and X to layout~ X (summing to X ) satisfies X . Maximizing the convex functional X over categorical allocations X linearizes with coefficients X depending only on each label's own value, so a single deterministic priority order on labels achieves the maximum. Letting X be label X 's unconditional winning mass ( X conditional on presence) and X , independence implies X (the probability an earlier label from another layout is present) dominates the sum of earlier winning masses from other layouts, giving X , hence
+For the shared fair bit X with kernel X , X , with equality iff X are independent conditional on X as well as unconditionally. On this mean-equality set, conditional independence implies that the covariance of any two events from distinct layouts equals X times the product of their conditional probability shifts between X and X ; since unconditional covariance is zero, at most one layout (relabel as layout~ X ) can depend on X , so X depends only on X . By uniform expansion and compactness, all limit points of optimal tables as X lie in this mean-equality set, so the right derivative equals X times the maximum of X ( X ) over the equality set. Setting X to award X to the layout of X and X to layout~ X (summing to X ) satisfies X . Extending to arbitrary tuple-wise probability allocations X for the upper bound, maximizing the convex functional X linearizes with coefficients X depending only on each label's own value, so a single deterministic priority order on labels achieves the maximum. Letting X be label X 's unconditional winning mass ( X conditional on presence) and X , independence implies X (the probability an earlier label from another layout is present) dominates the sum of earlier winning masses from other layouts, giving X , hence
  [EQUATION] 
-Equality holds at X by giving layout~ X a priority label of weight X processed in increasing order X before all ordinary labels, proving X .
+Equality holds inside the original model at X by giving layout~ X a priority label of weight X processed in increasing order X before all ordinary labels, proving X .
 
-Large- X limit for any X . Along any convergent subsequence of optimal tables as X , let X be the total weight of zero-rate labels in layout~ X . By continuity and exponential decay of X at X , X . If every X , equality in entropy concavity forces X to be constant given any positive-weight zero-rate label; since two zero-rate labels from distinct layouts co-occur with positive probability and cannot both own the tuple, their common X -value must be deterministic ( X or X ), so all zero-rate labels force the same deterministic bit. Balance then requires X , whence AM--GM yields X (trivial if some X ). Taking X gives X , matched by the symmetric designated-label table ( X ).
+Large- X limit for any X . Along any convergent subsequence of optimal tables as X , let X be the total weight of zero-rate labels in layout~ X of the limit table. By continuity and exponential decay of X at X , X . If every X , equality in entropy concavity forces X to be constant given any positive-weight zero-rate label of the limit table; since two zero-rate labels from distinct layouts co-occur with positive product probability and cannot both own the tuple, their common X -value must be deterministic ( X or X ), so all zero-rate labels force the same deterministic bit. Balance then requires X , whence AM--GM yields X (trivial if some X ). Taking X gives X , matched by the symmetric designated-label table ( X ).
 
-Initial plateau when X . Put X , X , X , X , and X (where the bracket equals X whenever X ). For any two layouts X and any pair X of positive-mass labels with X ( X ), set X . Projecting X to layouts X via data processing contributes at least X per pair (linear terms sum to X globally). Meanwhile, X and X cannot own a common tuple with X ; by the log-sum inequality, at every common tuple with X , X . Adding the divergence term gives at least X (minimized at X ). Summing over disjoint pairs yields
+Initial plateau when X . Put X , X , X , X , and X (where the bracket equals X whenever X ). For any two distinct layouts X and any pair X of positive-mass labels from layouts X and X with X , relabel the pair so that X (independently of layout index) and set X . Projecting X to layouts X via data processing (with actual masses X and reference masses X ) contributes at least X per pair (linear terms sum to X globally). Meanwhile, X and X cannot own a common tuple with X ; by the log-sum inequality, at every common tuple with X , X . Adding the divergence term gives at least X (minimized at X ). Summing over disjoint pairs yields
  [EQUATION] 
 Set X and X . By independence, the table's objective is X . By convexity on X , X , and every multilinear product term with X distinct indices is supported on a pair event of probability X , yielding
  [EQUATION] 
