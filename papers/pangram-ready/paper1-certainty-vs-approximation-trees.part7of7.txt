@@ -1,0 +1,21 @@
+Work in the ring Z[q] (note that Z[sqrt(5)] is a proper subring not containing q=(sqrt(5)-1)/2), representing a+bq by (a,b)^2 with multiplication (a,b)(c,d)=(ac+bd, ad+bc-bd) (since q^2=1-q=p^*). The sign of a+bq equals the sign of 2a-b+bsqrt(5), decided exactly in integer arithmetic by squaring only when 2a-b and b have opposite signs. At each untouched leaf the posterior is p^*=1-q, and internal posteriors are computed from products over independent child subtrees. The unrestricted recursion canonicalizes unordered sibling multisets, while the DFS baseline preserves the prescribed left-first order.
+
+For Part (2) (Bayes accuracy), every terminal score max(r,1-r) and every weighted Bellman update q V(s_0,b-1) + p^* V(s_1,b-1) lies in Z[q], certifying exact ties at B in 0,1,2,3,13,14,15,16 and strict gains at B=4,...,12 with peak 1398-2262q in (0.007117447737853, 0.007117447737854) at B=7.
+
+For Part (3) (posterior Shannon entropy), carry the exact finite distribution D of terminal posterior minority probabilities u=min(r,1-r)[q] (suppressing u=0, which contributes zero entropy), updating distributions linearly via q D_0 + p^* D_1 at each action. Identical terminal minority distributions immediately certify exact entropy ties at B in 0,1,2,13,14,15,16 (without relying on overlapping interval bounds). Whenever two competing actions yield distinct distributions, we enclose sqrt(5) by integer square roots at dyadic scale U=2^130 with outward rounding to multiples of 1/U; for each positive dyadic endpoint x, write r=2^j x in [1,2] and w=(r-1)/(r+1), enclose ln r = 2sum _=0^31 w^2+1/(2+1) + R with exact remainder 0 <= R <= 2w^65/(65(1-w^2)) (and likewise ln 2), combine opposite endpoints for -log_2 x = j - ln r/ln 2, and sum outward-rounded enclosures over the exact distribution. Every distinct comparison in the Bellman recursion separates strictly, certifying strict entropy gains across B=3,...,12 with peak in (0.010915073705139, 0.010915073705140) bits at B=6. Part (1) is exact in the 2D integer slice ring (Definition 2.1), even with irrelevant probes allowed.
+
+Open Problems
+
+Unrestricted internal probing at depth >= 6. Theorem 5.1 settles OPT_I=DFS at every height and fan-in when each child is explored in local DFS. In unrestricted probing OPT_U, a child may split into multiple partially explored descendants simultaneously (e.g. two rank-1 leaves inside one OR(AND_2,AND_2)). For complete binary alternating trees, does OPT_U=DFS hold at all heights and priors, or can internal splitting create a balanced counterexample at depth >= 6?
+
+Unbalanced trees. Theorem 5.5(3)-(4) shows that neither fixed-p monotonicity nor 2D-slice Delta(s,empty) >= 0 alone suffices for OPT_I=DFS on arbitrary unbalanced read-once trees. What structural characterization governs OPT_I=DFS on unbalanced read-once formulas?
+
+Bounded-state semantic certainty on shared-node DAGs. Moving from read-once trees to shared-node Boolean DAGs, how do bounded-state semantic certification and Bayesian approximation separate when every persistent state bit is charged?
+
+Code and Reproducibility
+
+All exact integer, rational, Z[q], interval-certified entropy, and 2D-slice Python 3 standard-library suites are provided in the companion repository at github.com/monadic/complexity. The large-scale 32-leaf slice and 64-leaf fixed-prior Bellman verifications additionally include C++17 drivers (slice.cpp and sixtyfour.cpp, requiring C++17, POSIX threads, 128-bit integer support, and several GiB of RAM to regenerate the archived 64-leaf tables fair64.txt and golden64.txt).
+
+Acknowledgments and AI-Assistance Disclosure
+
+This work was conducted by the human author in collaboration with large language model systems (Antigravity/Gemini and Codex) used for proof exploration, adversarial proof auditing, counterexample search, and generating executable verification scripts. All mathematical definitions, theorem statements, proofs, and computational checks were independently audited and verified by the author, who takes full responsibility for the mathematical correctness and exposition of this manuscript.

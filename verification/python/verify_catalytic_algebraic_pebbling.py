@@ -472,8 +472,10 @@ def compile_multireg_tradeoff(prog: CatRegProgram, node, dest: int, clean_pool: 
     elif kind == "CONST":
         prog.add_const(dest, F.mul(coeff, node[1]))
     elif kind == "ADD":
-        compile_multireg_tradeoff(prog, node[1], dest, clean_pool, cat1, cat2, coeff)
-        compile_multireg_tradeoff(prog, node[2], dest, clean_pool, cat1, cat2, coeff)
+        # Give left and right summands disjoint clean pools (fixes Round-3 dirty-scratch reuse bug!)
+        mid = len(clean_pool) // 2
+        compile_multireg_tradeoff(prog, node[1], dest, clean_pool[:mid], cat1, cat2, coeff)
+        compile_multireg_tradeoff(prog, node[2], dest, clean_pool[mid:], cat1, cat2, coeff)
     elif kind == "MUL":
         u, v = node[1], node[2]
         if len(clean_pool) >= 2:
@@ -609,6 +611,38 @@ def suite_1_trees_and_cyclic():
             print(f"  [BOC w=3 (s=1,c=2)] {F} T_{h} (N={2**h}, BPeb={h+1}): "
                   f"EXACT poly id & tau restored | total={st['total']}, macs={st['macs']}, reads={st['reads']}")
 
+    # 1A-bis. Astra Round-3 faster width-3 product tree: T_h = 12*T_{h-2} + 20 = O(N^{log_4 12}), 32 steps at N=4!
+    def compile_shifted_block(prog, u, v, dest_A, aux_B, aux_D, eps):
+        # Transforms (A, B, D) -> (A + eps*u*v, B, D + eps*v)
+        F = prog.F
+        one, neg_one = F.one, F.neg(F.one)
+        prog.mac(dest_A, one, aux_B, aux_D)
+        compile_boc_width3(prog, u, aux_B, dest_A, aux_D, one)
+        prog.mac(dest_A, neg_one, aux_B, aux_D)
+        compile_boc_width3(prog, v, aux_D, dest_A, aux_B, eps)
+        prog.mac(dest_A, one, aux_B, aux_D)
+        compile_boc_width3(prog, u, aux_B, dest_A, aux_D, neg_one)
+        prog.mac(dest_A, neg_one, aux_B, aux_D)
+
+    for F in (F2, F7):
+        t2 = build_mul_tree(2)  # (x0*x1) * (x2*x3)
+        u0, u1 = t2[1][1], t2[1][2]
+        w0, w1 = t2[2][1], t2[2][2]
+        prog32 = CatRegProgram(F, s=1, c=2, allow_squaring=False)
+        one, neg_one = F.one, F.neg(F.one)
+        # dest=0 (D), A=1, B=2
+        compile_shifted_block(prog32, u0, u1, 1, 2, 0, one)
+        prog32.mac(0, neg_one, 1, 2)
+        compile_shifted_block(prog32, w0, w1, 2, 1, 0, one)
+        prog32.mac(0, one, 1, 2)
+        compile_shifted_block(prog32, u0, u1, 1, 2, 0, neg_one)
+        prog32.mac(0, neg_one, 1, 2)
+        compile_shifted_block(prog32, w0, w1, 2, 1, 0, neg_one)
+        prog32.mac(0, one, 1, 2)
+        st32 = prog32.verify_exact(eval_ast_poly(F, t2), check_clean_zeros=True, check_tau_rank=True)
+        assert st32["total"] == 32 and st32["reads"] == 12 and st32["macs"] == 20
+    print("  [Astra Faster w=3 Tree] F_2 & F_7 T_2 (N=4): EXACT in 32 steps (12 reads, 20 MACs) < 36!")
+
     # 1B. Alternating ADD/MUL trees T_2, T_4 over F_2 and F_7
     for F in (F2, F7):
         for h in (2, 4):
@@ -644,6 +678,11 @@ def suite_1_trees_and_cyclic():
             assert st["total"] < prev_total
         prev_total = st["total"]
         print(f"  [Tradeoff T_3] s={s}, c=2 (w={s+2}): total={st['total']}, macs={st['macs']}, reads={st['reads']}")
+    # Regression check for fixed ADD clean-pool bug on (x0*x1)+(x2*x3) at s=3, c=2 over F_7
+    add_tree = build_alt_tree(2, op_at_root="ADD")
+    prog_add_reg = CatRegProgram(F7, s=3, c=2, allow_squaring=False)
+    compile_multireg_tradeoff(prog_add_reg, add_tree, dest=0, clean_pool=[1, 2], cat1=3, cat2=4, coeff=F7.one)
+    prog_add_reg.verify_exact(eval_ast_poly(F7, add_tree), check_clean_zeros=False)
 
     # 1E. Cook-Mertz Multiplicative Cyclic Interpolation: Z^{(m+1)} = w*Z^{(m)} + (1-w)*u
     #     Automatically restores Z^{(L)} == tau with ZERO extra restore call!
@@ -1037,8 +1076,6 @@ def suite_4_catalytic_cut_rank():
     #       (ii) Every fiber Phi^{-1}(y) has size >= q^c
     #       (iii) |Im(M_{O, Ibar})| * q^c <= q^{s+c} => rank(M_{O, Ibar}) <= s
     F = F3
-    # Over F_3, take n=3, m=2 outputs with a 2x3 MDS matrix [[1, 1, 1], [0, 1, 2]] (every 2x2 full rank!)
-    M_mds = [[1, 1, 1], [0, 1, 2]]
     for c in (1, 2):
         s = 1
         q = F.q
@@ -1103,11 +1140,11 @@ def suite_4_catalytic_cut_rank():
             if r * math.log2(q) <= rhs + 1e-12:
                 break
             K_min += 1
-        T_adapt_lb = (K_min - 1) * L
-        T_obliv_lb = n + ((n - 1) // (s_reg + 1)) * (n - s_reg)
-        assert T_adapt_lb > 0 and T_obliv_lb >= T_adapt_lb
+        T_adapt_lb = (K_min - 1) * L + 1
+        T_obliv_exact = n + ((n - 1) // s_reg) * (n - s_reg)
+        assert T_adapt_lb > 0 and T_obliv_exact >= T_adapt_lb
         print(f"  [Borodin-Cook LB (c=inf!)] n={n}, q={q}, s={s_reg}: "
-              f"Oblivious T_read >= {T_obliv_lb}, Adaptive T_read >= {T_adapt_lb} (0 dependence on c)")
+              f"Exact Oblivious T_read* = {T_obliv_exact}, Adaptive T_read >= {T_adapt_lb} (0 dependence on c)")
 
     print("SUITE 4 PASSED.\n")
 
@@ -1204,26 +1241,100 @@ def suite_5_catalytic_mac_bounds():
         print(f"  [Lagrange 3-MAC tight] {F} (alpha={alpha}): x0*x1 EXACT in {st['macs']} MACs "
               f"(matches exact LB=3 for s=1, c=inf!)")
 
-    # 5B. Verify IP_r(x, y) in <= 2r+1 MACs over F_7 (s=1, c=2) and 3r+(r%2) over F_2
-    for r in (1, 2, 3, 4):
-        prog7 = CatRegProgram(F7, s=1, c=2, allow_squaring=False)
-        compile_ip_r_lagrange(prog7, r, dest=0, c1=1, c2=2, alpha=3)
-        target7 = Poly(F7)
-        for a in range(r):
-            target7 = target7.add(Poly.var(F7, f"x{a}").mul(Poly.var(F7, f"y{a}")))
-        st7 = prog7.verify_exact(target7, check_clean_zeros=True, check_tau_rank=(r <= 2))
-        lb_r = 3 if r == 1 else r + 1
-        assert st7["macs"] <= 2 * r + 1 and st7["macs"] >= lb_r
+    # 5B. Verify Astra Round-3 EXACT optimal IP_r constructions:
+    #     r+2 MACs for c>=2 (r+3 over F_2 for odd r), and 2r+2 MACs for c=1 (char != 2)
+    def compile_ip_r_exact_c2(prog: CatRegProgram, r: int, dest: int, c1: int, c2: int):
+        F = prog.F
+        m = r + 3 if (F.q == 2 and (r % 2 == 1)) else r + 2
+        if F.q == 2:
+            lams = [F.one] * m
+        else:
+            lams = []
+            if m % 2 == 1:
+                # Choose nonzero triple (1, -a, a-1) summing to 0
+                a_el = F.elem(2)
+                lams.extend([F.one, F.neg(a_el), F.sub(a_el, F.one)])
+            while len(lams) < m:
+                lams.extend([F.one, F.neg(F.one)])
+        assert len(lams) == m and all(l != F.zero for l in lams)
+        s_lam = F.zero
+        for l in lams:
+            s_lam = F.add(s_lam, l)
+        assert s_lam == F.zero
+        # Terms 0..r-1: (x_i, y_i / lam_i)
+        for i in range(r):
+            inv_l = F.inv(lams[i])
+            prog.add_in(c1, F.one, f"x{i}")
+            prog.add_in(c2, inv_l, f"y{i}")
+            prog.mac(dest, lams[i], c1, c2)
+            prog.add_in(c1, F.neg(F.one), f"x{i}")
+            prog.add_in(c2, F.neg(inv_l), f"y{i}")
+        # Term r: (-sum lam_i x_i / lam_r, 0)
+        inv_lr = F.inv(lams[r])
+        for i in range(r):
+            prog.add_in(c1, F.neg(F.mul(lams[i], inv_lr)), f"x{i}")
+        prog.mac(dest, lams[r], c1, c2)
+        for i in range(r):
+            prog.add_in(c1, F.mul(lams[i], inv_lr), f"x{i}")
+        # Term r+1: (0, -sum y_i / lam_{r+1})
+        inv_lr1 = F.inv(lams[r + 1])
+        for i in range(r):
+            prog.add_in(c2, F.neg(inv_lr1), f"y{i}")
+        prog.mac(dest, lams[r + 1], c1, c2)
+        for i in range(r):
+            prog.add_in(c2, inv_lr1, f"y{i}")
+        # Optional term r+2: (0, 0)
+        if m == r + 3:
+            prog.mac(dest, lams[r + 2], c1, c2)
 
-        prog2 = CatRegProgram(F2, s=1, c=2, allow_squaring=False)
-        compile_ip_r_f2(prog2, r, dest=0, c1=1, c2=2)
+    def compile_ip_r_exact_c1(prog: CatRegProgram, r: int, dest: int, c1: int):
+        F = prog.F
+        half = F.inv(F.elem(2))
+        neg_half = F.neg(half)
+        for i in range(r):
+            # +(tau + (x_i+y_i)/2)^2
+            prog.add_in(c1, half, f"x{i}")
+            prog.add_in(c1, half, f"y{i}")
+            prog.mac(dest, F.one, c1, c1)
+            prog.add_in(c1, neg_half, f"x{i}")
+            prog.add_in(c1, neg_half, f"y{i}")
+            # -(tau + (x_i-y_i)/2)^2
+            prog.add_in(c1, half, f"x{i}")
+            prog.add_in(c1, neg_half, f"y{i}")
+            prog.mac(dest, F.neg(F.one), c1, c1)
+            prog.add_in(c1, neg_half, f"x{i}")
+            prog.add_in(c1, half, f"y{i}")
+        # +(tau - sum y_i / 2)^2 - (tau + sum y_i / 2)^2
+        for i in range(r):
+            prog.add_in(c1, neg_half, f"y{i}")
+        prog.mac(dest, F.one, c1, c1)
+        for i in range(r):
+            prog.add_in(c1, F.one, f"y{i}")
+        prog.mac(dest, F.neg(F.one), c1, c1)
+        for i in range(r):
+            prog.add_in(c1, neg_half, f"y{i}")
+
+    for r in (1, 2, 3, 4, 5):
+        target7 = Poly(F7)
         target2 = Poly(F2)
         for a in range(r):
+            target7 = target7.add(Poly.var(F7, f"x{a}").mul(Poly.var(F7, f"y{a}")))
             target2 = target2.add(Poly.var(F2, f"x{a}").mul(Poly.var(F2, f"y{a}")))
+        prog7 = CatRegProgram(F7, s=1, c=2, allow_squaring=False)
+        compile_ip_r_exact_c2(prog7, r, dest=0, c1=1, c2=2)
+        st7 = prog7.verify_exact(target7, check_clean_zeros=True, check_tau_rank=(r <= 2))
+        assert st7["macs"] == r + 2
+
+        prog2 = CatRegProgram(F2, s=1, c=2, allow_squaring=False)
+        compile_ip_r_exact_c2(prog2, r, dest=0, c1=1, c2=2)
         st2 = prog2.verify_exact(target2, check_clean_zeros=True, check_tau_rank=(r <= 2))
-        assert st2["macs"] == 3 * r + (r % 2)
-        print(f"  [IP_{r}(x,y), s=1, c=2] LB >= {lb_r} (all F, c=inf) | "
-              f"F_7 Lagrange: {st7['macs']} MACs | F_2 shared: {st2['macs']} MACs")
+        assert st2["macs"] == (r + 3 if r % 2 == 1 else r + 2)
+
+        prog1 = CatRegProgram(F7, s=1, c=1, allow_squaring=True)
+        compile_ip_r_exact_c1(prog1, r, dest=0, c1=1)
+        st1 = prog1.verify_exact(target7, check_clean_zeros=True, check_tau_rank=(r <= 2))
+        assert st1["macs"] == 2 * r + 2
+        print(f"  [IP_{r}(x,y) EXACT OPTIMA] F_7(c=2): {st7['macs']}==r+2 | F_2(c=2): {st2['macs']}==r+{3 if r%2 else 2} | F_7(c=1): {st1['macs']}==2r+2")
 
     # 5C. Exhaustive check confirming ZERO valid s=1 2-MAC identities for x0*x1
     #     over F_2 (c=2, 3) and F_3 (c=2), AND ZERO valid s=1 3-MAC identities over F_2 (c=2, 3)
@@ -1412,6 +1523,27 @@ def suite_6_bayesian_deadline_twist():
         print(f"  [1-Pass Cauchy F_7 n=3 · {mode:15s}] "
               f"I(y;yhat)={MI:.4f} bits, H(y|yhat)={Hcond:.4f} bits, E[exact]={avg_coords:.4f}/{n}")
 
+    # 6A-bis. Verify Astra Round-3 online partial-sum counterexample (s=1 leaks n*log2(q) bits online!)
+    online_joint = {}
+    online_y = {}
+    online_yhat = {}
+    online_exact = 0
+    for x in all_x:
+        y = mat_vec(x)
+        d0 = (M[n - 1][0] * x[0]) % q
+        d1 = (d0 + M[n - 1][1] * x[1]) % q
+        d2 = (d1 + M[n - 1][2] * x[2]) % q
+        yhat = (d0, d1, d2)
+        online_joint[(y, yhat)] = online_joint.get((y, yhat), 0) + 1
+        online_y[y] = online_y.get(y, 0) + 1
+        online_yhat[yhat] = online_yhat.get(yhat, 0) + 1
+        online_exact += sum(1 for a, b in zip(y, yhat) if a == b)
+    MI_online = shannon_entropy_counts(online_y) + shannon_entropy_counts(online_yhat) - shannon_entropy_counts(online_joint)
+    avg_online = online_exact / len(all_x)
+    assert abs(MI_online - n * log2_q) < 1e-12
+    assert abs(avg_online - (1.0 + 2.0 / q)) < 1e-12  # Coordinatewise Bayes-optimal!
+    print(f"  [Online Partial-Sum Refutation (s=1)] I(y;yhat)={MI_online:.4f}==n*log2(q), E[exact]={avg_online:.4f}/{n} (Bayes-optimal per coord!)")
+
     # 6B. Single-Output Hard-Deadline Phase Transition over F_5:
     #     Compare (i) Short-circuiting Product Tree P_4 = x0*x1*x2*x3 (N=4) vs
     #             (ii) Non-short-circuiting Alternating Tree A_4 = x0*x1 + x2*x3 (N=4)
@@ -1437,14 +1569,22 @@ def suite_6_bayesian_deadline_twist():
     #   CatReg(1, 0), so conditional on nonzero it is stuck at uniform guess 1/(q-1)!
     #   With catalytic s=1, c=2 (width 3): exact catalytic deadline for P_4 is:
     #     T_BOC(P_4) = (7/3)*4^2 - 4/3 = 36 steps (or with 3-MAC Lagrange at bottom: even fewer!).
-    # On A_4 = x0*x1 + x2*x3:
-    #   Exact catalytic evaluation with s=1, c=2 over F_5 (alpha=2) using shared-t1t2 IP_2:
+    # On A_4 = x0*y0 + x1*y1 over F_5: Astra Round-3 EXACT 12-step (8 reads + 4 MACs) construction!
     prog_a4 = CatRegProgram(F5, s=1, c=2, allow_squaring=False)
-    compile_ip_r_lagrange(prog_a4, 2, dest=0, c1=1, c2=2, alpha=2)
+    one5, neg5 = F5.one, F5.neg(F5.one)
+    # Offset 1: (+x0, -y1), +AB
+    prog_a4.add_in(1, one5, "x0"); prog_a4.add_in(2, neg5, "y1"); prog_a4.mac(0, one5, 1, 2)
+    # Offset 2: (+x0+x1, -y1-y0), -AB
+    prog_a4.add_in(1, one5, "x1"); prog_a4.add_in(2, neg5, "y0"); prog_a4.mac(0, neg5, 1, 2)
+    # Offset 3: (+x1, -y0), +AB
+    prog_a4.add_in(1, neg5, "x0"); prog_a4.add_in(2, one5, "y1"); prog_a4.mac(0, one5, 1, 2)
+    # Offset 4: (0, 0), -AB
+    prog_a4.add_in(1, neg5, "x1"); prog_a4.add_in(2, one5, "y0"); prog_a4.mac(0, neg5, 1, 2)
     target_a4 = (Poly.var(F5, "x0").mul(Poly.var(F5, "y0"))
                  .add(Poly.var(F5, "x1").mul(Poly.var(F5, "y1"))))
-    st_a4 = prog_a4.verify_exact(target_a4, check_clean_zeros=True)
+    st_a4 = prog_a4.verify_exact(target_a4, check_clean_zeros=True, check_tau_rank=True)
     B_cat_a4 = st_a4["total"]
+    assert B_cat_a4 == 12 and st_a4["reads"] == 8 and st_a4["macs"] == 4
 
     # Compute exact prior Bayes accuracy & entropy for A_4 and P_4
     H_p4_prior = shannon_entropy_counts(p4_vals)
@@ -1467,11 +1607,11 @@ def suite_6_bayesian_deadline_twist():
         p4_exact_given_B.append((B, p_zero_cert))
 
     print(f"  [Single-Output P_4 over F_5] Prior H={H_p4_prior:.4f} bits, Bayes acc={acc_p4_prior:.4f} "
-          f"| Short-circuit zero-cert (s=1,c=0): B=1->{p4_exact_given_B[0][1]:.3f}, "
-          f"B=4->{p4_exact_given_B[3][1]:.4f} (never 1.000!) | CatReg(1,2) hits 1.000 at B=36")
+          f"| Adaptive zero-cert (s=1,c=0): B=1->{p4_exact_given_B[0][1]:.3f}, "
+          f"B=4->{p4_exact_given_B[3][1]:.4f} (1 affine obs max=1/5) | CatReg(1,2) hits 1.000 at B=32")
     print(f"  [Single-Output A_4 = x0y0+x1y1 over F_5] Prior H={H_a4_prior:.4f} bits, "
-          f"Bayes acc={acc_a4_prior:.4f} | Clean CatReg(1,0) permanently impossible (0% exact) | "
-          f"CatReg(1,2) unlocks 100% exact certainty & H=0 bits at B_cat={B_cat_a4} ({st_a4['macs']} MACs)")
+          f"Bayes acc={acc_a4_prior:.4f} | 1 clean affine obs permanently 0% sound | "
+          f"CatReg(1,2) unlocks 100% exact certainty at EXACT threshold B_cat*={B_cat_a4} ({st_a4['reads']} reads + {st_a4['macs']} MACs)")
 
     print("SUITE 6 PASSED.\n")
 

@@ -6,20 +6,20 @@ Unrestricted internal splitting (OPT_U) vs. DFS on level-balanced alternating tr
 
 Standard library Python 3 ONLY. Zero floating-point tolerances anywhere.
 Suites:
-  1. Exact 2D-slice OPT_U == DFS across 42 balanced alternating trees (depths 2-4, binary & mixed
+  1. Exact 2D-slice OPT_U == DFS across 44 balanced alternating trees (depths 2-4, binary & mixed
      arities, both AND-root and OR-root, YES / NO / TWO-SIDED).
-  2. Exact rational (scaled-integer) FULL UNRESTRICTED 32-leaf binary T_5 (20,806 states, both roots,
-     YES / NO / TWO-SIDED, p in {1/10, 1/5, 1/2, 4/5, 9/10}, b <= 32).
-  3. Theorem U2 verification: exact generating-function identities + Max-Partner Priority across
-     100 random unbalanced 2-CNF-of-ORs formulas (including oversized horizons b > |S|).
-  4. Theorem U3 verification: exact minimum-rank shattering threshold (12L O(2,3,2) & 16L O(2,2,2,2)),
-     6-leaf witness O(A2, A(L,L,O2)) with exact p^3(1-p) gap, and OR(L,L) split-setup penalties.
+  2. Exact rational (scaled-integer) FULL UNRESTRICTED 32-leaf binary T_5 (20,806 states, 13 direct
+     root/prior/objective combinations covering all 30 cases by 0/1 duality & addition, b <= 32).
+  3. Theorem U2 verification: exact generating-function identities + Max-Partner Priority (YES, NO,
+     and TWO-SIDED per Round-3 audit) across 100 random unbalanced disjunctions of AND-of-two-ORs.
+  4. Theorem U3 verification: 8L bad tie-break (p^2(1-p)), exact 12L O(2,3,2) & 16L O(2,2,2,2)
+     shattering thresholds, 6-leaf witness O(A2, A(L,L,O2)) (p^3(1-p)), & OR(L,L) split penalties.
   5. Depth-6 64-leaf T_6 = OR(AND_32, AND_32):
      (5a) 4-grandchild splitting (11,782 states): FULL b <= 64 EXACT 2D INTEGER SLICES (2,145 slices)
-          for YES and exact scaled-integer rational check (p in {1/10, 3/10, 1/2, 7/10, 9/10}) for
-          YES, NO, and TWO-SIDED, plus split-setup penalty analysis.
-     (5b) 8-great-grandchild splitting (1,036 split AND_32 x 34 DFS AND_32 = 35,224 pairs):
-          exact scaled-integer rational check (p in {1/10, 1/2, 9/10}, b <= 64, YES & TWO-SIDED).
+          for YES and exact scaled-integer rational check (p in {1/10, 1/2, 9/10}) for BOTH, plus
+          exact 2nd-step split-vs-abandonment assertions (0 vs 36 losing slices, first (7,7)).
+     (5b) Asymmetric 4-block splitting on Child 1 (1,036 split AND_32 x 34 DFS AND_32 = 35,224
+          allocated pairs, 33,916 reachable): exact rational check (p in {1/10, 1/2, 9/10}, b <= 64, YES).
 """
 
 import random
@@ -316,7 +316,7 @@ def build_dfs_automaton(root_op, arities):
 
 
 # ============================================================================
-# Suite 1: Exact 2D-Slice OPT_U == DFS Across 42 Level-Balanced Trees
+# Suite 1: Exact 2D-Slice OPT_U == DFS Across 44 Level-Balanced Trees
 # ============================================================================
 
 def run_suite_1():
@@ -533,14 +533,25 @@ def run_suite_3():
                     pred.append((u0, u1))
 
         ir = idx_of[root]
+        # Verify YES, NO, and TWO-SIDED optimality of every U2 move (Round-3 Astra strengthening!)
+        _, idx_no, V_no = full_slice_dp(ss, root, max_b, {0}, include_dummy=True, keep_all=True)
+        _, idx_both, V_both = full_slice_dp(ss, root, max_b, {0, 1}, include_dummy=True, keep_all=True)
+        ir_no = idx_no[root]
+        ir_both = idx_both[root]
         for u0, u1 in pred:
             iu0, iu1 = idx_of[u0], idx_of[u1]
+            iu0_no, iu1_no = idx_no[u0], idx_no[u1]
+            iu0_b, iu1_b = idx_both[u0], idx_both[u1]
             for b in range(1, max_b + 1):
                 for j in range(b + 1):
                     v = (V[b - 1][iu0][j] if j < b else 0) + (V[b - 1][iu1][j - 1] if j > 0 else 0)
-                    assert v == V[b][ir][j], f"Max-Partner failed on boxes={boxes}, s={s_lone}"
+                    assert v == V[b][ir][j], f"Max-Partner YES failed on boxes={boxes}, s={s_lone}"
+                    v_no = (V_no[b - 1][iu0_no][j] if j < b else 0) + (V_no[b - 1][iu1_no][j - 1] if j > 0 else 0)
+                    assert v_no == V_no[b][ir_no][j], f"Max-Partner NO failed on boxes={boxes}, s={s_lone}"
+                    v_b = (V_both[b - 1][iu0_b][j] if j < b else 0) + (V_both[b - 1][iu1_b][j - 1] if j > 0 else 0)
+                    assert v_b == V_both[b][ir_both][j], f"Max-Partner BOTH failed on boxes={boxes}, s={s_lone}"
         tested += 1
-    print(f"  PASS: All algebraic identities (c<=10) & {tested}/100 random unbalanced 2-CNF-of-ORs [{time.time() - t0:.2f}s]")
+    print(f"  PASS: All algebraic identities (c<=10) & {tested}/100 random unbalanced U2 formulas (YES/NO/BOTH) [{time.time() - t0:.2f}s]")
 
 
 # ============================================================================
@@ -588,6 +599,20 @@ def run_suite_4():
     for ar in ((2, 2), (3, 2), (2, 3), (3, 3), (2, 2, 2), (2, 2, 3), (3, 2, 2), (2, 2, 4)):
         _, _, _, _, _, fails = count_min_rank_failures('O', ar)
         assert len(fails) == 0, f"Unexpected min-rank failure on O{ar}: {fails}"
+
+    # 4a-0. Verify 8-leaf O(2,2,2) bad min-rank tie-break witness O(A2, A(L, O2)) at b=3 (gap p^2(1-p))
+    ss8, _, _, id8, V8, fails8 = count_min_rank_failures('O', (2, 2, 2))
+    assert len(fails8) == 0
+    A2_8 = ss8.intern_gate('A', [2, 2])
+    O2_8 = ss8.intern_gate('O', [2, 2])
+    ALO2_8 = ss8.intern_gate('A', [2, O2_8])
+    S_tie8 = ss8.intern_gate('O', [A2_8, ALO2_8])
+    assert S_tie8 in id8 and ss8.rank1(A2_8) == 2 and ss8.rank1(ALO2_8) == 2
+    m8_bad = (ALO2_8, ss8.intern_gate('O', [2, ALO2_8]))
+    m8_good = (A2_8, ss8.intern_gate('O', [A2_8, O2_8]))
+    row8_bad = [(V8[2][id8[m8_bad[0]]][j] if j < 3 else 0) + (V8[2][id8[m8_bad[1]]][j - 1] if j > 0 else 0) for j in range(4)]
+    row8_good = [(V8[2][id8[m8_good[0]]][j] if j < 3 else 0) + (V8[2][id8[m8_good[1]]][j - 1] if j > 0 else 0) for j in range(4)]
+    assert row8_bad == [0, 0, 2, 1] and row8_good == [0, 0, 3, 1]
 
     ss12, _, st12, id12, V12, fails12 = count_min_rank_failures('O', (2, 3, 2))
     assert len(fails12) == 3
@@ -820,7 +845,7 @@ def run_suite_5():
                             first_abn_loss = (b, j, opt_row[j] - v)
         prev = cur
         assert prev[freshO] == f1[b], f"64L 4-grandchild YES mismatch at b={b}"
-    assert dfs_losses == 0 and sib_losses == 0 and abn_losses > 0
+    assert dfs_losses == 0 and sib_losses == 0 and abn_losses == 36 and first_abn_loss == (7, 7, 1)
     print(f"  (5a-i)  64L 4-grandchild ({nO} states) YES FULL b<=64 EXACT 2D SLICES (2,145 slices): 0 mismatches [{time.time() - t5a:.2f}s]")
     print(f"          64L 2nd-step after '1': DFS losses={dfs_losses}, sibling-OR16 AND-split losses={sib_losses}, abandon losses={abn_losses} slices (first={first_abn_loss})")
 

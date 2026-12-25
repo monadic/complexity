@@ -352,8 +352,8 @@ def suite_4_schur_diagonal_perturbation():
             M[i][i] = (M[i][i] + rng.randrange(p)) % p
         if rank_mod_p(M, p) <= 4:
             low_hits += 1
-    assert low_hits == 0  # Bound is C(8,4)*17^-4 = 70 / 83521 = 8.4e-4
-    print("  PASS: Exact binomial-CDF supremum (attained by every diagonal W) verified exhaustively for (p,m)=(2,4),(3,4),(5,3),(7,3) & MC (17,8).")
+    assert low_hits == 0  # Deterministic seed 2026 observes 0 hits (analytic bound 8.4e-4; universal claim is proved analytically)
+    print("  PASS: Exact binomial-CDF supremum (attained by every diagonal W) verified exhaustively across all diagonals for 10 choices of W per (p,m) in {(2,4),(3,4),(5,3),(7,3)}, plus 2000-trial MC sample at (17,8).")
 
 
 def suite_5_matroid_intersection_mds():

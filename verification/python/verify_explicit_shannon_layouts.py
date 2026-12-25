@@ -553,7 +553,7 @@ def suite2_d1_ramanujan_barrier():
         assert abs(hu - 1.0) < 1e-12
         assert abs((hu + hv) - target_E) < 1e-12
         assert max(lp, lm) <= ram4 + 0.015
-        print(f"  L={L:3d} (N={N:4d}): lam+={lp:.5f}, lam-={lm:.5f} (Ram={ram4:.5f}) | exact E={hu+hv:.6f} < 3.0")
+        print(f"  L={L:3d} (N={N:4d}): lam+={lp:.5f}, lam-={lm:.5f} (Ram={ram4:.5f}) | witness cost={hu+hv:.6f} < 3.0")
     print("  [PASS] Suite 2")
 
 
@@ -744,7 +744,7 @@ def suite4_d2_product_refutations():
         assert sum(fi) == N // 2
     hu_d, hv_d = eval_HU_HV(perms_disj, fs_dist)
     assert abs(hu_d - 2.0) < 1e-12 and abs(hv_d - 2.0) < 1e-12
-    print(f"  [OK] Coordinate-disjoint (N=64, m=9): distinct adversary gives EXACT H(U)+H(V) = {hu_d+hv_d:.6f} (collapse to 4!)")
+    print(f"  [OK] Coordinate-disjoint (N=64, m=9): distinct adversary gives witness H(U)+H(V) = {hu_d+hv_d:.6f} (collapse <= 4!)")
 
     # Identical-f adversary: f(x) = g(x_0) -> H(U)=1, H(V) <= m0 + 1
     f_ident = [g[coords[x][0]] for x in range(N)]
@@ -927,41 +927,49 @@ def suite6_d3_constant_k_layouts():
     # 6d. Verify exact sharpening of Astra's 6/11 constant to t* = (13 - sqrt(117))/4 and concavity for all r0 >= 1
     t_star = (13.0 - math.sqrt(117.0)) / 4.0
     assert t_star > 6.0 / 11.0
+    # 6d. Verify BOTH t*=(13-sqrt(117))/4 AND Astra Round-3 sharper t**=(15-sqrt(113))/8 + global concavity
     assert abs(2.0 * t_star - (4.0 / 9.0) * (1.0 - t_star) ** 2 - 1.0) < 1e-13
+    t_sharp = (15.0 - math.sqrt(113.0)) / 8.0
+    assert abs(-8.0 * t_sharp ** 2 + 30.0 * t_sharp - 14.0) < 1e-13
+    assert t_sharp > t_star > 6.0 / 11.0
     for r0 in range(1, 10):
-        # Minimize (r0-1)h + r0 j over j in [t_star, 1] with h = 13(1-j)/(13-4j)
+        # Minimize (r0-1)h + r0 j over j in [t_sharp, 1] along F(h,j) = -h^2-6hj-j^2+15h+15j-14 = 0
         grid_min = 1e9
         for step in range(2001):
-            j_val = t_star + (1.0 - t_star) * (step / 2000.0)
-            h_val = 13.0 * (1.0 - j_val) / (13.0 - 4.0 * j_val)
-            assert abs(h_val + j_val - (4.0 / 9.0) * (1.0 - h_val) * (1.0 - j_val) - 1.0) < 1e-12
+            j_val = t_sharp + (1.0 - t_sharp) * (step / 2000.0)
+            # h^2 + (6j - 15)h + (j^2 - 15j + 14) = 0; take root in [0, j_val]
+            b_coef = 6.0 * j_val - 15.0
+            c_coef = j_val * j_val - 15.0 * j_val + 14.0
+            disc = max(0.0, b_coef * b_coef - 4.0 * c_coef)
+            h_val = (-b_coef - math.sqrt(disc)) / 2.0
+            assert abs(-h_val * h_val - 6.0 * h_val * j_val - j_val * j_val + 15.0 * h_val + 15.0 * j_val - 14.0) < 1e-11
             val = (r0 - 1) * h_val + r0 * j_val
             if val < grid_min:
                 grid_min = val
-        analytic_min = min((2 * r0 - 1) * t_star, float(r0))
+        analytic_min = min((2 * r0 - 1) * t_sharp, float(r0))
         assert abs(grid_min - analytic_min) < 1e-10
-    print(f"  [OK] Exact sharpening verified: k=3 rate t* = {t_star:.7f} > 6/11 = {6/11:.7f}; k=5 rate = {3*t_star:.6f}")
+    print(f"  [OK] Exact Round-3 sharpening verified: k=3 rate t** = {t_sharp:.7f} > t* = {t_star:.7f} > 6/11; k=5 rate = {3*t_sharp:.6f}")
 
-    # 6e. Best explicit constant-k rates table (comparing shared, unshared, and s=2 Astra-sharpened)
+    # 6e. Best explicit constant-k rates table (balanced unshared blocks, shared, and s=2 t**-sharpened)
     print("  --- Explicit O(log N)-Space Constant-k Layout Rates (coeff of m) ---")
     for k in [3, 4, 5, 6, 7, 9, 10, 16, 25, 100]:
         best_rate = 0.0
         best_desc = ""
-        # Unshared k = s * r0 (or subset <= k)
+        # Balanced unshared k = sum r_a with r_a in {floor(k/s), ceil(k/s)} -> k - s - ceil(k/s) + 1
         for s in range(2, k):
-            r0 = k // s
-            if r0 >= 2:
-                rate = (s - 1) * (r0 - 1)
+            r_max = (k + s - 1) // s
+            if r_max >= 2 and k >= s:
+                rate = float(k - s - r_max + 1)
                 if rate > best_rate:
                     best_rate = rate
-                    best_desc = f"unshared s={s}, r0={r0}"
+                    best_desc = f"unshared s={s}, r_max={r_max}"
         # Shared k = 1 + s * r0 (or subset <= k)
         for s in range(2, k):
             r0 = (k - 1) // s
             if r0 >= 1:
                 rate = ((s - 1) / s) * (s * r0 + 1 - s)
                 if s == 2:
-                    rate_sharp = min((2 * r0 - 1) * t_star, float(r0))
+                    rate_sharp = min((2 * r0 - 1) * t_sharp, float(r0))
                     if rate_sharp > best_rate:
                         best_rate = rate_sharp
                         best_desc = f"shared-sharp s=2, r0={r0}"
@@ -1003,26 +1011,47 @@ def suite7_d3_matroid_and_fourier():
                 basis.sort(reverse=True)
         return len(basis)
 
-    # 7a. Certify irreducibility of P_k(t) = t^{2*3^k} + t^{3^k} + 1 for k = 0, 1, 2, 3
+    # 7a. Certify irreducibility of P_k(t) = t^{2*3^k} + t^{3^k} + 1 for k = 0..4 using full Rabin gcd test
+    def poly_gcd(a, b):
+        while b:
+            da, db = a.bit_length() - 1, b.bit_length() - 1
+            if da < db:
+                a, b = b, a
+                da, db = db, da
+            a ^= b << (da - db)
+        return a
+
+    def is_irreducible_f2(mod_poly, r):
+        def pow_t_2k(steps):
+            cur = 2
+            for _ in range(steps):
+                cur = poly_mul_mod(cur, cur, mod_poly, r)
+            return cur
+        if pow_t_2k(r) != 2:
+            return False
+        # Distinct prime divisors of r
+        tmp, d, primes = r, 2, []
+        while d * d <= tmp:
+            if tmp % d == 0:
+                primes.append(d)
+                while tmp % d == 0:
+                    tmp //= d
+            d += 1
+        if tmp > 1:
+            primes.append(tmp)
+        for q_div in primes:
+            diff = pow_t_2k(r // q_div) ^ 2
+            if poly_gcd(mod_poly, diff) != 1:
+                return False
+        return True
+
     for k in range(4):
         r = 2 * (3 ** k)
         mod_poly = (1 << r) | (1 << (3 ** k)) | 1
-
-        def pow_t(exp):
-            res = 1
-            base = 2
-            while exp:
-                if exp & 1:
-                    res = poly_mul_mod(res, base, mod_poly, r)
-                base = poly_mul_mod(base, base, mod_poly, r)
-                exp >>= 1
-            return res
-
-        assert pow_t(1 << r) == 2
-        assert pow_t(1 << (r // 2)) != 2
-        if r % 3 == 0:
-            assert pow_t(1 << (r // 3)) != 2
-    print("  [OK] Explicit P_k(t) = t^{2*3^k} + t^{3^k} + 1 certified irreducible for k=0,1,2,3 (r=2,6,18,54)")
+        assert is_irreducible_f2(mod_poly, r)
+    # Confirm Rabin gcd test rejects Astra's reducible degree-18 decoy 0x5bd67 (= 0xb * 0x43 * 0x203)
+    assert not is_irreducible_f2(0x5BD67, 18)
+    print("  [OK] Rabin gcd test certifies P_k(t) irreducible for k=0..3 (and rejects reducible decoy 0x5bd67)")
 
     # 7b. Exhaustive check at r=4, m=3 (g = 1, t, t^2; 2^{m-1}=4<=r) and r=8, m=3 (g = 1, t, t^2)
     for r, mod_poly in [(4, 0b10011), (8, 0b100011011)]:
@@ -1100,6 +1129,14 @@ def suite7_d3_matroid_and_fourier():
             min_junta = hu + hv
     assert min_junta >= lb_maj3 - 1e-9
     print(f"  [OK] Balanced 3-juntas on F_2^8 (m=4, eta=1/2): min H(U)+H(V) = {min_junta:.4f} >= proved LB = {lb_maj3:.4f}")
+
+    # 7d-bis. Astra Round-3 affine boundary witness: on r=4, m=3 (t^4+t+1), Maj_3 of low 3 bits gives 3.6556 < 4!
+    perms_r4 = [[poly_mul_mod(g, x, 0b10011, 4) for x in range(16)] for g in (1, 2, 4)]
+    f_maj4 = [1 if ((x & 1) + ((x >> 1) & 1) + ((x >> 2) & 1)) >= 2 else 0 for x in range(16)]
+    assert sum(f_maj4) == 8
+    hu_m4, hv_m4 = eval_HU_HV(perms_r4, [f_maj4] * 3)
+    assert abs((hu_m4 + hv_m4) - 3.655639062229566) < 1e-9 and hu_m4 + hv_m4 < 4.0
+    print(f"  [OK] Affine-boundary check (r=4, m=3, Maj_3): H(U)+H(V) = {hu_m4+hv_m4:.6f} < 4 (exact m+1 is strictly affine!)")
 
     # 7e. Honest nonlinear control: <t>-coset arc adversary (Track 3 Thm 3.3) breaks perms_lin!
     # Color 2 whole cosets +1, 2 whole cosets -1, {0} as +1, and split 1 coset along its t-cycle!
