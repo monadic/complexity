@@ -1,0 +1,63 @@
+Abstract
+
+Given m balanced signs on N points, a layout permutes the input of each sign separately. We ask how large the sum of the Shannon entropies of the resulting vectors can be forced to be, uniformly over all such signs. We construct layouts using O(log N) bits of workspace.
+
+For two layouts we combine an ordered-pair spectral bound with a coupling that preserves both marginals. The resulting lower bound is (1-o(1)) log_2 min (m,N) for all large even N and growing m <= N^2. We also give signed expansion bounds for m=3,4 and a random lift showing a limitation of that method.
+
+For fixed k >= 3, N=2^r and m <= (1- epsilon) log_2 log_2 N, expander walks and small-block search give linear bounds. For odd k=1+2r_0 we obtain min ((2r_0-1)(15- sqrt(113))/8,r_0)m-o(1). On a separate family of binary vector spaces, matroid intersection gives a sharp m+1 bound against affine signs. We examine why nonlinear signs, projective invariants and uniform moment estimates obstruct several extensions.
+
+Introduction
+
+Evaluating m balanced sign functions f_1,...,f_m:[N] -> -1,+1 through k permutations of a common uniform source X ~ Unif ([N]) injects no additional randomness, yet forces almost (k-1)m bits of joint Shannon entropy when the layouts are chosen nonuniformly at random. Formally, for even N >= 4, m >= 1, k >= 2, a layout tuple pi =(pi^(1),..., pi^(k)) in (S_N^m)^k, and balanced functions f_1,...,f_m:[N] -> -1,+1 (|f_i^-1(+1)|=N/2), define the k output words
+
+Absorbing pi_i^(1) into f_i and right-composing layout j by (pi_1^(j))^-1 normalizes pi_i^(1)= id for all i in [m] and pi_1^(j)= id for all j in [k] without changing the marginal distribution of any U^(j). For k=2, write U:=U^(1), V:=U^(2), pi =(pi_1,..., pi_m) in S_N^m, and define the worst-case 2-layout Shannon entropy sum
+
+where H_1 denotes Shannon entropy in bits and h_2(p):=-p log_2 p-(1-p) log_2(1-p) denotes binary Shannon entropy. Companion work proved that the nonuniform maximin optimum M_k(alpha;N,m)= max_pi min_f sum_j=1^k H_alpha (U^(j)) satisfies M_k(alpha;N,m)=(k-1)m+o(1) for fixed alpha in (0,1], m >= 2, and 2^m=o(N), converges (for fixed k, alpha as m,N -> infinity with log m=o(N)) to (alpha)/(alpha -1) C_infinity^(k) for alpha >1, and at k=m=2 equals 1+H_alpha ((N/2-1)/(N), (1)/(N), (1)/(N), (N/2-1)/(N)) for every even N >= 4 (in particular M_2(1;N,2)=2+h_2(2/N)). Thus m=3 is the smallest nontrivial case for k=2.
+
+This paper addresses Open Problem 1 of the companion Renyi study: constructing explicit O(log N)-space permutation layouts, meaning deterministic algorithms that on input (N,m,j,i,x) (with binary representations) compute pi_i^(j)(x) and (pi_i^(j))^-1(x) in O(log N) bits of workspace, while certifying strong unconditional lower bounds on min_f sum_j=1^k H_1(U^(j)) and mapping the exact obstructions blocking linear m-o(1) bounds at k=2.
+
+Overview of results.
+
+Small-m explicit 2-layout bounds and signed-Ramanujan barrier (Section 2). Theorem 2.1 derives signed-expander lower bounds above 2 for m >= 3 when the signed norm is below one via a universal squaring lemma and a pair-graph signed-norm lemma, yielding explicit O(log N)-space bounds for m=3 on P^1(F_p) (E >= 2+c_3 via projective Gamma (2) and Selberg congruence expansion) and for m=4 via LPS p=5 (E >= 2+h_2((1- sqrt(sqrt(5) /3+1/(N-1)))/2) -> 2.3596603654...). Table 1 records exact unrestricted finite-N minima on P^1(F_p) (N=8,12,14,20,24, including an exact E=3 witness for (A^2,B^2) at N=24). Theorem 2.2 constructs a correlated 6-vertex L-lift whose random lifts satisfy lambda_sgn <= sqrt(3) /2+o(1) w.h.p. while admitting the deterministic witness cost 2+h_2(1/3) ~ 2.918296 < 3.
+
+Single-norm pair-graph coupling, all-even-N PGL_2(F_q) LPS layouts, and product refutations (Section 3). Theorem 3.1 bounds disagreement by a single off-diagonal pair-graph norm lambda_2^(2) (d mu nu <= m kappa) and converts it with zero logarithmic loss via the exact marginal-preserving coupling Q(u,v)=2d_H(u,v) mu (u) nu (v)/m (H_1(U)+H_1(V) >= log_2 (m)/(2C)), plus an eta-near-balanced extension. Theorem 3.2 instantiates indexed multiset LPS generators S_p subset of PGL_2(F_q) across both Legendre symbols (p/q)= +/- 1 to prove H_1(U)+H_1(V) >= (1-o(1)) log_2 min (sqrt(m),N) uniformly for all large even N and all growing m <= N^2, with zero Mersenne assumption. Theorem 3.4 refutes all three natural direct-product tensorizations on [N_0]^t.
+
+Explicit constant-k layouts, concavity-improved t_**, and bisection barriers (Section 4). Theorem 4.1 constructs O(log N)-space layouts for every fixed k >= 3 and m <= (1- epsilon) log_2 log_2 N, achieving (k- ceil(2 sqrt(k)) +1)m-o(1) via balanced unshared blocks (k >= 4) and yielding min ((2r_0-1)t_**,r_0)m-o(1) for all odd k=1+2r_0 via a retained Jensen variance term (linear at r_0=1, strictly concave for r_0 >= 2) with t_**=(15- sqrt(113))/8 ~ 0.5462318 (strictly improving the t_* two-fiber bound through k=11 and improving the other bounds displayed here for k=3,5,7). Theorem 4.2 proves subset heredity and shows that E(pi) >= m-o(1) forces bisection conductance strictly above the Ramanujan-Cheeger spectral bound on every s-subset (s >= 3) simultaneously, together with a one-way support implication whose converse fails at N=6.
+
+Matroid affine bounds, projective Omega_3/Omega_4 barriers, and explicit A_N generators (Section 5). Theorem 5.1 proves exact H_1(U)+H_1(V) >= m+1 for explicit binary-power shifts t^2^i-2 in F_2[t]/(P_k(t)) against all balanced affine functions via Edmonds's matroid intersection theorem (strictly failing for nonlinear 3-juntas: Maj_3 attains 3.6556<4), lifting to Omega (eta^2 m) for Fourier-correlated functions and juntas. Theorem 5.2 gives the exact 15-partition Omega_4 identity, proves the universal PGL_d(F_q) collinearity barrier (lambda_2^(3)= lambda_2^(4)=1 for d >= 3, and lambda_2^(4)=1 for d=2, q >= 4. For N >= 25, a strict fourth-order gap requires A_N or S_N), and constructs an explicit O(log N)-space symmetric A_N generator with lambda_2^(4)<1. Remark 5.3 records why fixed-t moments (including density-thresholded Rosenthal R_2t bounds) and pointwise exponential fiber-pair bounds fail to exceed O(log m).
+
+Related Work
+
+Our explicit constructions combine Selberg's congruence expansion, Ramanujan Cayley graphs of Lubotzky, Phillips, and Sarnak, and the Margulis-Gabber-Galil affine torus expanders. Our spectral barrier for m=3 uses strong asymptotic freeness of independent random permutation matrices due to Bordenave and Collins. The exact affine lower bound rests on Edmonds's matroid intersection theorem, while the Omega_3/Omega_4 classification invokes Jordan's theorem on primitive groups with a 3-cycle and the classification of finite 4-transitive permutation groups. Multi-permutation discrepancy for balanced functions was studied by Spencer and Newman, Neiman, and Nikolov; the nonuniform Renyi phase transition motivating this paper is established in companion work.
+
+Open Problems
+
+Honest scope boundaries.
+
+Every theorem in this paper is unconditional within its explicitly stated model and does not claim unrestricted Turing-machine time-space separations or a resolution of Open Problem 1 of the companion Renyi study:
+
+Theorem 3.2 gives the first unconditional growing O(log N)-space 2-layout Shannon entropy bound, yet remains logarithmic in m ((1-o(1)) log_2 min (sqrt(m),N)), leaving H_1(U)+H_1(V) >= m-o(1) (and even omega (log m)) completely open at k=2.
+
+Theorem 4.1 constructs explicit O(log N)-space constant-k layouts using exhaustive small-block oracle searches on 0,1^b (2^b=O(r/(km log r))), which certifies logarithmic workspace with no polynomial-time guarantee and requires m <= (1- epsilon) log_2 log_2 N.
+
+Theorem 5.1's exact m+1 bound applies strictly to balanced affine functions (failing already for Maj_3 at r=4,m=3), while arbitrary balanced functions collapse on < t >-coset arcs.
+
+Theorem 5.2(3) proves lambda_2^(4)(S_sym)<1 for every finite N without establishing a uniform asymptotic gap bounded away from 1, and Remark 5.3 rules out Rosenthal R_2t, fixed-t moment, and uniform pointwise exponential fiber-pair routes to omega (log m).
+
+Open problems.
+
+Breaking log_2 m explicitly at k=2. Construct an explicit O(log N)-space family pi in S_N^m achieving E(pi)= omega (log m) (ultimately E(pi) >= cm or m-o(1)) for 2^m=o(N). By Theorem 4.2 and Remark 5.3, any proof must average across fibers and imply bisection conductance strictly above phi_Ram (s) on all s-subsets (s >= 3) simultaneously.
+
+Polynomial-time and larger-m constant-k layouts. Derandomize the exhaustive small-block oracle in Theorem 4.1 to polynomial time in log N, extend m beyond log_2 log_2 N, and determine whether explicit O(log N)-space 3-layout constructions can approach (k-1)m=2m (beyond t_**m ~ 0.5462318m).
+
+Explicit m=3 layouts strictly above 3 for all large even N. Theorem 2.1 proves E >= 2+c_3 at m=3 (2.359660 at m=4), while Theorem 2.2 shows signed Ramanujan expansion cannot reach 3. Does an explicit O(log N)-space triple (id, sigma, tau) satisfy liminf_N -> infinity E(id, sigma, tau) >= 3?
+
+Uniform O(log N)-space Omega_4 spectral gap on A_N. Prove (or refute) that a constant-size explicit O(log N)-space inverse-closed generating set S subset of A_N achieves a uniform spectral gap sup_N lambda_2^(4)(S)<1 on Omega_4.
+
+Code and Reproducibility
+
+This technical review copy is backed by standalone zero-dependency verification scripts covering every finite control, exact integer certificate, and algebraic identity: verify_ explicit_ shannon_ layouts.py (seven suites verifying balanced conditional entropy, the squaring and pair-graph lemmas, the 6-vertex L-lift spectrum, (p/q)=+1 LPS pair-graph norms and 9 cross-ratio levels, direct-product collapses, the universal Ramanujan-Cheeger gap through s=1000, Toeplitz pairwise independence, t_** concavity, and Rabin gcd irreducibility plus Maj_3 and < t >-coset controls), verify_ boolean_ dag_ 2layout.py (Suites 4-6) and multi-threaded C++17 dag_ 2layout_ probe.cpp (verifying the 15-partition Omega_4 identity, PSL_3(F_q) collinear orbits, exact BFS Omega_4 orbit counts, and full-reorthogonalized Lanczos norms through N=32), and independent integer-certified controls test_ split_ layouts.py (fraction-free positive-definiteness brackets on LB_4, exact unrestricted branch-and-bound minima across N=8,12,14,20,24, exact p=59,179 lower bounds, exact p=37,q=3 deduplication counterexample, nonsquare (5,13) LPS pair certificate and exact 18 PSL_2-orbits of size 660 at q=11, L=1 support-cap counterexample, exact N=16 diagonal product optimum, and exact (r,m)=(8,4) matroid rank sum) and layouts_ check.py (exact R_4 blowup witnesses for m= l^2, N= l^3 and the asymmetric S_8 cyclic-gap witness). A versioned public archive of the exact reviewed sources at github.com/monadic/complexity is pending final staging.
+
+Acknowledgments and AI-Assistance Disclosure
+
+This work was conducted in collaboration with large language model systems (Antigravity/Gemini and Codex) used for proof exploration, adversarial review, counterexample search, drafting, and generating executable verification scripts. The mathematical definitions, theorem statements, proofs, and computational revisions in this technical review copy await final independent human author review and attestation prior to public release.

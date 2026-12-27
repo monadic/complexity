@@ -1,0 +1,75 @@
+for every T subset of [s] (at T= empty it is s-d_1-d_2 >= 0; at T=[s] it is 0; on proper nonempty T minimality of s makes the bracket >= 1). By Edmonds's matroid intersection theorem, there exists J^* subset of [s] of size d_1 that is a basis of C_1 (so det (M_1[:, J^*])=1) and independent in M_2. Selecting d_1 rows of M_2 into M_2 in F_2^d_1 x s with det (M_2[:,J^*])=1 and expanding the s x s matrix N(g):= C(M_1, M_2 diag (g)) by Laplace expansion along the bottom d_1 rows in characteristic 2 yields
+
+Because the exponents sum_j in Je_j are pairwise distinct and <r, and the J=J^* coefficient is 1, det N(g)!= 0 in F_2^r, contradicting N(g) alpha =0 with alpha!= 0.
+
+Part 2. For each i in [m], choose alpha_i!= 0 and s_i in -1,+1 so L_i:=s_i chi_alpha_i(X) satisfies E [f_i(X)L_i]=| f_i (alpha_i)| >= eta. Let J_1 subset of [m] (|J_1|=d_1) index a basis of span alpha_i and J_2 subset of [m] (|J_2|=d_2) index a basis of span g_i alpha_i. The bits L_i:i in J_1 are mutually independent fair bits (H_1(L_J_1)=d_1), and each pair satisfies H_1(L_i | U_i)=h_2((1-| f_i (alpha_i)|)/(2)) <= h_2((1- eta)/(2)) (Section 2), giving H_1(U) >= I(U_J_1;L_J_1) >= d_1(1-h_2((1- eta)/(2))). Choosing the bits L_i(pi_i X) (frequency g_i alpha_i, unchanged per-bit error) gives H_1(V) >= d_2(1-h_2((1- eta)/(2))). Adding and applying Part 1 plus 1-h_2((1- eta)/(2)) >= (eta^2)/(2 ln 2) finishes Part 2 (and applying Part 2 to subsets shows that any tuple of cost o(m) can contain at most o(m) columns with Fourier peak >= eta, while changing one column to an affine function alters cost by at most 2 bits). Part 3 is verified by direct enumeration.
+
+We now turn to higher-moment spectral actions on distinct r-tuples Omega_r:=(x_1,...,x_r) in [N]^r:x_a!= x_b\ for all a!= b (| Omega_r|=(N)_r), with T^(r):= (1)/(m) sum_i=1^m P_pi_i^x r and lambda_2^(r)(pi):=\|T^(r)|_L^2_0(Omega_r)\|_op.
+
+Let N >= 4 and pi in S_N^m.
+
+Spectral monotonicity, trace floor, and exact 15-partition Omega_4 identity. For every 1 <= r<k <= N,
+
+Decomposing [N]^4 into all B_4=15 equality strata, for centered indicators a = 1_A- nu 1, b = 1_B- mu 1 with power sums p_k(a):= sum_x=1^N a (x)^k (p_1=0, p_2=N v_a), the stratum-constant projection satisfies the exact identity
+
+For sets A,B with pi_i(A) intersect B= empty on d indices, every 1 <= t <= N/2 gives the single-operator bound
+
+where v_a= nu (1- nu) and v_b= mu (1- mu). For fixed t and m <= (N)_2t/2, at d= Theta (m) this numerical test alone cannot force - log_2(mu nu) above (log_2 m)/(2t)+O_t(1).
+
+Projective collinearity and cross-ratio barriers.
+
+For d=2 (PGL_2(F_q) on P^1(F_q), q >= 3): cross-ratio invariance yields exactly q-2 PGL_2-orbits and gcd (2,q-1)(q-2) PSL_2-orbits on Omega_4 (e.g. 18 PSL_2-orbits of size 660 at q=11), forcing lambda_2^(4)(S)=1 for every S subset of PGL_2(F_q) when q >= 4 (and for PSL_2(F_q) for all odd q >= 3; at q=3, PGL_2(F_3) ~= S_4 is 4-transitive).
+
+For every d >= 3 and every prime power q (PGL_d(F_q) on P^d-1(F_q), N=(q^d-1)/(q-1)): projective collinearity splits Omega_3 into exactly 2 nonempty invariant orbits (collinear triples of size N(N-1)(q-1) and non-collinear triples of size N(N-1)(N-q-1)), forcing lambda_2^(3)(S)= lambda_2^(4)(S)=1 identically for every S subset of PGL_d(F_q).
+
+For every N >= 25 and every symmetric S=S^-1 subset of S_N, lambda_2^(4)(S)<1 forces < S > in A_N,S_N.
+
+Explicit O(log N)-space symmetric A_N generator breaking lambda_2^(4)=1. For every prime p >= 5 (N=p+1 >= 6, using the two Mobius generators A,B of PSL_2(F_p) on P^1(F_p)) or N=2^r (r >= 4, using the modular shift rho (x)=(x+1) mod 2^r, optionally augmented by any O(1)-size explicit generating subset of AGL_1(F_2^r)), let S_theory subset of S_N adjoin the explicit O(log N)-gate 3-cycle gamma_3=(0 1 2), and set S_sym:=S_theory union S_theory^-1. Then S_sym is an explicit O(1)-size set computable in O(log N) space, satisfies < S_sym > superset of A_N (1 single orbit on Omega_4), and obeys strict lambda_2^(4)(S_sym)<1.
+
+Part 1. In counting norm the pullback
+
+is an equivariant isometry from L^2_0(Omega_r) into L^2_0(Omega_k). This proves monotonicity. For the trace bound, (T^(1))^*T^(1)= (1)/(m^2) sum_i,jP_pi_j pi_i^-1 has every diagonal entry >= 1/m, so Tr ((T^(1))^*T^(1)) >= N/m; subtracting the trivial eigenvalue 1 on span 1 leaves N-1 eigenvalues on L^2_0([N]) whose maximum (lambda_2^(1))^2 is at least (N/m-1)/(N-1) >= 1/m-1/(N-1). For the B_4=15 identity, partition 1,2,3,4 by block sizes: type (4) (1 partition, | Omega_1|=N) gives sum_x a (x)^4=p_4; type (2,2) (3 partitions, | Omega_2|=N(N-1)) gives p_2^2-p_4; type (3,1) (4 partitions, | Omega_2|=N(N-1)) gives p_3 p_1-p_4=-p_4; type (2,1,1) (6 partitions, | Omega_3|=(N)_3) gives sum_x,y,z dist. a (x)^2 a (y) a (z)= sum_x a (x)^2(2 a (x)^2-p_2)=2p_4-p_2^2; and type (1,1,1,1) (1 partition, | Omega_4|=(N)_4) gives 24e_4=3p_2^2-6p_4 by Newton's identities with p_1=0. Summing S_P (a)S_P (b)/| Omega_| P || across the 15 orthogonal strata proves the identity.
+
+For the inequality, average the 2t-th power of N^-1 sum_x a (x) b (pi_i x) over i. Each missing edge contributes (mu nu)^2t. Split the tensor inner product into the stratum constants and their orthogonal complement. Each stratum is a copy of some Omega_r, so monotonicity and Cauchy-Schwarz bound the second contribution as stated. The projection term is nonnegative, being the same even moment averaged over all of S_N.
+
+Repeat the trace calculation directly on D=(N)_2t points to obtain
+
+For mu, nu <= 1/2 we have v_a v_b >= mu nu /4. Thus the right side already dominates the left at products mu nu =c_t m^-1/(2t) for sufficiently small c_t>0. This is a limitation of the scalar inequality alone. It asserts no existence of missing edges at those densities. Without a size condition, averaging all permutations gives centered norm zero.
+
+Part 2. For d=2, PGL_2(F_q) acts sharply 3-transitively on P^1(F_q) and preserves the cross-ratio in F_q minus 0,1, giving q-2 PGL_2-orbits on Omega_4; since PSL_2(F_q) has index gcd (2,q-1) in PGL_2(F_q) and trivial 3-point stabilizer, each PGL_2-orbit splits into gcd (2,q-1) PSL_2-orbits. For d >= 3, every ordered pair (p_1,p_2) spans a unique projective line l (p_1,p_2) of size q+1, leaving q-1 >= 1 collinear third points and N-q-1 >= q^2>0 non-collinear third points. Projectivities of a line are transitive on its ordered triples and extend to the ambient space, while two linearly independent triples of representatives are related by a change of basis. This gives exactly two orbits. Thus h(p_1,p_2,p_3):= 1 [p_3 in l (p_1,p_2)]- (q-1)/(N-2) in L^2_0(Omega_3) is nonzero and PGL_d(F_q)-invariant, giving lambda_2^(3)(S)=1 and hence lambda_2^(4)(S)=1 by Part 1. Finally, if S=S^-1 satisfies lambda_2^(4)(S)<1, then T^(4) has a unique 1-dimensional +1-eigenspace on Omega_4, so < S > is 4-transitive. By the classification of finite 4-transitive permutation groups (leaving only A_N,S_N and the Mathieu groups M_11,M_12,M_23,M_24 of degrees <= 24), N >= 25 forces < S > in A_N,S_N.
+
+Part 3. Each generator uses O(log N) workspace. On P^1(F_p) (p >= 5), PSL_2(F_p)= < A,B > acts 2-transitively (hence primitively), so adjoining the 3-cycle gamma_3 forces < S_sym > superset of A_N by Jordan's theorem. On [2^r] (r >= 4), conjugating gamma_3=(0 1 2) by powers of the 2^r-cycle rho produces all consecutive 3-cycles (k,k+1,k+2), which generate A_N (and together with the odd permutation rho generate S_N). Since A_N is (N-2)-transitive, both families act transitively on Omega_4 for every N >= 6. Because S_sym is inverse-closed and contains gamma_3, the Schreier graph on Omega_4 is connected and admits odd return cycles of length 3 (eliminating eigenvalue -1), proving lambda_2^(4)(S_sym)<1.
+
+Two caveats accompany Theorem 5.2(3). First, generation alone does not imply a strict singular gap. For any even N >= 8, taking an N-cycle rho and consecutive 3-cycle gamma, the asymmetric support gamma, gamma rho generates all of S_N, yet both permutations agree on the nonconstant zero-mean cyclic-gap function (x,y,z,w) -> ((gamma^-1(y)- gamma^-1(x)) mod N)-N/2 on Omega_4, preserving norm 1. Second, Theorem 5.2(3) certifies lambda_2^(4)<1 at each finite N (and Lanczos benchmarks through N=32 confirm 1 orbit and near-Ramanujan lambda_2^(4)), but does not establish a uniform asymptotic spectral gap lambda_2^(4) <= c<1 as N -> infinity.
+
+Breaking lambda_2^(4)=1 does not by itself lift 2-layout Shannon bounds past O(log m). Three structural obstructions (identified in adversarial cross-audits) block naive higher-moment upgrades:
+
+Unconditional failure of Rosenthal R_2t bounds for every permutation family. For fixed t >= 2, write c_i(x):= 1_B(pi_i x)- mu (mu:=|B|/N, v:= mu (1- mu)) and define the density-thresholded Rosenthal constant
+
+The conditional estimate uses R= max (1,R_2t(pi),R_2t(pi^-1)). Orient a missing pair of positive-density fibers so B is the larger (mu >= nu). If mu >= m^-1/2, apply Cauchy-Schwarz to the sum over the d^2t tuples in the disagreement set D^2t, using the chosen orientation. The sum of squares of all mixed moments is the square of the numerator above, by expansion with independent x,y. Hence
+
+The first-to-last inequality also holds if mu <m^-1/2 since then mu nu <= 1/m and d <= m. Average logarithms under the Hamming coupling, where E log_2 d >= log_2 m-1. The resulting certificate is
+
+However every family on even N satisfies R_2t(pi) >= c_t m^beta_t for all large m, where beta_t=t/2-t/(2t-1)>0. Choose B after inspecting the permutations.
+
+if N <= m^2t/(2t-1), any half-set B yields diagonal numerator >= (m/4)^t/ sqrt(N) against denominator O_t(m^t/2);
+
+if m^2t/(2t-1)<N<m^3/2, choosing one x and |B|=m containing all m images of x yields single-pair (x,x) numerator >= (m/4)^t/N against denominator <= t(m^3/2/N)^t (at m= l^2,N= l^3, R_4 >= (l)/(2) (1-1/ l)^4, exceeding 6 at l =16);
+
+if N >= m^3/2, choosing floor(N/m^3/2) points A and extending their images to |B|= ceil(N/ sqrt(m)) gives numerator Omega_t(m^t-3/2) against a bounded denominator.
+
+Consequently the coefficient furnished by this certificate is at most
+
+This falls below the pair-graph coefficient 1/2 in Theorem 3.2.
+
+A per-pair limitation of fixed moments. Consider ideal independent Bernoulli hits of probability mu <= 1/2 on d indices. All centered moments are nonnegative. In the 2t-th moment of their centered average Z_D, the terms with t distinct paired indices alone give
+
+Terms with all indices equal additionally give [mu (1- mu)^2t+(1- mu) mu^2t]/d^2t-1. Thus at d= floor(m/2) the test nu mu^2t <= E [Z_D^2t] admits mu = nu =c_t m^-t/(t+1) for a sufficiently small constant. Its pointwise guarantee on - log_2(mu nu) cannot exceed (2t)/(t+1) log_2 m+O_t(1).
+
+Impossibility of uniform pointwise exponential fiber-pair bounds. Whenever N >= 4m, for every pi in S_N^m one can pick |B|= floor(N/(2m)), select a half-set A disjoint from union_i=1^m pi_i^-1(B), and set f_i^-1(+1):= pi_i(A), producing opposite fibers with d_H(u,v)=m and mu (u) nu (v) >= 1/(8m). Thus certifying H_1(U)+H_1(V)= omega (log m) cannot proceed via uniform pointwise exponential bounds on every zero-edge fiber pair, and must instead average across fibers.
+
+Open Problems
+
+Honest scope boundaries.
+
+Every theorem in this paper is unconditional within its explicitly stated model and does not claim unrestricted Turing-machine time-space separations or a resolution of Open Problem 1 of the companion Renyi study:

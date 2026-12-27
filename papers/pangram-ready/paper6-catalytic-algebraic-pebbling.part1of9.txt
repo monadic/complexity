@@ -1,0 +1,63 @@
+We determine exact formal multiply-accumulate (MAC) complexities and recursive compilation exponents in the reversible in-place catalytic register model CatReg_F (s,c) over an arbitrary field F, where s clean registers start at 0, c catalytic registers start at independent indeterminates tau_0,..., tau_c-1 and must be restored identically, linear operations are free in the MAC count, and every MAC R_i <- R_i + alpha R_j R_k (i not in j,k) acts reversibly in place.
+
+Using an all-degree homogeneous Jacobian transport framework valid in every characteristic, we prove five main results: (i) for every nonzero scalar homogeneous quadratic formal polynomial Q(z) of product length p and square-only length d, the exact MAC optimum is p+2 at (s=1,c >= 2) strict (rising to p+3 over F_2 when p is odd), p+1 at (s=2,c >= 1) strict, min (p+1,d) at (s=2,c >= 1) with squares allowed, and p at s >= 3, uniformly in c (Theorem 2.1); (ii) for k simultaneous disjoint inner products (IP_r_0,..., IP_r_k-1) (R= sum r_a), the MAC complexity obeys an exact clean-slack (sigma =s-k) cliff uniform in finite c: exact R for sigma >= 2, exact R+1 for sigma =1 (with the k=1,c=0 exception), and at least R+2 for sigma =0, sharpened to exact 5 for (x_1 y_1, x_2 y_2) at s=2 over | F | >= 3 (c >= 1) and exact 6 over F_2 at c=1, while n x n matrix multiplication (n >= 2) stays within R_MM (n)+2n+4 even at sigma =0,c=0 (Theorems 3.1-3.4); (iii) a linear-time twin-pass compiler computes P_d=x_1... x_d in 7d-10 MACs at (s=1,c=d) and in O(N^1+ epsilon) MACs at constant width over every field including F_2, establishing a barrier against uniform-in-c superlinear bounds for P_N (Theorem 4.2); (iv) a three-tier (T, S, D) parallelogram-cancellation compiler at minimal strict width w=3 (s=1,c=2) over every field including F_2 evaluates P_N in O(N^1.545701) steps and MACs (strictly below log_2 3 ~ 1.584963) and complete depth-h binary product-sum trees F_h (M=2^h-1 multiplications) in O(M^1.654175) MACs (Theorems 4.3-4.4); and (v) via homogeneous tail collapse and a split at the degree-doubling gate, exact restoration forces T_MAC (P_3;1,c) >= 5, T_MAC (P_4;1,c) >= 5, T_MAC (P_d;1,c) >= d for d >= 3, and an unconditional infinite-family +1-MAC separation T_MAC (x_0^2^M;1,c) >= 2M against clean zero-garbage's exact 2M-1 for every M >= 2 uniformly over all finite c (Theorems 5.3-5.4).
+
+Keywords: catalytic computation, algebraic straight-line programs, multiply-accumulate complexity, polar bilinear forms, bounded-width product trees, reversible pebbling.
+
+Introduction
+
+In algebraic complexity, Ben-Or and Cleve showed that three registers suffice to evaluate any arithmetic formula of depth h in O(4^h) operations by reusing occupied registers as additive shifts that cancel around a commutator. Buhrman, Cleve, Kouck\'y, Loff, and Speelman formalized this phenomenon as catalytic computation, where a space-bounded machine receives a large full tape initialized to arbitrary unknown contents tau that must be restored unchanged at termination. Subsequent advances by Cook and Mertz and Williams demonstrated that catalytic register reuse collapses classical black-pebbling space barriers on tree evaluation and deterministic time simulation.
+
+These collapses raise two sharper algebraic questions. First, when linear register operations are free and only nonlinear multiply-accumulate (MAC) instructions are counted, what is the exact MAC penalty of holding only s clean registers when arbitrarily many finite catalytic registers c are available? Second, at minimal constant width w = s + c = 3 over arbitrary fields (including F_2, where width 2 cannot compute even x_1 x_2), how fast can reversible strictly bilinear programs evaluate N-fold products P_N = x_1... x_N and nonlinear DAGs?
+
+We answer both questions in the formal polynomial straight-line model CatReg_F (s,c) (Section 1). All lower bounds in this paper concern formal polynomial identities in F [z, tau] with linear operations uncharged in the MAC count (except where explicitly stated for read counts or small-field functional thresholds). They do not bound general decision algorithms or unrestricted Turing-machine time.
+
+Overview of results.
+
+Jacobian transport and width threshold (Section 1). Lemma 1.2 gives an all-degree homogeneous Jacobian recurrence valid in every characteristic without dividing by 2, preserving a clean subspace W_clean (t) of exact dimension s. Proposition 1.3 proves that in characteristic 2, width w=2 preserves Frobenius-linear polynomials and cannot compute x_1 x_2 formally or functionally.
+
+Exact scalar quadratic complexity (Section 2). Theorem 2.1 determines the exact MAC count of every nonzero scalar homogeneous quadratic Q(z) in the regimes of the table in terms of its product length p and square-only length d, including an F_2 parity surcharge p+3 for odd p at (s=1,c >= 2). Lemma 2.3 records the polar-saturation geometry of tight s=2 schedules for IP_r.
+
+Multi-output clean-slack cliffs and two-output settlement (Section 3). For k disjoint inner products of total rank 2R, Theorem 3.1 establishes an exact cliff in the clean slack sigma = s - k uniformly over all finite c: exact R for sigma >= 2, exact R+1 for sigma = 1 (except k=1,c=0), and >= R+2 for sigma = 0. Proposition 3.2 shows that n x n matrix multiplication (n >= 2) incurs only an O(n) additive MAC overhead R_MM (n)+2n+4 even at sigma = 0, c = 0. Theorem 3.4 resolves (x_1 y_1, x_2 y_2) at s=2: unconditionally >= 5 for all c, F (exact 5 for | F | >= 3, c >= 1), exact 6 over F_2 at c=1 via exhaustive affine-span verification, and all-c analytical impossibility of binary (3,2,0) schedules.
+
+Higher-degree compilers and width-3 sub-log_2 3 exponent (Section 4). Proposition 4.1 compiles general degree-d M-MAC DAGs in 2(d+1)M MACs over | F |>d. Theorem 4.2 gives a twin-pass compiler computing P_d in 7d-10 MACs at (s=1,c=d) and in O(N^1+ epsilon) MACs at constant width over every field including F_2. Theorem 4.3 introduces a three-tier (T, S, D) parallelogram-cancellation compiler at strict width w=3 over every field including F_2, proving an integer-split upper bound O(N^1.545701) (strictly below log_2 3 ~ 1.584963). Theorem 4.4 compiles complete depth-h binary product-sum trees F_h (M=2^h-1) in O(M^1.654175) MACs at strict width 3 and compares iterated diamond DAGs S_M, B_M across (s,c), including a 4M-2 construction for S_M in characteristic 2.
+
+Higher degrees (Section 5). We bound the read count and the span of the target directions. Theorem 5.3 gives a lower bound of five MACs for each of P_3 and P_4, and of d for P_d with d >= 3. Theorem 5.4 gives a lower bound of 2M MACs for every target of degree 2^M when M >= 2, with one clean register and exact restoration. A clean chain with zero garbage attains 2M-1.
+
+Related Work
+
+Our reversible register model generalizes Ben-Or and Cleve's three-register formula evaluation and aligns with the catalytic-space framework of Buhrman et al.. On clean reversible computation without catalytic inputs, Bennett established logarithmic-space pebbling tradeoffs (O(M^log_2 3) steps for chains of length M); our iterated diamond comparisons in Section 4 contrast Bennett's clean logarithmic regime with single-clean-register catalytic machines. Broadcast bilinear compilation builds directly on Strassen's bilinear tensor rank framework. Recent breakthroughs in catalytic tree evaluation and time-to-space simulation use catalytic interpolation over large finite fields; our results analyze the algebraic MAC cost and width-3 behavior that survive or vanish over arbitrary fields, including F_2.
+
+Formal Model and All-Degree Jacobian Transport
+
+Fix an arbitrary field F (finite or infinite, of any characteristic), formal input indeterminates z=(z_1,...,z_n), and independent catalytic indeterminates tau =(tau_0,..., tau_c-1).
+
+A straight-line program in CatReg_F (s,c) maintains w = s + c registers: s clean registers R_0,...,R_s-1 initialized to R_a(0)=0, and c catalytic (or dirty) registers R_s,...,R_s+c-1 initialized to R_s+ l (0)= tau_l. At each step t=1,...,T, the program applies one reversible in-place update to a single target register R_i (0 <= i < w):
+
+ADD_IN(i, alpha,a): R_i <- R_i + alpha z_a (alpha in F, a in [n]);
+
+ADD_CONST(i, alpha): R_i <- R_i + alpha (alpha in F);
+
+ADD_REG(i, alpha,j): R_i <- R_i + alpha R_j (alpha in F, j!= i);
+
+SCALE(i, alpha): R_i <- alpha R_i (alpha in F^x);
+
+MAC(i, alpha,j,k): R_i <- R_i + alpha R_j R_k (alpha in F, i not in j,k).
+
+The strictly bilinear submodel CatReg_bilin_F (s,c) additionally requires j!= k in every MAC (forbidding squaring R_i <- R_i + alpha R_j^2).
+
+For k <= s target formal polynomials f (z)=(f_0(z),...,f_k-1(z)) in F [z]^k, the program computes f if the formal polynomial identities R_a(T) = f_a(z) hold in F [z, tau] for 0 <= a < k. It achieves exact restoration if R_s+ l (T) = tau_l for 0 <= l < c, and zero clean garbage if R_r(T) = 0 for k <= r < s. Let T_MAC (f;s,c) (resp. T_MAC^bilin (f;s,c)) denote the minimum number of MAC instructions in a program computing f with exact restoration (linear operations are free in the MAC count). We normalize every program upfront by deleting all zero-coefficient MACs (alpha_t = 0), which neither alters any register polynomial nor increases the MAC count. We use T_MAC^* for the minimum in the indicated instruction set, and infinity if no program exists. The read count T_read counts input additions. We specify zero clean garbage when required. In lower bounds m counts MACs in the program being analyzed. In gate-indexed formulas the subscript i denotes the ith MAC at instruction t_i, and products of step Jacobians include all intervening affine instructions.
+
+Formal quadratic MAC lower bounds in Sections 2-3 hold even with arbitrary (possibly tau-dependent) clean garbage and without assuming final restoration R_s+ l (T) = tau_l, whereas the higher-degree lower bounds in Section 5 explicitly use exact restoration as stated. Every positive construction in this paper achieves both zero clean garbage and exact restoration.
+
+Expand the register vector R(t) in F [z, tau]^w into homogeneous parts R(t)= sum_m >= 0 R^[m](t) in (z, tau), writing d(t):=R^[0](t) in F^w, L(t):=R^[1](t), Q(t):=R^[2](t), C(t):=R^[3](t), and letting V(t) in F^w x c be the tau-coefficient matrix of L(t). For each step t in 1,...,T, define the register Jacobian J_t in F^w x w at d(t-1) by J_t=I for ADD_IN/ADD_CONST, J_t=I+ alpha e_i e_j^T for ADD_REG(i, alpha,j), J_t=I+(alpha -1)e_i e_i^T for SCALE(i, alpha), and
+
+for MAC(i, alpha,j,k) (i not in j,k). Then in every characteristic:
+
+Every J_t is invertible (det J_t in F^x). At a MAC step t, J_t e_i_t = e_i_t and e_r^T J_t = e_r^T for every r!= i_t.
+
+V(t) = J_t V(t-1) at every step t, so rank (V(t)) = c and the clean subspace W_clean (t):= ker (V(t)^T) = a in F^w: a^T V(t)=0 has exact dimension s for all t in 0,...,T.
+
+For every homogeneous degree m >= 2 and every t in 1,...,T,
+
+In particular, for m=2 and m=3,

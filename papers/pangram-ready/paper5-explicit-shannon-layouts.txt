@@ -1,0 +1,371 @@
+Given m balanced signs on N points, a layout permutes the input of each sign separately. We ask how large the sum of the Shannon entropies of the resulting vectors can be forced to be, uniformly over all such signs. We construct layouts using O(log N) bits of workspace.
+
+For two layouts we combine an ordered-pair spectral bound with a coupling that preserves both marginals. The resulting lower bound is (1-o(1)) log_2 min (m,N) for all large even N and growing m <= N^2. We also give signed expansion bounds for m=3,4 and a random lift showing a limitation of that method.
+
+For fixed k >= 3, N=2^r and m <= (1- epsilon) log_2 log_2 N, expander walks and small-block search give linear bounds. For odd k=1+2r_0 we obtain min ((2r_0-1)(15- sqrt(113))/8,r_0)m-o(1). On a separate family of binary vector spaces, matroid intersection gives a sharp m+1 bound against affine signs. We examine why nonlinear signs, projective invariants and uniform moment estimates obstruct several extensions.
+
+Keywords: Shannon entropy, permutation layouts, Ramanujan graphs, pair-graph expansion, matroid intersection, 4-transitive groups, explicit logspace constructions.
+
+Introduction
+
+Evaluating m balanced sign functions f_1,...,f_m:[N] -> -1,+1 through k permutations of a common uniform source X ~ Unif ([N]) injects no additional randomness, yet forces almost (k-1)m bits of joint Shannon entropy when the layouts are chosen nonuniformly at random. Formally, for even N >= 4, m >= 1, k >= 2, a layout tuple pi =(pi^(1),..., pi^(k)) in (S_N^m)^k, and balanced functions f_1,...,f_m:[N] -> -1,+1 (|f_i^-1(+1)|=N/2), define the k output words
+
+Absorbing pi_i^(1) into f_i and right-composing layout j by (pi_1^(j))^-1 normalizes pi_i^(1)= id for all i in [m] and pi_1^(j)= id for all j in [k] without changing the marginal distribution of any U^(j). For k=2, write U:=U^(1), V:=U^(2), pi =(pi_1,..., pi_m) in S_N^m, and define the worst-case 2-layout Shannon entropy sum
+
+where H_1 denotes Shannon entropy in bits and h_2(p):=-p log_2 p-(1-p) log_2(1-p) denotes binary Shannon entropy. Companion work proved that the nonuniform maximin optimum M_k(alpha;N,m)= max_pi min_f sum_j=1^k H_alpha (U^(j)) satisfies M_k(alpha;N,m)=(k-1)m+o(1) for fixed alpha in (0,1], m >= 2, and 2^m=o(N), converges (for fixed k, alpha as m,N -> infinity with log m=o(N)) to (alpha)/(alpha -1) C_infinity^(k) for alpha >1, and at k=m=2 equals 1+H_alpha ((N/2-1)/(N), (1)/(N), (1)/(N), (N/2-1)/(N)) for every even N >= 4 (in particular M_2(1;N,2)=2+h_2(2/N)). Thus m=3 is the smallest nontrivial case for k=2.
+
+This paper addresses Open Problem 1 of the companion Renyi study: constructing explicit O(log N)-space permutation layouts, meaning deterministic algorithms that on input (N,m,j,i,x) (with binary representations) compute pi_i^(j)(x) and (pi_i^(j))^-1(x) in O(log N) bits of workspace, while certifying strong unconditional lower bounds on min_f sum_j=1^k H_1(U^(j)) and mapping the exact obstructions blocking linear m-o(1) bounds at k=2.
+
+Overview of results.
+
+Small-m explicit 2-layout bounds and signed-Ramanujan barrier (Section 2). Theorem 2.1 derives signed-expander lower bounds above 2 for m >= 3 when the signed norm is below one via a universal squaring lemma and a pair-graph signed-norm lemma, yielding explicit O(log N)-space bounds for m=3 on P^1(F_p) (E >= 2+c_3 via projective Gamma (2) and Selberg congruence expansion) and for m=4 via LPS p=5 (E >= 2+h_2((1- sqrt(sqrt(5) /3+1/(N-1)))/2) -> 2.3596603654...). Table 1 records exact unrestricted finite-N minima on P^1(F_p) (N=8,12,14,20,24, including an exact E=3 witness for (A^2,B^2) at N=24). Theorem 2.2 constructs a correlated 6-vertex L-lift whose random lifts satisfy lambda_sgn <= sqrt(3) /2+o(1) w.h.p. while admitting the deterministic witness cost 2+h_2(1/3) ~ 2.918296 < 3.
+
+Single-norm pair-graph coupling, all-even-N PGL_2(F_q) LPS layouts, and product refutations (Section 3). Theorem 3.1 bounds disagreement by a single off-diagonal pair-graph norm lambda_2^(2) (d mu nu <= m kappa) and converts it with zero logarithmic loss via the exact marginal-preserving coupling Q(u,v)=2d_H(u,v) mu (u) nu (v)/m (H_1(U)+H_1(V) >= log_2 (m)/(2C)), plus an eta-near-balanced extension. Theorem 3.2 instantiates indexed multiset LPS generators S_p subset of PGL_2(F_q) across both Legendre symbols (p/q)= +/- 1 to prove H_1(U)+H_1(V) >= (1-o(1)) log_2 min (sqrt(m),N) uniformly for all large even N and all growing m <= N^2, with zero Mersenne assumption. Theorem 3.4 refutes all three natural direct-product tensorizations on [N_0]^t.
+
+Explicit constant-k layouts, concavity-improved t_**, and bisection barriers (Section 4). Theorem 4.1 constructs O(log N)-space layouts for every fixed k >= 3 and m <= (1- epsilon) log_2 log_2 N, achieving (k- ceil(2 sqrt(k)) +1)m-o(1) via balanced unshared blocks (k >= 4) and yielding min ((2r_0-1)t_**,r_0)m-o(1) for all odd k=1+2r_0 via a retained Jensen variance term (linear at r_0=1, strictly concave for r_0 >= 2) with t_**=(15- sqrt(113))/8 ~ 0.5462318 (strictly improving the t_* two-fiber bound through k=11 and improving the other bounds displayed here for k=3,5,7). Theorem 4.2 proves subset heredity and shows that E(pi) >= m-o(1) forces bisection conductance strictly above the Ramanujan-Cheeger spectral bound on every s-subset (s >= 3) simultaneously, together with a one-way support implication whose converse fails at N=6.
+
+Matroid affine bounds, projective Omega_3/Omega_4 barriers, and explicit A_N generators (Section 5). Theorem 5.1 proves exact H_1(U)+H_1(V) >= m+1 for explicit binary-power shifts t^2^i-2 in F_2[t]/(P_k(t)) against all balanced affine functions via Edmonds's matroid intersection theorem (strictly failing for nonlinear 3-juntas: Maj_3 attains 3.6556<4), lifting to Omega (eta^2 m) for Fourier-correlated functions and juntas. Theorem 5.2 gives the exact 15-partition Omega_4 identity, proves the universal PGL_d(F_q) collinearity barrier (lambda_2^(3)= lambda_2^(4)=1 for d >= 3, and lambda_2^(4)=1 for d=2, q >= 4. For N >= 25, a strict fourth-order gap requires A_N or S_N), and constructs an explicit O(log N)-space symmetric A_N generator with lambda_2^(4)<1. Remark 5.3 records why fixed-t moments (including density-thresholded Rosenthal R_2t bounds) and pointwise exponential fiber-pair bounds fail to exceed O(log m).
+
+Related Work
+
+Our explicit constructions combine Selberg's congruence expansion, Ramanujan Cayley graphs of Lubotzky, Phillips, and Sarnak, and the Margulis-Gabber-Galil affine torus expanders. Our spectral barrier for m=3 uses strong asymptotic freeness of independent random permutation matrices due to Bordenave and Collins. The exact affine lower bound rests on Edmonds's matroid intersection theorem, while the Omega_3/Omega_4 classification invokes Jordan's theorem on primitive groups with a 3-cycle and the classification of finite 4-transitive permutation groups. Multi-permutation discrepancy for balanced functions was studied by Spencer and Newman, Neiman, and Nikolov; the nonuniform Renyi phase transition motivating this paper is established in companion work.
+
+Small-m Explicit 2-Layout Bounds and the Signed-Ramanujan Barrier
+
+Let L^2_0([N]):=v in R^N: sum_x=1^N v_x = 0 and write (P_sigma v)(x):=v(sigma (x)) for sigma in S_N. For (sigma_1,..., sigma_d) in S_N^d, define the signed and unsigned spectral norms on L^2_0([N]) by
+
+For a symmetric multiset S of permutations in S_N (closed under inversion with matching multiplicities), set Delta:=(x,x):x in [N] and Omega_2:=[N]^2 minus Delta (| Omega_2|=N(N-1)), and define the off-diagonal pair-graph norm
+
+Let N >= 4 be even.
+
+Signed-expander lower bounds (m >= 3). For every m >= 3 and every (sigma_2,..., sigma_m) in S_N^m-1,
+
+Moreover, for m=3, putting lambda_6^*:= max (lambda_sgn (sigma, tau, sigma^-1 tau), lambda_sgn (sigma^-1, tau^-1, sigma tau^-1)),
+
+Universal squaring and pair-graph signed-norm lemmas. For every (sigma_1,..., sigma_d) in S_N^d,
+
+Furthermore, letting S be the indexed symmetric multiset (sigma_1, sigma_1^-1,..., sigma_d, sigma_d^-1) of size 2d (attaching each sign s_j to the indexed pair (sigma_j, sigma_j^-1) so repeated elements remain unambiguous), every balanced f:[N] -> -1,+1 and every s in -1,+1^d satisfy
+
+Explicit O(log N)-space realizations for m=3 and m=4.
+
+(m=3, all odd primes p >= 5, N=p+1): On P^1(F_p)= F_p union infinity, define sigma (x):=x+1 and tau (x):=x/(x+1) (represented by A= (smallmatrix1&1\ &1 smallmatrix), B= (smallmatrix1&0\ 1 &1 smallmatrix)). Then A^2,B^2 generate the projective congruence subgroup Gamma (2) <= PSL_2(Z) and surject onto PSL_2(F_p), yielding an absolute constant c_3>0 such that E(id, sigma, tau) >= 2+c_3 uniformly for all primes p >= 5.
+
+(m=4, explicit closed-form constant via LPS p=5): For every odd prime q >= 11 (either Legendre symbol (5/q)= +/- 1, using the PGL_2(F_q) multiset construction of Theorem 3.2), the 6 LPS generators S_5 on P^1(F_q) (N=q+1) contain no involutions and form 3 distinct inverse pairs g_1^+/- 1,g_2^+/- 1,g_3^+/- 1 computable in O(log N) space with lambda_2^(2)(S_5) <= sqrt(5) /3. Unconditionally,
+
+Part 1. For balanced g,h:[N] -> -1,+1, define d(g,h):= min_s in -1,+1 P_X[g(X)!= s h(X)] in [0,1/2]. Then d(g o pi,h o pi)=d(g,h) for every pi in S_N, and if d(g,h)= P [g!= s_1 h] and d(h,k)= P [h!= s_2 k], then d(g,k) <= P [g!= s_1 s_2 k] <= d(g,h)+d(h,k). Putting a:= P [g=+1,h=+1], balance forces P [g=+1,h=-1]= P [g=-1,h=+1]= (1)/(2) -a and P [g=-1,h=-1]=a, so conditioned on h= +/- 1, the bit g has weights (2a,1-2a) up to order. Since P [g!= h]=1-2a, we obtain the exact identity H_1(g | h)=h_2(d(g,h)).
+
+Fix balanced (f_1,...,f_m) and set p_j:=d(f_1,f_j), q_j:=d(f_1,f_j o sigma_j) (2 <= j <= m), P:= max_j >= 2 p_j, and Q:= max_j >= 2 q_j. Monotonicity of h_2 on [0,1/2] gives H_1(U) >= max_j >= 2H_1(f_1,f_j)=1+h_2(P) and H_1(V) >= 1+h_2(Q). By permutation invariance and the triangle inequality, d(f_1,f_1 o sigma_j) <= d(f_1,f_j o sigma_j)+d(f_j o sigma_j,f_1 o sigma_j)=q_j+p_j <= P+Q. Picking s_j in -1,+1 so (1)/(N) < f_1,s_j P_sigma_jf_1 > = 1-2d(f_1,f_1 o sigma_j) and noting f_1 in L^2_0([N]) with \|f_1\|_2^2=N and < f_1,P_sigma_j^-1f_1 > = < f_1,P_sigma_jf_1 >,
+
+so P+Q >= (1)/(m-1) sum_j=2^m(p_j+q_j) >= 1- lambda_sgn 2. Concavity of h_2 on [0,1/2] with h_2(0)=0 gives h_2(P)+h_2(Q) >= h_2(P+Q) when P+Q <= 1/2, while if P+Q>1/2 then h_2(P)+h_2(Q) >= 2(P+Q)>1 >= h_2((1- lambda_sgn)/2). Adding H_1(U)+H_1(V) >= 2+h_2(P)+h_2(Q) proves the first inequality.
+
+For m=3, put P:= max (p_2,p_3,d(f_2,f_3)) and Q:= max (q_2,q_3,d(f_2 o sigma,f_3 o tau)). Under ordinary composition (f o pi)(x)=f(pi (x)), permutation invariance yields d(f_1 o sigma,f_1 o tau)=d(f_1,f_1 o tau sigma^-1), whose signed symmetrization matches that of sigma tau^-1. By the triangle inequality,
+
+Adding d(f_1,f_1 o sigma) <= P + Q and d(f_1,f_1 o tau) <= P + Q and noting lambda_sgn (sigma, tau, tau sigma^-1)= lambda_sgn (sigma^-1, tau^-1, sigma tau^-1) <= lambda_6^* yields 4 P +3 Q >= (3)/(2) (1- lambda_6^*). Swapping U and V via (f_1,f_2 o sigma,f_3 o tau) and (sigma^-1, tau^-1) invokes the complementary triple (sigma, tau, sigma^-1 tau), giving 3 P +4 Q >= (3)/(2) (1- lambda_6^*). Summing gives P + Q >= (3)/(7) (1- lambda_6^*), and concavity of h_2 concludes Part 1.
+
+Part 2. For the squaring lemma, fix a unit vector v in L^2_0([N]) and signs s_1,...,s_d in -1,+1. Let mu_j be the spectral probability measure of the unitary operator P_sigma_j at v on the unit circle e^i theta, and put x_j:= (1)/(2) < v,s_j(P_sigma_j+P_sigma_j^-1)v > = integral s_j cos theta d mu_j(theta) in [-1,1]. Using cos (2 theta)=2(s_j cos theta)^2-1 and applying Jensen's inequality first on mu_j and then over j in [d],
+
+Taking the supremum of the absolute value of the average over all unit vectors and all sign choices gives
+
+For the pair-graph signed-norm lemma, let g_1,...,g_2d list the indexed multiset S with signs s_r in -1,+1 attached by index, and set T^(2):= (1)/(2d) sum_r=1^2d(P_g_r x P_g_r). For balanced f:[N] -> -1,+1, Cauchy-Schwarz gives
+
+Decompose [N]^2= Delta union Omega_2 (both T^(2)-invariant). On Delta, f(z)^2=1 contributes (1)/(N^2) * N= (1)/(N). On Omega_2, sum_u!= vf(u)f(v)=(sum_u f(u))^2-N=-N, so the constant-component projection has mean - (1)/(N-1) and contributes (1)/(N^2) * (N^2)/(N(N-1)) = (1)/(N(N-1)). The centered residual (f x f)|_Omega_2+ (1)/(N-1) 1_Omega_2 in L^2_0(Omega_2) has squared norm N(N-1)- (N)/(N-1) <N^2, contributing at most lambda_2^(2)(S). Adding (1)/(N) + (1)/(N(N-1)) = (1)/(N-1) and taking square roots finishes Part 2.
+
+Part 3. In SL_2(Z), Gamma (2)= < -I,A^2,B^2 > (A^2,B^2 have diagonal entries = 1 mod 4 and miss -I, yet generate the projective group Gamma (2) <= PSL_2(Z): given a matrix in Gamma (2), its first column has one odd and one even entry, and subtracting the nearest even multiple of the smaller entry's row from the other strictly lowers the maximum absolute value because equality would require an odd ratio between opposite-parity entries, terminating at a signed even translation). Modulo every odd prime p, A^2,B^2 generate all translations and transposes, hence surject onto PSL_2(F_p). By Selberg's congruence expansion applied to the projective congruence group of level 2, the upper spectral gap of (1)/(4) (A^2+A^-2+B^2+B^-2) on L^2_0(P^1(F_p)) is bounded away from 1 uniformly in p >= 5 (which already suffices inside Part 2's proof). To bound the bottom eigenvalue as well, twist by the projective congruence character gamma -> (-1)^(gamma_12+ gamma_21)/2 (well-defined projectively modulo 4, equal to -1 on both A^2 and B^2, and admitting no invariant vector on the twisted level-4p quotient since A^2p acts as -I), giving an absolute gap lambda_+(sigma^2, tau^2) <= 1-c_Sel and hence E(id, sigma, tau) >= 2+c_3>2. (No numerical value of c_Sel is supplied; exact rational squared-norm checks show lambda_+(A^2,B^2)>0.8587 at p=59 and >0.8658 at p=179.)
+
+For LPS p=5 and odd prime q >= 11, each quaternion a_0+a_1 i +a_2 j +a_3 k of norm 5 (a_0>0 odd, a_1,a_2,a_3 even) has a_0=1, so its matrix representative has trace 2a_0=2!= 0 mod q and nonscalar projective reduction, yielding 6 distinct non-involution elements in 3 inverse pairs g_1^+/- 1,g_2^+/- 1,g_3^+/- 1. By Theorem 3.2(2), lambda_2^(2)(S_5) <= sqrt(5) /3 for both Legendre symbols (5/q)= +/- 1. Substituting Part 2's pair-graph signed-norm bound directly into the balanced-f_1 step of Part 1's proof gives the stated finite-N bound and its limit 2.3596603654....
+
+table[ht]
+
+Exact unrestricted finite-N minima on P^1(F_p) (N=p+1) certified by fraction-free integer branch-and-bound, fraction-free positive-definiteness brackets on LB_4(A^2,B^2):=2+h_2((1- lambda_sgn (A^2,B^2))/2), and m=4 witness upper bounds adding (smallmatrix1&2\ 1 &3 smallmatrix) (with f_i=g o pi_i^-1). At N=16, F_16= F_2[t]/(t^4+t+1) uses the Mobius maps x -> a+b/(x+c) (0^-1:=0) with (a,b,c) in (1,3,2),(5,7,11),(9,13,6) (exact identical-cut and annealing controls, not an unrestricted proof). Certified LB_4 entries are truncated downward to four decimal places so every printed figure is a strict lower bound; exact minima and witness upper bounds are rounded to four decimal places.
+
+table
+
+Table 1 highlights an instructive finite-N phenomenon: at N=24 on P^1(F_23), taking f_1=f_2=f_3 to be the balanced indicator of 0,1,2,4,5,10,12,15,17,18,22, infinity (bitmask 0xc69437) produces exactly four words 111,100,010,001 occurring six times each in V, certifying exact E(id,A^2,B^2)=1+2=3.0000. Thus freeness of < A^2,B^2 > over Z does not prevent low-entropy cuts modulo finite primes. For m=4 (adding (smallmatrix1&2\ 1 &3 smallmatrix) to (id,A,B)), bitmasks 0xb65, 0x95555, and 0x355555 give U-multiplicities [4,3,2,2,2,1], [7,6,2,2,1,1,1], and [7,7,4,3,1,1,1] at N=14,20,24, respectively.
+
+Can optimal signed Ramanujan spectral expansion alone force E(id, sigma, tau) >= 3-o(1) at m=3? The following correlated lift proves it cannot.
+
+For every integer L >= 1 (N=6L), identify [N]=[L] x 0,1,2 x 0,1. Given permutations p_1,...,p_6 in S_L, define sigma, tau in S_N by
+
+Then:
+
+Deterministic sub-3 witness. For every choice of p_1,...,p_6 in S_L, setting f_1=f_2=f_3=f with f(x,c,b):=(-1)^b yields exact balance and witness cost
+
+(attained with equality at L=1 by exhaustive check).
+
+Asymptotically optimal signed Ramanujan expansion. When p_1,...,p_6 ~ Unif (S_L), with probability 1-o_L(1) as L -> infinity,
+
+Part 1. Because sigma preserves b, f(sigma (x,c,b))=f(x,c,b) identically, whereas f(tau (x,c,b))=-f(x,c,b) if and only if c=0 (probability 1/3, independent of b). Thus U(X)=(-1)^b(1,1,1) has H_1(U)=1, and V(X)=(-1)^b(1,1,(-1)^1 [c=0]) has distribution (1/3,1/3,1/6,1/6) with H_1(V)=1+h_2(1/3).
+
+Part 2. The sheet-flip involution (x,c,b) -> (x,c,b XOR 1) commutes with both sigma and tau, decomposing L^2_0([N])=(L^2_0([3L]) x 1_+) XOR (L^2([3L]) x 1_-). Identifying L^2([3L]) ~= C^3 x L^2([L]), the operators T_+/-:= (1)/(4) ((P_sigma +P_sigma^-1) +/- (P_tau +P_tau^-1)) act on the 1_+ sector as A_+/- and on the 1_- sector as M_+/-:
+
+where E_ab in M_3(C) are standard matrix units and P_k:=P_p_k. Each operator preserves (C^3 x 1_L) XOR (C^3 x L^2_0([L])).
+
+On the old subspace C^3 x 1_L (P_k -> 1), the four 3 x 3 quotient matrices have the common form (1)/(4) (smallmatrixa&1&1\ 1 &0&b\ 1 &b&0 smallmatrix) with (a,b) in (2,3),(-2,-1),(-2,3),(2,-1), whose antisymmetric eigenvalue is -b/4 and whose symmetric 2 x 2 block is (1)/(4) (smallmatrixa&2\ 1 &b smallmatrix). Their exact nontrivial spectra are: A_+^(0)|_1^perp:1/4,-3/4; A_-^(0):0,1/4,-3/4; M_+^(0):-3/4,(1 +/- sqrt(33))/8; and M_-^(0):1/4,(1 +/- sqrt(17))/8. Every nontrivial old eigenvalue satisfies | lambda_old | <= (1+ sqrt(33))/8 ~ 0.843070 < sqrt(3) /2.
+
+On the new subspace C^3 x L^2_0([L]), all four operators are degree-1 self-adjoint matrix polynomials in six independent uniform random permutation matrices P_1,...,P_6 (accounting for the shared edge permutations across the two sheets). By Bordenave and Collins, with probability 1-o_L(1) the operator norm of each of A_+/-, M_+/- on C^3 x L^2_0([L]) converges to the norm of the corresponding free operator on C^3 x l^2(F_6). Each connected component of the free cover is the infinite 4-regular tree T_4 because nonbacktracking paths spell nonempty reduced words in distinct edge labels. Every +/- 1 edge signing on a tree is unitarily gauge-equivalent (by flipping vertex signs along breadth-first layers) to the all-+1 signing, whose norm is the Kesten-McKay radius rho (T_4)= (2 sqrt(3))/(4) = (sqrt(3))/(2). A union bound over the four operators finishes the proof.
+
+Pair-Graph Coupling, All-Even-N PGL2(Fq) LPS Layouts, and Direct-Product Refutations
+
+Passing from single-vertex eigenvalues on [N] to a single off-diagonal pair-graph norm on Omega_2=[N]^2 minus Delta removes all exponential subset-union hypotheses and yields the first unconditional growing 2-layout Shannon entropy bounds in O(log N) space.
+
+Let N >= 4 be even and pi =(pi_1,..., pi_m) in S_N^m with lambda:= lambda_2^(2)(pi):=\| (1)/(m) sum_i=1^m(P_pi_i x P_pi_i)|_L^2_0(Omega_2)\|_op (not requiring pi to be symmetric). Put kappa:= (1+(N-2) lambda)/(N-1) and C:=m kappa.
+
+Single-norm zero-edge disagreement bound. For every tuple f_1,...,f_m:[N] -> -1,+1 (not even requiring balance) and every (u,v) in supp (U) x supp (V) with Hamming distance d:=d_H(u,v) >= 1, writing mu (u):= P [U=u] and nu (v):= P [V=v],
+
+Exact coupling entropy and support bound. Let mu, nu be any two distributions on -1,+1^m satisfying d_H(u,v) mu (u) nu (v) <= C for all u!= v.
+
+If every coordinate marginal of mu and nu is balanced (P [U_i= +/- 1]= P [V_i= +/- 1]=1/2), then
+
+If every coordinate marginal satisfies min (P [U_i= +/- 1], P [V_i= +/- 1]) >= (1)/(2) - eta for some eta in [0,1/2), then with R:= (1+2 eta)/(1-2 eta),
+
+Part 1. First note that the one-point norm lambda_1:=\| (1)/(m) sum_i=1^m P_pi_i|_L^2_0([N])\|_op satisfies lambda_1 <= lambda (even for nonsymmetric averages) via the S_N-equivariant isometry phi:L^2_0([N]) -> L^2_0(Omega_2), (phi f)(x,y):=f(x)/ sqrt(N-1). Let A:=V^-1(v) (nu:=|A|/N>0), B:=U^-1(u) (mu:=|B|/N>0), a:= 1_A- nu 1, b:= 1_B- mu 1, v_a:= nu (1- nu), and v_b:= mu (1- mu). For every disagreeing coordinate i in D(u,v):=i in [m]:u_i!= v_i, no x in A can have pi_i(x) in B, so (1)/(N) < a,P_pi_i b > =- nu mu. Squaring and summing over i in D(u,v) yields
+
+where T^(2):= (1)/(m) sum_i=1^m(P_pi_i x P_pi_i). Project a x a orthogonally onto the T^(2)-invariant subspace span 1_Delta, 1_Omega_2. Because sum_x a (x)=0 and sum_x a (x)^2=N v_a, the block averages are v_a on Delta (size N) and - (v_a)/(N-1) on Omega_2 (size N(N-1)), giving squared projection norm N v_a^2 + (N v_a^2)/(N-1) = (N^2 v_a^2)/(N-1) out of total squared norm \| a \|_2^4=N^2 v_a^2. Hence the orthogonal residual in L^2_0(Delta) XOR L^2_0(Omega_2) has squared norm N^2 v_a^2 (N-2)/(N-1), and symmetrically for b x b. Because T^(2) preserves Delta and Omega_2 with norm at most max (lambda_1, lambda)= lambda on L^2_0(Delta) XOR L^2_0(Omega_2), Cauchy-Schwarz gives
+
+Dividing by mu nu >0 gives d mu nu <= m kappa =C.
+
+Part 2. When coordinate marginals are balanced, E_V[d_H(u,V)]=m/2 for every fixed u in -1,+1^m and E_U[d_H(U,v)]=m/2 for every fixed v. Therefore Q(u,v):= (2)/(m) d_H(u,v) mu (u) nu (v) is a probability distribution on -1,+1^m x -1,+1^m with exact marginals mu and nu. Since every entry satisfies Q(u,v) <= 2C/m, subadditivity of Shannon entropy yields
+
+and 1= sum_u,vQ(u,v) <= | supp (mu) || supp (nu)| * (2C/m).
+
+For eta-near-balanced marginals, set D:= E_U perp V[d_H(U,V)]. Every coordinate i has P [U_i!= V_i] >= 2((1)/(2) - eta)((1)/(2) + eta) >= (1)/(2) - eta (more simply, for any fixed u_i in +/- 1, P [V_i!= u_i] in [(1)/(2) - eta, (1)/(2) + eta]), so ((1)/(2) - eta)m <= D <= ((1)/(2) + eta)m. Define Q(u,v):=d_H(u,v) mu (u) nu (v)/D. Its marginals satisfy Q_1(u)= (E_V[d_H(u,V)])/(D) mu (u) <= R mu (u) and Q_2(v) <= R nu (v), while every entry obeys Q(u,v) <= C/D. Because D_KL (Q || mu x nu) >= 0 implies H_1(Q) <= E_Q[- log_2(mu (U) nu (V))],
+
+Substituting D >= ((1)/(2) - eta)m and dividing by R completes the proof.
+
+Let p = 1 mod 4 be prime (m:=p+1 >= 6) and let q!= p be any odd prime (either Legendre symbol (p/q)= +/- 1). On P^1(F_q)= F_q union infinity (N=q+1 even), let pi_1,..., pi_m in S_N be the indexed multiset of Mobius actions of the p+1 LPS generators S_p subset of PGL_2(F_q) defined by integer quaternions a_0+a_1 i +a_2 j +a_3 k with a_0>0 odd, a_1,a_2,a_3 even, and sum_j=0^3 a_j^2=p, mapped via the canonical LPS splitting for q = 1 mod 4 and via i -> (smallmatrixx&y\ &-x smallmatrix), j -> (smallmatrix0&-1\ 1 &0 smallmatrix) (with the lexicographically first x,y in F_q satisfying x^2+y^2 = -1 mod q) for q = 3 mod 4. Then:
+
+Uniformity and workspace. Whenever p <= N^O(1), given (q,p,i,z) both pi_i(z) and pi_i^-1(z) are deterministically computable in O(log N) bits of workspace (and safe time O((p^3/2+q^2) poly (log (pq))) by streaming integer quaternion coordinates and inverting via the adjugate).
+
+Exact Ramanujan pair-graph norm across both Legendre symbols. Viewing S_p as an indexed multiset of size p+1,
+
+Unconditional support and Shannon amplification. For every balanced (f_1,...,f_m) on P^1(F_q),
+
+yielding ((1)/(2) -o(1)) log_2 m whenever m=o(N^2) and (1-o(1)) log_2 N when m= Theta (N^2) (matching the universal identical-function ceiling 1+ log_2 N up to o(log N)).
+
+Uniform extension to all large even N and all growing m <= N^2. For arbitrary large even N and growing m <= N^2, let q be the largest prime <= N-1 with q = 1 mod 4 and let p be the largest distinct prime = 1 mod 4 with p <= min (m-1, floor(q^2/9)) (both found in O(log N) space; q>2 sqrt(p) avoids projective collisions). Acting by classical LPS S_p on 0,...,q ~= P^1(F_q), fixing q+1,...,N-1, and padding the remaining m-(p+1) coordinates with id yields an explicit O(log N)-space family satisfying, with zero Mersenne assumption,
+
+Part 1. Scanning (x,y) in F_q^2 for x^2+y^2 = -1 mod q, looping over (a_0,a_1,a_2) with integer square root for a_3 until the i-th quaternion is reached, and evaluating the resulting Mobius transformation or its adjugate inverse use O(log p+ log q)=O(log N) bits of workspace and at most O((p^3/2+q^2) poly (log (pq))) bit operations.
+
+Part 2. We spell out the congruence argument, including small q and q = 3 mod 4. Use the projective Hamilton quaternion lattice of LPS at p, with odd real and even imaginary coordinates. The lattice acts simply transitively on the vertices of the (p+1)-regular tree, with the norm-p generators indexing its neighbors. Both displayed splittings modulo q identify the quaternion order modulo q with M_2(F_q) and reduced norm with determinant. Indeed the images of i, j anticommute and square to -I, and I, i, j, i j have nonsingular trace pairing. The kernel of projective reduction is a congruence subgroup. Hence the tree quotient is Ramanujan by. Its adjacency sums over the original p+1 neighbors, retaining all multiplicities.
+
+For clarity the reduction image contains PSL_2(F_q). Strong approximation for the norm-one group away from infinity,p applies because the Hamilton algebra splits at p. Prescribe any determinant-one reduction at q (lift in SL_2(Z_q)), a sufficiently small neighborhood of 1 at 2 imposing the LPS parity conditions, and integral units elsewhere outside infinity,p. Clearing denominators by a power of p gives a quaternion of norm a power of p with the required parity, hence a projective LPS element by the LPS factorization. The determinant classes of the generators therefore give precisely G= PSL_2(F_q) for (p/q)=+1 and G= PGL_2(F_q) otherwise. In the former case there is no index-two subgroup, even at q=3 where G ~= A_4.
+
+Now restrict to Omega_2. Both PSL_2(F_q) and PGL_2(F_q) act 2-transitively on P^1(F_q), so Omega_2 ~= G/T where T is the stabilizer of (infinity,0), yielding an S_p-equivariant isometry iota:L^2_0(Omega_2) -> L^2_0(G) onto right-T-invariant mean-zero functions.
+
+If (p/q)=+1, G= PSL_2(F_q) and Cay (G,S_p) is connected and nonbipartite, so every eigenvalue on L^2_0(G) has magnitude <= (2 sqrt(p))/(p+1).
+
+If (p/q)=-1, G= PGL_2(F_q) and Cay (G,S_p) is connected and bipartite; its sole extra extremal eigenfunction is the quadratic determinant character chi_det (g):=(det g/q) (eigenvalue -1). Because the ordered-pair stabilizer T_PGL =diag (a,1):a in F_q^x contains diag (a,1) for a nonsquare a in F_q^x (where chi_det =-1), chi_det sums to 0 on every coset g T_PGL and is orthogonal to iota (L^2_0(Omega_2)) (extending the one-point observation of). Thus all eigenvalues on L^2_0(Omega_2) again satisfy | lambda | <= (2 sqrt(p))/(p+1).
+
+(The multiset convention is essential when q <= 2 sqrt(p): at p=37,q=3, the 38 entries reduce to the identity 6 times and eight 3-cycles 4 times each, and deduplicating yields eigenvalue -1/3 on Omega_2, exceeding 2 sqrt(37) /38.)
+
+Part 3. By Part 2, kappa = 1+(N-2) lambda_2^(2)N-1 <= (1)/(N-1) + (2)/(sqrt(m)), so (m)/(2C) = (1)/(2 kappa) >= (sqrt(m))/(4+2 sqrt(m) /(N-1)). Theorem 3.1(2) yields both bounds immediately.
+
+Part 4. By the fixed-modulus Prime Number Theorem for primes = 1 mod 4, as N,m -> infinity with m <= N^2 we have q ~ N and p ~ min (m,q^2/9) (discarding p=q affects nothing since every fixed relative interval contains arbitrarily many primes = 1 mod 4). Finding q and p by trial division takes O(log N) bits of space, and p <= floor(q^2/9) guarantees q>2 sqrt(p), so the p+1 generators have distinct projective reductions. Let E:= 1 [X in 0,...,q], with P [E=1]=(q+1)/N=:1- epsilon -> 1. Conditioned on E=1, each f_i has marginal imbalance at most eta:= (epsilon)/(2(1- epsilon)) -> 0. Dropping the padded coordinates and conditioning on E cannot increase H_1(U)+H_1(V), so Theorem 3.1(2) and Part 2 yield
+
+For independent uniform random permutations pi_1,..., pi_m in S_N with m <= N, the probability that fixed sets A,B subset of [N] have zero hits across a fixed index set D of size d is at most exp (-d|A || B|/N) by sampling without replacement. Unioning over at most 2^2N+m triples (A,B,D) shows that with probability at least 1- exp (-(3-3 ln 2)N), every zero-edge triple satisfies d|A || B|/N^2 <= 3, i.e., d mu (u) nu (v) <= 3. Applying Theorem 3.1(2) gives H_1(U)+H_1(V) >= log_2 m- log_2 3 - 1 (recovering the sharp coefficient 1 in front of log_2 m, whereas Theorem 3.2 gives 1/2 explicitly).
+
+A natural temptation for lifting an optimal small-N_0 base layout sigma in S_N_0^m_0 to growing m is to take direct products on [N_0]^t. The next theorem rules out all three direct-product architectures.
+
+Let sigma =(sigma_1,..., sigma_m_0) in S_N_0^m_0 (N_0 >= 2 even), t >= 2, and N:=N_0^t.
+
+Coordinate-disjoint product. Index the m=t m_0 permutations by a coordinate r in [t] and a base map i in [m_0]. Set
+
+(Unrestricted f_r,i): Choosing any balanced g:[N_0] -> -1,+1, setting f_1,i(x):=g(x_2) and f_r,i(x):=g(x_1) for r >= 2 makes U(x)=V(x) determined by (g(x_1),g(x_2)), forcing E(pi) <= 4 for all t,m_0 (and E <= 3 already occurs on identical base witnesses at N_0=4,t=3).
+
+(Identical f_r,i=f): Setting f(x):=g(x_1) gives H_1(U)=1 and H_1(V) <= m_0+1, so E_ident (pi) <= m_0+2 (zero growth in t, even though Shearer's inequality sum_r=1^t H_1(f(X) | X_-r) >= 1 holds).
+
+Full Cartesian tensor product (m=m_0^t). Defining pi_(i_1,...,i_t)(x):=(sigma_i_1(x_1),..., sigma_i_t(x_t)) and lifting an optimizer (f_1,..., f_m_0) for sigma via f_(i_1,...,i_t)(x):= f_i_1(x_1) gives E(pi) <= E(sigma) <= m_0+1.
+
+Same-m diagonal product. For pi_i(x):=(sigma_i,1(x_1),..., sigma_i,t(x_t)), projecting onto any coordinate gives E(pi) <= min_j E(sigma_*,j) <= 1+ log_2 N_0. Moreover, even when both base triples on N_0=4, m_0=3 are optimal (E(sigma)=E(tau)=3), taking sigma =(id,(1 2 3),(0 1 2)) and tau =(id,(0 1 2),(0 2 1 3)) yields exact E(sigma x tau)=1+H_1((7,6,1,1,1)/16) ~ 2.8024212838 < 2.802422 < 3 on N=16.
+
+In Parts 1-2, each displayed adversary is exactly balanced on [N_0]^t because g or f_i is balanced on one independent coordinate; the entropy bounds follow directly from the number of distinct pairs or base words produced (and E(sigma) <= m_0+1 by identical functions). In Part 3, projecting f_i(x)= f_i(x_j) gives E(pi) <= E(sigma_*,j); for the explicit N=16 pair, exhaustive integer optimization over both orientations confirms optimal nonconstant layout counts (7,6,1,1,1) paired with a single fair bit, beating any nonproportional two-layout assignment since 2+2h_2(2/16)>2.8025.
+
+Explicit Constant-k Layouts, Concavity-Improved Odd-k Constant, and the Ramanujan-Cheeger Bisection Gap
+
+For k >= 3 layouts, explicit O(log N)-space constructions achieve linear growth in m approaching the nonuniform (k-1)m rate up to a relative 2/ sqrt(k) loss, and a retained Jensen variance term yields min ((2r_0-1)t_**,r_0)m-o(1) for all odd k=1+2r_0 (strictly improving the t_* two-fiber bound through k=11 and improving the other bounds displayed here for k=3,5,7).
+
+Fix an integer k >= 3, let r be a sufficiently large odd integer (N=2^r; even r follows identically by taking b even), and let m=m(r) >= 1 satisfy 2^m log r = o ((r)/(km log r)) (holding for all m <= (1- epsilon) log_2 log_2 N). Let b=b(r) be the largest odd integer <= r-2 with kmb2^b <= r, set M:=2^b, r-b=2t, M_0:=2^t, and for s >= 2 put j:= ceil(log_2 s), d_*:= floor((b-j+1)/2), and q:= floor(d_*/3). Using distinct j-bit labels 0,...,s-1 and the first 3q Toeplitz seed bits (or Psi_1= id and a single walk of length floor(b/3) when s=2), define s deterministic q-step Margulis-Gabber-Galil fiber bijections Psi_a(y,z):=(y,W_s_a(y)(z)) on 0,1^b x Z_M_0^2 (index a=1,...,s with binary label a-1, using the label as subscript for the general seed formula), paired with lexicographically first small-block oracle tuples on 0,1^b computed in O(r) bits of workspace (exhaustive space search, no fast-time guarantee) and conjugated by Psi_a. Then the resulting k explicit O(log N)-space layouts U^(1),...,U^(k) satisfy, for every balanced (f_1,...,f_m):
+
+Shared base layout (k=1+sr_0). With one shared identity layout and s blocks of r_0 layouts each,
+
+Balanced unshared blocks (all fixed k >= 4). Taking s= floor(sqrt(k)) and balanced block sizes r_a in floor(k/s), ceil(k/s) summing to k yields
+
+Concavity-improved odd-k constant t_** (s=2, k=1+2r_0, r_0 >= 1). Let t_**:= (15- sqrt(113))/(8) ~ 0.546231773 be the unique root in [1/2,1] of -8t^2+30t-14=0. Then
+
+In particular, this strictly beats the unsharpened 2-fiber rate (r_0- (1)/(2))m for all r_0 >= 1, stays in the interior (2r_0-1)t_**<r_0 through k=11 (r_0=5), and yields the largest of the displayed constant-k rates at k=3 (t_**m ~ 0.5462318m, strictly beating 0.5m, (6)/(11) m ~ 0.5454545m, and t_*m= (13- sqrt(117))/(4) m ~ 0.5458365m), k=5 (3t_**m ~ 1.638695m), and k=7 (5t_**m ~ 2.731159m).
+
+Pairwise-expanding partitions. Partition y=(u,v,y_rem) in 0,1^b with |u|=d_* and |v|=d_*+j-1, and define s_a(y)[l]:=u[l] XOR XOR_t=0^j-1 a[t]v[l +t] (0 <= l <d_*) for a in 0,...,s-1 subset of 0,1^j. For a!= a', letting t^* be the largest index where a[t^*]!= a'[t^*], fixing u and v[0..t^*-1] makes (v[t^*],...,v[d_*+t^*-1]) -> s_a(y) XOR s_a'(y) unit lower-triangular and hence bijective, while s_a(Y) is uniform given v. Thus (s_a(Y),s_a'(Y)) is exact uniform on 0,1^d_* x 0,1^d_* (using the first 3q bits of each seed). Let Z_a(y,z):=(Psi_a(y,z))_Z=W_s_a(y)(z), where W walks on the 8-regular Gabber-Galil / Jimbo-Maruoka expander on Z_M_0^2 with centered absolute spectral norm <= 5 sqrt(2) /8. Conditioned on Z_a, the seed Y remains uniform, so the transition Z_a -> Z_a' applies an independent reversed q-step walk followed by a forward q-step walk, giving operator A_GG8^2q with centered norm rho <= (5 sqrt(2) /8)^2q=O(r^-0.05935... +o(1)) (and (5 sqrt(2) /8)^floor(b/3) when s=2 with Psi_1= id). For any balanced f, working in the probability norm \|g\|_2^2:= E [g^2] and setting g_a:= E [f | Z_a] in L^2_0(Omega) gives
+
+whence sum_a=1^s\|g_a\|_2^2 <= 1+(s-1) rho. By h_2((1+t)/2) >= 1-t^2, sum_a=1^s H_1(f | Z_a) >= s-(1+(s-1) rho)=(s-1)(1- rho).
+
+Local small-block oracle in O(r) space. For a block of l >= 1 layouts on 0,1^b (M=2^b), fix the first layout to id and draw the other l -1 layouts as independent uniform column shuffles. For fixed column weights n_i, each shuffled M x m binary matrix is uniform over prod_i=1^m C(M,n_i) >= 2^M sum_i h_2(n_i/M)(M+1)^-m possibilities, while fixed l row histograms admit at most 2^M sum_j=1^l H_j input-and-shuffled tuples. Summing over at most (M+1)^l 2^m histogram tuples (which determine all column counts) bounds the failure probability of sum_j=1^l H_j >= (l -1) sum_i=1^m h_2(n_i/M) - delta_l (M,m) by (M+1)^l 2^m+(l -1)m2^-M delta_l <= 1/2 for
+
+Testing the inequality by exponentiating after multiplying by M and comparing exact integer products prod c^c (0^0=1) fits in O((l m M+ l 2^m)b)=O(r) bits of workspace, and the conjugated permutations Psi_a^-1(sigma_i(y'),z') ((y',z')= Psi_a(y,z)) recompute the lexicographically first passing tuple on demand. Maximality of b gives M= Theta (r/(km log r)), ensuring delta_l =o(1) and m rho =o(1) throughout the stated regime.
+
+Parts 1 and 2. For a shared base layout U and s blocks of r_0 layouts each, averaging the block oracle over fibers of Z_a yields sum_l =1^r_0 H_1(V^(a, l)) >= r_0 sum_i=1^m H_1(f_i | Z_a)-H_1(U | Z_a)- delta_r_0+1. Writing c_i:=H_1(f_i | f_<i) and h_i,a:=H_1(f_i | Z_a), the chain rule gives H_1(U)= sum_i c_i and H_1(U | Z_a) <= sum_i min (c_i,h_i,a). Thus sum_j H_1(U^(j)) >= sum_i Phi (c_i;h_i,1,...,h_i,s)-s delta_r_0+1, where Phi (c;h_1,...,h_s):=c+ sum_a=1^s(r_0 h_a- min (c,h_a)). Sorting 0 <= h_1 <=... <= h_s <= 1, the piecewise-linear map c -> Phi (c) has nonpositive slope on [0,h_s-1], zero slope on [h_s-1,h_s], and slope +1 on [h_s,1], so its exact minimum is
+
+Since h_s >= (1)/(s) sum_a h_a, this is at least (r_0-1+ (1)/(s))(s-1)(1- rho)= (s-1)/(s) (k-s)(1- rho), proving Part 1.
+
+For Part 2 (unshared block sizes r_a in floor(k/s), ceil(k/s) summing to k, s= floor(sqrt(k)) >= 2), each block runs the oracle independently, contributing (r_a-1) sum_i h_i,a- delta_r_a. Since sum_a(1-h_i,a) <= 1+(s-1) rho, each column contributes
+
+Writing k=s^2+ l with 0 <= l <= 2s verifies the integer identity s+ ceil(k/s) = ceil(2 sqrt(k)) (for l =0 both equal 2s; for 1 <= l <= s both equal 2s+1; for s+1 <= l <= 2s both equal 2s+2), proving Part 2.
+
+Part 3. Set s=2 and fix a balanced column f. Put p:= E [f | Z_1], q:= E [f | Z_2], a:= E [p^2], b_*:= E [q^2], h:=H_1(f | Z_1), and j:=H_1(f | Z_2) (WLOG h <= j). Because f^2=1 and |p+q| <= 2, we have (p+q)^2-1=(p+q-f)(p+q+f), hence ((p+q)^2-1)^2 <= 9(f-p-q)^2. Expanding the expectation of both sides using E [p]= E [q]=0, |p|,|q| <= 1, | E [pq]|,| E [p^3 q]|,| E [pq^3]| <= rho, E [p^2 q^2] >= ab_*- rho, and retaining the variance term by Jensen's inequality E [(p^2+q^2-1)^2] >= (a+b_*-1)^2=(1-a-b_*)^2,
+
+Put x:=1-a, y:=1-b_*, D:=x+y-1=1-a-b_*, and
+
+On [0,1]^2, d_x F = 15-2x-6y >= 7>0 and d_y F = 15-6x-2y >= 7>0. Since h >= x and j >= y, we get F(h,j) >= -34 rho. Increasing j by at most 34 rho /7 (capped at 1, where F(h,1)=h(9-h) >= 0) shifts (h,j) into F >= 0 at total cost O(r_0 rho) in (r_0-1)h+r_0 j. On the boundary curve F(h(j),j)=0 running from (t_**,t_**) (where F(t,t)=-8t^2+30t-14=0) to (0,1), write A:= d_h F in [7,15] and B:= d_j F in [7,15]. Implicit differentiation gives h'(j)=-B/A and
+
+everywhere on [t_**,1], since B/A in [7/15,15/7] subset of (3-2 sqrt(2),3+2 sqrt(2)). Thus j -> (r_0-1)h(j)+r_0 j is linear at r_0=1 and strictly concave on [t_**,1] for r_0 >= 2, and therefore attains its minimum at an endpoint: min ((2r_0-1)t_**,r_0) (see Table 2 for representative constant-k rates).
+
+table[ht]
+
+Explicit O(log N)-space constant-k layout rates (coefficient of m, up to -o(1)) from Theorem 4.1 compared against the nonuniform optimum (k-1)m. Non-integer rate coefficients are truncated downward to four decimal places so every printed coefficient is a strict lower bound; percentages are rounded to two decimal places.
+
+table
+
+Turning back to k=2, what combinatorial structure must any explicit O(log N)-space family achieving E(pi) >= m-o(1) possess? The next theorem proves an unconditional gap above the Ramanujan-Cheeger spectral bound across every subset of size s >= 3 simultaneously, and clarifies the exact one-way direction of the associated support implication.
+
+Let N >= 4 be even and pi =(pi_1,..., pi_m) in S_N^m.
+
+Subset heredity. For every nonempty I subset of [m], E(pi_I) >= E(pi_[m])-(m-|I|).
+
+Universal Ramanujan-Cheeger bisection gap. For any I subset of [m] of size s:=|I| >= 3 and i_0 in I, normalize the 2(s-1)-regular Schreier graph G_I on [N] by right-multiplying by pi_i_0^-1, with signed balanced bisection quantity
+
+If E(pi) >= m- delta (delta >= 0), then simultaneously for every I subset of [m] of size s >= 3,
+
+Whenever 0 <= delta < (3)/(4 ln 2) -1, the right-hand side strictly exceeds the 2(s-1)-regular Ramanujan spectral Cheeger bound phi_Ram (s):= (1)/(2) - (sqrt(2s-3))/(2(s-1)) for every integer s >= 3 simultaneously (at delta =0, phi_req (3) ~ 0.110028 > phi_Ram (3) ~ 0.066987, with limiting ratio 1/2- phi_Ram (s)1/2- phi_req (s) -> 1/ sqrt(ln 2) ~ 1.20112).
+
+One-way support implication (converse false). If E(pi) >= cm (c in (0,1]), then no balanced (f_1,...,f_m) admits a partition with max (| supp (U)|,| supp (V)|)<2^cm/2, and for every 0 <= epsilon <c/2 and any retained subsets S_U,S_V subset of -1,+1^m carrying probability >= 1- epsilon each, max (|S_U|,|S_V|) >= 2^((c/2- epsilon)m-h_2(epsilon))/(1- epsilon). Conversely, forbidding all balanced partitions with max (| supp (U)|,| supp (V)|)<2^cm/2 does not imply E(pi) >= cm: in Theorem 2.2 at L=1 (N=6,m=3,c=1), no balanced triple has both supports <= 2<2^3/2, yet exact E=2+h_2(1/3)<3.
+
+Part 1. Fix i_0 in I and balanced (f_i)_i in I attaining E(pi_I). Extending by f_j:=f_i_0 for j not in I keeps H_1(U_[m])=H_1(U_I) and gives H_1(V_[m]) <= H_1(V_I)+(m-|I|) by subadditivity, so E(pi_[m]) <= E(pi_I)+(m-|I|).
+
+Part 2. Putting f_i=f for all i in I, conditioning each coordinate of V_I on the base bit f(pi_i_0X), and applying concavity of h_2 gives s- delta <= E(pi_I) <= 2+(s-1)h_2(Phi_bal (pi_I)), yielding the stated lower bound on Phi_bal (pi_I). Set epsilon:= (sqrt(2s-3))/(s-1) in (0,1), so phi_Ram (s)= (1- epsilon)/(2). By the exact series 1-h_2((1- epsilon)/(2))= (1)/(ln 2) sum_t=1^infinity epsilon^2t2t(2t-1)> (epsilon^2)/(2 ln 2), we have h_2(phi_Ram (s))<1- (1+ delta)/(s-1) whenever (2s-3)/((2 ln 2)(s-1)) >= 1+ delta. Since (2s-3)/(s-1) =2- (1)/(s-1) is strictly increasing in s >= 3 with minimum 3/2 at s=3, the inequality holds for all s >= 3 whenever 1+ delta <= (3)/(4 ln 2) (strictly since the tail of the Taylor series is positive). At delta =0, as s -> infinity, (1)/(2) - phi_req (s) ~ sqrt((ln 2)/(2(s-1))) while (1)/(2) - phi_Ram (s) ~ (1)/(sqrt(2(s-1))). (Note that this compares against what the spectral Cheeger bound alone guarantees; it does not preclude higher actual bisection conductance on a Ramanujan graph.)
+
+Part 3. The exact support bound follows from cm <= H_1(U)+H_1(V) <= log_2| supp (U)|+ log_2| supp (V)|. For retained sets of mass 1-e_U,1-e_V >= 1- epsilon and size <= K, grouping by membership gives H_1(U) <= h_2(e_U)+(1-e_U) log_2 K + e_U m; since e -> h_2(e)+(1-e) log_2 K+em increases on [0, epsilon] when log_2 K <= ((c/2- epsilon)m-h_2(epsilon))/(1- epsilon) (or by randomly discarding excess retained mass so e= epsilon), summing for U and V proves the robust implication. For the converse counterexample at L=1,N=6,m=3,c=1, any balanced triple with | supp (U)|,| supp (V)| <= 2 must use two equiprobable complementary words per layout (by balance), forcing E=2, which contradicts lambda_sgn <1 (Theorem 2.1(1) and old spectrum <= (1+ sqrt(33))/8); yet exact E=2+h_2(1/3)<3 (verified across all 1,000 sign-normalized balanced triples).
+
+Matroid Affine Bounds, Higher-Moment Omega3/Omega4 Obstructions, and Explicit AN Generators
+
+Against structured adversaries (affine functions, Fourier-correlated functions, and juntas), explicit O(log N)-space layouts attain linear m+1 and Omega (eta^2 m) Shannon entropy even at k=2.
+
+Let r >= 2 (N=2^r) and let P(t) in F_2[t] be an irreducible polynomial of degree r; in particular, for r=2 * 3^k (k >= 0), the explicit trinomial P_k(t):=t^2 * 3^k+t^3^k+1 is provably irreducible over F_2. Identify 0,1^r ~= F_2^r= F_2[t]/(P(t)), and for 1 <= m <= floor(log_2 r) +1 define the linear bijections
+
+computable in O(r)=O(log N) bits of workspace (O(r) bit time on P_k(t) via one fold t^r=1+t^r/2, and O(r^2) bit time for arbitrary supplied P). Then:
+
+Exact affine optimum. For every tuple of balanced affine functions f_i(x)=(-1)^Tr (alpha_i x)+c_i (alpha_i in F_2^r minus 0, c_i in 0,1),
+
+attaining the universal maximum m+1 (tight at f_1=... =f_m= chi_1).
+
+Linear amplification for Fourier-correlated functions and juntas. For every tuple of balanced f_1,...,f_m: F_2^r -> -1,+1 with max_alpha!= 0| f_i (alpha)| >= eta >0 for all i in [m],
+
+In particular, balanced s-Fourier-sparse functions (eta >= s^-1/2) satisfy H_1(U)+H_1(V) >= (m+1)/((2 ln 2)s), and balanced d-juntas over arbitrary linear functionals (s <= 2^d-1) satisfy H_1(U)+H_1(V) >= (m+1)/((2 ln 2)(2^d-1)).
+
+Strict affine boundary and nonlinear controls. Exact m+1 fails strictly for nonlinear 3-juntas: on F_2[t]/(t^4+t+1) (r=4,m=3), taking every f_i to be balanced majority of the low three polynomial-basis bits (| f_i |=1/2, Fourier support size 4) gives V-counts (4,3,3,2,2,1,1) and H_1(U)+H_1(V) ~ 3.655639 < 4. On F_2^8= F_2[t]/(t^8+t^4+t^3+t+1) (m=4, where ord (t)=51 partitions F_2^8^x into five < t >-cosets of size 51), coloring two full < t >-cosets +1, two -1, 0 as +1, and a 25-element arc of the fifth coset +1 gives H_1(U)+H_1(V) ~ 2.2475 with flat spectrum max_alpha!= 0| f (alpha)|=0.125.
+
+Irreducibility of P_k(t). We have P_k(t)=(t^3^k+1-1)/(t^3^k-1)= Phi_3^k+1(t) of degree phi (3^k+1)=2 * 3^k. Since 2^2=4 = 1 mod 3 and 2^2!= 1 mod 9, lifting the exponent gives ord_3^k+1(2)=2 * 3^k= phi (3^k+1) for all k >= 0; thus 2 is a primitive root modulo 3^k+1 and Phi_3^k+1(t) is irreducible over F_2. (When testing general supplied polynomials P of degree r, Rabin's full gcd check gcd (P,t^2^r/q-t)=1 across prime divisors q | r is required alongside t^2^r = t mod P; checking nonzero Frobenius differences alone fails on the reducible degree-18 polynomial 0x5bd67 = 0xb * 0x43 * 0x203.)
+
+Part 1. Nondegeneracy of Tr (xy) gives Tr (alpha_i g_i x)= Tr ((g_i alpha_i)x), so H_1(U)=d_1:= dim span alpha_i and H_1(V)=d_2:= dim span g_i alpha_i. Write e_1:=0 and e_i:=2^i-2 (2 <= i <= m). For any two subsets J_1,J_2 subset of [m] of the same size |J_1|=|J_2|, equality sum_j in J_1e_j= sum_j in J_2e_j forces J_1 minus 1=J_2 minus 1 by uniqueness of binary representation, and hence J_1=J_2; moreover every subset sum is at most 2^m-1-1<r.
+
+Suppose for contradiction that some nonempty S subset of [m] admits nonzero (alpha_i)_i in S with d_1(S)+d_2(S) <= |S|. Choose S of minimal cardinality s:=|S| >= 2 (retaining its original exponents e_i, relabeled as S=[s]). Let C_1 in F_2^d_1 x s and C_2 in F_2^d_2 x s be coordinate matrices of (alpha_i) and (g_i alpha_i) in bases of their spans, with full-row-rank parity-check matrices M_1 in F_2^(s-d_1) x s and M_2 in F_2^(s-d_2) x s (M_1 alpha =0 and M_2 diag (g) alpha =0). Consider the linear matroids M_1:= M (C_1) (rank d_1) and M_2^*:= M (M_2) (rank s-d_2 >= d_1) on [s]. By the dual-rank formula r_M_2^*(T)=s-|T|-d_2+r_M_2(T),
+
+for every T subset of [s] (at T= empty it is s-d_1-d_2 >= 0; at T=[s] it is 0; on proper nonempty T minimality of s makes the bracket >= 1). By Edmonds's matroid intersection theorem, there exists J^* subset of [s] of size d_1 that is a basis of C_1 (so det (M_1[:, J^*])=1) and independent in M_2. Selecting d_1 rows of M_2 into M_2 in F_2^d_1 x s with det (M_2[:,J^*])=1 and expanding the s x s matrix N(g):= C(M_1, M_2 diag (g)) by Laplace expansion along the bottom d_1 rows in characteristic 2 yields
+
+Because the exponents sum_j in Je_j are pairwise distinct and <r, and the J=J^* coefficient is 1, det N(g)!= 0 in F_2^r, contradicting N(g) alpha =0 with alpha!= 0.
+
+Part 2. For each i in [m], choose alpha_i!= 0 and s_i in -1,+1 so L_i:=s_i chi_alpha_i(X) satisfies E [f_i(X)L_i]=| f_i (alpha_i)| >= eta. Let J_1 subset of [m] (|J_1|=d_1) index a basis of span alpha_i and J_2 subset of [m] (|J_2|=d_2) index a basis of span g_i alpha_i. The bits L_i:i in J_1 are mutually independent fair bits (H_1(L_J_1)=d_1), and each pair satisfies H_1(L_i | U_i)=h_2((1-| f_i (alpha_i)|)/(2)) <= h_2((1- eta)/(2)) (Section 2), giving H_1(U) >= I(U_J_1;L_J_1) >= d_1(1-h_2((1- eta)/(2))). Choosing the bits L_i(pi_i X) (frequency g_i alpha_i, unchanged per-bit error) gives H_1(V) >= d_2(1-h_2((1- eta)/(2))). Adding and applying Part 1 plus 1-h_2((1- eta)/(2)) >= (eta^2)/(2 ln 2) finishes Part 2 (and applying Part 2 to subsets shows that any tuple of cost o(m) can contain at most o(m) columns with Fourier peak >= eta, while changing one column to an affine function alters cost by at most 2 bits). Part 3 is verified by direct enumeration.
+
+We now turn to higher-moment spectral actions on distinct r-tuples Omega_r:=(x_1,...,x_r) in [N]^r:x_a!= x_b\ for all a!= b (| Omega_r|=(N)_r), with T^(r):= (1)/(m) sum_i=1^m P_pi_i^x r and lambda_2^(r)(pi):=\|T^(r)|_L^2_0(Omega_r)\|_op.
+
+Let N >= 4 and pi in S_N^m.
+
+Spectral monotonicity, trace floor, and exact 15-partition Omega_4 identity. For every 1 <= r<k <= N,
+
+Decomposing [N]^4 into all B_4=15 equality strata, for centered indicators a = 1_A- nu 1, b = 1_B- mu 1 with power sums p_k(a):= sum_x=1^N a (x)^k (p_1=0, p_2=N v_a), the stratum-constant projection satisfies the exact identity
+
+For sets A,B with pi_i(A) intersect B= empty on d indices, every 1 <= t <= N/2 gives the single-operator bound
+
+where v_a= nu (1- nu) and v_b= mu (1- mu). For fixed t and m <= (N)_2t/2, at d= Theta (m) this numerical test alone cannot force - log_2(mu nu) above (log_2 m)/(2t)+O_t(1).
+
+Projective collinearity and cross-ratio barriers.
+
+For d=2 (PGL_2(F_q) on P^1(F_q), q >= 3): cross-ratio invariance yields exactly q-2 PGL_2-orbits and gcd (2,q-1)(q-2) PSL_2-orbits on Omega_4 (e.g. 18 PSL_2-orbits of size 660 at q=11), forcing lambda_2^(4)(S)=1 for every S subset of PGL_2(F_q) when q >= 4 (and for PSL_2(F_q) for all odd q >= 3; at q=3, PGL_2(F_3) ~= S_4 is 4-transitive).
+
+For every d >= 3 and every prime power q (PGL_d(F_q) on P^d-1(F_q), N=(q^d-1)/(q-1)): projective collinearity splits Omega_3 into exactly 2 nonempty invariant orbits (collinear triples of size N(N-1)(q-1) and non-collinear triples of size N(N-1)(N-q-1)), forcing lambda_2^(3)(S)= lambda_2^(4)(S)=1 identically for every S subset of PGL_d(F_q).
+
+For every N >= 25 and every symmetric S=S^-1 subset of S_N, lambda_2^(4)(S)<1 forces < S > in A_N,S_N.
+
+Explicit O(log N)-space symmetric A_N generator breaking lambda_2^(4)=1. For every prime p >= 5 (N=p+1 >= 6, using the two Mobius generators A,B of PSL_2(F_p) on P^1(F_p)) or N=2^r (r >= 4, using the modular shift rho (x)=(x+1) mod 2^r, optionally augmented by any O(1)-size explicit generating subset of AGL_1(F_2^r)), let S_theory subset of S_N adjoin the explicit O(log N)-gate 3-cycle gamma_3=(0 1 2), and set S_sym:=S_theory union S_theory^-1. Then S_sym is an explicit O(1)-size set computable in O(log N) space, satisfies < S_sym > superset of A_N (1 single orbit on Omega_4), and obeys strict lambda_2^(4)(S_sym)<1.
+
+Part 1. In counting norm the pullback
+
+is an equivariant isometry from L^2_0(Omega_r) into L^2_0(Omega_k). This proves monotonicity. For the trace bound, (T^(1))^*T^(1)= (1)/(m^2) sum_i,jP_pi_j pi_i^-1 has every diagonal entry >= 1/m, so Tr ((T^(1))^*T^(1)) >= N/m; subtracting the trivial eigenvalue 1 on span 1 leaves N-1 eigenvalues on L^2_0([N]) whose maximum (lambda_2^(1))^2 is at least (N/m-1)/(N-1) >= 1/m-1/(N-1). For the B_4=15 identity, partition 1,2,3,4 by block sizes: type (4) (1 partition, | Omega_1|=N) gives sum_x a (x)^4=p_4; type (2,2) (3 partitions, | Omega_2|=N(N-1)) gives p_2^2-p_4; type (3,1) (4 partitions, | Omega_2|=N(N-1)) gives p_3 p_1-p_4=-p_4; type (2,1,1) (6 partitions, | Omega_3|=(N)_3) gives sum_x,y,z dist. a (x)^2 a (y) a (z)= sum_x a (x)^2(2 a (x)^2-p_2)=2p_4-p_2^2; and type (1,1,1,1) (1 partition, | Omega_4|=(N)_4) gives 24e_4=3p_2^2-6p_4 by Newton's identities with p_1=0. Summing S_P (a)S_P (b)/| Omega_| P || across the 15 orthogonal strata proves the identity.
+
+For the inequality, average the 2t-th power of N^-1 sum_x a (x) b (pi_i x) over i. Each missing edge contributes (mu nu)^2t. Split the tensor inner product into the stratum constants and their orthogonal complement. Each stratum is a copy of some Omega_r, so monotonicity and Cauchy-Schwarz bound the second contribution as stated. The projection term is nonnegative, being the same even moment averaged over all of S_N.
+
+Repeat the trace calculation directly on D=(N)_2t points to obtain
+
+For mu, nu <= 1/2 we have v_a v_b >= mu nu /4. Thus the right side already dominates the left at products mu nu =c_t m^-1/(2t) for sufficiently small c_t>0. This is a limitation of the scalar inequality alone. It asserts no existence of missing edges at those densities. Without a size condition, averaging all permutations gives centered norm zero.
+
+Part 2. For d=2, PGL_2(F_q) acts sharply 3-transitively on P^1(F_q) and preserves the cross-ratio in F_q minus 0,1, giving q-2 PGL_2-orbits on Omega_4; since PSL_2(F_q) has index gcd (2,q-1) in PGL_2(F_q) and trivial 3-point stabilizer, each PGL_2-orbit splits into gcd (2,q-1) PSL_2-orbits. For d >= 3, every ordered pair (p_1,p_2) spans a unique projective line l (p_1,p_2) of size q+1, leaving q-1 >= 1 collinear third points and N-q-1 >= q^2>0 non-collinear third points. Projectivities of a line are transitive on its ordered triples and extend to the ambient space, while two linearly independent triples of representatives are related by a change of basis. This gives exactly two orbits. Thus h(p_1,p_2,p_3):= 1 [p_3 in l (p_1,p_2)]- (q-1)/(N-2) in L^2_0(Omega_3) is nonzero and PGL_d(F_q)-invariant, giving lambda_2^(3)(S)=1 and hence lambda_2^(4)(S)=1 by Part 1. Finally, if S=S^-1 satisfies lambda_2^(4)(S)<1, then T^(4) has a unique 1-dimensional +1-eigenspace on Omega_4, so < S > is 4-transitive. By the classification of finite 4-transitive permutation groups (leaving only A_N,S_N and the Mathieu groups M_11,M_12,M_23,M_24 of degrees <= 24), N >= 25 forces < S > in A_N,S_N.
+
+Part 3. Each generator uses O(log N) workspace. On P^1(F_p) (p >= 5), PSL_2(F_p)= < A,B > acts 2-transitively (hence primitively), so adjoining the 3-cycle gamma_3 forces < S_sym > superset of A_N by Jordan's theorem. On [2^r] (r >= 4), conjugating gamma_3=(0 1 2) by powers of the 2^r-cycle rho produces all consecutive 3-cycles (k,k+1,k+2), which generate A_N (and together with the odd permutation rho generate S_N). Since A_N is (N-2)-transitive, both families act transitively on Omega_4 for every N >= 6. Because S_sym is inverse-closed and contains gamma_3, the Schreier graph on Omega_4 is connected and admits odd return cycles of length 3 (eliminating eigenvalue -1), proving lambda_2^(4)(S_sym)<1.
+
+Two caveats accompany Theorem 5.2(3). First, generation alone does not imply a strict singular gap. For any even N >= 8, taking an N-cycle rho and consecutive 3-cycle gamma, the asymmetric support gamma, gamma rho generates all of S_N, yet both permutations agree on the nonconstant zero-mean cyclic-gap function (x,y,z,w) -> ((gamma^-1(y)- gamma^-1(x)) mod N)-N/2 on Omega_4, preserving norm 1. Second, Theorem 5.2(3) certifies lambda_2^(4)<1 at each finite N (and Lanczos benchmarks through N=32 confirm 1 orbit and near-Ramanujan lambda_2^(4)), but does not establish a uniform asymptotic spectral gap lambda_2^(4) <= c<1 as N -> infinity.
+
+Breaking lambda_2^(4)=1 does not by itself lift 2-layout Shannon bounds past O(log m). Three structural obstructions (identified in adversarial cross-audits) block naive higher-moment upgrades:
+
+Unconditional failure of Rosenthal R_2t bounds for every permutation family. For fixed t >= 2, write c_i(x):= 1_B(pi_i x)- mu (mu:=|B|/N, v:= mu (1- mu)) and define the density-thresholded Rosenthal constant
+
+The conditional estimate uses R= max (1,R_2t(pi),R_2t(pi^-1)). Orient a missing pair of positive-density fibers so B is the larger (mu >= nu). If mu >= m^-1/2, apply Cauchy-Schwarz to the sum over the d^2t tuples in the disagreement set D^2t, using the chosen orientation. The sum of squares of all mixed moments is the square of the numerator above, by expansion with independent x,y. Hence
+
+The first-to-last inequality also holds if mu <m^-1/2 since then mu nu <= 1/m and d <= m. Average logarithms under the Hamming coupling, where E log_2 d >= log_2 m-1. The resulting certificate is
+
+However every family on even N satisfies R_2t(pi) >= c_t m^beta_t for all large m, where beta_t=t/2-t/(2t-1)>0. Choose B after inspecting the permutations.
+
+if N <= m^2t/(2t-1), any half-set B yields diagonal numerator >= (m/4)^t/ sqrt(N) against denominator O_t(m^t/2);
+
+if m^2t/(2t-1)<N<m^3/2, choosing one x and |B|=m containing all m images of x yields single-pair (x,x) numerator >= (m/4)^t/N against denominator <= t(m^3/2/N)^t (at m= l^2,N= l^3, R_4 >= (l)/(2) (1-1/ l)^4, exceeding 6 at l =16);
+
+if N >= m^3/2, choosing floor(N/m^3/2) points A and extending their images to |B|= ceil(N/ sqrt(m)) gives numerator Omega_t(m^t-3/2) against a bounded denominator.
+
+Consequently the coefficient furnished by this certificate is at most
+
+This falls below the pair-graph coefficient 1/2 in Theorem 3.2.
+
+A per-pair limitation of fixed moments. Consider ideal independent Bernoulli hits of probability mu <= 1/2 on d indices. All centered moments are nonnegative. In the 2t-th moment of their centered average Z_D, the terms with t distinct paired indices alone give
+
+Terms with all indices equal additionally give [mu (1- mu)^2t+(1- mu) mu^2t]/d^2t-1. Thus at d= floor(m/2) the test nu mu^2t <= E [Z_D^2t] admits mu = nu =c_t m^-t/(t+1) for a sufficiently small constant. Its pointwise guarantee on - log_2(mu nu) cannot exceed (2t)/(t+1) log_2 m+O_t(1).
+
+Impossibility of uniform pointwise exponential fiber-pair bounds. Whenever N >= 4m, for every pi in S_N^m one can pick |B|= floor(N/(2m)), select a half-set A disjoint from union_i=1^m pi_i^-1(B), and set f_i^-1(+1):= pi_i(A), producing opposite fibers with d_H(u,v)=m and mu (u) nu (v) >= 1/(8m). Thus certifying H_1(U)+H_1(V)= omega (log m) cannot proceed via uniform pointwise exponential bounds on every zero-edge fiber pair, and must instead average across fibers.
+
+Open Problems
+
+Honest scope boundaries.
+
+Every theorem in this paper is unconditional within its explicitly stated model and does not claim unrestricted Turing-machine time-space separations or a resolution of Open Problem 1 of the companion Renyi study:
+
+Theorem 3.2 gives the first unconditional growing O(log N)-space 2-layout Shannon entropy bound, yet remains logarithmic in m ((1-o(1)) log_2 min (sqrt(m),N)), leaving H_1(U)+H_1(V) >= m-o(1) (and even omega (log m)) completely open at k=2.
+
+Theorem 4.1 constructs explicit O(log N)-space constant-k layouts using exhaustive small-block oracle searches on 0,1^b (2^b=O(r/(km log r))), which certifies logarithmic workspace with no polynomial-time guarantee and requires m <= (1- epsilon) log_2 log_2 N.
+
+Theorem 5.1's exact m+1 bound applies strictly to balanced affine functions (failing already for Maj_3 at r=4,m=3), while arbitrary balanced functions collapse on < t >-coset arcs.
+
+Theorem 5.2(3) proves lambda_2^(4)(S_sym)<1 for every finite N without establishing a uniform asymptotic gap bounded away from 1, and Remark 5.3 rules out Rosenthal R_2t, fixed-t moment, and uniform pointwise exponential fiber-pair routes to omega (log m).
+
+Open problems.
+
+Breaking log_2 m explicitly at k=2. Construct an explicit O(log N)-space family pi in S_N^m achieving E(pi)= omega (log m) (ultimately E(pi) >= cm or m-o(1)) for 2^m=o(N). By Theorem 4.2 and Remark 5.3, any proof must average across fibers and imply bisection conductance strictly above phi_Ram (s) on all s-subsets (s >= 3) simultaneously.
+
+Polynomial-time and larger-m constant-k layouts. Derandomize the exhaustive small-block oracle in Theorem 4.1 to polynomial time in log N, extend m beyond log_2 log_2 N, and determine whether explicit O(log N)-space 3-layout constructions can approach (k-1)m=2m (beyond t_**m ~ 0.5462318m).
+
+Explicit m=3 layouts strictly above 3 for all large even N. Theorem 2.1 proves E >= 2+c_3 at m=3 (2.359660 at m=4), while Theorem 2.2 shows signed Ramanujan expansion cannot reach 3. Does an explicit O(log N)-space triple (id, sigma, tau) satisfy liminf_N -> infinity E(id, sigma, tau) >= 3?
+
+Uniform O(log N)-space Omega_4 spectral gap on A_N. Prove (or refute) that a constant-size explicit O(log N)-space inverse-closed generating set S subset of A_N achieves a uniform spectral gap sup_N lambda_2^(4)(S)<1 on Omega_4.
+
+Code and Reproducibility
+
+This technical review copy is backed by standalone zero-dependency verification scripts covering every finite control, exact integer certificate, and algebraic identity: verify_ explicit_ shannon_ layouts.py (seven suites verifying balanced conditional entropy, the squaring and pair-graph lemmas, the 6-vertex L-lift spectrum, (p/q)=+1 LPS pair-graph norms and 9 cross-ratio levels, direct-product collapses, the universal Ramanujan-Cheeger gap through s=1000, Toeplitz pairwise independence, t_** concavity, and Rabin gcd irreducibility plus Maj_3 and < t >-coset controls), verify_ boolean_ dag_ 2layout.py (Suites 4-6) and multi-threaded C++17 dag_ 2layout_ probe.cpp (verifying the 15-partition Omega_4 identity, PSL_3(F_q) collinear orbits, exact BFS Omega_4 orbit counts, and full-reorthogonalized Lanczos norms through N=32), and independent integer-certified controls test_ split_ layouts.py (fraction-free positive-definiteness brackets on LB_4, exact unrestricted branch-and-bound minima across N=8,12,14,20,24, exact p=59,179 lower bounds, exact p=37,q=3 deduplication counterexample, nonsquare (5,13) LPS pair certificate and exact 18 PSL_2-orbits of size 660 at q=11, L=1 support-cap counterexample, exact N=16 diagonal product optimum, and exact (r,m)=(8,4) matroid rank sum) and layouts_ check.py (exact R_4 blowup witnesses for m= l^2, N= l^3 and the asymmetric S_8 cyclic-gap witness). A versioned public archive of the exact reviewed sources at github.com/monadic/complexity is pending final staging.
+
+Acknowledgments and AI-Assistance Disclosure
+
+This work was conducted in collaboration with large language model systems (Antigravity/Gemini and Codex) used for proof exploration, adversarial review, counterexample search, drafting, and generating executable verification scripts. The mathematical definitions, theorem statements, proofs, and computational revisions in this technical review copy await final independent human author review and attestation prior to public release.

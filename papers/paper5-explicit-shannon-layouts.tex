@@ -1,0 +1,678 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
+
+\allowdisplaybreaks
+\sloppy
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prb}{\mathbb{P}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\supp}{\mathrm{supp}}
+\newcommand{\Unif}{\mathrm{Unif}}
+\newcommand{\Bern}{\mathrm{Bern}}
+\newcommand{\PGL}{\mathrm{PGL}}
+\newcommand{\PSL}{\mathrm{PSL}}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\AGL}{\mathrm{AGL}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\id}{\mathrm{id}}
+
+\title{\textbf{Explicit $O(\log N)$-Space Multi-Layout Shannon Expanders:\\Pair-Graph Coupling, Constant-$k$ Amplification,\\Affine Matroid Bounds, and Higher-Moment Obstructions}}
+
+% TODO before arXiv upload: finalize author names, affiliations, and contact email.
+\author{Technical review copy\\
+\small Author review and independent replication pending}
+
+\date{December 2026}
+
+\begin{document}
+\emergencystretch=2em
+\maketitle
+
+\begin{abstract}
+Given $m$ balanced signs on $N$ points, a layout permutes the input of each sign separately. We ask how large the sum of the Shannon entropies of the resulting vectors can be forced to be, uniformly over all such signs. We construct layouts using $O(\log N)$ bits of workspace.
+
+For two layouts we combine an ordered-pair spectral bound with a coupling that preserves both marginals. The resulting lower bound is $(1-o(1))\log_2\min(\sqrt m,N)$ for all large even $N$ and growing $m\le N^2$. We also give signed expansion bounds for $m=3,4$ and a random lift showing a limitation of that method.
+
+For fixed $k\ge3$, $N=2^r$ and $m\le(1-\varepsilon)\log_2\log_2 N$, expander walks and small-block search give linear bounds. For odd $k=1+2r_0$ we obtain $\min((2r_0-1)(15-\sqrt{113})/8,r_0)m-o(1)$. On a separate family of binary vector spaces, matroid intersection gives a sharp $m+1$ bound against affine signs. We examine why nonlinear signs, projective invariants and uniform moment estimates obstruct several extensions.
+
+\end{abstract}
+
+\noindent\textbf{Keywords:} Shannon entropy, permutation layouts, Ramanujan graphs, pair-graph expansion, matroid intersection, $4$-transitive groups, explicit logspace constructions.
+
+\section{Introduction}\label{sec:intro}
+
+Evaluating $m$ balanced sign functions $f_1,\dots,f_m:[N]\to\{-1,+1\}$ through $k$ permutations of a common uniform source $X\sim\Unif([N])$ injects no additional randomness, yet forces almost $(k-1)m$ bits of joint Shannon entropy when the layouts are chosen nonuniformly at random. Formally, for even $N\ge 4$, $m\ge 1$, $k\ge 2$, a layout tuple $\pi=(\pi^{(1)},\dots,\pi^{(k)})\in(S_N^m)^k$, and balanced functions $f_1,\dots,f_m:[N]\to\{-1,+1\}$ ($|f_i^{-1}(+1)|=N/2$), define the $k$ output words
+\[
+  U^{(j)}(X) \;:=\; \bigl(f_1(\pi_1^{(j)}X),\dots,f_m(\pi_m^{(j)}X)\bigr) \;\in\; \{-1,+1\}^m \qquad (j=1,\dots,k).
+\]
+Absorbing $\pi_i^{(1)}$ into $f_i$ and right-composing layout~$j$ by $(\pi_1^{(j)})^{-1}$ normalizes $\pi_i^{(1)}=\id$ for all $i\in[m]$ and $\pi_1^{(j)}=\id$ for all $j\in[k]$ without changing the marginal distribution of any $U^{(j)}$~\cite{Paper3}. For $k=2$, write $U:=U^{(1)}$, $V:=U^{(2)}$, $\pi=(\pi_1,\dots,\pi_m)\in S_N^m$, and define the worst-case $2$-layout Shannon entropy sum
+\[
+  E(\pi_1,\dots,\pi_m) \;:=\; \min_{f_1,\dots,f_m:[N]\to\{-1,+1\}\text{ balanced}} \bigl(H_1(U) + H_1(V)\bigr),
+\]
+where $H_1$ denotes Shannon entropy in bits and $h_2(p):=-p\log_2 p-(1-p)\log_2(1-p)$ denotes binary Shannon entropy. Companion work~\cite{Paper3} proved that the nonuniform maximin optimum $M_k(\alpha;N,m)=\max_\pi\min_f\sum_{j=1}^k H_\alpha(U^{(j)})$ satisfies $M_k(\alpha;N,m)=(k-1)m+o(1)$ for fixed $\alpha\in(0,1]$, $m\ge 2$, and $2^m=o(N)$, converges (for fixed $k,\alpha$ as $m,N\to\infty$ with $\log m=o(N)$) to $\frac{\alpha}{\alpha-1}C_\infty^{(k)}$ for $\alpha>1$, and at $k=m=2$ equals $1+H_\alpha(\frac{N/2-1}{N},\frac{1}{N},\frac{1}{N},\frac{N/2-1}{N})$ for every even $N\ge 4$ (in particular $M_2(1;N,2)=2+h_2(2/N)$). Thus $m=3$ is the smallest nontrivial case for $k=2$.
+
+This paper addresses Open Problem~1 of the companion R\'enyi study~\cite{Paper3}: constructing \emph{explicit $O(\log N)$-space} permutation layouts, meaning deterministic algorithms that on input $(N,m,j,i,x)$ (with binary representations) compute $\pi_i^{(j)}(x)$ and $(\pi_i^{(j)})^{-1}(x)$ in $O(\log N)$ bits of workspace, while certifying strong unconditional lower bounds on $\min_f\sum_{j=1}^k H_1(U^{(j)})$ and mapping the exact obstructions blocking linear $m-o(1)$ bounds at $k=2$.
+
+\paragraph{Overview of results.}
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Small-$m$ explicit $2$-layout bounds and signed-Ramanujan barrier (Section~\ref{sec:small-m}).} Theorem~\ref{thm:small-m} derives signed-expander lower bounds above~$2$ for $m\ge 3$ when the signed norm is below one via a universal squaring lemma and a pair-graph signed-norm lemma, yielding explicit $O(\log N)$-space bounds for $m=3$ on $\mathbb{P}^1(\F_p)$ ($E\ge 2+c_3$ via projective $\Gamma(2)$ and Selberg congruence expansion) and for $m=4$ via LPS $p=5$ ($E\ge 2+h_2((1-\sqrt{\sqrt{5}/3+1/(N-1)})/2)\to 2.3596603654\dots$). Table~\ref{tab:finite-n} records exact unrestricted finite-$N$ minima on $\mathbb{P}^1(\F_p)$ ($N=8,12,14,20,24$, including an exact $E=3$ witness for $(A^2,B^2)$ at $N=24$). Theorem~\ref{thm:ram-barrier} constructs a correlated $6$-vertex $L$-lift whose random lifts satisfy $\lambda_{\mathrm{sgn}}\le\sqrt{3}/2+o(1)$ w.h.p.\ while admitting the deterministic witness cost $2+h_2(1/3)\approx 2.918296 < 3$.
+  \item \textbf{Single-norm pair-graph coupling, all-even-$N$ $\PGL_2(\F_q)$ LPS layouts, and product refutations (Section~\ref{sec:pair-graph}).} Theorem~\ref{thm:coupling} bounds disagreement by a single off-diagonal pair-graph norm $\lambda_2^{(2)}$ ($d\mu\nu\le m\kappa$) and converts it with zero logarithmic loss via the exact marginal-preserving coupling $Q(u,v)=2d_H(u,v)\mu(u)\nu(v)/m$ ($H_1(U)+H_1(V)\ge\log_2\frac{m}{2C}$), plus an $\eta$-near-balanced extension. Theorem~\ref{thm:lps-grow} instantiates indexed multiset LPS generators $S_p\subset\PGL_2(\F_q)$ across \emph{both} Legendre symbols $(p/q)=\pm 1$ to prove $H_1(U)+H_1(V)\ge(1-o(1))\log_2\min(\sqrt{m},N)$ uniformly for all large even $N$ and all growing $m\le N^2$, with zero Mersenne assumption. Theorem~\ref{thm:direct-products} refutes all three natural direct-product tensorizations on $[N_0]^t$.
+  \item \textbf{Explicit constant-$k$ layouts, concavity-improved $t_{**}$, and bisection barriers (Section~\ref{sec:const-k}).} Theorem~\ref{thm:const-k} constructs $O(\log N)$-space layouts for every fixed $k\ge 3$ and $m\le(1-\varepsilon)\log_2\log_2 N$, achieving $(k-\lceil 2\sqrt{k}\rceil+1)m-o(1)$ via balanced unshared blocks ($k\ge 4$) and yielding $\min((2r_0-1)t_{**},r_0)m-o(1)$ for all odd $k=1+2r_0$ via a retained Jensen variance term (linear at $r_0=1$, strictly concave for $r_0\ge 2$) with $t_{**}=(15-\sqrt{113})/8\approx 0.5462318$ (strictly improving the $t_*$ two-fiber bound through $k=11$ and improving the other bounds displayed here for $k=3,5,7$). Theorem~\ref{thm:cheeger-gap} proves subset heredity and shows that $E(\pi)\ge m-o(1)$ forces bisection conductance strictly above the Ramanujan--Cheeger spectral bound on every $s$-subset ($s\ge 3$) simultaneously, together with a one-way support implication whose converse fails at $N=6$.
+  \item \textbf{Matroid affine bounds, projective $\Omega_3$/$\Omega_4$ barriers, and explicit $A_N$ generators (Section~\ref{sec:matroid-omega4}).} Theorem~\ref{thm:matroid} proves exact $H_1(U)+H_1(V)\ge m+1$ for explicit binary-power shifts $t^{2^{i-2}}$ in $\F_2[t]/(P_k(t))$ against all balanced affine functions via Edmonds's matroid intersection theorem (strictly failing for nonlinear $3$-juntas: $\mathrm{Maj}_3$ attains $3.6556<4$), lifting to $\Omega(\eta^2 m)$ for Fourier-correlated functions and juntas. Theorem~\ref{thm:omega4} gives the exact $15$-partition $\Omega_4$ identity, proves the universal $\PGL_d(\F_q)$ collinearity barrier ($\lambda_2^{(3)}=\lambda_2^{(4)}=1$ for $d\ge 3$, and $\lambda_2^{(4)}=1$ for $d=2$, $q\ge4$. For $N\ge25$, a strict fourth-order gap requires $A_N$ or $S_N$), and constructs an explicit $O(\log N)$-space symmetric $A_N$ generator with $\lambda_2^{(4)}<1$. Remark~\ref{rem:rosenthal-obstruction} records why fixed-$t$ moments (including density-thresholded Rosenthal $R_{2t}$ bounds) and pointwise exponential fiber-pair bounds fail to exceed $O(\log m)$.
+\end{itemize}
+
+\subsection{Related Work}\label{sec:related}
+
+Our explicit constructions combine Selberg's congruence expansion~\cite{Selberg1965,Lubotzky1994}, Ramanujan Cayley graphs of Lubotzky, Phillips, and Sarnak~\cite{LPS1988,DSV2003}, and the Margulis--Gabber--Galil affine torus expanders~\cite{GabberGalil1981,JimboMaruoka1987,HLW2006}. Our spectral barrier for $m=3$ uses strong asymptotic freeness of independent random permutation matrices due to Bordenave and Collins~\cite{BordenaveCollins2019}. The exact affine lower bound rests on Edmonds's matroid intersection theorem~\cite{Edmonds1970}, while the $\Omega_3$/$\Omega_4$ classification invokes Jordan's theorem on primitive groups with a $3$-cycle~\cite{Jordan1873} and the classification of finite $4$-transitive permutation groups~\cite{Cameron1981,DixonMortimer1996}. Multi-permutation discrepancy for balanced functions was studied by Spencer~\cite{Spencer1987} and Newman, Neiman, and Nikolov~\cite{NNN2012}; the nonuniform R\'enyi phase transition motivating this paper is established in companion work~\cite{Paper3}.
+
+\section{Small-\texorpdfstring{$m$}{m} Explicit \texorpdfstring{$2$}{2}-Layout Bounds and the Signed-Ramanujan Barrier}\label{sec:small-m}
+
+Let $L^2_0([N]):=\{v\in\R^N : \sum_{x=1}^N v_x = 0\}$ and write $(P_\sigma v)(x):=v(\sigma(x))$ for $\sigma\in S_N$. For $(\sigma_1,\dots,\sigma_d)\in S_N^d$, define the \emph{signed} and \emph{unsigned} spectral norms on $L^2_0([N])$ by
+\begin{align*}
+  \lambda_{\mathrm{sgn}}(\sigma_1,\dots,\sigma_d)
+  &\;:=\; \max_{s\in\{-1,+1\}^d}
+    \left\|\frac{1}{2d}\sum_{j=1}^d s_j\bigl(P_{\sigma_j}+P_{\sigma_j}^{-1}\bigr)\Big|_{L^2_0([N])}\right\|_{\mathrm{op}}, \\
+  \lambda_+(\sigma_1,\dots,\sigma_d)
+  &\;:=\; \left\|\frac{1}{2d}\sum_{j=1}^d \bigl(P_{\sigma_j}+P_{\sigma_j}^{-1}\bigr)\Big|_{L^2_0([N])}\right\|_{\mathrm{op}}.
+\end{align*}
+For a symmetric multiset $S$ of permutations in $S_N$ (closed under inversion with matching multiplicities), set $\Delta:=\{(x,x):x\in[N]\}$ and $\Omega_2:=[N]^2\setminus\Delta$ ($|\Omega_2|=N(N-1)$), and define the \emph{off-diagonal pair-graph norm}
+\[
+  \lambda_2^{(2)}(S) \;:=\; \left\|\frac{1}{|S|}\sum_{g\in S} (P_g\otimes P_g)\Big|_{L^2_0(\Omega_2)}\right\|_{\mathrm{op}}.
+\]
+
+\begin{theorem}[Signed-Expander Bounds, Squaring and Pair-Graph Lemmas, and Explicit Realizations]\label{thm:small-m}
+Let $N\ge 4$ be even.
+\begin{enumerate}[leftmargin=1.8em,itemsep=3pt]
+  \item \textbf{Signed-expander lower bounds ($m\ge 3$).} For every $m\ge 3$ and every $(\sigma_2,\dots,\sigma_m)\in S_N^{m-1}$,
+  \[
+    E(\id,\sigma_2,\dots,\sigma_m) \;\ge\; 2 + h_2\!\left(\frac{1-\lambda_{\mathrm{sgn}}(\sigma_2,\dots,\sigma_m)}{2}\right).
+  \]
+  Moreover, for $m=3$, putting $\lambda_6^*:=\max\bigl(\lambda_{\mathrm{sgn}}(\sigma,\tau,\sigma^{-1}\tau),\;\lambda_{\mathrm{sgn}}(\sigma^{-1},\tau^{-1},\sigma\tau^{-1})\bigr)$,
+  \[
+    E(\id,\sigma,\tau) \;\ge\; 2 + h_2\!\left(\frac{3(1-\lambda_6^*)}{7}\right).
+  \]
+  \item \textbf{Universal squaring and pair-graph signed-norm lemmas.} For every $(\sigma_1,\dots,\sigma_d)\in S_N^d$,
+  \[
+    \lambda_{\mathrm{sgn}}(\sigma_1,\dots,\sigma_d) \;\le\; \sqrt{\frac{1+\lambda_+(\sigma_1^2,\dots,\sigma_d^2)}{2}}.
+  \]
+  Furthermore, letting $S$ be the indexed symmetric multiset $(\sigma_1,\sigma_1^{-1},\dots,\sigma_d,\sigma_d^{-1})$ of size $2d$ (attaching each sign $s_j$ to the indexed pair $(\sigma_j,\sigma_j^{-1})$ so repeated elements remain unambiguous), every balanced $f:[N]\to\{-1,+1\}$ and every $s\in\{-1,+1\}^d$ satisfy
+  \[
+    \left|\frac{1}{2d}\sum_{j=1}^d s_j\cdot\frac{1}{N}\bigl\langle f,(P_{\sigma_j}+P_{\sigma_j}^{-1})f\bigr\rangle\right| \;\le\; \sqrt{\lambda_2^{(2)}(S)+\frac{1}{N-1}}.
+  \]
+  \item \textbf{Explicit $O(\log N)$-space realizations for $m=3$ and $m=4$.}
+  \begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+    \item \emph{($m=3$, all odd primes $p\ge 5$, $N=p+1$):} On $\mathbb{P}^1(\F_p)=\F_p\cup\{\infty\}$, define $\sigma(x):=x+1$ and $\tau(x):=x/(x+1)$ (represented by $A=\bigl(\begin{smallmatrix}1&1\\0&1\end{smallmatrix}\bigr)$, $B=\bigl(\begin{smallmatrix}1&0\\1&1\end{smallmatrix}\bigr)$). Then $A^2,B^2$ generate the projective congruence subgroup $\overline{\Gamma(2)}\le\PSL_2(\Z)$ and surject onto $\PSL_2(\F_p)$, yielding an absolute constant $c_3>0$ such that $E(\id,\sigma,\tau)\ge 2+c_3$ uniformly for all primes $p\ge 5$.
+    \item \emph{($m=4$, explicit closed-form constant via LPS $p=5$):} For every odd prime $q\ge11$ (either Legendre symbol $(5/q)=\pm 1$, using the $\PGL_2(\F_q)$ multiset construction of Theorem~\ref{thm:lps-grow}), the $6$ LPS generators $S_5$ on $\mathbb{P}^1(\F_q)$ ($N=q+1$) contain no involutions and form $3$ distinct inverse pairs $\{g_1^{\pm 1},g_2^{\pm 1},g_3^{\pm 1}\}$ computable in $O(\log N)$ space with $\lambda_2^{(2)}(S_5)\le\sqrt{5}/3$. Unconditionally,
+    \begin{align*}
+      E(\id,g_1,g_2,g_3) &\;\ge\; 2 + h_2\!\left(\frac{1-\sqrt{\frac{\sqrt{5}}{3}+\frac{1}{N-1}}}{2}\right) \\
+      &\;\xrightarrow{N\to\infty}\; 2 + h_2\!\left(\frac{1-5^{1/4}/\sqrt{3}}{2}\right) \;\approx\; 2.3596603654.
+    \end{align*}
+  \end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part~1.} For balanced $g,h:[N]\to\{-1,+1\}$, define $d(g,h):=\min_{s\in\{-1,+1\}}\Prb_X[g(X)\neq s h(X)]\in[0,1/2]$. Then $d(g\circ\pi,h\circ\pi)=d(g,h)$ for every $\pi\in S_N$, and if $d(g,h)=\Prb[g\neq s_1 h]$ and $d(h,k)=\Prb[h\neq s_2 k]$, then $d(g,k)\le\Prb[g\neq s_1 s_2 k]\le d(g,h)+d(h,k)$. Putting $a:=\Prb[g=+1,h=+1]$, balance forces $\Prb[g=+1,h=-1]=\Prb[g=-1,h=+1]=\frac{1}{2}-a$ and $\Prb[g=-1,h=-1]=a$, so conditioned on $h=\pm 1$, the bit $g$ has weights $(2a,1-2a)$ up to order. Since $\Prb[g\neq h]=1-2a$, we obtain the exact identity $H_1(g\mid h)=h_2(d(g,h))$.
+
+Fix balanced $(f_1,\dots,f_m)$ and set $p_j:=d(f_1,f_j)$, $q_j:=d(f_1,f_j\circ\sigma_j)$ ($2\le j\le m$), $P:=\max_{j\ge 2} p_j$, and $Q:=\max_{j\ge 2} q_j$. Monotonicity of $h_2$ on $[0,1/2]$ gives $H_1(U)\ge\max_{j\ge 2}H_1(f_1,f_j)=1+h_2(P)$ and $H_1(V)\ge 1+h_2(Q)$. By permutation invariance and the triangle inequality, $d(f_1,f_1\circ\sigma_j)\le d(f_1,f_j\circ\sigma_j)+d(f_j\circ\sigma_j,f_1\circ\sigma_j)=q_j+p_j\le P+Q$. Picking $s_j\in\{-1,+1\}$ so $\frac{1}{N}\langle f_1,s_j P_{\sigma_j}f_1\rangle = 1-2d(f_1,f_1\circ\sigma_j)$ and noting $f_1\in L^2_0([N])$ with $\|f_1\|_2^2=N$ and $\langle f_1,P_{\sigma_j}^{-1}f_1\rangle=\langle f_1,P_{\sigma_j}f_1\rangle$,
+\begin{align*}
+  1 - \frac{2}{m-1}\sum_{j=2}^m d(f_1,f_1\circ\sigma_j)
+  &\;=\; \frac{1}{N}\left\langle f_1,\;\frac{1}{2(m-1)}\sum_{j=2}^m s_j\bigl(P_{\sigma_j}+P_{\sigma_j}^{-1}\bigr)f_1\right\rangle \\
+  &\;\le\; \lambda_{\mathrm{sgn}}(\sigma_2,\dots,\sigma_m),
+\end{align*}
+so $P+Q\ge\frac{1}{m-1}\sum_{j=2}^m(p_j+q_j)\ge\frac{1-\lambda_{\mathrm{sgn}}}{2}$. Concavity of $h_2$ on $[0,1/2]$ with $h_2(0)=0$ gives $h_2(P)+h_2(Q)\ge h_2(P+Q)$ when $P+Q\le 1/2$, while if $P+Q>1/2$ then $h_2(P)+h_2(Q)\ge 2(P+Q)>1\ge h_2((1-\lambda_{\mathrm{sgn}})/2)$. Adding $H_1(U)+H_1(V)\ge 2+h_2(P)+h_2(Q)$ proves the first inequality.
+
+For $m=3$, put $\widetilde{P}:=\max(p_2,p_3,d(f_2,f_3))$ and $\widetilde{Q}:=\max(q_2,q_3,d(f_2\circ\sigma,f_3\circ\tau))$. Under ordinary composition $(f\circ\pi)(x)=f(\pi(x))$, permutation invariance yields $d(f_1\circ\sigma,f_1\circ\tau)=d(f_1,f_1\circ\tau\sigma^{-1})$, whose signed symmetrization matches that of $\sigma\tau^{-1}$. By the triangle inequality,
+\[
+  d(f_1,f_1\circ\tau\sigma^{-1}) \;\le\; d(f_1\circ\sigma,f_2\circ\sigma)+d(f_2\circ\sigma,f_3\circ\tau)+d(f_3\circ\tau,f_1\circ\tau) \;\le\; 2\widetilde{P}+\widetilde{Q}.
+\]
+Adding $d(f_1,f_1\circ\sigma)\le\widetilde{P}+\widetilde{Q}$ and $d(f_1,f_1\circ\tau)\le\widetilde{P}+\widetilde{Q}$ and noting $\lambda_{\mathrm{sgn}}(\sigma,\tau,\tau\sigma^{-1})=\lambda_{\mathrm{sgn}}(\sigma^{-1},\tau^{-1},\sigma\tau^{-1})\le\lambda_6^*$ yields $4\widetilde{P}+3\widetilde{Q}\ge\frac{3}{2}(1-\lambda_6^*)$. Swapping $U$ and $V$ via $(f_1,f_2\circ\sigma,f_3\circ\tau)$ and $(\sigma^{-1},\tau^{-1})$ invokes the complementary triple $(\sigma,\tau,\sigma^{-1}\tau)$, giving $3\widetilde{P}+4\widetilde{Q}\ge\frac{3}{2}(1-\lambda_6^*)$. Summing gives $\widetilde{P}+\widetilde{Q}\ge\frac{3}{7}(1-\lambda_6^*)$, and concavity of $h_2$ concludes Part~1.
+
+\emph{Part~2.} For the squaring lemma, fix a unit vector $v\in L^2_0([N])$ and signs $s_1,\dots,s_d\in\{-1,+1\}$. Let $\mu_j$ be the spectral probability measure of the unitary operator $P_{\sigma_j}$ at $v$ on the unit circle $e^{i\theta}$, and put $x_j:=\frac{1}{2}\langle v,s_j(P_{\sigma_j}+P_{\sigma_j}^{-1})v\rangle=\int s_j\cos\theta\,d\mu_j(\theta)\in[-1,1]$. Using $\cos(2\theta)=2(s_j\cos\theta)^2-1$ and applying Jensen's inequality first on $\mu_j$ and then over $j\in[d]$,
+\begin{align*}
+  \lambda_+(\sigma_1^2,\dots,\sigma_d^2)
+  &\;\ge\; \frac{1}{d}\sum_{j=1}^d\int\cos(2\theta)\,d\mu_j(\theta) \\
+  &\;\ge\; \frac{1}{d}\sum_{j=1}^d(2x_j^2-1) \;\ge\; 2\left(\frac{1}{d}\sum_{j=1}^d x_j\right)^2 - 1.
+\end{align*}
+Taking the supremum of the absolute value of the average over all unit vectors and all sign choices gives
+\[
+ \lambda_{\mathrm{sgn}}\le\sqrt{(1+\lambda_+(\sigma_1^2,\dots,\sigma_d^2))/2}.
+\]
+
+For the pair-graph signed-norm lemma, let $g_1,\dots,g_{2d}$ list the indexed multiset $S$ with signs $s_r\in\{-1,+1\}$ attached by index, and set $T^{(2)}:=\frac{1}{2d}\sum_{r=1}^{2d}(P_{g_r}\otimes P_{g_r})$. For balanced $f:[N]\to\{-1,+1\}$, Cauchy--Schwarz gives
+\begin{align*}
+  \left(\frac{1}{2d}\sum_{r=1}^{2d} s_r\cdot\frac{1}{N}\langle f,P_{g_r}f\rangle\right)^2
+  &\;\le\; \frac{1}{2d}\sum_{r=1}^{2d}\left(\frac{1}{N}\langle f,P_{g_r}f\rangle\right)^2 \\
+  &\;=\; \frac{1}{N^2}\bigl\langle f\otimes f,\;T^{(2)}(f\otimes f)\bigr\rangle.
+\end{align*}
+Decompose $[N]^2=\Delta\sqcup\Omega_2$ (both $T^{(2)}$-invariant). On $\Delta$, $f(z)^2=1$ contributes $\frac{1}{N^2}\cdot N=\frac{1}{N}$. On $\Omega_2$, $\sum_{u\neq v}f(u)f(v)=(\sum_u f(u))^2-N=-N$, so the constant-component projection has mean $-\frac{1}{N-1}$ and contributes $\frac{1}{N^2}\cdot\frac{N^2}{N(N-1)}=\frac{1}{N(N-1)}$. The centered residual $(f\otimes f)|_{\Omega_2}+\frac{1}{N-1}\1_{\Omega_2}\in L^2_0(\Omega_2)$ has squared norm $N(N-1)-\frac{N}{N-1}<N^2$, contributing at most $\lambda_2^{(2)}(S)$. Adding $\frac{1}{N}+\frac{1}{N(N-1)}=\frac{1}{N-1}$ and taking square roots finishes Part~2.
+
+\emph{Part~3.} In $\SL_2(\Z)$, $\Gamma(2)=\langle -I,A^2,B^2\rangle$ ($A^2,B^2$ have diagonal entries $\equiv 1\pmod 4$ and miss $-I$, yet generate the projective group $\overline{\Gamma(2)}\le\PSL_2(\Z)$: given a matrix in $\Gamma(2)$, its first column has one odd and one even entry, and subtracting the nearest even multiple of the smaller entry's row from the other strictly lowers the maximum absolute value because equality would require an odd ratio between opposite-parity entries, terminating at a signed even translation). Modulo every odd prime $p$, $A^2,B^2$ generate all translations and transposes, hence surject onto $\PSL_2(\F_p)$. By Selberg's congruence expansion~\cite{Selberg1965,Lubotzky1994} applied to the projective congruence group of level~$2$, the upper spectral gap of $\frac{1}{4}(A^2+A^{-2}+B^2+B^{-2})$ on $L^2_0(\mathbb{P}^1(\F_p))$ is bounded away from~$1$ uniformly in $p\ge 5$ (which already suffices inside Part~2's proof). To bound the bottom eigenvalue as well, twist by the projective congruence character $\gamma\mapsto(-1)^{(\gamma_{12}+\gamma_{21})/2}$ (well-defined projectively modulo~$4$, equal to $-1$ on both $A^2$ and $B^2$, and admitting no invariant vector on the twisted level-$4p$ quotient since $A^{2p}$ acts as $-I$), giving an absolute gap $\lambda_+(\sigma^2,\tau^2)\le 1-c_{\mathrm{Sel}}$ and hence $E(\id,\sigma,\tau)\ge 2+c_3>2$. (No numerical value of $c_{\mathrm{Sel}}$ is supplied; exact rational squared-norm checks show $\lambda_+(A^2,B^2)>0.8587$ at $p=59$ and $>0.8658$ at $p=179$.)
+
+For LPS $p=5$ and odd prime $q\ge11$, each quaternion $a_0+a_1\mathbf{i}+a_2\mathbf{j}+a_3\mathbf{k}$ of norm~$5$ ($a_0>0$ odd, $a_1,a_2,a_3$ even) has $a_0=1$, so its matrix representative has trace $2a_0=2\not\equiv 0\pmod q$ and nonscalar projective reduction, yielding $6$ distinct non-involution elements in $3$ inverse pairs $\{g_1^{\pm 1},g_2^{\pm 1},g_3^{\pm 1}\}$. By Theorem~\ref{thm:lps-grow}(2), $\lambda_2^{(2)}(S_5)\le\sqrt{5}/3$ for both Legendre symbols $(5/q)=\pm 1$. Substituting Part~2's pair-graph signed-norm bound directly into the balanced-$f_1$ step of Part~1's proof gives the stated finite-$N$ bound and its limit $2.3596603654\dots$.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Exact unrestricted finite-$N$ minima on $\mathbb{P}^1(\F_p)$ ($N=p+1$) certified by fraction-free integer branch-and-bound, fraction-free positive-definiteness brackets on $\mathrm{LB}_4(A^2,B^2):=2+h_2((1-\lambda_{\mathrm{sgn}}(A^2,B^2))/2)$, and $m=4$ witness upper bounds adding $\bigl(\begin{smallmatrix}1&2\\1&3\end{smallmatrix}\bigr)$ (with $f_i=g\circ\pi_i^{-1}$). At $N=16$, $\F_{16}=\F_2[t]/(t^4+t+1)$ uses the M\"obius maps $x\mapsto a+b/(x+c)$ ($0^{-1}:=0$) with $(a,b,c)\in\{(1,3,2),(5,7,11),(9,13,6)\}$ (exact identical-cut and annealing controls, not an unrestricted proof). Certified $\mathrm{LB}_4$ entries are truncated downward to four decimal places so every printed figure is a strict lower bound; exact minima and witness upper bounds are rounded to four decimal places.}
+\label{tab:finite-n}
+\begin{tabular}{@{}rlrrrr@{}}
+\toprule
+$N$ & Explicit family & $E(\id,A,B)$ & $E(\id,A^2,B^2)$ & Cert.\ $\mathrm{LB}_4$ & $m=4$ UB \\
+\midrule
+$8$ & $\mathbb{P}^1(\F_7)$ & $3.0000$ & $3.0000$ & $2.6008$ & $3.0000$ \\
+$12$ & $\mathbb{P}^1(\F_{11})$ & $2.9183$ & $2.9508$ & $2.3967$ & $3.4591$ \\
+$14$ & $\mathbb{P}^1(\F_{13})$ & $2.8631$ & $3.1488$ & $2.4545$ & $3.4677$ \\
+$16$ & $\F_{16}$ M\"obius (ident./SA) & -- & $2.9544$ & $2.4088$ & $3.5000$ \\
+$20$ & $\mathbb{P}^1(\F_{19})$ & $2.7219$ & $3.2261$ & $2.4868$ & $3.3639$ \\
+$24$ & $\mathbb{P}^1(\F_{23})$ & $2.9183$ & $3.0000$ & $2.4083$ & $3.4159$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:finite-n} highlights an instructive finite-$N$ phenomenon: at $N=24$ on $\mathbb{P}^1(\F_{23})$, taking $f_1=f_2=f_3$ to be the balanced indicator of $\{0,1,2,4,5,10,12,15,17,18,22,\infty\}$ (bitmask \texttt{0xc69437}) produces exactly four words $111,100,010,001$ occurring six times each in $V$, certifying exact $E(\id,A^2,B^2)=1+2=3.0000$. Thus freeness of $\langle A^2,B^2\rangle$ over $\Z$ does not prevent low-entropy cuts modulo finite primes. For $m=4$ (adding $\bigl(\begin{smallmatrix}1&2\\1&3\end{smallmatrix}\bigr)$ to $(\id,A,B)$), bitmasks \texttt{0xb65}, \texttt{0x95555}, and \texttt{0x355555} give $U$-multiplicities $[4,3,2,2,2,1]$, $[7,6,2,2,1,1,1]$, and $[7,7,4,3,1,1,1]$ at $N=14,20,24$, respectively.
+
+Can optimal signed Ramanujan spectral expansion alone force $E(\id,\sigma,\tau)\ge 3-o(1)$ at $m=3$? The following correlated lift proves it cannot.
+
+\begin{theorem}[Exact $m=3$ Signed-Ramanujan Spectral Barrier]\label{thm:ram-barrier}
+For every integer $L\ge 1$ ($N=6L$), identify $[N]=[L]\times\{0,1,2\}\times\{0,1\}$. Given permutations $p_1,\dots,p_6\in S_L$, define $\sigma,\tau\in S_N$ by
+\begin{align*}
+  \sigma(x,0,b) &= (p_1(x),1,b), & \sigma(x,1,b) &= (p_2(x),2,b), & \sigma(x,2,b) &= (p_3(x),0,b), \\
+  \tau(x,0,b) &= (p_4(x),0,b\oplus 1), & \tau(x,1,b) &= (p_5(x),2,b), & \tau(x,2,b) &= (p_6(x),1,b).
+\end{align*}
+Then:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Deterministic sub-$3$ witness.} For every choice of $p_1,\dots,p_6\in S_L$, setting $f_1=f_2=f_3=f$ with $f(x,c,b):=(-1)^b$ yields exact balance and witness cost
+  \[
+    E(\id,\sigma,\tau) \;\le\; H_1(U)+H_1(V) \;=\; 2 + h_2(1/3) \;=\; \frac{4}{3}+\log_2 3 \;\approx\; 2.918296 \;<\; 3
+  \]
+  (attained with equality at $L=1$ by exhaustive check).
+  \item \textbf{Asymptotically optimal signed Ramanujan expansion.} When $p_1,\dots,p_6\stackrel{\text{i.i.d.}}{\sim}\Unif(S_L)$, with probability $1-o_L(1)$ as $L\to\infty$,
+  \[
+    \lambda_{\mathrm{sgn}}(\sigma,\tau) \;\le\; \frac{\sqrt{3}}{2}+o_L(1) \;\approx\; 0.866025 + o_L(1).
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part~1.} Because $\sigma$ preserves $b$, $f(\sigma(x,c,b))=f(x,c,b)$ identically, whereas $f(\tau(x,c,b))=-f(x,c,b)$ if and only if $c=0$ (probability $1/3$, independent of $b$). Thus $U(X)=(-1)^b(1,1,1)$ has $H_1(U)=1$, and $V(X)=(-1)^b(1,1,(-1)^{\1[c=0]})$ has distribution $(1/3,1/3,1/6,1/6)$ with $H_1(V)=1+h_2(1/3)$.
+
+\emph{Part~2.} The sheet-flip involution $(x,c,b)\mapsto(x,c,b\oplus 1)$ commutes with both $\sigma$ and $\tau$, decomposing $L^2_0([N])=(L^2_0([3L])\otimes\1_+)\oplus(L^2([3L])\otimes\1_-)$. Identifying $L^2([3L])\cong\C^3\otimes L^2([L])$, the operators $T_\pm:=\frac{1}{4}((P_\sigma+P_\sigma^{-1})\pm(P_\tau+P_\tau^{-1}))$ act on the $\1_+$ sector as $A_\pm$ and on the $\1_-$ sector as $\mathcal{M}_\pm$:
+\begin{align*}
+  A_\pm &\;=\; \frac{1}{4}\bigl(E_{01}P_1+E_{12}P_2+E_{20}P_3 \pm (E_{00}P_4+E_{12}P_5+E_{21}P_6)+\mathrm{h.c.}\bigr), \\
+  \mathcal{M}_\pm &\;=\; \frac{1}{4}\bigl(E_{01}P_1+E_{12}P_2+E_{20}P_3 \pm (-E_{00}P_4+E_{12}P_5+E_{21}P_6)+\mathrm{h.c.}\bigr),
+\end{align*}
+where $E_{ab}\in M_3(\C)$ are standard matrix units and $P_k:=P_{p_k}$. Each operator preserves $(\C^3\otimes\1_L)\oplus(\C^3\otimes L^2_0([L]))$.
+
+On the old subspace $\C^3\otimes\1_L$ ($P_k\mapsto 1$), the four $3\times 3$ quotient matrices have the common form $\frac{1}{4}\bigl(\begin{smallmatrix}a&1&1\\1&0&b\\1&b&0\end{smallmatrix}\bigr)$ with $(a,b)\in\{(2,3),(-2,-1),(-2,3),(2,-1)\}$, whose antisymmetric eigenvalue is $-b/4$ and whose symmetric $2\times 2$ block is $\frac{1}{4}\bigl(\begin{smallmatrix}a&2\\1&b\end{smallmatrix}\bigr)$. Their exact nontrivial spectra are: $A_+^{(0)}|_{\1^\perp}:\{1/4,-3/4\}$; $A_-^{(0)}:\{0,1/4,-3/4\}$; $\mathcal{M}_+^{(0)}:\{-3/4,(1\pm\sqrt{33})/8\}$; and $\mathcal{M}_-^{(0)}:\{1/4,(1\pm\sqrt{17})/8\}$. Every nontrivial old eigenvalue satisfies $|\lambda_{\mathrm{old}}|\le (1+\sqrt{33})/8\approx 0.843070 < \sqrt{3}/2$.
+
+On the new subspace $\C^3\otimes L^2_0([L])$, all four operators are degree-$1$ self-adjoint matrix polynomials in six independent uniform random permutation matrices $P_1,\dots,P_6$ (accounting for the shared edge permutations across the two sheets). By Bordenave and Collins~\cite[Theorems~2--3]{BordenaveCollins2019}, with probability $1-o_L(1)$ the operator norm of each of $A_\pm,\mathcal{M}_\pm$ on $\C^3\otimes L^2_0([L])$ converges to the norm of the corresponding free operator on $\C^3\otimes\ell^2(F_6)$. Each connected component of the free cover is the infinite $4$-regular tree $\mathbb{T}_4$ because nonbacktracking paths spell nonempty reduced words in distinct edge labels. Every $\pm 1$ edge signing on a tree is unitarily gauge-equivalent (by flipping vertex signs along breadth-first layers) to the all-$+1$ signing, whose norm is the Kesten--McKay radius $\rho(\mathbb{T}_4)=\frac{2\sqrt{3}}{4}=\frac{\sqrt{3}}{2}$. A union bound over the four operators finishes the proof.
+\end{proof}
+
+\section{Pair-Graph Coupling, All-Even-\texorpdfstring{$N$}{N} \texorpdfstring{$\PGL_2(\F_q)$}{PGL2(Fq)} LPS Layouts, and Direct-Product Refutations}\label{sec:pair-graph}
+
+Passing from single-vertex eigenvalues on $[N]$ to a single off-diagonal pair-graph norm on $\Omega_2=[N]^2\setminus\Delta$ removes all exponential subset-union hypotheses and yields the first unconditional growing $2$-layout Shannon entropy bounds in $O(\log N)$ space.
+
+\begin{theorem}[Single-Norm Pair-Graph Inequality and Exact Hamming Coupling]\label{thm:coupling}
+Let $N\ge 4$ be even and $\pi=(\pi_1,\dots,\pi_m)\in S_N^m$ with $\lambda:=\lambda_2^{(2)}(\pi):=\|\frac{1}{m}\sum_{i=1}^m(P_{\pi_i}\otimes P_{\pi_i})|_{L^2_0(\Omega_2)}\|_{\mathrm{op}}$ (not requiring $\pi$ to be symmetric). Put $\kappa:=\frac{1+(N-2)\lambda}{N-1}$ and $C:=m\kappa$.
+\begin{enumerate}[leftmargin=1.8em,itemsep=3pt]
+  \item \textbf{Single-norm zero-edge disagreement bound.} For every tuple $f_1,\dots,f_m:[N]\to\{-1,+1\}$ (not even requiring balance) and every $(u,v)\in\supp(U)\times\supp(V)$ with Hamming distance $d:=d_H(u,v)\ge 1$, writing $\mu(u):=\Prb[U=u]$ and $\nu(v):=\Prb[V=v]$,
+  \[
+    \frac{d}{m}\bigl(\mu(u)\nu(v)\bigr)^2 \;\le\; \nu(v)\bigl(1-\nu(v)\bigr)\,\mu(u)\bigl(1-\mu(u)\bigr)\,\kappa,
+    \qquad\text{whence}\qquad
+    d\,\mu(u)\nu(v) \;\le\; C \;=\; m\kappa.
+  \]
+  \item \textbf{Exact coupling entropy and support bound.} Let $\mu,\nu$ be any two distributions on $\{-1,+1\}^m$ satisfying $d_H(u,v)\mu(u)\nu(v)\le C$ for all $u\neq v$.
+  \begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+    \item If every coordinate marginal of $\mu$ and $\nu$ is balanced ($\Prb[U_i=\pm 1]=\Prb[V_i=\pm 1]=1/2$), then
+    \[
+      H_1(U)+H_1(V) \;\ge\; \log_2\!\left(\frac{m}{2C}\right), \qquad |\supp(\mu)|\cdot|\supp(\nu)| \;\ge\; \frac{m}{2C}.
+    \]
+    \item If every coordinate marginal satisfies $\min(\Prb[U_i=\pm 1],\Prb[V_i=\pm 1])\ge\frac{1}{2}-\eta$ for some $\eta\in[0,1/2)$, then with $R:=\frac{1+2\eta}{1-2\eta}$,
+    \[
+      H_1(U)+H_1(V) \;\ge\; \frac{1-2\eta}{1+2\eta}\log_2\!\left(\frac{(1-2\eta)m}{2C}\right).
+    \]
+  \end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part~1.} First note that the one-point norm $\lambda_1:=\|\frac{1}{m}\sum_{i=1}^m P_{\pi_i}|_{L^2_0([N])}\|_{\mathrm{op}}$ satisfies $\lambda_1\le\lambda$ (even for nonsymmetric averages) via the $S_N$-equivariant isometry $\phi:L^2_0([N])\to L^2_0(\Omega_2)$, $(\phi f)(x,y):=f(x)/\sqrt{N-1}$. Let $A:=V^{-1}(v)$ ($\nu:=|A|/N>0$), $B:=U^{-1}(u)$ ($\mu:=|B|/N>0$), $\tilde{a}:=\1_A-\nu\1$, $\tilde{b}:=\1_B-\mu\1$, $v_a:=\nu(1-\nu)$, and $v_b:=\mu(1-\mu)$. For every disagreeing coordinate $i\in D(u,v):=\{i\in[m]:u_i\neq v_i\}$, no $x\in A$ can have $\pi_i(x)\in B$, so $\frac{1}{N}\langle\tilde{a},P_{\pi_i}\tilde{b}\rangle=-\nu\mu$. Squaring and summing over $i\in D(u,v)$ yields
+\begin{align*}
+  \frac{d}{m}(\mu\nu)^2
+  &\;\le\; \frac{1}{m}\sum_{i=1}^m\left(\frac{1}{N}\langle\tilde{a},P_{\pi_i}\tilde{b}\rangle\right)^2 \\
+  &\;=\; \frac{1}{N^2}\bigl\langle\tilde{a}\otimes\tilde{a},\;T^{(2)}(\tilde{b}\otimes\tilde{b})\bigr\rangle,
+\end{align*}
+where $T^{(2)}:=\frac{1}{m}\sum_{i=1}^m(P_{\pi_i}\otimes P_{\pi_i})$. Project $\tilde{a}\otimes\tilde{a}$ orthogonally onto the $T^{(2)}$-invariant subspace $\mathrm{span}\{\1_\Delta,\1_{\Omega_2}\}$. Because $\sum_x\tilde{a}(x)=0$ and $\sum_x\tilde{a}(x)^2=N v_a$, the block averages are $v_a$ on $\Delta$ (size $N$) and $-\frac{v_a}{N-1}$ on $\Omega_2$ (size $N(N-1)$), giving squared projection norm $N v_a^2 + \frac{N v_a^2}{N-1}=\frac{N^2 v_a^2}{N-1}$ out of total squared norm $\|\tilde{a}\|_2^4=N^2 v_a^2$. Hence the orthogonal residual in $L^2_0(\Delta)\oplus L^2_0(\Omega_2)$ has squared norm $N^2 v_a^2\frac{N-2}{N-1}$, and symmetrically for $\tilde{b}\otimes\tilde{b}$. Because $T^{(2)}$ preserves $\Delta$ and $\Omega_2$ with norm at most $\max(\lambda_1,\lambda)=\lambda$ on $L^2_0(\Delta)\oplus L^2_0(\Omega_2)$, Cauchy--Schwarz gives
+\[
+  \frac{d}{m}(\mu\nu)^2 \;\le\; v_a v_b\left(\frac{1}{N-1}+\frac{N-2}{N-1}\lambda\right) \;=\; v_a v_b\,\kappa \;\le\; \mu\nu\,\kappa.
+\]
+Dividing by $\mu\nu>0$ gives $d\mu\nu\le m\kappa=C$.
+
+\emph{Part~2.} When coordinate marginals are balanced, $\E_V[d_H(u,V)]=m/2$ for every fixed $u\in\{-1,+1\}^m$ and $\E_U[d_H(U,v)]=m/2$ for every fixed $v$. Therefore $Q(u,v):=\frac{2}{m}d_H(u,v)\mu(u)\nu(v)$ is a probability distribution on $\{-1,+1\}^m\times\{-1,+1\}^m$ with exact marginals $\mu$ and $\nu$. Since every entry satisfies $Q(u,v)\le 2C/m$, subadditivity of Shannon entropy yields
+\[
+  H_1(U)+H_1(V) \;\ge\; H_1(Q) \;=\; \E_Q\bigl[-\log_2 Q(U,V)\bigr] \;\ge\; \log_2\!\left(\frac{m}{2C}\right),
+\]
+and $1=\sum_{u,v}Q(u,v)\le|\supp(\mu)||\supp(\nu)|\cdot(2C/m)$.
+
+For $\eta$-near-balanced marginals, set $D:=\E_{U\perp V}[d_H(U,V)]$. Every coordinate $i$ has $\Prb[U_i\neq V_i]\ge 2(\frac{1}{2}-\eta)(\frac{1}{2}+\eta)\ge \frac{1}{2}-\eta$ (more simply, for any fixed $u_i\in\{\pm 1\}$, $\Prb[V_i\neq u_i]\in[\frac{1}{2}-\eta,\frac{1}{2}+\eta]$), so $(\frac{1}{2}-\eta)m\le D\le(\frac{1}{2}+\eta)m$. Define $Q(u,v):=d_H(u,v)\mu(u)\nu(v)/D$. Its marginals satisfy $Q_1(u)=\frac{\E_V[d_H(u,V)]}{D}\mu(u)\le R\mu(u)$ and $Q_2(v)\le R\nu(v)$, while every entry obeys $Q(u,v)\le C/D$. Because $D_{\mathrm{KL}}(Q\Vert\mu\otimes\nu)\ge 0$ implies $H_1(Q)\le\E_Q[-\log_2(\mu(U)\nu(V))]$,
+\[
+  \log_2\!\left(\frac{D}{C}\right) \;\le\; H_1(Q) \;\le\; \sum_{u}Q_1(u)\log_2\frac{1}{\mu(u)} + \sum_v Q_2(v)\log_2\frac{1}{\nu(v)} \;\le\; R\bigl(H_1(U)+H_1(V)\bigr).
+\]
+Substituting $D\ge(\frac{1}{2}-\eta)m$ and dividing by $R$ completes the proof.
+\end{proof}
+
+\begin{theorem}[Explicit $O(\log N)$-Space $\PGL_2(\F_q)$ LPS Multiset Theorem for All Large Even $N$]\label{thm:lps-grow}
+Let $p\equiv 1\pmod 4$ be prime ($m:=p+1\ge 6$) and let $q\neq p$ be any odd prime (either Legendre symbol $(p/q)=\pm 1$). On $\mathbb{P}^1(\F_q)=\F_q\cup\{\infty\}$ ($N=q+1$ even), let $\pi_1,\dots,\pi_m\in S_N$ be the indexed \emph{multiset} of M\"obius actions of the $p+1$ LPS generators $S_p\subset\PGL_2(\F_q)$ defined by integer quaternions $a_0+a_1\mathbf{i}+a_2\mathbf{j}+a_3\mathbf{k}$ with $a_0>0$ odd, $a_1,a_2,a_3$ even, and $\sum_{j=0}^3 a_j^2=p$, mapped via the canonical LPS splitting for $q\equiv 1\pmod 4$ and via $\mathbf{i}\mapsto\bigl(\begin{smallmatrix}x&y\\y&-x\end{smallmatrix}\bigr)$, $\mathbf{j}\mapsto\bigl(\begin{smallmatrix}0&-1\\1&0\end{smallmatrix}\bigr)$ (with the lexicographically first $x,y\in\F_q$ satisfying $x^2+y^2\equiv -1\pmod q$) for $q\equiv 3\pmod 4$. Then:
+\begin{enumerate}[leftmargin=1.8em,itemsep=3pt]
+  \item \textbf{Uniformity and workspace.} Whenever $p\le N^{O(1)}$, given $(q,p,i,z)$ both $\pi_i(z)$ and $\pi_i^{-1}(z)$ are deterministically computable in $O(\log N)$ bits of workspace (and safe time $O((p^{3/2}+q^2)\operatorname{poly}(\log(pq)))$ by streaming integer quaternion coordinates and inverting via the adjugate).
+  \item \textbf{Exact Ramanujan pair-graph norm across both Legendre symbols.} Viewing $S_p$ as an indexed multiset of size $p+1$,
+  \[
+    \lambda_1(S_p) \;\le\; \lambda_2^{(2)}(S_p) \;\le\; \frac{2\sqrt{p}}{p+1} \;<\; \frac{2}{\sqrt{m}}.
+  \]
+  \item \textbf{Unconditional support and Shannon amplification.} For every balanced $(f_1,\dots,f_m)$ on $\mathbb{P}^1(\F_q)$,
+  \[
+    |\supp(U)|\cdot|\supp(V)| \;\ge\; \frac{\sqrt{m}}{4+\frac{2\sqrt{m}}{N-1}}, \qquad
+    H_1(U)+H_1(V) \;\ge\; \log_2\!\left(\frac{\sqrt{m}}{4+\frac{2\sqrt{m}}{N-1}}\right),
+  \]
+  yielding $(\frac{1}{2}-o(1))\log_2 m$ whenever $m=o(N^2)$ and $(1-o(1))\log_2 N$ when $m=\Theta(N^2)$ (matching the universal identical-function ceiling $1+\log_2 N$ up to $o(\log N)$).
+  \item \textbf{Uniform extension to all large even $N$ and all growing $m\le N^2$.} For arbitrary large even $N$ and growing $m\le N^2$, let $q$ be the largest prime $\le N-1$ with $q\equiv 1\pmod 4$ and let $p$ be the largest distinct prime $\equiv 1\pmod 4$ with $p\le\min(m-1,\lfloor q^2/9\rfloor)$ (both found in $O(\log N)$ space; $q>2\sqrt{p}$ avoids projective collisions). Acting by classical LPS $S_p$ on $\{0,\dots,q\}\cong\mathbb{P}^1(\F_q)$, fixing $\{q+1,\dots,N-1\}$, and padding the remaining $m-(p+1)$ coordinates with $\id$ yields an explicit $O(\log N)$-space family satisfying, with zero Mersenne assumption,
+  \[
+    H_1(U)+H_1(V) \;\ge\; \bigl(1-o(1)\bigr)\log_2\min\bigl(\sqrt{m},\;N\bigr).
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part~1.} Scanning $(x,y)\in\F_q^2$ for $x^2+y^2\equiv -1\pmod q$, looping over $(a_0,a_1,a_2)$ with integer square root for $a_3$ until the $i$-th quaternion is reached, and evaluating the resulting M\"obius transformation or its adjugate inverse use $O(\log p+\log q)=O(\log N)$ bits of workspace and at most $O((p^{3/2}+q^2)\operatorname{poly}(\log(pq)))$ bit operations.
+
+\emph{Part~2.} We spell out the congruence argument, including small $q$ and $q\equiv3\pmod4$. Use the projective Hamilton quaternion lattice of LPS~\cite{LPS1988} at $p$, with odd real and even imaginary coordinates. The lattice acts simply transitively on the vertices of the $(p+1)$-regular tree, with the norm-$p$ generators indexing its neighbors. Both displayed splittings modulo $q$ identify the quaternion order modulo $q$ with $M_2(\F_q)$ and reduced norm with determinant. Indeed the images of $\mathbf i,\mathbf j$ anticommute and square to $-I$, and $I,\mathbf i,\mathbf j,\mathbf i\mathbf j$ have nonsingular trace pairing. The kernel of projective reduction is a congruence subgroup. Hence the tree quotient is Ramanujan by~\cite[Cor.~1.3.2]{LubSurvey}. Its adjacency sums over the original $p+1$ neighbors, retaining all multiplicities.
+
+For clarity the reduction image contains $\PSL_2(\F_q)$. Strong approximation for the norm-one group away from $\{\infty,p\}$ applies because the Hamilton algebra splits at $p$~\cite[Ch.~28]{Voight}. Prescribe any determinant-one reduction at $q$ (lift in $\SL_2(\Z_q)$), a sufficiently small neighborhood of $1$ at $2$ imposing the LPS parity conditions, and integral units elsewhere outside $\{\infty,p\}$. Clearing denominators by a power of $p$ gives a quaternion of norm a power of $p$ with the required parity, hence a projective LPS element by the LPS factorization. The determinant classes of the generators therefore give precisely $G=\PSL_2(\F_q)$ for $(p/q)=+1$ and $G=\PGL_2(\F_q)$ otherwise. In the former case there is no index-two subgroup, even at $q=3$ where $G\cong A_4$.
+
+Now restrict to $\Omega_2$. Both $\PSL_2(\F_q)$ and $\PGL_2(\F_q)$ act $2$-transitively on $\mathbb{P}^1(\F_q)$, so $\Omega_2\cong G/T$ where $T$ is the stabilizer of $(\infty,0)$, yielding an $S_p$-equivariant isometry $\iota:L^2_0(\Omega_2)\hookrightarrow L^2_0(G)$ onto right-$T$-invariant mean-zero functions.
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item If $(p/q)=+1$, $G=\PSL_2(\F_q)$ and $\mathrm{Cay}(G,S_p)$ is connected and nonbipartite, so every eigenvalue on $L^2_0(G)$ has magnitude $\le\frac{2\sqrt{p}}{p+1}$.
+  \item If $(p/q)=-1$, $G=\PGL_2(\F_q)$ and $\mathrm{Cay}(G,S_p)$ is connected and bipartite; its sole extra extremal eigenfunction is the quadratic determinant character $\chi_{\det}(g):=(\det g/q)$ (eigenvalue $-1$). Because the ordered-pair stabilizer $T_{\PGL}=\{\mathrm{diag}(a,1):a\in\F_q^\times\}$ contains $\mathrm{diag}(a,1)$ for a nonsquare $a\in\F_q^\times$ (where $\chi_{\det}=-1$), $\chi_{\det}$ sums to~$0$ on every coset $g T_{\PGL}$ and is orthogonal to $\iota(L^2_0(\Omega_2))$ (extending the one-point observation of~\cite[pp.~274--275]{LPS1988}). Thus all eigenvalues on $L^2_0(\Omega_2)$ again satisfy $|\lambda|\le\frac{2\sqrt{p}}{p+1}$.
+\end{itemize}
+(The multiset convention is essential when $q\le 2\sqrt{p}$: at $p=37,q=3$, the $38$ entries reduce to the identity $6$ times and eight $3$-cycles $4$ times each, and deduplicating yields eigenvalue $-1/3$ on $\Omega_2$, exceeding $2\sqrt{37}/38$.)
+
+\emph{Part~3.} By Part~2, $\kappa=\frac{1+(N-2)\lambda_2^{(2)}}{N-1}\le\frac{1}{N-1}+\frac{2}{\sqrt{m}}$, so $\frac{m}{2C}=\frac{1}{2\kappa}\ge\frac{\sqrt{m}}{4+2\sqrt{m}/(N-1)}$. Theorem~\ref{thm:coupling}(2) yields both bounds immediately.
+
+\emph{Part~4.} By the fixed-modulus Prime Number Theorem for primes $\equiv 1\pmod 4$, as $N,m\to\infty$ with $m\le N^2$ we have $q\sim N$ and $p\sim\min(m,q^2/9)$ (discarding $p=q$ affects nothing since every fixed relative interval contains arbitrarily many primes $\equiv 1\pmod 4$). Finding $q$ and $p$ by trial division takes $O(\log N)$ bits of space, and $p\le\lfloor q^2/9\rfloor$ guarantees $q>2\sqrt{p}$, so the $p+1$ generators have distinct projective reductions. Let $E:=\1[X\in\{0,\dots,q\}]$, with $\Prb[E=1]=(q+1)/N=:1-\varepsilon\to 1$. Conditioned on $E=1$, each $f_i$ has marginal imbalance at most $\eta:=\frac{\varepsilon}{2(1-\varepsilon)}\to 0$. Dropping the padded coordinates and conditioning on $E$ cannot increase $H_1(U)+H_1(V)$, so Theorem~\ref{thm:coupling}(2) and Part~2 yield
+\begin{align*}
+  H_1(U)+H_1(V)
+  &\;\ge\; (1-\varepsilon)\frac{1-2\eta}{1+2\eta}\log_2\!\left(\frac{(1-2\eta)\sqrt{p+1}}{4+\frac{2\sqrt{p+1}}{q}}\right) \\
+  &\;=\; \bigl(1-o(1)\bigr)\log_2\min\bigl(\sqrt{m},\;N\bigr). \qedhere
+\end{align*}
+\end{proof}
+
+\begin{remark}[Non-explicit random-permutation benchmark via the same coupling]\label{rem:random-log}
+For independent uniform random permutations $\pi_1,\dots,\pi_m\in S_N$ with $m\le N$, the probability that fixed sets $A,B\subseteq[N]$ have zero hits across a fixed index set $D$ of size $d$ is at most $\exp(-d|A||B|/N)$ by sampling without replacement. Unioning over at most $2^{2N+m}$ triples $(A,B,D)$ shows that with probability at least $1-\exp(-(3-3\ln 2)N)$, every zero-edge triple satisfies $d|A||B|/N^2\le 3$, i.e., $d\mu(u)\nu(v)\le 3$. Applying Theorem~\ref{thm:coupling}(2) gives $H_1(U)+H_1(V)\ge\log_2 m-\log_2 3 - 1$ (recovering the sharp coefficient~$1$ in front of $\log_2 m$, whereas Theorem~\ref{thm:lps-grow} gives $1/2$ explicitly).
+\end{remark}
+
+A natural temptation for lifting an optimal small-$N_0$ base layout $\sigma\in S_{N_0}^{m_0}$ to growing $m$ is to take direct products on $[N_0]^t$. The next theorem rules out all three direct-product architectures.
+
+\begin{theorem}[Refutation of All Three Direct-Product Architectures]\label{thm:direct-products}
+Let $\sigma=(\sigma_1,\dots,\sigma_{m_0})\in S_{N_0}^{m_0}$ ($N_0\ge 2$ even), $t\ge 2$, and $N:=N_0^t$.
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Coordinate-disjoint product.} Index the $m=t m_0$ permutations by a coordinate $r\in[t]$ and a base map $i\in[m_0]$. Set
+  \[
+   \pi_{r,i}(x_1,\dots,x_t)=(x_1,\dots,\sigma_i(x_r),\dots,x_t).
+  \]
+  \begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+    \item \emph{(Unrestricted $f_{r,i}$):} Choosing any balanced $g:[N_0]\to\{-1,+1\}$, setting $f_{1,i}(x):=g(x_2)$ and $f_{r,i}(x):=g(x_1)$ for $r\ge 2$ makes $U(x)=V(x)$ determined by $(g(x_1),g(x_2))$, forcing $E(\pi)\le 4$ for all $t,m_0$ (and $E\le 3$ already occurs on identical base witnesses at $N_0=4,t=3$).
+    \item \emph{(Identical $f_{r,i}=f$):} Setting $f(x):=g(x_1)$ gives $H_1(U)=1$ and $H_1(V)\le m_0+1$, so $E_{\mathrm{ident}}(\pi)\le m_0+2$ (zero growth in $t$, even though Shearer's inequality $\sum_{r=1}^t H_1(f(X)\mid X_{-r})\ge 1$ holds).
+  \end{itemize}
+  \item \textbf{Full Cartesian tensor product ($m=m_0^t$).} Defining $\pi_{(i_1,\dots,i_t)}(x):=(\sigma_{i_1}(x_1),\dots,\sigma_{i_t}(x_t))$ and lifting an optimizer $(\bar{f}_1,\dots,\bar{f}_{m_0})$ for $\sigma$ via $f_{(i_1,\dots,i_t)}(x):=\bar{f}_{i_1}(x_1)$ gives $E(\pi)\le E(\sigma)\le m_0+1$.
+  \item \textbf{Same-$m$ diagonal product.} For $\pi_i(x):=(\sigma_{i,1}(x_1),\dots,\sigma_{i,t}(x_t))$, projecting onto any coordinate gives $E(\pi)\le\min_j E(\sigma_{\cdot,j})\le 1+\log_2 N_0$. Moreover, even when both base triples on $N_0=4, m_0=3$ are optimal ($E(\sigma)=E(\tau)=3$), taking $\sigma=(\id,(1\,2\,3),(0\,1\,2))$ and $\tau=(\id,(0\,1\,2),(0\,2\,1\,3))$ yields exact $E(\sigma\times\tau)=1+H_1((7,6,1,1,1)/16)\approx 2.8024212838 < 2.802422 < 3$ on $N=16$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+In Parts~1--2, each displayed adversary is exactly balanced on $[N_0]^t$ because $g$ or $\bar{f}_i$ is balanced on one independent coordinate; the entropy bounds follow directly from the number of distinct pairs or base words produced (and $E(\sigma)\le m_0+1$ by identical functions). In Part~3, projecting $f_i(x)=\bar{f}_i(x_j)$ gives $E(\pi)\le E(\sigma_{\cdot,j})$; for the explicit $N=16$ pair, exhaustive integer optimization over both orientations confirms optimal nonconstant layout counts $(7,6,1,1,1)$ paired with a single fair bit, beating any nonproportional two-layout assignment since $2+2h_2(2/16)>2.8025$.
+\end{proof}
+
+\section{Explicit Constant-\texorpdfstring{$k$}{k} Layouts, Concavity-Improved Odd-\texorpdfstring{$k$}{k} Constant, and the Ramanujan--Cheeger Bisection Gap}\label{sec:const-k}
+
+For $k\ge 3$ layouts, explicit $O(\log N)$-space constructions achieve linear growth in $m$ approaching the nonuniform $(k-1)m$ rate up to a relative $2/\sqrt{k}$ loss, and a retained Jensen variance term yields $\min((2r_0-1)t_{**},r_0)m-o(1)$ for all odd $k=1+2r_0$ (strictly improving the $t_*$ two-fiber bound through $k=11$ and improving the other bounds displayed here for $k=3,5,7$).
+
+\begin{theorem}[Explicit $O(\log N)$-Space Constant-$k$ Layouts and Exact Odd-$k$ Sharpening $t_{**}$]\label{thm:const-k}
+Fix an integer $k\ge 3$, let $r$ be a sufficiently large odd integer ($N=2^r$; even $r$ follows identically by taking $b$ even), and let $m=m(r)\ge 1$ satisfy $2^m\log r = o\bigl(\frac{r}{km\log r}\bigr)$ (holding for all $m\le(1-\varepsilon)\log_2\log_2 N$). Let $b=b(r)$ be the largest odd integer $\le r-2$ with $kmb2^b\le r$, set $M:=2^b$, $r-b=2t$, $M_0:=2^t$, and for $s\ge 2$ put $j:=\lceil\log_2 s\rceil$, $d_*:=\lfloor(b-j+1)/2\rfloor$, and $q:=\lfloor d_*/3\rfloor$. Using distinct $j$-bit labels $0,\dots,s-1$ and the first $3q$ Toeplitz seed bits (or $\Psi_1=\id$ and a single walk of length $\lfloor b/3\rfloor$ when $s=2$), define $s$ deterministic $q$-step Margulis--Gabber--Galil fiber bijections $\Psi_a(y,z):=(y,W_{s_a(y)}(z))$ on $\{0,1\}^b\times\Z_{M_0}^2$ (index $a=1,\ldots,s$ with binary label $a-1$, using the label as subscript for the general seed formula), paired with lexicographically first small-block oracle tuples on $\{0,1\}^b$ computed in $O(r)$ bits of workspace (exhaustive space search, no fast-time guarantee) and conjugated by $\Psi_a$. Then the resulting $k$ explicit $O(\log N)$-space layouts $U^{(1)},\dots,U^{(k)}$ satisfy, for every balanced $(f_1,\dots,f_m)$:
+\begin{enumerate}[leftmargin=1.8em,itemsep=3pt]
+  \item \textbf{Shared base layout ($k=1+sr_0$).} With one shared identity layout and $s$ blocks of $r_0$ layouts each,
+  \[
+    \sum_{j=1}^k H_1\bigl(U^{(j)}\bigr) \;\ge\; \frac{s-1}{s}(k-s)(1-\rho)m - s\delta_{r_0+1}(M,m) \;=\; \left(k-s-\frac{k}{s}+1\right)m - o(1).
+  \]
+  \item \textbf{Balanced unshared blocks (all fixed $k\ge 4$).} Taking $s=\lfloor\sqrt{k}\rfloor$ and balanced block sizes $r_a\in\{\lfloor k/s\rfloor,\lceil k/s\rceil\}$ summing to $k$ yields
+  \[
+    \sum_{j=1}^k H_1\bigl(U^{(j)}\bigr) \;\ge\; \bigl(k-\lceil 2\sqrt{k}\rceil+1\bigr)m - o(1) \;=\; \left(1-\frac{2}{\sqrt{k}}+O(1/k)\right)(k-1)m - o(1).
+  \]
+  \item \textbf{Concavity-improved odd-$k$ constant $t_{**}$ ($s=2$, $k=1+2r_0$, $r_0\ge 1$).} Let $t_{**}:=\frac{15-\sqrt{113}}{8}\approx 0.546231773$ be the unique root in $[1/2,1]$ of $-8t^2+30t-14=0$. Then
+  \[
+    \sum_{j=1}^{1+2r_0} H_1\bigl(U^{(j)}\bigr) \;\ge\; \min\bigl((2r_0-1)t_{**},\;r_0\bigr)\,m - O(m\rho+\delta_{r_0+1}).
+  \]
+  In particular, this strictly beats the unsharpened $2$-fiber rate $(r_0-\frac{1}{2})m$ for all $r_0\ge 1$, stays in the interior $(2r_0-1)t_{**}<r_0$ through $k=11$ ($r_0=5$), and yields the largest of the displayed constant-$k$ rates at $k=3$ ($t_{**}m\approx 0.5462318m$, strictly beating $0.5m$, $\frac{6}{11}m\approx 0.5454545m$, and $t_*m=\frac{13-\sqrt{117}}{4}m\approx 0.5458365m$), $k=5$ ($3t_{**}m\approx 1.638695m$), and $k=7$ ($5t_{**}m\approx 2.731159m$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Pairwise-expanding partitions.} Partition $y=(u,v,y_{\mathrm{rem}})\in\{0,1\}^b$ with $|u|=d_*$ and $|v|=d_*+j-1$, and define $s_a(y)[\ell]:=u[\ell]\oplus\bigoplus_{t=0}^{j-1} a[t]v[\ell+t]$ ($0\le\ell<d_*$) for $a\in\{0,\dots,s-1\}\subseteq\{0,1\}^j$. For $a\neq a'$, letting $t^*$ be the largest index where $a[t^*]\neq a'[t^*]$, fixing $u$ and $v[0..t^*-1]$ makes $(v[t^*],\dots,v[d_*+t^*-1])\mapsto s_a(y)\oplus s_{a'}(y)$ unit lower-triangular and hence bijective, while $s_a(Y)$ is uniform given $v$. Thus $(s_a(Y),s_{a'}(Y))$ is exact uniform on $\{0,1\}^{d_*}\times\{0,1\}^{d_*}$ (using the first $3q$ bits of each seed). Let $Z_a(y,z):=(\Psi_a(y,z))_Z=W_{s_a(y)}(z)$, where $W$ walks on the $8$-regular Gabber--Galil / Jimbo--Maruoka expander on $\Z_{M_0}^2$ with centered absolute spectral norm $\le 5\sqrt{2}/8$~\cite{GabberGalil1981,JimboMaruoka1987,HLW2006}. Conditioned on $Z_a$, the seed $Y$ remains uniform, so the transition $Z_a\to Z_{a'}$ applies an independent reversed $q$-step walk followed by a forward $q$-step walk, giving operator $A_{\mathrm{GG8}}^{2q}$ with centered norm $\rho\le (5\sqrt{2}/8)^{2q}=O(r^{-0.05935\dots+o(1)})$ (and $(5\sqrt{2}/8)^{\lfloor b/3\rfloor}$ when $s=2$ with $\Psi_1=\id$). For any balanced $f$, working in the probability norm $\|g\|_2^2:=\E[g^2]$ and setting $g_a:=\E[f\mid Z_a]\in L^2_0(\Omega)$ gives
+\[
+  \sum_{a=1}^s\|g_a\|_2^2 \;=\; \Bigl\langle f,\sum_{a=1}^s g_a\Bigr\rangle \;\le\; \Bigl\|\sum_{a=1}^s g_a\Bigr\|_2 \;\le\; \sqrt{\bigl(1+(s-1)\rho\bigr)\sum_{a=1}^s\|g_a\|_2^2},
+\]
+whence $\sum_{a=1}^s\|g_a\|_2^2\le 1+(s-1)\rho$. By $h_2((1+t)/2)\ge 1-t^2$, $\sum_{a=1}^s H_1(f\mid Z_a)\ge s-(1+(s-1)\rho)=(s-1)(1-\rho)$.
+
+\emph{Local small-block oracle in $O(r)$ space.} For a block of $\ell\ge 1$ layouts on $\{0,1\}^b$ ($M=2^b$), fix the first layout to $\id$ and draw the other $\ell-1$ layouts as independent uniform column shuffles. For fixed column weights $n_i$, each shuffled $M\times m$ binary matrix is uniform over $\prod_{i=1}^m\binom{M}{n_i}\ge 2^{M\sum_i h_2(n_i/M)}(M+1)^{-m}$ possibilities, while fixed $\ell$ row histograms admit at most $2^{M\sum_{j=1}^\ell H_j}$ input-and-shuffled tuples. Summing over at most $(M+1)^{\ell 2^m}$ histogram tuples (which determine all column counts) bounds the failure probability of $\sum_{j=1}^\ell H_j\ge (\ell-1)\sum_{i=1}^m h_2(n_i/M) - \delta_\ell(M,m)$ by $(M+1)^{\ell 2^m+(\ell-1)m}2^{-M\delta_\ell}\le 1/2$ for
+\[
+  \delta_\ell(M,m) \;:=\; \frac{\bigl(\ell 2^m+(\ell-1)m\bigr)\log_2(M+1)+1}{M}.
+\]
+Testing the inequality by exponentiating after multiplying by $M$ and comparing exact integer products $\prod c^c$ ($0^0=1$) fits in $O((\ell m M+\ell 2^m)b)=O(r)$ bits of workspace, and the conjugated permutations $\Psi_a^{-1}(\sigma_i(y'),z')$ ($(y',z')=\Psi_a(y,z)$) recompute the lexicographically first passing tuple on demand. Maximality of $b$ gives $M=\Theta(r/(km\log r))$, ensuring $\delta_\ell=o(1)$ and $m\rho=o(1)$ throughout the stated regime.
+
+\emph{Parts~1 and~2.} For a shared base layout $U$ and $s$ blocks of $r_0$ layouts each, averaging the block oracle over fibers of $Z_a$ yields $\sum_{\ell=1}^{r_0} H_1(V^{(a,\ell)})\ge r_0\sum_{i=1}^m H_1(f_i\mid Z_a)-H_1(U\mid Z_a)-\delta_{r_0+1}$. Writing $c_i:=H_1(f_i\mid f_{<i})$ and $h_{i,a}:=H_1(f_i\mid Z_a)$, the chain rule gives $H_1(U)=\sum_i c_i$ and $H_1(U\mid Z_a)\le\sum_i\min(c_i,h_{i,a})$. Thus $\sum_j H_1(U^{(j)})\ge\sum_i\Phi(c_i;h_{i,1},\dots,h_{i,s})-s\delta_{r_0+1}$, where $\Phi(c;h_1,\dots,h_s):=c+\sum_{a=1}^s(r_0 h_a-\min(c,h_a))$. Sorting $0\le h_1\le\dots\le h_s\le 1$, the piecewise-linear map $c\mapsto\Phi(c)$ has nonpositive slope on $[0,h_{s-1}]$, zero slope on $[h_{s-1},h_s]$, and slope $+1$ on $[h_s,1]$, so its exact minimum is
+\[
+  \min_{c\in[0,1]}\Phi(c;h_1,\dots,h_s) \;=\; (r_0-1)\sum_{a=1}^{s-1}h_a + r_0 h_s \;=\; (r_0-1)\sum_{a=1}^s h_a + h_s.
+\]
+Since $h_s\ge\frac{1}{s}\sum_a h_a$, this is at least $(r_0-1+\frac{1}{s})(s-1)(1-\rho)=\frac{s-1}{s}(k-s)(1-\rho)$, proving Part~1.
+
+For Part~2 (unshared block sizes $r_a\in\{\lfloor k/s\rfloor,\lceil k/s\rceil\}$ summing to $k$, $s=\lfloor\sqrt{k}\rfloor\ge 2$), each block runs the oracle independently, contributing $(r_a-1)\sum_i h_{i,a}-\delta_{r_a}$. Since $\sum_a(1-h_{i,a})\le 1+(s-1)\rho$, each column contributes
+\[
+  \sum_{a=1}^s(r_a-1)h_{i,a} \;=\; k-s-\sum_{a=1}^s(r_a-1)(1-h_{i,a}) \;\ge\; k-s-(\lceil k/s\rceil-1)\bigl(1+(s-1)\rho\bigr).
+\]
+Writing $k=s^2+\ell$ with $0\le\ell\le 2s$ verifies the integer identity $s+\lceil k/s\rceil=\lceil 2\sqrt{k}\rceil$ (for $\ell=0$ both equal $2s$; for $1\le\ell\le s$ both equal $2s+1$; for $s+1\le\ell\le 2s$ both equal $2s+2$), proving Part~2.
+
+\emph{Part~3.} Set $s=2$ and fix a balanced column $f$. Put $p:=\E[f\mid Z_1]$, $q:=\E[f\mid Z_2]$, $a:=\E[p^2]$, $b_*:=\E[q^2]$, $h:=H_1(f\mid Z_1)$, and $j:=H_1(f\mid Z_2)$ (WLOG $h\le j$). Because $f^2=1$ and $|p+q|\le 2$, we have $(p+q)^2-1=(p+q-f)(p+q+f)$, hence $((p+q)^2-1)^2\le 9(f-p-q)^2$. Expanding the expectation of both sides using $\E[p]=\E[q]=0$, $|p|,|q|\le 1$, $|\E[pq]|,|\E[p^3 q]|,|\E[pq^3]|\le\rho$, $\E[p^2 q^2]\ge ab_*-\rho$, and retaining the variance term by Jensen's inequality $\E[(p^2+q^2-1)^2]\ge(a+b_*-1)^2=(1-a-b_*)^2$,
+\[
+  9(1-a-b_*+2\rho) \;\ge\; 9\E[(f-p-q)^2] \;\ge\; \E[((p+q)^2-1)^2] \;\ge\; (1-a-b_*)^2 + 4ab_* - 16\rho.
+\]
+Put $x:=1-a$, $y:=1-b_*$, $D:=x+y-1=1-a-b_*$, and
+\[
+  F(x,y) \;:=\; 9D - D^2 - 4(1-x)(1-y) \;=\; -x^2 - 6xy - y^2 + 15x + 15y - 14.
+\]
+On $[0,1]^2$, $\partial_x F = 15-2x-6y\ge 7>0$ and $\partial_y F = 15-6x-2y\ge 7>0$. Since $h\ge x$ and $j\ge y$, we get $F(h,j)\ge -34\rho$. Increasing $j$ by at most $34\rho/7$ (capped at $1$, where $F(h,1)=h(9-h)\ge 0$) shifts $(h,j)$ into $\{F\ge 0\}$ at total cost $O(r_0\rho)$ in $(r_0-1)h+r_0 j$. On the boundary curve $F(h(j),j)=0$ running from $(t_{**},t_{**})$ (where $F(t,t)=-8t^2+30t-14=0$) to $(0,1)$, write $A:=\partial_h F\in[7,15]$ and $B:=\partial_j F\in[7,15]$. Implicit differentiation gives $h'(j)=-B/A$ and
+\[
+  A\,h''(j) \;=\; 2(h')^2 + 12h' + 2 \;=\; \frac{2}{A^2}\bigl(B^2 - 6AB + A^2\bigr) \;<\; 0
+\]
+everywhere on $[t_{**},1]$, since $B/A\in[7/15,15/7]\subset(3-2\sqrt{2},3+2\sqrt{2})$. Thus $j\mapsto (r_0-1)h(j)+r_0 j$ is linear at $r_0=1$ and strictly concave on $[t_{**},1]$ for $r_0\ge 2$, and therefore attains its minimum at an endpoint: $\min((2r_0-1)t_{**},r_0)$ (see Table~\ref{tab:const-k} for representative constant-$k$ rates).
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Explicit $O(\log N)$-space constant-$k$ layout rates (coefficient of $m$, up to $-o(1)$) from Theorem~\ref{thm:const-k} compared against the nonuniform optimum $(k-1)m$. Non-integer rate coefficients are truncated downward to four decimal places so every printed coefficient is a strict lower bound; percentages are rounded to two decimal places.}
+\label{tab:const-k}
+\begin{tabular}{@{}rrrl@{}}
+\toprule
+$k$ & Explicit $O(\log N)$-space rate & Share of $(k-1)m$ & Realization \\
+\midrule
+$3$ & $0.5462\,m$ ($t_{**}$) & $27.31\%$ & shared-sharp $s=2,r_0=1$ \\
+$4$ & $1.0000\,m$ & $33.33\%$ & unshared $s=2,r_a=(2,2)$ \\
+$5$ & $1.6386\,m$ ($3t_{**}$) & $40.97\%$ & shared-sharp $s=2,r_0=2$ \\
+$7$ & $2.7311\,m$ ($5t_{**}$) & $45.52\%$ & shared-sharp $s=2,r_0=3$ \\
+$9$ & $4.0000\,m$ & $50.00\%$ & unshared $s=3,r_a=(3,3,3)$ \\
+$10$ & $4.6666\,m$ & $51.85\%$ & shared $s=3,r_0=3$ \\
+$11$ & $5.0000\,m$ & $50.00\%$ & unshared $s=3,r_a=(4,4,3)$ ($2$-fiber: $4.9160$) \\
+$16$ & $9.0000\,m$ & $60.00\%$ & unshared $s=4,r_a=(4,4,4,4)$ \\
+$25$ & $16.0000\,m$ & $66.67\%$ & unshared $s=5,r_a=(5,5,5,5,5)$ \\
+$100$ & $81.0000\,m$ & $81.82\%$ & unshared $s=10,r_a=(10,\dots,10)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Turning back to $k=2$, what combinatorial structure must any explicit $O(\log N)$-space family achieving $E(\pi)\ge m-o(1)$ possess? The next theorem proves an unconditional gap above the Ramanujan--Cheeger spectral bound across every subset of size $s\ge 3$ simultaneously, and clarifies the exact one-way direction of the associated support implication.
+
+\begin{theorem}[Subset Heredity, Universal Ramanujan--Cheeger Gap, and One-Way Support Implication]\label{thm:cheeger-gap}
+Let $N\ge 4$ be even and $\pi=(\pi_1,\dots,\pi_m)\in S_N^m$.
+\begin{enumerate}[leftmargin=1.8em,itemsep=3pt]
+  \item \textbf{Subset heredity.} For every nonempty $I\subseteq[m]$, $E(\pi_I)\ge E(\pi_{[m]})-(m-|I|)$.
+  \item \textbf{Universal Ramanujan--Cheeger bisection gap.} For any $I\subseteq[m]$ of size $s:=|I|\ge 3$ and $i_0\in I$, normalize the $2(s-1)$-regular Schreier graph $G_I$ on $[N]$ by right-multiplying by $\pi_{i_0}^{-1}$, with signed balanced bisection quantity
+  \[
+    \Phi_{\mathrm{bal}}(\pi_I) \;:=\; \min_{f:[N]\to\{-1,+1\}\text{ balanced}}\frac{1}{s-1}\sum_{i\in I\setminus\{i_0\}} d\bigl(f,\;f\circ\pi_i\circ\pi_{i_0}^{-1}\bigr).
+  \]
+  If $E(\pi)\ge m-\delta$ ($\delta\ge 0$), then simultaneously for every $I\subseteq[m]$ of size $s\ge 3$,
+  \[
+    \Phi_{\mathrm{bal}}(\pi_I) \;\ge\; h_2^{-1}\!\left(\max\!\left(0,\;1-\frac{1+\delta}{s-1}\right)\right).
+  \]
+  Whenever $0\le\delta<\frac{3}{4\ln 2}-1$, the right-hand side strictly exceeds the $2(s-1)$-regular Ramanujan spectral Cheeger bound $\phi_{\mathrm{Ram}}(s):=\frac{1}{2}-\frac{\sqrt{2s-3}}{2(s-1)}$ for every integer $s\ge 3$ simultaneously (at $\delta=0$, $\phi_{\mathrm{req}}(3)\approx 0.110028 > \phi_{\mathrm{Ram}}(3)\approx 0.066987$, with limiting ratio $\frac{1/2-\phi_{\mathrm{Ram}}(s)}{1/2-\phi_{\mathrm{req}}(s)}\to 1/\sqrt{\ln 2}\approx 1.20112$).
+  \item \textbf{One-way support implication (converse false).} If $E(\pi)\ge cm$ ($c\in(0,1]$), then no balanced $(f_1,\dots,f_m)$ admits a partition with $\max(|\supp(U)|,|\supp(V)|)<2^{cm/2}$, and for every $0\le\varepsilon<c/2$ and any retained subsets $S_U,S_V\subseteq\{-1,+1\}^m$ carrying probability $\ge 1-\varepsilon$ each, $\max(|S_U|,|S_V|)\ge 2^{((c/2-\varepsilon)m-h_2(\varepsilon))/(1-\varepsilon)}$. Conversely, forbidding all balanced partitions with $\max(|\supp(U)|,|\supp(V)|)<2^{cm/2}$ does \emph{not} imply $E(\pi)\ge cm$: in Theorem~\ref{thm:ram-barrier} at $L=1$ ($N=6,m=3,c=1$), no balanced triple has both supports $\le 2<2^{3/2}$, yet exact $E=2+h_2(1/3)<3$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part~1.} Fix $i_0\in I$ and balanced $(f_i)_{i\in I}$ attaining $E(\pi_I)$. Extending by $f_j:=f_{i_0}$ for $j\notin I$ keeps $H_1(U_{[m]})=H_1(U_I)$ and gives $H_1(V_{[m]})\le H_1(V_I)+(m-|I|)$ by subadditivity, so $E(\pi_{[m]})\le E(\pi_I)+(m-|I|)$.
+
+\emph{Part~2.} Putting $f_i=f$ for all $i\in I$, conditioning each coordinate of $V_I$ on the base bit $f(\pi_{i_0}X)$, and applying concavity of $h_2$ gives $s-\delta\le E(\pi_I)\le 2+(s-1)h_2(\Phi_{\mathrm{bal}}(\pi_I))$, yielding the stated lower bound on $\Phi_{\mathrm{bal}}(\pi_I)$. Set $\epsilon:=\frac{\sqrt{2s-3}}{s-1}\in(0,1)$, so $\phi_{\mathrm{Ram}}(s)=\frac{1-\epsilon}{2}$. By the exact series $1-h_2(\frac{1-\epsilon}{2})=\frac{1}{\ln 2}\sum_{t=1}^\infty\frac{\epsilon^{2t}}{2t(2t-1)}>\frac{\epsilon^2}{2\ln 2}$, we have $h_2(\phi_{\mathrm{Ram}}(s))<1-\frac{1+\delta}{s-1}$ whenever $\frac{2s-3}{(2\ln 2)(s-1)}\ge 1+\delta$. Since $\frac{2s-3}{s-1}=2-\frac{1}{s-1}$ is strictly increasing in $s\ge 3$ with minimum $3/2$ at $s=3$, the inequality holds for all $s\ge 3$ whenever $1+\delta\le\frac{3}{4\ln 2}$ (strictly since the tail of the Taylor series is positive). At $\delta=0$, as $s\to\infty$, $\frac{1}{2}-\phi_{\mathrm{req}}(s)\sim\sqrt{\frac{\ln 2}{2(s-1)}}$ while $\frac{1}{2}-\phi_{\mathrm{Ram}}(s)\sim\frac{1}{\sqrt{2(s-1)}}$. (Note that this compares against what the spectral Cheeger bound alone guarantees; it does not preclude higher actual bisection conductance on a Ramanujan graph.)
+
+\emph{Part~3.} The exact support bound follows from $cm\le H_1(U)+H_1(V)\le\log_2|\supp(U)|+\log_2|\supp(V)|$. For retained sets of mass $1-e_U,1-e_V\ge 1-\varepsilon$ and size $\le K$, grouping by membership gives $H_1(U)\le h_2(e_U)+(1-e_U)\log_2 K + e_U m$; since $e\mapsto h_2(e)+(1-e)\log_2 K+em$ increases on $[0,\varepsilon]$ when $\log_2 K\le\frac{(c/2-\varepsilon)m-h_2(\varepsilon)}{1-\varepsilon}$ (or by randomly discarding excess retained mass so $e=\varepsilon$), summing for $U$ and $V$ proves the robust implication. For the converse counterexample at $L=1,N=6,m=3,c=1$, any balanced triple with $|\supp(U)|,|\supp(V)|\le 2$ must use two equiprobable complementary words per layout (by balance), forcing $E=2$, which contradicts $\lambda_{\mathrm{sgn}}<1$ (Theorem~\ref{thm:small-m}(1) and old spectrum $\le(1+\sqrt{33})/8$); yet exact $E=2+h_2(1/3)<3$ (verified across all $1{,}000$ sign-normalized balanced triples).
+\end{proof}
+
+\section{Matroid Affine Bounds, Higher-Moment \texorpdfstring{$\Omega_3$/$\Omega_4$}{Omega3/Omega4} Obstructions, and Explicit \texorpdfstring{$A_N$}{AN} Generators}\label{sec:matroid-omega4}
+
+Against structured adversaries (affine functions, Fourier-correlated functions, and juntas), explicit $O(\log N)$-space layouts attain linear $m+1$ and $\Omega(\eta^2 m)$ Shannon entropy even at $k=2$.
+
+\begin{theorem}[Matroid-Intersection Optimal Affine and Fourier-Correlated Bound]\label{thm:matroid}
+Let $r\ge 2$ ($N=2^r$) and let $P(t)\in\F_2[t]$ be an irreducible polynomial of degree~$r$; in particular, for $r=2\cdot 3^k$ ($k\ge 0$), the explicit trinomial $P_k(t):=t^{2\cdot 3^k}+t^{3^k}+1$ is provably irreducible over $\F_2$. Identify $\{0,1\}^r\cong\F_{2^r}=\F_2[t]/(P(t))$, and for $1\le m\le\lfloor\log_2 r\rfloor+1$ define the linear bijections
+\[
+  \pi_1(x) \;:=\; x, \qquad \pi_i(x) \;:=\; g_i x, \qquad g_1:=1,\quad g_i:=t^{2^{i-2}}\quad (2\le i\le m),
+\]
+computable in $O(r)=O(\log N)$ bits of workspace ($O(r)$ bit time on $P_k(t)$ via one fold $t^r=1+t^{r/2}$, and $O(r^2)$ bit time for arbitrary supplied $P$). Then:
+\begin{enumerate}[leftmargin=1.8em,itemsep=3pt]
+  \item \textbf{Exact affine optimum.} For every tuple of balanced affine functions $f_i(x)=(-1)^{\Tr(\alpha_i x)+c_i}$ ($\alpha_i\in\F_{2^r}\setminus\{0\}$, $c_i\in\{0,1\}$),
+  \[
+    H_1(U)+H_1(V) \;=\; \dim_{\F_2}\mathrm{span}\{\alpha_1,\dots,\alpha_m\} + \dim_{\F_2}\mathrm{span}\{g_1\alpha_1,\dots,g_m\alpha_m\} \;\ge\; m+1,
+  \]
+  attaining the universal maximum $m+1$ (tight at $f_1=\dots=f_m=\chi_1$).
+  \item \textbf{Linear amplification for Fourier-correlated functions and juntas.} For every tuple of balanced $f_1,\dots,f_m:\F_2^r\to\{-1,+1\}$ with $\max_{\alpha\neq 0}|\widehat{f_i}(\alpha)|\ge\eta>0$ for all $i\in[m]$,
+  \[
+    H_1(U)+H_1(V) \;\ge\; \left(1-h_2\!\left(\frac{1-\eta}{2}\right)\right)(m+1) \;\ge\; \frac{\eta^2}{2\ln 2}(m+1).
+  \]
+  In particular, balanced $s$-Fourier-sparse functions ($\eta\ge s^{-1/2}$) satisfy $H_1(U)+H_1(V)\ge\frac{m+1}{(2\ln 2)s}$, and balanced $d$-juntas over arbitrary linear functionals ($s\le 2^d-1$) satisfy $H_1(U)+H_1(V)\ge\frac{m+1}{(2\ln 2)(2^d-1)}$.
+  \item \textbf{Strict affine boundary and nonlinear controls.} Exact $m+1$ fails strictly for nonlinear $3$-juntas: on $\F_2[t]/(t^4+t+1)$ ($r=4,m=3$), taking every $f_i$ to be balanced majority of the low three polynomial-basis bits ($|\widehat{f_i}|=1/2$, Fourier support size~$4$) gives $V$-counts $(4,3,3,2,2,1,1)$ and $H_1(U)+H_1(V)\approx 3.655639 < 4$. On $\F_{2^8}=\F_2[t]/(t^8+t^4+t^3+t+1)$ ($m=4$, where $\mathrm{ord}(t)=51$ partitions $\F_{2^8}^\times$ into five $\langle t\rangle$-cosets of size~$51$), coloring two full $\langle t\rangle$-cosets $+1$, two $-1$, $\{0\}$ as $+1$, and a $25$-element arc of the fifth coset $+1$ gives $H_1(U)+H_1(V)\approx 2.2475$ with flat spectrum $\max_{\alpha\neq 0}|\widehat{f}(\alpha)|=0.125$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Irreducibility of $P_k(t)$.} We have $P_k(t)=(t^{3^{k+1}}-1)/(t^{3^k}-1)=\Phi_{3^{k+1}}(t)$ of degree $\varphi(3^{k+1})=2\cdot 3^k$. Since $2^2=4\equiv 1\pmod 3$ and $2^2\not\equiv 1\pmod 9$, lifting the exponent gives $\mathrm{ord}_{3^{k+1}}(2)=2\cdot 3^k=\varphi(3^{k+1})$ for all $k\ge 0$; thus $2$ is a primitive root modulo $3^{k+1}$ and $\Phi_{3^{k+1}}(t)$ is irreducible over $\F_2$. (When testing general supplied polynomials $P$ of degree~$r$, Rabin's full gcd check $\gcd(P,t^{2^{r/q}}-t)=1$ across prime divisors $q\mid r$ is required alongside $t^{2^r}\equiv t\pmod P$; checking nonzero Frobenius differences alone fails on the reducible degree-$18$ polynomial \texttt{0x5bd67} $= \texttt{0xb}\cdot\texttt{0x43}\cdot\texttt{0x203}$.)
+
+\emph{Part~1.} Nondegeneracy of $\Tr(xy)$ gives $\Tr(\alpha_i g_i x)=\Tr((g_i\alpha_i)x)$, so $H_1(U)=d_1:=\dim\mathrm{span}\{\alpha_i\}$ and $H_1(V)=d_2:=\dim\mathrm{span}\{g_i\alpha_i\}$. Write $e_1:=0$ and $e_i:=2^{i-2}$ ($2\le i\le m$). For any two subsets $J_1,J_2\subseteq[m]$ of the \emph{same} size $|J_1|=|J_2|$, equality $\sum_{j\in J_1}e_j=\sum_{j\in J_2}e_j$ forces $J_1\setminus\{1\}=J_2\setminus\{1\}$ by uniqueness of binary representation, and hence $J_1=J_2$; moreover every subset sum is at most $2^{m-1}-1<r$.
+
+Suppose for contradiction that some nonempty $S\subseteq[m]$ admits nonzero $(\alpha_i)_{i\in S}$ with $d_1(S)+d_2(S)\le|S|$. Choose $S$ of minimal cardinality $s:=|S|\ge 2$ (retaining its original exponents $e_i$, relabeled as $S=[s]$). Let $C_1\in\F_2^{d_1\times s}$ and $C_2\in\F_2^{d_2\times s}$ be coordinate matrices of $(\alpha_i)$ and $(g_i\alpha_i)$ in bases of their spans, with full-row-rank parity-check matrices $M_1\in\F_2^{(s-d_1)\times s}$ and $M_2\in\F_2^{(s-d_2)\times s}$ ($M_1\alpha=0$ and $M_2\mathrm{diag}(g)\alpha=0$). Consider the linear matroids $\mathcal{M}_1:=\mathcal{M}(C_1)$ (rank $d_1$) and $\mathcal{M}_2^*:=\mathcal{M}(M_2)$ (rank $s-d_2\ge d_1$) on $[s]$. By the dual-rank formula $r_{\mathcal{M}_2^*}(\bar{T})=s-|T|-d_2+r_{\mathcal{M}_2}(T)$,
+\[
+  r_{\mathcal{M}_1}(T)+r_{\mathcal{M}_2^*}(\bar{T})-d_1 \;=\; \bigl(r_{\mathcal{M}_1}(T)+r_{\mathcal{M}_2}(T)-|T|\bigr) + (s-d_1-d_2) \;\ge\; 0
+\]
+for every $T\subseteq[s]$ (at $T=\emptyset$ it is $s-d_1-d_2\ge 0$; at $T=[s]$ it is~$0$; on proper nonempty $T$ minimality of $s$ makes the bracket $\ge 1$). By Edmonds's matroid intersection theorem~\cite{Edmonds1970}, there exists $J^*\subseteq[s]$ of size $d_1$ that is a basis of $C_1$ (so $\det(M_1[:,\bar{J}^*])=1$) and independent in $M_2$. Selecting $d_1$ rows of $M_2$ into $\tilde{M}_2\in\F_2^{d_1\times s}$ with $\det(\tilde{M}_2[:,J^*])=1$ and expanding the $s\times s$ matrix $N(g):=\binom{M_1}{\tilde{M}_2\mathrm{diag}(g)}$ by Laplace expansion along the bottom $d_1$ rows in characteristic~$2$ yields
+\[
+  \det N(g) \;=\; \sum_{\substack{J\subseteq[s]\\|J|=d_1}} \det\!\bigl(M_1[:,\bar{J}]\bigr)\det\!\bigl(\tilde{M}_2[:,J]\bigr)\,t^{\sum_{j\in J}e_j} \;\in\; \F_2[t]/(P(t)).
+\]
+Because the exponents $\sum_{j\in J}e_j$ are pairwise distinct and $<r$, and the $J=J^*$ coefficient is $1$, $\det N(g)\neq 0$ in $\F_{2^r}$, contradicting $N(g)\alpha=0$ with $\alpha\neq 0$.
+
+\emph{Part~2.} For each $i\in[m]$, choose $\alpha_i\neq 0$ and $s_i\in\{-1,+1\}$ so $L_i:=s_i\chi_{\alpha_i}(X)$ satisfies $\E[f_i(X)L_i]=|\widehat{f_i}(\alpha_i)|\ge\eta$. Let $J_1\subseteq[m]$ ($|J_1|=d_1$) index a basis of $\mathrm{span}\{\alpha_i\}$ and $J_2\subseteq[m]$ ($|J_2|=d_2$) index a basis of $\mathrm{span}\{g_i\alpha_i\}$. The bits $\{L_i:i\in J_1\}$ are mutually independent fair bits ($H_1(L_{J_1})=d_1$), and each pair satisfies $H_1(L_i\mid U_i)=h_2(\frac{1-|\widehat{f_i}(\alpha_i)|}{2})\le h_2(\frac{1-\eta}{2})$ (Section~\ref{sec:small-m}), giving $H_1(U)\ge I(U_{J_1};L_{J_1})\ge d_1(1-h_2(\frac{1-\eta}{2}))$. Choosing the bits $L_i(\pi_i X)$ (frequency $g_i\alpha_i$, unchanged per-bit error) gives $H_1(V)\ge d_2(1-h_2(\frac{1-\eta}{2}))$. Adding and applying Part~1 plus $1-h_2(\frac{1-\eta}{2})\ge\frac{\eta^2}{2\ln 2}$ finishes Part~2 (and applying Part~2 to subsets shows that any tuple of cost $o(m)$ can contain at most $o(m)$ columns with Fourier peak $\ge\eta$, while changing one column to an affine function alters cost by at most $2$ bits). Part~3 is verified by direct enumeration.
+\end{proof}
+
+We now turn to higher-moment spectral actions on distinct $r$-tuples $\Omega_r:=\{(x_1,\dots,x_r)\in[N]^r:x_a\neq x_b\ \forall a\neq b\}$ ($|\Omega_r|=(N)_r$), with $T^{(r)}:=\frac{1}{m}\sum_{i=1}^m P_{\pi_i}^{\otimes r}$ and $\lambda_2^{(r)}(\pi):=\|T^{(r)}|_{L^2_0(\Omega_r)}\|_{\mathrm{op}}$.
+
+\begin{theorem}[Exact $15$-Partition $\Omega_4$ Identity, Projective Collinearity Barrier, and Explicit $A_N$ Generators]\label{thm:omega4}
+Let $N\ge 4$ and $\pi\in S_N^m$.
+\begin{enumerate}[leftmargin=1.8em,itemsep=3pt]
+  \item \textbf{Spectral monotonicity, trace floor, and exact $15$-partition $\Omega_4$ identity.} For every $1\le r<k\le N$,
+  \[
+    \sqrt{\max\!\left(0,\;\frac{1}{m}-\frac{1}{N-1}\right)} \;\le\; \lambda_2^{(1)}(\pi) \;\le\; \lambda_2^{(r)}(\pi) \;\le\; \lambda_2^{(k)}(\pi).
+  \]
+  Decomposing $[N]^4$ into all $B_4=15$ equality strata, for centered indicators $\tilde{a}=\1_A-\nu\1$, $\tilde{b}=\1_B-\mu\1$ with power sums $p_k(\tilde{a}):=\sum_{x=1}^N \tilde{a}(x)^k$ ($p_1=0, p_2=N v_a$), the stratum-constant projection satisfies the exact identity
+  \begin{align*}
+    \frac{1}{N^4}\bigl\langle P_{\mathrm{const}}(\tilde{a}^{\otimes 4}),\;P_{\mathrm{const}}(\tilde{b}^{\otimes 4})\bigr\rangle
+    &= \frac{1}{N^4}\biggl[\frac{p_4(\tilde{a})p_4(\tilde{b})}{N} \\
+    &\quad +\,\frac{3\bigl(p_2(\tilde{a})^2-p_4(\tilde{a})\bigr)\bigl(p_2(\tilde{b})^2-p_4(\tilde{b})\bigr)+4p_4(\tilde{a})p_4(\tilde{b})}{N(N-1)} \\
+    &\quad +\,\frac{6\bigl(2p_4(\tilde{a})-p_2(\tilde{a})^2\bigr)\bigl(2p_4(\tilde{b})-p_2(\tilde{b})^2\bigr)}{(N)_3} \\
+    &\quad +\,\frac{\bigl(3p_2(\tilde{a})^2-6p_4(\tilde{a})\bigr)\bigl(3p_2(\tilde{b})^2-6p_4(\tilde{b})\bigr)}{(N)_4}\biggr].
+  \end{align*}
+  For sets $A,B$ with $\pi_i(A)\cap B=\varnothing$ on $d$ indices, every $1\le t\le N/2$ gives the single-operator bound
+  \begin{align*}
+    \frac{d}{m}(\mu\nu)^{2t}
+    &\;\le\; \lambda_2^{(2t)}(\pi)(v_a v_b)^t \\
+    &\quad +\, \frac{1}{N^{2t}}\bigl\langle P_{\mathrm{const}}(\tilde{a}^{\otimes 2t}),\;P_{\mathrm{const}}(\tilde{b}^{\otimes 2t})\bigr\rangle
+  \end{align*}
+  where $v_a=\nu(1-\nu)$ and $v_b=\mu(1-\mu)$. For fixed $t$ and $m\le(N)_{2t}/2$, at $d=\Theta(m)$ this numerical test alone cannot force $-\log_2(\mu\nu)$ above $(\log_2 m)/(2t)+O_t(1)$.
+  \item \textbf{Projective collinearity and cross-ratio barriers.}
+  \begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+    \item For $d=2$ ($\PGL_2(\F_q)$ on $\mathbb{P}^1(\F_q)$, $q\ge 3$): cross-ratio invariance yields exactly $q-2$ $\PGL_2$-orbits and $\gcd(2,q-1)(q-2)$ $\PSL_2$-orbits on $\Omega_4$ (e.g.\ $18$ $\PSL_2$-orbits of size $660$ at $q=11$), forcing $\lambda_2^{(4)}(S)=1$ for every $S\subseteq\PGL_2(\F_q)$ when $q\ge 4$ (and for $\PSL_2(\F_q)$ for all odd $q\ge 3$; at $q=3$, $\PGL_2(\F_3)\cong S_4$ is $4$-transitive).
+    \item For every $d\ge 3$ and every prime power $q$ ($\PGL_d(\F_q)$ on $\mathbb{P}^{d-1}(\F_q)$, $N=(q^d-1)/(q-1)$): projective collinearity splits $\Omega_3$ into exactly $2$ nonempty invariant orbits (collinear triples of size $N(N-1)(q-1)$ and non-collinear triples of size $N(N-1)(N-q-1)$), forcing $\lambda_2^{(3)}(S)=\lambda_2^{(4)}(S)=1$ identically for every $S\subseteq\PGL_d(\F_q)$.
+    \item For every $N\ge 25$ and every symmetric $S=S^{-1}\subseteq S_N$, $\lambda_2^{(4)}(S)<1$ forces $\langle S\rangle\in\{A_N,S_N\}$.
+  \end{itemize}
+  \item \textbf{Explicit $O(\log N)$-space symmetric $A_N$ generator breaking $\lambda_2^{(4)}=1$.} For every prime $p\ge 5$ ($N=p+1\ge 6$, using the two M\"obius generators $A,B$ of $\PSL_2(\F_p)$ on $\mathbb{P}^1(\F_p)$) or $N=2^r$ ($r\ge 4$, using the modular shift $\rho(x)=(x+1)\bmod 2^r$, optionally augmented by any $O(1)$-size explicit generating subset of $\AGL_1(\F_{2^r})$), let $S_{\mathrm{theory}}\subset S_N$ adjoin the explicit $O(\log N)$-gate $3$-cycle $\gamma_3=(0\,1\,2)$, and set $S_{\mathrm{sym}}:=S_{\mathrm{theory}}\cup S_{\mathrm{theory}}^{-1}$. Then $S_{\mathrm{sym}}$ is an explicit $O(1)$-size set computable in $O(\log N)$ space, satisfies $\langle S_{\mathrm{sym}}\rangle\supseteq A_N$ ($1$ single orbit on $\Omega_4$), and obeys strict $\lambda_2^{(4)}(S_{\mathrm{sym}})<1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part~1.} In counting norm the pullback
+\[
+   (\iota f)(x_1,\dots,x_k)=f(x_1,\dots,x_r)/\sqrt{(N-r)_{k-r}}
+\]
+is an equivariant isometry from $L^2_0(\Omega_r)$ into $L^2_0(\Omega_k)$. This proves monotonicity. For the trace bound, $(T^{(1)})^*T^{(1)}=\frac{1}{m^2}\sum_{i,j}P_{\pi_j\pi_i^{-1}}$ has every diagonal entry $\ge 1/m$, so $\Tr((T^{(1)})^*T^{(1)})\ge N/m$; subtracting the trivial eigenvalue~$1$ on $\mathrm{span}\{\1\}$ leaves $N-1$ eigenvalues on $L^2_0([N])$ whose maximum $(\lambda_2^{(1)})^2$ is at least $(N/m-1)/(N-1)\ge 1/m-1/(N-1)$. For the $B_4=15$ identity, partition $\{1,2,3,4\}$ by block sizes: type $(4)$ ($1$ partition, $|\Omega_1|=N$) gives $\sum_x\tilde{a}(x)^4=p_4$; type $(2,2)$ ($3$ partitions, $|\Omega_2|=N(N-1)$) gives $p_2^2-p_4$; type $(3,1)$ ($4$ partitions, $|\Omega_2|=N(N-1)$) gives $p_3 p_1-p_4=-p_4$; type $(2,1,1)$ ($6$ partitions, $|\Omega_3|=(N)_3$) gives $\sum_{x,y,z\text{ dist.}}\tilde{a}(x)^2\tilde{a}(y)\tilde{a}(z)=\sum_x\tilde{a}(x)^2(2\tilde{a}(x)^2-p_2)=2p_4-p_2^2$; and type $(1,1,1,1)$ ($1$ partition, $|\Omega_4|=(N)_4$) gives $24e_4=3p_2^2-6p_4$ by Newton's identities with $p_1=0$. Summing $S_{\mathcal{P}}(\tilde{a})S_{\mathcal{P}}(\tilde{b})/|\Omega_{|\mathcal{P}|}|$ across the $15$ orthogonal strata proves the identity.
+
+For the inequality, average the $2t$-th power of $N^{-1}\sum_x\tilde a(x)\tilde b(\pi_i x)$ over $i$. Each missing edge contributes $(\mu\nu)^{2t}$. Split the tensor inner product into the stratum constants and their orthogonal complement. Each stratum is a copy of some $\Omega_r$, so monotonicity and Cauchy--Schwarz bound the second contribution as stated. The projection term is nonnegative, being the same even moment averaged over all of $S_N$.
+
+Repeat the trace calculation directly on $D=(N)_{2t}$ points to obtain
+\[
+ (\lambda_2^{(2t)})^2\ge (D/m-1)/(D-1)\ge 1/(2m)\qquad(m\le D/2).
+\]
+For $\mu,\nu\le 1/2$ we have $v_a v_b\ge\mu\nu/4$. Thus the right side already dominates the left at products $\mu\nu=c_t m^{-1/(2t)}$ for sufficiently small $c_t>0$. This is a limitation of the scalar inequality alone. It asserts no existence of missing edges at those densities. Without a size condition, averaging all permutations gives centered norm zero.
+
+\emph{Part~2.} For $d=2$, $\PGL_2(\F_q)$ acts sharply $3$-transitively on $\mathbb{P}^1(\F_q)$ and preserves the cross-ratio in $\F_q\setminus\{0,1\}$, giving $q-2$ $\PGL_2$-orbits on $\Omega_4$; since $\PSL_2(\F_q)$ has index $\gcd(2,q-1)$ in $\PGL_2(\F_q)$ and trivial $3$-point stabilizer, each $\PGL_2$-orbit splits into $\gcd(2,q-1)$ $\PSL_2$-orbits. For $d\ge 3$, every ordered pair $(p_1,p_2)$ spans a unique projective line $\ell(p_1,p_2)$ of size $q+1$, leaving $q-1\ge 1$ collinear third points and $N-q-1\ge q^2>0$ non-collinear third points. Projectivities of a line are transitive on its ordered triples and extend to the ambient space, while two linearly independent triples of representatives are related by a change of basis. This gives exactly two orbits. Thus $h(p_1,p_2,p_3):=\1[p_3\in\ell(p_1,p_2)]-\frac{q-1}{N-2}\in L^2_0(\Omega_3)$ is nonzero and $\PGL_d(\F_q)$-invariant, giving $\lambda_2^{(3)}(S)=1$ and hence $\lambda_2^{(4)}(S)=1$ by Part~1. Finally, if $S=S^{-1}$ satisfies $\lambda_2^{(4)}(S)<1$, then $T^{(4)}$ has a unique $1$-dimensional $+1$-eigenspace on $\Omega_4$, so $\langle S\rangle$ is $4$-transitive. By the classification of finite $4$-transitive permutation groups~\cite{Cameron1981,DixonMortimer1996} (leaving only $A_N,S_N$ and the Mathieu groups $M_{11},M_{12},M_{23},M_{24}$ of degrees $\le 24$), $N\ge 25$ forces $\langle S\rangle\in\{A_N,S_N\}$.
+
+\emph{Part~3.} Each generator uses $O(\log N)$ workspace. On $\mathbb{P}^1(\F_p)$ ($p\ge 5$), $\PSL_2(\F_p)=\langle A,B\rangle$ acts $2$-transitively (hence primitively), so adjoining the $3$-cycle $\gamma_3$ forces $\langle S_{\mathrm{sym}}\rangle\supseteq A_N$ by Jordan's theorem~\cite{Jordan1873}. On $[2^r]$ ($r\ge 4$), conjugating $\gamma_3=(0\,1\,2)$ by powers of the $2^r$-cycle $\rho$ produces all consecutive $3$-cycles $(k,k+1,k+2)$, which generate $A_N$ (and together with the odd permutation $\rho$ generate $S_N$). Since $A_N$ is $(N-2)$-transitive, both families act transitively on $\Omega_4$ for every $N\ge 6$. Because $S_{\mathrm{sym}}$ is inverse-closed and contains $\gamma_3$, the Schreier graph on $\Omega_4$ is connected and admits odd return cycles of length~$3$ (eliminating eigenvalue $-1$), proving $\lambda_2^{(4)}(S_{\mathrm{sym}})<1$.
+\end{proof}
+
+Two caveats accompany Theorem~\ref{thm:omega4}(3). First, generation alone does not imply a strict singular gap. For any even $N\ge 8$, taking an $N$-cycle $\rho$ and consecutive $3$-cycle $\gamma$, the asymmetric support $\{\gamma,\gamma\rho\}$ generates all of $S_N$, yet both permutations agree on the nonconstant zero-mean cyclic-gap function $(x,y,z,w)\mapsto ((\gamma^{-1}(y)-\gamma^{-1}(x))\bmod N)-N/2$ on $\Omega_4$, preserving norm~$1$. Second, Theorem~\ref{thm:omega4}(3) certifies $\lambda_2^{(4)}<1$ at each finite $N$ (and Lanczos benchmarks through $N=32$ confirm $1$ orbit and near-Ramanujan $\lambda_2^{(4)}$), but does \emph{not} establish a uniform asymptotic spectral gap $\lambda_2^{(4)}\le c<1$ as $N\to\infty$.
+
+\begin{remark}[Obstructions to Rosenthal $R_{2t}$ Upgrades, Fixed-$t$ Moments, and Pointwise Exponential Bounds]\label{rem:rosenthal-obstruction}
+Breaking $\lambda_2^{(4)}=1$ does not by itself lift $2$-layout Shannon bounds past $O(\log m)$. Three structural obstructions (identified in adversarial cross-audits) block naive higher-moment upgrades:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Unconditional failure of Rosenthal $R_{2t}$ bounds for every permutation family.} For fixed $t\ge 2$, write $c_i(x):=\1_B(\pi_i x)-\mu$ ($\mu:=|B|/N$, $v:=\mu(1-\mu)$) and define the density-thresholded Rosenthal constant
+  \[
+    R_{2t}(\pi) \;:=\; \sup_{N m^{-t/(t+1)}\le|B|<N}\frac{\bigl(\E_{x,y}\bigl[(\sum_{i=1}^m c_i(x)c_i(y))^{2t}\bigr]\bigr)^{1/2}}{\sum_{r=1}^t(\sqrt{m}\,v)^r}.
+  \]
+  The conditional estimate uses $R=\max(1,R_{2t}(\pi),R_{2t}(\pi^{-1}))$. Orient a missing pair of positive-density fibers so $B$ is the larger ($\mu\ge\nu$). If $\mu\ge m^{-1/2}$, apply Cauchy--Schwarz to the sum over the $d^{2t}$ tuples in the disagreement set $D^{2t}$, using the chosen orientation. The sum of squares of all mixed moments is the square of the numerator above, by expansion with independent $x,y$. Hence
+  \[
+    d^t(\mu\nu)^{(t+1)/2}\le d^t\nu\mu^t
+    \le d^{-t}\mu^{-t}\E_x\Big(\sum_{i\in D}c_i(x)\Big)^{2t}
+    \le t R m^{t/2}.
+  \]
+  The first-to-last inequality also holds if $\mu<m^{-1/2}$ since then $\mu\nu\le1/m$ and $d\le m$. Average logarithms under the Hamming coupling, where $\E\log_2 d\ge\log_2 m-1$. The resulting certificate is
+  \[
+    H_1(U)+H_1(V)\ge\frac{t\log_2 m-2t-2\log_2(tR)}{t+1}.
+  \]
+  However every family on even $N$ satisfies $R_{2t}(\pi)\ge c_t m^{\beta_t}$ for all large $m$, where $\beta_t=t/2-t/(2t-1)>0$. Choose $B$ after inspecting the permutations.
+  \begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+    \item if $N\le m^{2t/(2t-1)}$, any half-set $B$ yields diagonal numerator $\ge (m/4)^t/\sqrt{N}$ against denominator $O_t(m^{t/2})$;
+    \item if $m^{2t/(2t-1)}<N<m^{3/2}$, choosing one $x$ and $|B|=m$ containing all $m$ images of $x$ yields single-pair $(x,x)$ numerator $\ge (m/4)^t/N$ against denominator $\le t(m^{3/2}/N)^t$ (at $m=\ell^2,N=\ell^3$, $R_4\ge\frac{\ell}{2}(1-1/\ell)^4$, exceeding $6$ at $\ell=16$);
+    \item if $N\ge m^{3/2}$, choosing $\lfloor N/m^{3/2}\rfloor$ points $A$ and extending their images to $|B|=\lceil N/\sqrt{m}\rceil$ gives numerator $\Omega_t(m^{t-3/2})$ against a bounded denominator.
+  \end{itemize}
+  Consequently the coefficient furnished by this certificate is at most
+  \[
+      \frac{t-2\beta_t}{t+1}=\frac{2t}{(2t-1)(t+1)}\le\frac49.
+  \]
+  This falls below the pair-graph coefficient $1/2$ in Theorem~\ref{thm:lps-grow}.
+  \item \textbf{A per-pair limitation of fixed moments.} Consider ideal independent Bernoulli hits of probability $\mu\le 1/2$ on $d$ indices. All centered moments are nonnegative. In the $2t$-th moment of their centered average $Z_D$, the terms with $t$ distinct paired indices alone give
+  \[
+    \E[Z_D^{2t}]\ge (2t-1)!!\,(d)_t\,(\mu(1-\mu))^t/d^{2t}.
+  \]
+  Terms with all indices equal additionally give $[\mu(1-\mu)^{2t}+(1-\mu)\mu^{2t}]/d^{2t-1}$.
+  Thus at $d=\lfloor m/2\rfloor$ the test $\nu\mu^{2t}\le\E[Z_D^{2t}]$ admits $\mu=\nu=c_t m^{-t/(t+1)}$ for a sufficiently small constant. Its pointwise guarantee on $-\log_2(\mu\nu)$ cannot exceed $\frac{2t}{t+1}\log_2 m+O_t(1)$.
+  \item \textbf{Impossibility of uniform pointwise exponential fiber-pair bounds.} Whenever $N\ge 4m$, for every $\pi\in S_N^m$ one can pick $|B|=\lfloor N/(2m)\rfloor$, select a half-set $A$ disjoint from $\bigcup_{i=1}^m\pi_i^{-1}(B)$, and set $f_i^{-1}(+1):=\pi_i(A)$, producing opposite fibers with $d_H(u,v)=m$ and $\mu(u)\nu(v)\ge 1/(8m)$. Thus certifying $H_1(U)+H_1(V)=\omega(\log m)$ cannot proceed via uniform pointwise exponential bounds on every zero-edge fiber pair, and must instead average across fibers.
+\end{enumerate}
+\end{remark}
+
+\section{Open Problems}\label{sec:open}
+
+\paragraph{Honest scope boundaries.}
+Every theorem in this paper is unconditional within its explicitly stated model and does not claim unrestricted Turing-machine time-space separations or a resolution of Open Problem~1 of the companion R\'enyi study~\cite{Paper3}:
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt]
+  \item Theorem~\ref{thm:lps-grow} gives the first unconditional growing $O(\log N)$-space $2$-layout Shannon entropy bound, yet remains logarithmic in $m$ ($(1-o(1))\log_2\min(\sqrt{m},N)$), leaving $H_1(U)+H_1(V)\ge m-o(1)$ (and even $\omega(\log m)$) completely open at $k=2$.
+  \item Theorem~\ref{thm:const-k} constructs explicit $O(\log N)$-space constant-$k$ layouts using exhaustive small-block oracle searches on $\{0,1\}^b$ ($2^b=O(r/(km\log r))$), which certifies logarithmic workspace with no polynomial-time guarantee and requires $m\le(1-\varepsilon)\log_2\log_2 N$.
+  \item Theorem~\ref{thm:matroid}'s exact $m+1$ bound applies strictly to balanced affine functions (failing already for $\mathrm{Maj}_3$ at $r=4,m=3$), while arbitrary balanced functions collapse on $\langle t\rangle$-coset arcs.
+  \item Theorem~\ref{thm:omega4}(3) proves $\lambda_2^{(4)}(S_{\mathrm{sym}})<1$ for every finite $N$ without establishing a uniform asymptotic gap bounded away from~$1$, and Remark~\ref{rem:rosenthal-obstruction} rules out Rosenthal $R_{2t}$, fixed-$t$ moment, and uniform pointwise exponential fiber-pair routes to $\omega(\log m)$.
+\end{itemize}
+
+\paragraph{Open problems.}
+\begin{enumerate}[leftmargin=1.8em,itemsep=3pt]
+  \item \textbf{Breaking $\log_2 m$ explicitly at $k=2$.} Construct an explicit $O(\log N)$-space family $\pi\in S_N^m$ achieving $E(\pi)=\omega(\log m)$ (ultimately $E(\pi)\ge cm$ or $m-o(1)$) for $2^m=o(N)$. By Theorem~\ref{thm:cheeger-gap} and Remark~\ref{rem:rosenthal-obstruction}, any proof must average across fibers and imply bisection conductance strictly above $\phi_{\mathrm{Ram}}(s)$ on all $s$-subsets ($s\ge 3$) simultaneously.
+  \item \textbf{Polynomial-time and larger-$m$ constant-$k$ layouts.} Derandomize the exhaustive small-block oracle in Theorem~\ref{thm:const-k} to polynomial time in $\log N$, extend $m$ beyond $\log_2\log_2 N$, and determine whether explicit $O(\log N)$-space $3$-layout constructions can approach $(k-1)m=2m$ (beyond $t_{**}m\approx 0.5462318m$).
+  \item \textbf{Explicit $m=3$ layouts strictly above $3$ for all large even $N$.} Theorem~\ref{thm:small-m} proves $E\ge 2+c_3$ at $m=3$ ($2.359660$ at $m=4$), while Theorem~\ref{thm:ram-barrier} shows signed Ramanujan expansion cannot reach $3$. Does an explicit $O(\log N)$-space triple $(\id,\sigma,\tau)$ satisfy $\liminf_{N\to\infty}E(\id,\sigma,\tau)\ge 3$?
+  \item \textbf{Uniform $O(\log N)$-space $\Omega_4$ spectral gap on $A_N$.} Prove (or refute) that a constant-size explicit $O(\log N)$-space inverse-closed generating set $S\subset A_N$ achieves a uniform spectral gap $\sup_N\lambda_2^{(4)}(S)<1$ on $\Omega_4$.
+\end{enumerate}
+
+\section*{Code and Reproducibility}
+\begingroup\raggedright This technical review copy is backed by standalone zero-dependency verification scripts covering every finite control, exact integer certificate, and algebraic identity: \texttt{verify\_\allowbreak{}explicit\_\allowbreak{}shannon\_\allowbreak{}layouts.py} (seven suites verifying balanced conditional entropy, the squaring and pair-graph lemmas, the $6$-vertex $L$-lift spectrum, $(p/q)=+1$ LPS pair-graph norms and $9$ cross-ratio levels, direct-product collapses, the universal Ramanujan--Cheeger gap through $s=1000$, Toeplitz pairwise independence, $t_{**}$ concavity, and Rabin gcd irreducibility plus $\mathrm{Maj}_3$ and $\langle t\rangle$-coset controls), \texttt{verify\_\allowbreak{}boolean\_\allowbreak{}dag\_\allowbreak{}2layout.py} (Suites~4--6) and multi-threaded C++17 \texttt{dag\_\allowbreak{}2layout\_\allowbreak{}probe.cpp} (verifying the $15$-partition $\Omega_4$ identity, $\PSL_3(\F_q)$ collinear orbits, exact BFS $\Omega_4$ orbit counts, and full-reorthogonalized Lanczos norms through $N=32$), and independent integer-certified controls \texttt{test\_\allowbreak{}split\_\allowbreak{}layouts.py} (fraction-free positive-definiteness brackets on $\mathrm{LB}_4$, exact unrestricted branch-and-bound minima across $N=8,12,14,20,24$, exact $p=59,179$ lower bounds, exact $p=37,q=3$ deduplication counterexample, nonsquare $(5,13)$ LPS pair certificate and exact $18$ $\PSL_2$-orbits of size $660$ at $q=11$, $L=1$ support-cap counterexample, exact $N=16$ diagonal product optimum, and exact $(r,m)=(8,4)$ matroid rank sum) and \texttt{layouts\_\allowbreak{}check.py} (exact $R_4$ blowup witnesses for $m=\ell^2, N=\ell^3$ and the asymmetric $S_8$ cyclic-gap witness). A versioned public archive of the exact reviewed sources at \texttt{github.com/monadic/complexity} is pending final staging.\par\endgroup
+
+\section*{Acknowledgments and AI-Assistance Disclosure}
+This work was conducted in collaboration with large language model systems (Antigravity/Gemini and Codex) used for proof exploration, adversarial review, counterexample search, drafting, and generating executable verification scripts. The mathematical definitions, theorem statements, proofs, and computational revisions in this technical review copy await final independent human author review and attestation prior to public release.
+
+\begin{thebibliography}{15}\raggedright
+\bibitem{BordenaveCollins2019}
+C.~Bordenave and B.~Collins, \emph{Eigenvalues of random lifts and polynomials of random permutation matrices}, Ann.\ of Math.\ \textbf{190}(3) (2019), 937--995.
+\bibitem{Cameron1981}
+P.~J.~Cameron, \emph{Finite permutation groups and finite simple groups}, Bull.\ London Math.\ Soc.\ \textbf{13}(1) (1981), 1--22.
+\bibitem{DSV2003}
+G.~Davidoff, P.~Sarnak, and A.~Valette, \emph{Elementary Number Theory, Group Theory, and Ramanujan Graphs}, London Math.\ Soc.\ Student Texts \textbf{55}, Cambridge Univ.\ Press (2003).
+\bibitem{DixonMortimer1996}
+J.~D.~Dixon and B.~Mortimer, \emph{Permutation Groups}, Graduate Texts in Mathematics \textbf{163}, Springer (1996).
+\bibitem{Edmonds1970}
+J.~Edmonds, \emph{Submodular functions, matroids, and certain polyhedra}, in Combinatorial Structures and Their Applications, Gordon and Breach (1970), 69--87.
+\bibitem{GabberGalil1981}
+O.~Gabber and Z.~Galil, \emph{Explicit constructions of linear-sized superconcentrators}, J.\ Comput.\ Syst.\ Sci.\ \textbf{22}(3) (1981), 407--420.
+\bibitem{HLW2006}
+S.~Hoory, N.~Linial, and A.~Wigderson, \emph{Expander graphs and their applications}, Bull.\ Amer.\ Math.\ Soc.\ \textbf{43}(4) (2006), 439--561.
+\bibitem{JimboMaruoka1987}
+S.~Jimbo and A.~Maruoka, \emph{Expanders obtained from affine transformations}, Combinatorica \textbf{7}(4) (1987), 343--355.
+\bibitem{Jordan1873}
+C.~Jordan, \emph{Sur la limite de transitivit\'e des groupes non altern\'es}, Bull.\ Soc.\ Math.\ France \textbf{1} (1873), 40--71.
+\bibitem{Lubotzky1994}
+A.~Lubotzky, \emph{Discrete Groups, Expanding Graphs and Invariant Measures}, Progress in Mathematics \textbf{125}, Birkh\"auser (1994).
+\bibitem{LubSurvey}
+A.~Lubotzky, \emph{Ramanujan complexes and high dimensional expanders}, Japan J. Math. \textbf{9} (2014), 137--169.
+\bibitem{Voight}
+J.~Voight, \emph{Quaternion Algebras}, Springer, 2021, Chapter~28.
+\bibitem{LPS1988}
+A.~Lubotzky, R.~Phillips, and P.~Sarnak, \emph{Ramanujan graphs}, Combinatorica \textbf{8}(3) (1988), 261--277.
+\bibitem{NNN2012}
+A.~Newman, O.~Neiman, and A.~Nikolov, \emph{Beck's three permutations conjecture: A counterexample and some consequences}, Proc.\ 53rd FOCS (2012), 253--262.
+\bibitem{Selberg1965}
+A.~Selberg, \emph{On the estimation of Fourier coefficients of modular forms}, Proc.\ Sympos.\ Pure Math.\ \textbf{VIII} (1965), 1--15.
+\bibitem{Spencer1987}
+J.~Spencer, \emph{Ten Lectures on the Probabilistic Method}, CBMS-NSF Regional Conference Series in Applied Mathematics \textbf{52}, SIAM (1987).
+\bibitem{Paper3}
+Companion preprint, \emph{A Discontinuous R\'enyi Entropy Phase Transition Across Rearranged Perspectives}, December 2026.
+\end{thebibliography}
+
+\end{document}

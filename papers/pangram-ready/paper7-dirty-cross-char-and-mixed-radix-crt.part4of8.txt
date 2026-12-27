@@ -1,0 +1,51 @@
+with |(A_0,v X_2v + A_1,v X_2v+1)_l | <= M_range and arbitrary independent per-row thresholds t_v, l in Z (including negative sums, exact boundary ties, and out-of-range thresholds). Put W_l:= S_l + M_range in [0,2 M_range], t_l:= clip (t_v, l +M_range,0,P), CRT weights c_s:= (P/p_s)((P/p_s)^-1 mod p_s), V_l:= sum_s=1^r c_s r_s, l (where r_s, l =W_l mod p_s), V_max:= sum_s=1^r c_s(p_s-1), K_max:= floor(V_max /P) = O(log^2 b/ log log b), and L_W:= ceil(log_2((K_max +1)P + 1)) = O(log b). Grouping the N_bits = sum_s=1^r ceil(log_2 p_s) = O(log b) weighted residue-bit words into whole-word triples (padding zero columns) and applying parallel 3-to-2 CSA rounds reduces them to two L_W-bit words (U,C) (U+C=V_l < 2^L_W) in O(log log b) rounds, and the following hold identically for all B_l in [0,2^L_W-1]:
+
+where B_l:= (2^L_W-1) XOR B_l, s'[j]:= U[j] XOR C[j] XOR B_l [j], k'[j+1]:= MAJ_3(U[j],C[j], B_l [j]), and k'[0]:=1. This compiles to a shared-wiring binary formula of depth D_cmp = O(log log b) over F_4^b using only 2-call linear gates and 6-call homogenized degree-2 gates.
+
+Pure dirty-tape space for constant-depth linear-width TC^0 (Mode 2 vs. Mode 1). Suppose every internal node map F_v: 0,1^2b -> 0,1^b of TreeEval (h,b) is computed by a constant-depth (d_0 = O(1)), linear-width (W = c_0 b, c_0 = O(1)) TC^0 circuit of polynomial-weight signed threshold gates and Boolean combinations (including full-rank dense linear-system equalities and overlapping prefix sums). Then TreeEval (h,b) admits a zero-recursion explicit-stack deterministic evaluator operating on pure arbitrary dirty binary bit-tapes 0,1^6b+3M:
+
+Borrowed dirty bit-tapes: three binary F_4^b interface banks IBank [0..2] (6b bits) and three global M-bit tapes LeafTape, SumTape, AuxTape (3M bits), totaling 6b + 3(ceil(b log_2 p_r) + 1) = O(b log log b) bits, with zero extra dirty banks across all d_0 TC^0 layers and bit-for-bit restoration on all 2^6b+3M states (with the inverse second converter call executed unconditionally so restoration holds identically on every input);
+
+Globally reused clean local arithmetic scratch: O(b log log b) bits for atomic base-p_s short-division unpack/pack and public parameter access, explicitly zeroed after every atomic helper (0 residual scratch) and never pushed onto BitStack;
+
+Explicit BitStack width: O(log log b) bits per tree level (including ceil(log_2 c_0) bits each for the destination chunk and current source chunk per layer, with zero lane counter, zero prime index, and zero threshold value stacked),
+
+achieving total deterministic space
+
+(For comparison, Mode 1 using separate legal field banks prod_s=1^r F_p_s^2^b uses O(b log b + h log log b) bits in general and requires Theta (b log b + h log log b) bits on legal states whenever M_range = b^Theta (1); without a lower bound on M_range, constant-range instances such as M_range =1 with A_0=I, A_1=-I need only a constant prime prefix and linear bank width at fixed height. At M_range =2b and b=2^20, Mode 2 achieves an 8.00 x bank-width reduction over Mode 1 excluding clean scratch, while removing all illegal codewords.)
+
+Geometric parameter substitution at T=bh. Under the tree-geometry substitution h=T/b and b= sqrt(T) (where T:=bh is tree geometry, not evaluator runtime), Mode 2 evaluates every constant-depth, linear-width TC^0 TreeEval (T/b,b) instance in space
+
+(1) Since V_l = W_l mod P, 0 <= W_l < P, and 0 <= V_l <= V_max < (K_max +1)P, V_l falls into a unique interval [kP,(k+1)P) with k in 0,...,K_max and W_l = V_l - kP. Because 0 <= t_l <= P, V_l >= (k+1)P subset of V_l >= kP+ t_l, so 1 [kP+ t_l <= V_l < (k+1)P] = 1 [V_l >= kP+ t_l] XOR 1 [V_l >= (k+1)P]. Summing over disjoint intervals k=0,...,K_max and noting 1 [V_l >= (K_max +1)P]=0 proves (5) (partitioning the residues correctly including out-of-range endpoints t_l = 0 and t_l = P).
+
+For (6), note that V_max = sum_s c_s(p_s-1) = -1 mod p_s for every s, so V_max +1 = (K_max +1)P < 2^L_W. Thus every threshold B_l in kP+ t_l, kP satisfies 0 <= B_l < 2^L_W, and 0 <= U+C = V_l < 2^L_W. With B_l =(2^L_W-1)-B_l,
+
+even at B_l =0. Hence bit L_W of (U+C+ B_l +1) equals 1 if and only if U+C >= B_l. One 3-to-2 CSA step on (U,C, B_l) with k'[0]=1 gives s'[0..L_W-1] + k'[0..L_W-1] + 2^L_W k'[L_W] = U+C+ B_l +1 < 2^L_W+1, so CarryOut_L_W(s'+k'[0..L_W-1]) and k'[L_W] cannot both be 1; their XOR equals 1 [U+C >= B_l].
+
+To bound the CSA compression depth rigorously, group the n current whole words into floor(n/3) triples (padding absent bit columns with zero) and leave the remaining n mod 3 words unchanged. One parallel 3-to-2 CSA round (depth 3 via MAJ_3(a,b,c)=(a AND b) XOR (c AND (a XOR b))) produces n' = n - floor(n/3) words. For every n >= 3, floor(n/3) >= (n-2)/3, hence
+
+so whole-word compression reduces N_bits = O(log b) words to 2 words in O(log N_bits) = O(log log b) rounds (for instance, at r=7 primes with N_bits =22 words, whole-word compression takes exact sequence 22 -> 15 -> 10 -> 7 -> 5 -> 4 -> 3 -> 2, i.e., 7 rounds). A balanced parallel-prefix carry tree (G_H,P_H) o (G_L,P_L) = (G_H XOR (P_H AND G_L), P_H AND P_L) adds depth 2 ceil(log_2 L_W) + O(1) = O(log log b).
+
+Every per-lane degree-<= 2 gate P_l (u,v) = c_0, l + c_1, l u + c_2, l v + c_3, l u v over F_4 (omega^2+ omega +1=0) evaluates via homogenized 6-call telescoping on constants gamma =(gamma_0, gamma_1, gamma_2)=(1, omega, omega), t=(t_0,t_1,t_2)=(0,1, omega^2), and beta =(beta_0, beta_1, beta_2)=(omega^2, omega, omega) with the explicit gate schedule on dirty operands (x,y) in IBank [(dst +1) mod 3] and IBank [(dst +2) mod 3]: for i=0,1,2, add beta_i(c_0, l t_i^2 + c_1, l x_l t_i + c_2, l y_l t_i + c_3, l x_l y_l) into IBank [dst], scale both operands (x,y) by gamma_i, and invoke the two child evaluations (which translate (x,y) -> (x+U, y+V)); after all three steps, scale both operands by omega. Direct expansion confirms that (x,y) return to their entry values while IBank [dst] accumulates +P_l (U,V) identically.
+
+(2) We prove by outer induction on height h >= 0 and inner induction on TC^0 layer q in 0,...,d_0-1 that eval_layer (v,q, dst) XORs +Z_v^(q) in 0,1^b into bit 0 of IBank [dst] in F_4^b and restores IBank [(dst +1) mod 3], IBank [(dst +2) mod 3], LeafTape, SumTape, and AuxTape bit-for-bit across all 2^6b+3M starting states.
+
+Base (h=0): XOR leaf bits into bit 0 of IBank [dst]; all other bits are untouched.
+
+Inductive step (h >= 1, layer q): Iterate m in 0,...,2 K_max across (5) over the shared-topology binary DAG on IBank [0..2]. Constant XOR gates take 0 stack bits; linear 2-call gates take 1 stack bit; homogenized 6-call degree-2 gates take 3 stack bits. At each residue-bit leaf (s,k) extracting bit k of W_l mod p_s:
+
+If p_s = 2: r_2, l^(0) = W_l mod 2 is affine linear directly in IBank [leaf_dst], touching none of the three M-bit tapes. For each width-b input chunk X with matrix block A, apply the before/after difference step via XOR on a borrowed interface register H: XOR AH into IBank [leaf_dst], invoke the child call to translate H <- H XOR X, XOR A(H XOR X) into IBank [leaf_dst], and invoke the child call again to restore H (using 2 child calls per width-b input chunk, hence 4 child calls for two width-b chunks, plus the public constant M_range mod 2).
+
+If p_s >= 3: record the three 1-bit MSB flags of LeafTape, SumTape, AuxTape on BitStack and complement each tape with MSB =1 (Theorem 2.3(3)), placing all three strictly inside G_glob (p_s). Execute the 2-call coloring converter of Theorem 2.1(2) from LeafTape in F_p_s^b to IBank [leaf_dst] in F_4^b (always running both forward +Y and inverse -Y calls unconditionally). Inside each converter call, run Wilson homogenized telescoping (3) over i=0,...,p_s-1 on SumTape with zero scaling. Each shift +W adds the public offset M_range mod p_s once to SumTape and applies each input chunk's dense matrix block A without saving any row via the before/after difference step on AuxTape (holding dirty vector H in F_p_s^b): subtract AH from SumTape, translate AuxTape by +X using Theorem 2.1(2) (p_src =2 -> F_p_s, sigma =+1) via eval_layer (v,q-1, child_aux) (or eval_node (2v+ side, child_aux) at q=0), add A(H+X) to SumTape, and translate AuxTape back by -X (sigma =-1). By induction, every recursive call treats the current M-bit contents of all three tapes as arbitrary dirty inputs and restores all three bit-for-bit. On exit, after the original base-p_s digits and quotients are restored, undo the three saved MSB flip bits and zero the O(b log log b) short-division scratch.
+
+Multi-layer linear-width TC^0 and LIFO stack packing: Partitioning each layer of width W = c_0 b (c_0 = O(1)) into c_0 chunks of width b reuses the identical 6b+3M dirty bit-tapes across all d_0 layers with zero extra dirty banks; storing the destination chunk index and the current source chunk index costs ceil(log_2 c_0) bits each per layer (2 ceil(log_2 c_0) bits total). Pushing DAG branching tokens in reverse order lets pop_frame replay opcodes top-down without storing opcode tags, lane indices, prime indices, or thresholds. Letting D_br denote the maximum branching-path length in the comparison DAG, each layer frame uses at most
+
+bits, so d_0 = O(1) layers consume d_0 B_frame = O(log log b) stack bits per tree level. For superlinear polynomial width W = b^c (c > 1), chunking adds O(d_0 log (W/b)) extra stack bits per tree level while widening banks costs O(W log log b) bits.
+
+(3) Substituting h=T/b and b= sqrt(T) into O((b+h) log log b) yields O(sqrt(T) log log T).
+
+table[ht]
+
+Mode 1 (legal field banks prod_s=1^r F_p_s^2^b) vs. Mode 2 (pure dirty bit-tapes 0,1^6b+3M with half-width Wilson MSB folding) at M_range =2b (bank gain excludes clean scratch), alongside whole-word CSA rounds and exact single-layer compiled C++17 DAG metrics (compiled maxima from the DAG dynamic program).
+
+table

@@ -1,0 +1,67 @@
+Given m balanced signs on N points, a layout permutes the input of each sign separately. We ask how large the sum of the Shannon entropies of the resulting vectors can be forced to be, uniformly over all such signs. We construct layouts using O(log N) bits of workspace.
+
+For two layouts we combine an ordered-pair spectral bound with a coupling that preserves both marginals. The resulting lower bound is (1-o(1)) log_2 min (m,N) for all large even N and growing m <= N^2. We also give signed expansion bounds for m=3,4 and a random lift showing a limitation of that method.
+
+For fixed k >= 3, N=2^r and m <= (1- epsilon) log_2 log_2 N, expander walks and small-block search give linear bounds. For odd k=1+2r_0 we obtain min ((2r_0-1)(15- sqrt(113))/8,r_0)m-o(1). On a separate family of binary vector spaces, matroid intersection gives a sharp m+1 bound against affine signs. We examine why nonlinear signs, projective invariants and uniform moment estimates obstruct several extensions.
+
+Keywords: Shannon entropy, permutation layouts, Ramanujan graphs, pair-graph expansion, matroid intersection, 4-transitive groups, explicit logspace constructions.
+
+Introduction
+
+Evaluating m balanced sign functions f_1,...,f_m:[N] -> -1,+1 through k permutations of a common uniform source X ~ Unif ([N]) injects no additional randomness, yet forces almost (k-1)m bits of joint Shannon entropy when the layouts are chosen nonuniformly at random. Formally, for even N >= 4, m >= 1, k >= 2, a layout tuple pi =(pi^(1),..., pi^(k)) in (S_N^m)^k, and balanced functions f_1,...,f_m:[N] -> -1,+1 (|f_i^-1(+1)|=N/2), define the k output words
+
+Absorbing pi_i^(1) into f_i and right-composing layout j by (pi_1^(j))^-1 normalizes pi_i^(1)= id for all i in [m] and pi_1^(j)= id for all j in [k] without changing the marginal distribution of any U^(j). For k=2, write U:=U^(1), V:=U^(2), pi =(pi_1,..., pi_m) in S_N^m, and define the worst-case 2-layout Shannon entropy sum
+
+where H_1 denotes Shannon entropy in bits and h_2(p):=-p log_2 p-(1-p) log_2(1-p) denotes binary Shannon entropy. Companion work proved that the nonuniform maximin optimum M_k(alpha;N,m)= max_pi min_f sum_j=1^k H_alpha (U^(j)) satisfies M_k(alpha;N,m)=(k-1)m+o(1) for fixed alpha in (0,1], m >= 2, and 2^m=o(N), converges (for fixed k, alpha as m,N -> infinity with log m=o(N)) to (alpha)/(alpha -1) C_infinity^(k) for alpha >1, and at k=m=2 equals 1+H_alpha ((N/2-1)/(N), (1)/(N), (1)/(N), (N/2-1)/(N)) for every even N >= 4 (in particular M_2(1;N,2)=2+h_2(2/N)). Thus m=3 is the smallest nontrivial case for k=2.
+
+This paper addresses Open Problem 1 of the companion Renyi study: constructing explicit O(log N)-space permutation layouts, meaning deterministic algorithms that on input (N,m,j,i,x) (with binary representations) compute pi_i^(j)(x) and (pi_i^(j))^-1(x) in O(log N) bits of workspace, while certifying strong unconditional lower bounds on min_f sum_j=1^k H_1(U^(j)) and mapping the exact obstructions blocking linear m-o(1) bounds at k=2.
+
+Overview of results.
+
+Small-m explicit 2-layout bounds and signed-Ramanujan barrier (Section 2). Theorem 2.1 derives signed-expander lower bounds above 2 for m >= 3 when the signed norm is below one via a universal squaring lemma and a pair-graph signed-norm lemma, yielding explicit O(log N)-space bounds for m=3 on P^1(F_p) (E >= 2+c_3 via projective Gamma (2) and Selberg congruence expansion) and for m=4 via LPS p=5 (E >= 2+h_2((1- sqrt(sqrt(5) /3+1/(N-1)))/2) -> 2.3596603654...). Table 1 records exact unrestricted finite-N minima on P^1(F_p) (N=8,12,14,20,24, including an exact E=3 witness for (A^2,B^2) at N=24). Theorem 2.2 constructs a correlated 6-vertex L-lift whose random lifts satisfy lambda_sgn <= sqrt(3) /2+o(1) w.h.p. while admitting the deterministic witness cost 2+h_2(1/3) ~ 2.918296 < 3.
+
+Single-norm pair-graph coupling, all-even-N PGL_2(F_q) LPS layouts, and product refutations (Section 3). Theorem 3.1 bounds disagreement by a single off-diagonal pair-graph norm lambda_2^(2) (d mu nu <= m kappa) and converts it with zero logarithmic loss via the exact marginal-preserving coupling Q(u,v)=2d_H(u,v) mu (u) nu (v)/m (H_1(U)+H_1(V) >= log_2 (m)/(2C)), plus an eta-near-balanced extension. Theorem 3.2 instantiates indexed multiset LPS generators S_p subset of PGL_2(F_q) across both Legendre symbols (p/q)= +/- 1 to prove H_1(U)+H_1(V) >= (1-o(1)) log_2 min (sqrt(m),N) uniformly for all large even N and all growing m <= N^2, with zero Mersenne assumption. Theorem 3.4 refutes all three natural direct-product tensorizations on [N_0]^t.
+
+Explicit constant-k layouts, concavity-improved t_**, and bisection barriers (Section 4). Theorem 4.1 constructs O(log N)-space layouts for every fixed k >= 3 and m <= (1- epsilon) log_2 log_2 N, achieving (k- ceil(2 sqrt(k)) +1)m-o(1) via balanced unshared blocks (k >= 4) and yielding min ((2r_0-1)t_**,r_0)m-o(1) for all odd k=1+2r_0 via a retained Jensen variance term (linear at r_0=1, strictly concave for r_0 >= 2) with t_**=(15- sqrt(113))/8 ~ 0.5462318 (strictly improving the t_* two-fiber bound through k=11 and improving the other bounds displayed here for k=3,5,7). Theorem 4.2 proves subset heredity and shows that E(pi) >= m-o(1) forces bisection conductance strictly above the Ramanujan-Cheeger spectral bound on every s-subset (s >= 3) simultaneously, together with a one-way support implication whose converse fails at N=6.
+
+Matroid affine bounds, projective Omega_3/Omega_4 barriers, and explicit A_N generators (Section 5). Theorem 5.1 proves exact H_1(U)+H_1(V) >= m+1 for explicit binary-power shifts t^2^i-2 in F_2[t]/(P_k(t)) against all balanced affine functions via Edmonds's matroid intersection theorem (strictly failing for nonlinear 3-juntas: Maj_3 attains 3.6556<4), lifting to Omega (eta^2 m) for Fourier-correlated functions and juntas. Theorem 5.2 gives the exact 15-partition Omega_4 identity, proves the universal PGL_d(F_q) collinearity barrier (lambda_2^(3)= lambda_2^(4)=1 for d >= 3, and lambda_2^(4)=1 for d=2, q >= 4. For N >= 25, a strict fourth-order gap requires A_N or S_N), and constructs an explicit O(log N)-space symmetric A_N generator with lambda_2^(4)<1. Remark 5.3 records why fixed-t moments (including density-thresholded Rosenthal R_2t bounds) and pointwise exponential fiber-pair bounds fail to exceed O(log m).
+
+Related Work
+
+Our explicit constructions combine Selberg's congruence expansion, Ramanujan Cayley graphs of Lubotzky, Phillips, and Sarnak, and the Margulis-Gabber-Galil affine torus expanders. Our spectral barrier for m=3 uses strong asymptotic freeness of independent random permutation matrices due to Bordenave and Collins. The exact affine lower bound rests on Edmonds's matroid intersection theorem, while the Omega_3/Omega_4 classification invokes Jordan's theorem on primitive groups with a 3-cycle and the classification of finite 4-transitive permutation groups. Multi-permutation discrepancy for balanced functions was studied by Spencer and Newman, Neiman, and Nikolov; the nonuniform Renyi phase transition motivating this paper is established in companion work.
+
+Small-m Explicit 2-Layout Bounds and the Signed-Ramanujan Barrier
+
+Let L^2_0([N]):=v in R^N: sum_x=1^N v_x = 0 and write (P_sigma v)(x):=v(sigma (x)) for sigma in S_N. For (sigma_1,..., sigma_d) in S_N^d, define the signed and unsigned spectral norms on L^2_0([N]) by
+
+For a symmetric multiset S of permutations in S_N (closed under inversion with matching multiplicities), set Delta:=(x,x):x in [N] and Omega_2:=[N]^2 minus Delta (| Omega_2|=N(N-1)), and define the off-diagonal pair-graph norm
+
+Let N >= 4 be even.
+
+Signed-expander lower bounds (m >= 3). For every m >= 3 and every (sigma_2,..., sigma_m) in S_N^m-1,
+
+Moreover, for m=3, putting lambda_6^*:= max (lambda_sgn (sigma, tau, sigma^-1 tau), lambda_sgn (sigma^-1, tau^-1, sigma tau^-1)),
+
+Universal squaring and pair-graph signed-norm lemmas. For every (sigma_1,..., sigma_d) in S_N^d,
+
+Furthermore, letting S be the indexed symmetric multiset (sigma_1, sigma_1^-1,..., sigma_d, sigma_d^-1) of size 2d (attaching each sign s_j to the indexed pair (sigma_j, sigma_j^-1) so repeated elements remain unambiguous), every balanced f:[N] -> -1,+1 and every s in -1,+1^d satisfy
+
+Explicit O(log N)-space realizations for m=3 and m=4.
+
+(m=3, all odd primes p >= 5, N=p+1): On P^1(F_p)= F_p union infinity, define sigma (x):=x+1 and tau (x):=x/(x+1) (represented by A= (smallmatrix1&1\ &1 smallmatrix), B= (smallmatrix1&0\ 1 &1 smallmatrix)). Then A^2,B^2 generate the projective congruence subgroup Gamma (2) <= PSL_2(Z) and surject onto PSL_2(F_p), yielding an absolute constant c_3>0 such that E(id, sigma, tau) >= 2+c_3 uniformly for all primes p >= 5.
+
+(m=4, explicit closed-form constant via LPS p=5): For every odd prime q >= 11 (either Legendre symbol (5/q)= +/- 1, using the PGL_2(F_q) multiset construction of Theorem 3.2), the 6 LPS generators S_5 on P^1(F_q) (N=q+1) contain no involutions and form 3 distinct inverse pairs g_1^+/- 1,g_2^+/- 1,g_3^+/- 1 computable in O(log N) space with lambda_2^(2)(S_5) <= sqrt(5) /3. Unconditionally,
+
+Part 1. For balanced g,h:[N] -> -1,+1, define d(g,h):= min_s in -1,+1 P_X[g(X)!= s h(X)] in [0,1/2]. Then d(g o pi,h o pi)=d(g,h) for every pi in S_N, and if d(g,h)= P [g!= s_1 h] and d(h,k)= P [h!= s_2 k], then d(g,k) <= P [g!= s_1 s_2 k] <= d(g,h)+d(h,k). Putting a:= P [g=+1,h=+1], balance forces P [g=+1,h=-1]= P [g=-1,h=+1]= (1)/(2) -a and P [g=-1,h=-1]=a, so conditioned on h= +/- 1, the bit g has weights (2a,1-2a) up to order. Since P [g!= h]=1-2a, we obtain the exact identity H_1(g | h)=h_2(d(g,h)).
+
+Fix balanced (f_1,...,f_m) and set p_j:=d(f_1,f_j), q_j:=d(f_1,f_j o sigma_j) (2 <= j <= m), P:= max_j >= 2 p_j, and Q:= max_j >= 2 q_j. Monotonicity of h_2 on [0,1/2] gives H_1(U) >= max_j >= 2H_1(f_1,f_j)=1+h_2(P) and H_1(V) >= 1+h_2(Q). By permutation invariance and the triangle inequality, d(f_1,f_1 o sigma_j) <= d(f_1,f_j o sigma_j)+d(f_j o sigma_j,f_1 o sigma_j)=q_j+p_j <= P+Q. Picking s_j in -1,+1 so (1)/(N) < f_1,s_j P_sigma_jf_1 > = 1-2d(f_1,f_1 o sigma_j) and noting f_1 in L^2_0([N]) with \|f_1\|_2^2=N and < f_1,P_sigma_j^-1f_1 > = < f_1,P_sigma_jf_1 >,
+
+so P+Q >= (1)/(m-1) sum_j=2^m(p_j+q_j) >= 1- lambda_sgn 2. Concavity of h_2 on [0,1/2] with h_2(0)=0 gives h_2(P)+h_2(Q) >= h_2(P+Q) when P+Q <= 1/2, while if P+Q>1/2 then h_2(P)+h_2(Q) >= 2(P+Q)>1 >= h_2((1- lambda_sgn)/2). Adding H_1(U)+H_1(V) >= 2+h_2(P)+h_2(Q) proves the first inequality.
+
+For m=3, put P:= max (p_2,p_3,d(f_2,f_3)) and Q:= max (q_2,q_3,d(f_2 o sigma,f_3 o tau)). Under ordinary composition (f o pi)(x)=f(pi (x)), permutation invariance yields d(f_1 o sigma,f_1 o tau)=d(f_1,f_1 o tau sigma^-1), whose signed symmetrization matches that of sigma tau^-1. By the triangle inequality,
+
+Adding d(f_1,f_1 o sigma) <= P + Q and d(f_1,f_1 o tau) <= P + Q and noting lambda_sgn (sigma, tau, tau sigma^-1)= lambda_sgn (sigma^-1, tau^-1, sigma tau^-1) <= lambda_6^* yields 4 P +3 Q >= (3)/(2) (1- lambda_6^*). Swapping U and V via (f_1,f_2 o sigma,f_3 o tau) and (sigma^-1, tau^-1) invokes the complementary triple (sigma, tau, sigma^-1 tau), giving 3 P +4 Q >= (3)/(2) (1- lambda_6^*). Summing gives P + Q >= (3)/(7) (1- lambda_6^*), and concavity of h_2 concludes Part 1.
+
+Part 2. For the squaring lemma, fix a unit vector v in L^2_0([N]) and signs s_1,...,s_d in -1,+1. Let mu_j be the spectral probability measure of the unitary operator P_sigma_j at v on the unit circle e^i theta, and put x_j:= (1)/(2) < v,s_j(P_sigma_j+P_sigma_j^-1)v > = integral s_j cos theta d mu_j(theta) in [-1,1]. Using cos (2 theta)=2(s_j cos theta)^2-1 and applying Jensen's inequality first on mu_j and then over j in [d],
+
+Taking the supremum of the absolute value of the average over all unit vectors and all sign choices gives

@@ -1,0 +1,675 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
+
+\allowdisplaybreaks
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\CatReg}{\mathrm{CatReg}}
+\newcommand{\CatBilin}{{\mathrm{CatReg}_{\mathrm{bilin}}}}
+\newcommand{\TMAC}{T_{\mathrm{MAC}}}
+\newcommand{\Tread}{T_{\mathrm{read}}}
+\newcommand{\IP}{\mathrm{IP}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\row}{\operatorname{row}}
+\newcommand{\col}{\operatorname{col}}
+\newcommand{\Wclean}{W_{\mathrm{clean}}}
+\newcommand{\Lag}{\mathrm{Lag}_3}
+\newcommand{\RMM}{R_{\mathrm{MM}}}
+
+\title{\textbf{Catalytic Multiply-Accumulate Complexity:\\Exact Scalar Quadratics, Clean-Slack Cliffs,\\and Sub-$\log_2 3$ Width-3 Product Trees}}
+
+% TODO before arXiv upload: finalize author names, affiliations, and contact email.
+\author{Technical review copy\\
+\small Author review and independent replication pending}
+
+\date{December 2026}
+
+\begin{document}
+\emergencystretch=2em
+\maketitle
+
+\begin{abstract}
+We determine exact formal multiply-accumulate (MAC) complexities and recursive compilation exponents in the reversible in-place catalytic register model $\CatReg_{\F}(s,c)$ over an arbitrary field $\F$, where $s$ clean registers start at $0$, $c$ catalytic registers start at independent indeterminates $\tau_0,\dots,\tau_{c-1}$ and must be restored identically, linear operations are free in the MAC count, and every MAC $R_i \leftarrow R_i + \alpha R_j R_k$ ($i \notin \{j,k\}$) acts reversibly in place.
+
+Using an all-degree homogeneous Jacobian transport framework valid in every characteristic, we prove five main results:
+(i)~for every nonzero scalar homogeneous quadratic formal polynomial $Q(z)$ of product length $p$ and square-only length $d$, the exact MAC optimum is $p+2$ at $(s=1,c\ge 2)$ strict (rising to $p+3$ over $\F_2$ when $p$ is odd), $p+1$ at $(s=2,c\ge 1)$ strict, $\min(p+1,d)$ at $(s=2,c\ge 1)$ with squares allowed, and $p$ at $s\ge 3$, uniformly in $c$ (Theorem~\ref{thm:scalar-quad});
+(ii)~for $k$ simultaneous disjoint inner products $(\IP_{r_0},\dots,\IP_{r_{k-1}})$ ($R=\sum r_a$), the MAC complexity obeys an exact clean-slack ($\sigma=s-k$) cliff uniform in finite $c$: exact $R$ for $\sigma\ge 2$, exact $R+1$ for $\sigma=1$ (with the $k=1,c=0$ exception), and at least $R+2$ for $\sigma=0$, sharpened to exact $5$ for $(x_1 y_1, x_2 y_2)$ at $s=2$ over $|\F|\ge 3$ ($c\ge 1$) and exact $6$ over $\F_2$ at $c=1$, while $n\times n$ matrix multiplication ($n\ge 2$) stays within $\RMM(n)+2n+4$ even at $\sigma=0,c=0$ (Theorems~\ref{thm:slack-cliff}--\ref{thm:two-output});
+(iii)~a linear-time twin-pass compiler computes $P_d=x_1\cdots x_d$ in $7d-10$ MACs at $(s=1,c=d)$ and in $O(N^{1+\varepsilon})$ MACs at constant width over every field including $\F_2$, establishing a barrier against uniform-in-$c$ superlinear bounds for $P_N$ (Theorem~\ref{thm:twin-pass});
+(iv)~a three-tier $(\mathcal{T},\mathcal{S},\mathcal{D})$ parallelogram-cancellation compiler at minimal strict width $w=3$ ($s=1,c=2$) over every field including $\F_2$ evaluates $P_N$ in $O(N^{1.545701})$ steps and MACs (strictly below $\log_2 3\approx 1.584963$) and complete depth-$h$ binary product-sum trees $F_h$ ($M=2^h-1$ multiplications) in $O(M^{1.654175})$ MACs (Theorems~\ref{thm:three-tier}--\ref{thm:nonlinear-dags}); and
+(v)~via homogeneous tail collapse and a split at the degree-doubling gate, exact restoration forces $\TMAC(P_3;1,c)\ge 5$, $\TMAC(P_4;1,c)\ge 5$, $\TMAC(P_d;1,c)\ge d$ for $d\ge3$, and an unconditional infinite-family $+1$-MAC separation $\TMAC(x_0^{2^M};1,c)\ge 2M$ against clean zero-garbage's exact $2M-1$ for every $M\ge 2$ uniformly over all finite $c$ (Theorems~\ref{thm:higher-deg-lb}--\ref{thm:two-m-sep}).
+\end{abstract}
+
+\noindent\textbf{Keywords:} catalytic computation, algebraic straight-line programs, multiply-accumulate complexity, polar bilinear forms, bounded-width product trees, reversible pebbling.
+
+\section{Introduction}\label{sec:intro}
+
+In algebraic complexity, Ben-Or and Cleve~\cite{BenOrCleve1992} showed that three registers suffice to evaluate any arithmetic formula of depth $h$ in $O(4^h)$ operations by reusing occupied registers as additive shifts that cancel around a commutator. Buhrman, Cleve, Kouck\'y, Loff, and Speelman~\cite{BCKLS2014} formalized this phenomenon as catalytic computation, where a space-bounded machine receives a large full tape initialized to arbitrary unknown contents $\tau$ that must be restored unchanged at termination. Subsequent advances by Cook and Mertz~\cite{CookMertz2024} and Williams~\cite{Williams2025} demonstrated that catalytic register reuse collapses classical black-pebbling space barriers on tree evaluation and deterministic time simulation.
+
+These collapses raise two sharper algebraic questions. First, when linear register operations are free and only nonlinear multiply-accumulate (MAC) instructions are counted, what is the \emph{exact} MAC penalty of holding only $s$ clean registers when arbitrarily many finite catalytic registers $c$ are available? Second, at minimal constant width $w = s + c = 3$ over arbitrary fields (including $\F_2$, where width $2$ cannot compute even $x_1 x_2$), how fast can reversible strictly bilinear programs evaluate $N$-fold products $P_N = x_1 \cdots x_N$ and nonlinear DAGs?
+
+We answer both questions in the formal polynomial straight-line model $\CatReg_{\F}(s,c)$ (Section~\ref{sec:model}). All lower bounds in this paper concern formal polynomial identities in $\F[z,\tau]$ with linear operations uncharged in the MAC count (except where explicitly stated for read counts or small-field functional thresholds). They do not bound general decision algorithms or unrestricted Turing-machine time.
+
+\paragraph{Overview of results.}
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Jacobian transport and width threshold (Section~\ref{sec:model}).} Lemma~\ref{lem:jacobian} gives an all-degree homogeneous Jacobian recurrence valid in every characteristic without dividing by $2$, preserving a clean subspace $\Wclean(t)$ of exact dimension $s$. Proposition~\ref{prop:width-threshold} proves that in characteristic $2$, width $w=2$ preserves Frobenius-linear polynomials and cannot compute $x_1 x_2$ formally or functionally.
+  \item \textbf{Exact scalar quadratic complexity (Section~\ref{sec:scalar}).} Theorem~\ref{thm:scalar-quad} determines the exact MAC count of every nonzero scalar homogeneous quadratic $Q(z)$ in the regimes of the table in terms of its product length $p$ and square-only length $d$, including an $\F_2$ parity surcharge $p+3$ for odd $p$ at $(s=1,c\ge 2)$. Lemma~\ref{lem:polar-sat} records the polar-saturation geometry of tight $s=2$ schedules for $\IP_r$.
+  \item \textbf{Multi-output clean-slack cliffs and two-output settlement (Section~\ref{sec:multi}).} For $k$ disjoint inner products of total rank $2R$, Theorem~\ref{thm:slack-cliff} establishes an exact cliff in the clean slack $\sigma = s - k$ uniformly over all finite $c$: exact $R$ for $\sigma \ge 2$, exact $R+1$ for $\sigma = 1$ (except $k=1,c=0$), and $\ge R+2$ for $\sigma = 0$. Proposition~\ref{prop:matmul} shows that $n\times n$ matrix multiplication ($n\ge 2$) incurs only an $O(n)$ additive MAC overhead $\RMM(n)+2n+4$ even at $\sigma = 0, c = 0$. Theorem~\ref{thm:two-output} resolves $(x_1 y_1, x_2 y_2)$ at $s=2$: unconditionally $\ge 5$ for all $c,\F$ (exact $5$ for $|\F|\ge 3, c\ge 1$), exact $6$ over $\F_2$ at $c=1$ via exhaustive affine-span verification, and all-$c$ analytical impossibility of binary $(3,2,0)$ schedules.
+  \item \textbf{Higher-degree compilers and width-3 sub-$\log_2 3$ exponent (Section~\ref{sec:compilers}).} Proposition~\ref{prop:lagrange-dag} compiles general degree-$d$ $M$-MAC DAGs in $2(d+1)M$ MACs over $|\F|>d$. Theorem~\ref{thm:twin-pass} gives a twin-pass compiler computing $P_d$ in $7d-10$ MACs at $(s=1,c=d)$ and in $O(N^{1+\varepsilon})$ MACs at constant width over every field including $\F_2$. Theorem~\ref{thm:three-tier} introduces a three-tier $(\mathcal{T},\mathcal{S},\mathcal{D})$ parallelogram-cancellation compiler at strict width $w=3$ over every field including $\F_2$, proving an integer-split upper bound $O(N^{1.545701})$ (strictly below $\log_2 3 \approx 1.584963$). Theorem~\ref{thm:nonlinear-dags} compiles complete depth-$h$ binary product-sum trees $F_h$ ($M=2^h-1$) in $O(M^{1.654175})$ MACs at strict width $3$ and compares iterated diamond DAGs $S_M, B_M$ across $(s,c)$, including a $4M-2$ construction for $S_M$ in characteristic $2$.
+  \item \textbf{Higher degrees (Section~\ref{sec:lower-bounds}).}
+We bound the read count and the span of the target directions. Theorem~\ref{thm:higher-deg-lb} gives a lower bound of five MACs for each of $P_3$ and $P_4$, and of $d$ for $P_d$ with $d\ge 3$. Theorem~\ref{thm:two-m-sep} gives a lower bound of $2M$ MACs for every target of degree $2^M$ when $M\ge2$, with one clean register and exact restoration. A clean chain with zero garbage attains $2M-1$.
+\end{itemize}
+
+\subsection{Related Work}\label{sec:related}
+
+Our reversible register model generalizes Ben-Or and Cleve's three-register formula evaluation~\cite{BenOrCleve1992} and aligns with the catalytic-space framework of Buhrman \emph{et al.}~\cite{BCKLS2014}. On clean reversible computation without catalytic inputs, Bennett~\cite{Bennett1989} established logarithmic-space pebbling tradeoffs ($O(M^{\log_2 3})$ steps for chains of length $M$); our iterated diamond comparisons in Section~\ref{sec:compilers} contrast Bennett's clean logarithmic regime with single-clean-register catalytic machines. Broadcast bilinear compilation builds directly on Strassen's bilinear tensor rank framework~\cite{Strassen1969}. Recent breakthroughs in catalytic tree evaluation~\cite{CookMertz2024} and time-to-space simulation~\cite{Williams2025} use catalytic interpolation over large finite fields; our results analyze the algebraic MAC cost and width-$3$ behavior that survive or vanish over arbitrary fields, including $\F_2$.
+
+\section[Formal Model and Jacobian Transport]{Formal Model and All-Degree\\ Jacobian Transport}\label{sec:model}
+
+Fix an arbitrary field $\F$ (finite or infinite, of any characteristic), formal input indeterminates $z=(z_1,\dots,z_n)$, and independent catalytic indeterminates $\tau=(\tau_0,\dots,\tau_{c-1})$.
+
+\begin{definition}[Reversible In-Place Catalytic Register Model]\label{def:catreg}
+A straight-line program in $\CatReg_{\F}(s,c)$ maintains $w = s + c$ registers: $s$ \emph{clean} registers $R_0,\dots,R_{s-1}$ initialized to $R_a(0)=0$, and $c$ \emph{catalytic} (or \emph{dirty}) registers $R_s,\dots,R_{s+c-1}$ initialized to $R_{s+\ell}(0)=\tau_\ell$. At each step $t=1,\dots,T$, the program applies one reversible in-place update to a single target register $R_i$ ($0 \le i < w$):
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item \texttt{ADD\_IN}$(i,\alpha,a)$: $R_i \leftarrow R_i + \alpha z_a$ ($\alpha \in \F$, $a \in [n]$);
+  \item \texttt{ADD\_CONST}$(i,\alpha)$: $R_i \leftarrow R_i + \alpha$ ($\alpha \in \F$);
+  \item \texttt{ADD\_REG}$(i,\alpha,j)$: $R_i \leftarrow R_i + \alpha R_j$ ($\alpha \in \F$, $j \neq i$);
+  \item \texttt{SCALE}$(i,\alpha)$: $R_i \leftarrow \alpha R_i$ ($\alpha \in \F^\times$);
+  \item \texttt{MAC}$(i,\alpha,j,k)$: $R_i \leftarrow R_i + \alpha R_j R_k$ ($\alpha \in \F$, $i \notin \{j,k\}$).
+\end{enumerate}
+The \emph{strictly bilinear} submodel $\CatBilin_{\F}(s,c)$ additionally requires $j \neq k$ in every MAC (forbidding squaring $R_i \leftarrow R_i + \alpha R_j^2$).
+
+For $k \le s$ target formal polynomials $\mathbf{f}(z)=(f_0(z),\dots,f_{k-1}(z))\in \F[z]^k$, the program computes $\mathbf{f}$ if the formal polynomial identities $R_a(T) \equiv f_a(z)$ hold in $\F[z,\tau]$ for $0 \le a < k$. It achieves \emph{exact restoration} if $R_{s+\ell}(T) \equiv \tau_\ell$ for $0 \le \ell < c$, and \emph{zero clean garbage} if $R_r(T) \equiv 0$ for $k \le r < s$. Let $\TMAC(\mathbf{f};s,c)$ (resp.\ $\TMAC^{\mathrm{bilin}}(\mathbf{f};s,c)$) denote the minimum number of MAC instructions in a program computing $\mathbf{f}$ with exact restoration (linear operations are free in the MAC count). We normalize every program upfront by deleting all zero-coefficient MACs ($\alpha_t = 0$), which neither alters any register polynomial nor increases the MAC count. We use $\TMAC^*$ for the minimum in the indicated instruction set, and infinity if no program exists. The read count $\Tread$ counts input additions. We specify zero clean garbage when required. In lower bounds $m$ counts MACs in the program being analyzed. In gate-indexed formulas the subscript $i$ denotes the $i$th MAC at instruction $t_i$, and products of step Jacobians include all intervening affine instructions.
+\end{definition}
+
+Formal quadratic MAC lower bounds in Sections~\ref{sec:scalar}--\ref{sec:multi} hold even with arbitrary (possibly $\tau$-dependent) clean garbage and without assuming final restoration $R_{s+\ell}(T)\equiv \tau_\ell$, whereas the higher-degree lower bounds in Section~\ref{sec:lower-bounds} explicitly use exact restoration as stated. Every positive construction in this paper achieves both zero clean garbage and exact restoration.
+
+\begin{lemma}[All-Degree Homogeneous Jacobian Transport]\label{lem:jacobian}
+Expand the register vector $R(t) \in \F[z,\tau]^w$ into homogeneous parts $R(t)=\sum_{m\ge 0} R^{[m]}(t)$ in $(z,\tau)$, writing $d(t):=R^{[0]}(t)\in\F^w$, $L(t):=R^{[1]}(t)$, $Q(t):=R^{[2]}(t)$, $C(t):=R^{[3]}(t)$, and letting $V(t)\in\F^{w\times c}$ be the $\tau$-coefficient matrix of $L(t)$. For each step $t\in\{1,\dots,T\}$, define the register Jacobian $J_t\in\F^{w\times w}$ at $d(t-1)$ by $J_t=I$ for \texttt{ADD\_IN}/\texttt{ADD\_CONST}, $J_t=I+\alpha e_i e_j^\top$ for \texttt{ADD\_REG}$(i,\alpha,j)$, $J_t=I+(\alpha-1)e_i e_i^\top$ for \texttt{SCALE}$(i,\alpha)$, and
+\[
+  J_t \;=\; I + \alpha e_i\bigl(d_k(t-1) e_j^\top + d_j(t-1) e_k^\top\bigr)
+\]
+for \texttt{MAC}$(i,\alpha,j,k)$ ($i\notin\{j,k\}$). Then in every characteristic:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item Every $J_t$ is invertible ($\det J_t \in \F^\times$). At a MAC step $t$, $J_t e_{i_t} = e_{i_t}$ and $e_r^\top J_t = e_r^\top$ for every $r \neq i_t$.
+  \item $V(t) = J_t V(t-1)$ at every step $t$, so $\rank(V(t)) = c$ and the clean subspace $\Wclean(t) := \ker(V(t)^\top) = \{a\in\F^w : a^\top V(t)=0\}$ has exact dimension $s$ for all $t\in\{0,\dots,T\}$.
+  \item For every homogeneous degree $m \ge 2$ and every $t\in\{1,\dots,T\}$,
+  \begin{equation}\label{eq:deg-m-rec}
+    R^{[m]}(t) \;=\; J_t R^{[m]}(t-1)
+    + \mathbf{1}_{\mathrm{MAC}(t)}\,\alpha_t e_{i_t}
+      \sum_{a=1}^{m-1} R_{j_t}^{[a]}(t-1)\,R_{k_t}^{[m-a]}(t-1).
+  \end{equation}
+  In particular, for $m=2$ and $m=3$,
+  \begin{align}
+    Q(t) &= J_t Q(t-1)
+      + \mathbf{1}_{\mathrm{MAC}(t)}\,\alpha_t e_{i_t}\,
+        L_{j_t}(t-1) L_{k_t}(t-1), \label{eq:quad-rec}\\
+    C(t) &= J_t C(t-1)
+      + \mathbf{1}_{\mathrm{MAC}(t)}\,\alpha_t e_{i_t}
+        \bigl(Q_{j_t}(t-1)L_{k_t}(t-1) \notag\\
+         &\qquad\qquad\qquad\qquad\qquad
+        + Q_{k_t}(t-1)L_{j_t}(t-1)\bigr). \label{eq:cubic-rec}
+  \end{align}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Non-MAC instructions are affine in $R$, so $V(t)=J_t V(t-1)$ and $R^{[m]}(t)=J_t R^{[m]}(t-1)$ hold for all $m\ge 2$. At a MAC step $R_i \leftarrow R_i + \alpha R_j R_k$ ($i\notin\{j,k\}$), expanding $R_j(t-1)=\sum_{a\ge 0} R_j^{[a]}$ and $R_k(t-1)=\sum_{b\ge 0} R_k^{[b]}$ gives the homogeneous degree-$m$ part ($m\ge 1$) of $R_j R_k$ as
+\[
+  \bigl(d_j(t-1) R_k^{[m]}(t-1) + d_k(t-1) R_j^{[m]}(t-1)\bigr) + \sum_{a=1}^{m-1} R_j^{[a]}(t-1) R_k^{[m-a]}(t-1).
+\]
+The first term equals $\alpha^{-1}(J_t - I)R^{[m]}(t-1)$ in coordinate $i$ and $0$ elsewhere, giving both $V(t)=J_t V(t-1)$ (at $m=1$, where the sum is empty) and~\eqref{eq:deg-m-rec}. Since $i\notin\{j,k\}$, the matrix $N := J_t - I$ satisfies $N e_i = 0$ and $N^2 = 0$, so $J_t^{-1} = I - N$, $\det J_t = 1$, $J_t e_i = e_i$, and $e_r^\top J_t = e_r^\top$ for $r \neq i$. Finally, $V(0) = \binom{0_{s\times c}}{I_c}$ has rank $c$, so invertibility of every $J_t$ gives $\rank(V(t))=c$ and $\dim \Wclean(t) = (s+c)-c = s$.
+\end{proof}
+
+\begin{proposition}[Exact Width Threshold and Characteristic-2 Frobenius Obstruction]\label{prop:width-threshold}
+Consider $\CatReg_{\F}(s,c)$ of total width $w = s + c$.
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item Over any field $\F$ of characteristic $2$ (even with squaring MACs allowed and $s=2,c=0$), no width-$2$ program can compute $x_1 x_2$ formally in $\F[x,\tau]$ or functionally on $\F^2$ in any finite number of steps. Hence width $w=3$ ($s=1,c=2$) is necessary and universally sufficient.
+  \item In $\CatBilin_{\F}(s,c)$ over any field $\F$, width $w=2$ admits no MAC instructions, so $w=3$ ($s=1,c=2$) is necessary and universally sufficient.
+  \item Over any field $\F$ of characteristic $\neq 2$ with squaring allowed, width $w=2$ ($s=1,c=1$) is necessary and universally sufficient.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+In characteristic $2$, $(P+Q)^2 = P^2 + Q^2$. At width $w=2$, every MAC has the form $R_0 \leftarrow R_0 + \alpha R_1^2$ or $R_1 \leftarrow R_1 + \alpha R_0^2$. The $\F$-subspace $\mathcal{F}\subseteq \F[x,\tau]$ spanned by $\{1\}\cup\{v^{2^e} : v\in\{x_1,\dots,x_n,\tau_0,\dots,\tau_{c-1}\},\,e\ge 0\}$ contains $R_0(0),R_1(0)$ and is closed under all linear instructions and under $P\mapsto P^2$. Hence $R_0(T)\in\mathcal{F}$ for all $T$. Every $P\in\mathcal{F}$ satisfies $P(x+y)-P(x)-P(y)+P(0)=0$ identically on $\F^2$, whereas $x_1 x_2$ yields $1\neq 0$ at $x=(1,0), y=(0,1)$; thus $x_1 x_2$ is unattainable both formally and functionally.
+Width one permits only affine operations. To see sufficiency, induct on a formula, implementing addition of its value to any chosen register and preserving all the others, for arbitrary initial register values. Leaves and sums follow from the linear operations and composition. For a product $uv$, the three-register commutator~\cite{BenOrCleve1992} adds
+\[
+ AB-(A+u)B+(A+u)(B+v)-A(B+v)=uv
+\]
+to the destination. Between successive products shift $A$ by $u$, $B$ by $v$, and $A$ by $-u$, then restore $B$ by subtracting $v$. The induction hypothesis permits each shift while preserving the other two registers. With two registers in characteristic different from two, use the same induction to move the source through $A,A+u,A+u+v,A+v,A$. At the last four positions add the signed squares
+$\frac12[-(A+u)^2+(A+u+v)^2-(A+v)^2+A^2]=uv$
+to the destination.
+\end{proof}
+
+\section{Exact Scalar Homogeneous Quadratic MAC Complexity}\label{sec:scalar}
+
+Let $Q(z)\in\F[z]_2\setminus\{0\}$ be a nonzero scalar homogeneous quadratic formal polynomial. Define its \emph{product length} $p = p(Q)$ as the smallest integer such that $Q(z) = \sum_{a=1}^p u_a(z) v_a(z)$ for homogeneous linear forms $u_a, v_a \in \F[z]_1$ (allowing $u_a \parallel v_a$), and its \emph{square-only length} $d = d(Q) \in \Z_{\ge 1}\cup\{\infty\}$ as the smallest integer such that $Q(z) = \sum_{a=1}^d \lambda_a u_a(z)^2$ with $\lambda_a\in\F$, $u_a\in\F[z]_1$ (or $\infty$ if no such representation exists). For the $r$-term inner product $\IP_r(x,y) = \sum_{a=1}^r x_a y_a$, its polar bilinear form $P_{\IP_r}(u,v) := \IP_r(u+v)-\IP_r(u)-\IP_r(v)$ has rank $2r$, so $p(\IP_r)=r$ (each product contributes polar rank at most $2$), while $d(\IP_r)=2r$ when $\mathrm{char}(\F)\neq 2$ and $d(\IP_r)=\infty$ when $\mathrm{char}(\F)=2$. Indeed each square contributes polar rank at most one, and in characteristic different from two each $xy$ is $((x+y)/2)^2-((x-y)/2)^2$.
+
+\begin{theorem}[Exact MAC Complexity of Arbitrary Scalar Homogeneous Quadratics]\label{thm:scalar-quad}
+Let $Q(z)\neq 0$ be any scalar homogeneous quadratic formal polynomial over a field $\F$, with product length $p=p(Q)$ and square-only length $d=d(Q)$. In the following regimes, uniformly over the indicated finite $c$, the exact minimum MAC count $\TMAC^*(Q;s,c)$ is given by:
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Clean $s$ & Dirty $c$ & Instruction set & Exact $\TMAC^*(Q;s,c)$ \\
+\midrule
+$1$ & $c \ge 2$ & Strict & $p + 2$ ($p + 3$ over $\F_2$ when $p$ is odd) \\
+$2$ & $c \ge 1$ & Strict & $p + 1$ \\
+$2$ & $c \ge 1$ & Squares allowed & $\min(p + 1,\, d)$ \\
+$2$ & $c = 0$ & Strict / squares allowed & Impossible / $d$ (impossible if $d=\infty$) \\
+$s \ge 3$ & $c \ge 0$ & Either & $p$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Moreover, for $Q=\IP_r$ ($r\ge 1$), the first row ($r+2$, or $r+3$ over $\F_2$ when $r$ is odd) also holds with squares allowed, while at $(s=1,c=1)$ with squares allowed and $\mathrm{char}(\F)\neq 2$ the exact MAC count is $2r+2$ (and $(s=1,c=1)$ is impossible in strict mode or in characteristic $2$). With $s=1,c=0$ no nonzero quadratic is possible. The table makes no general claim about arbitrary $Q$ with $s=1$ and squares allowed. All lower bounds hold without assuming final restoration and with arbitrary clean garbage; all upper bounds achieve zero clean garbage and exact restoration.
+\end{theorem}
+
+\begin{proof}
+Set $h_t^\top := e_0^\top J_T \cdots J_{t+1} \in \F^w$ (empty product $=I$). Because $R_0(T)\equiv Q(z)$ is $\tau$-free, $e_0^\top V(T)=0$, so Lemma~\ref{lem:jacobian}(2) gives $h_t^\top V(t) = e_0^\top V(T) = 0$ at every step $t$. Unrolling~\eqref{eq:quad-rec} from $Q(0)=0$ yields
+\begin{equation}\label{eq:scalar-unroll}
+  Q(z) \;=\; e_0^\top Q(T) \;=\; \sum_{t\in I} \gamma_t\, L_{j_t}(t-1) L_{k_t}(t-1), \qquad \gamma_t := \alpha_t (h_t)_{i_t} \neq 0,
+\end{equation}
+where $I$ indexes the retained MACs ($m:=|I|$ is at most the number of MACs executed). Because $i_t \notin \{j_t,k_t\}$, Lemma~\ref{lem:jacobian}(1) shows that the dirty linear parts of the operands $L_{j_t}(t-1), L_{k_t}(t-1)$ are rows $j_t, k_t$ of $V(t)$. For every $t\in I$, $(h_t)_{i_t}\neq 0$ and $h_t^\top V(t)=0$, so row $i_t$ of $V(t)$ lies in the span of the remaining $s+c-1$ rows of $V(t)$; deleting row $i_t$ therefore preserves $\rank(V(t))=c$. Setting $\tau=0$ in~\eqref{eq:scalar-unroll} immediately gives $m \ge p$ (settling $s\ge 3$ and the square-only bound $m \ge d$ whenever all terms in $I$ are squares).
+
+\medskip\noindent\emph{Simultaneous dirty-row elimination.} Suppose we can pick one operand $L_t^* \in \{L_{j_t}(t-1), L_{k_t}(t-1)\}$ in each of $\ell$ distinct retained MACs $t\in I' \subseteq I$ whose $\tau$-coefficient rows $b_t^\top \in \F^c$ are linearly independent. Write $L_t^*(z,\tau) = a_t(z) + b_t^\top \tau$. Since $\{b_t : t\in I'\}$ is linearly independent, the linear system $b_t^\top \tau = -a_t(z)$ ($t\in I'$) admits a simultaneous substitution $\tau = M z$ ($M\in\F^{c\times n}$, setting the remaining $c-\ell$ free dirty coordinates to $0$) that annihilates all $\ell$ chosen operands $L_t^*$. Under this substitution, $Q(z)$ is unchanged while the right-hand side of~\eqref{eq:scalar-unroll} loses at least $\ell$ products, expressing $Q(z)$ as a sum of at most $m-\ell$ products of linear forms in $z$. Hence $m \ge p + \ell$.
+
+\medskip\noindent\emph{Lower bounds for $s=2$ and $s=1$.}
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{$s=2, c=0$:} Strict mode admits no MACs; with squares allowed,~\eqref{eq:scalar-unroll} gives $m\ge d$.
+  \item \emph{$s=2, c\ge 1$:} Deleting row $i_t$ leaves $c+1$ rows of rank $c$, so at most one of these rows can vanish; in particular, for any distinct-source MAC $t\in I$ ($j_t \neq k_t$), its two dirty rows cannot both vanish (otherwise $e_{j_t}, e_{k_t}, h_t \in \Wclean(t)$ would be three linearly independent vectors, contradicting $\dim \Wclean(t)=2$). Thus if $I$ contains at least one distinct-source MAC, elimination applies with $\ell=1$ and yields $m \ge p + 1$. Otherwise every MAC in $I$ is a square and setting $\tau=0$ gives $m \ge d$. Hence $m \ge p+1$ in strict mode, and $m \ge \min(p+1,d)$ with squares allowed.
+  \item \emph{$s=1, c\ge 2$, strict:} Deleting row $i_t$ leaves exactly $c$ rows of rank $c$, which must be linearly independent. Hence at every retained strict MAC $t\in I$, its two dirty rows $b_{j_t}, b_{k_t}$ are linearly independent. Consequently $m=1$ is impossible (elimination with $\ell=1$ gives $p\le 0$, contradicting $Q\neq 0$). For $m\ge 2$, pick any two retained MACs $t_1, t_2 \in I$; choose any nonzero row $b_1 \in \{b_{j_{t_1}}, b_{k_{t_1}}\}$, and since $b_{j_{t_2}}, b_{k_{t_2}}$ are linearly independent, at least one of them is independent of $b_1$. Elimination with $\ell=2$ gives $m \ge p + 2$.
+  \item \emph{$s=1, c\ge 2$, strict over $\F_2$ with odd $p$:} Suppose for contradiction $m = p + 2$, so $m \ge 3$ is odd. Let $U_t := \mathrm{span}\{b_{j_t}, b_{k_t}\}\subseteq\F_2^c$ ($\dim U_t = 2$ for each $t\in I$). If $\dim \sum_{t\in I} U_t \ge 3$, then some two spaces $U, V$ among $\{U_t\}$ are distinct; pick any third retained MAC with pair-span $W$. At least one of $U, V$ differs from $W$, say $U \neq W$. Pick an actual operand row $r_1$ of $U$ outside $W$, then pick an actual operand row $r_2$ of $V$ independent of $r_1$ (possible since $\dim V=2$). Because $r_1 \notin W$, $\mathrm{span}\{r_1,r_2\} \neq W$, so at least one actual operand row $r_3$ of $W$ lies outside $\mathrm{span}\{r_1,r_2\}$. Elimination with $\ell=3$ contradicts $m = p + 2$. Otherwise all $U_t$ coincide with a single $2$-dimensional subspace $U\subseteq\F_2^c$. Expressing every pair $(b_{j_t}, b_{k_t})$ in a basis of $U$ gives a $2\times 2$ invertible matrix over $\F_2$ of determinant $1$. Since every nonzero $\gamma_t$ equals $1$ in $\F_2$, the cross-coefficient of the two basis coordinates of $U$ at $z=0$ in~\eqref{eq:scalar-unroll} equals $\sum_{t\in I} 1 = m \bmod 2 = 1$, contradicting the $\tau$-freedom of $Q(z)$. Hence $m \ge p + 3$.
+  \item \emph{Squaring-allowed extension for $Q = \IP_r$ at $s=1$:} Polarize~\eqref{eq:scalar-unroll} into $P_{\IP_r}$ of rank $2r$. In characteristic $2$, squares contribute $0$ to $P_{\IP_r}$ and can be omitted from this identity. Apply simultaneous dirty-row elimination to both arguments of the polar identity. Eliminating one remaining product rules out a single distinct-source term, and eliminating two leaves at least $r$ further products by rank. Hence at least $r+2$ distinct-source terms are necessary. At equality in the total count there are no squares, so the binary odd-$r$ surcharge still applies. In characteristic $\neq 2$, stack $2$ rows per distinct-source MAC (polar block $\bigl(\begin{smallmatrix}0&\gamma_t\\\gamma_t&0\end{smallmatrix}\bigr)$) and $1$ row per squaring MAC (polar block $(2\gamma_t)$) as $A z + B\tau \in \F^{2m_1 + m_2}$ with invertible polar form $H$. Polarization gives $A^\top H A = P_{\IP_r}$, $A^\top H B = 0$, $B^\top H B = 0$, so the totally isotropic subspace $\im(B)$ of dimension $d_B := \rank(B)$ inside the $(2m_1 + m_2 - 2r)$-dimensional nondegenerate complement of the image under $A$ of the $2r$ active input coordinates satisfies $2 d_B \le 2 m_1 + m_2 - 2r$. If $m_1 \ge 1$, then $d_B \ge 2$ gives $2(m_1+m_2) \ge 2 m_1 + m_2 \ge 2r + 4 \implies m \ge r + 2$. If $m_1 = 0$ (forced at $c=1$), $d_B \ge 1$ gives $m = m_2 \ge 2r + 2$.
+\end{itemize}
+
+\medskip\noindent\emph{Matching zero-garbage constructions.}
+Write $Q = \sum_{a=1}^p u_a v_a$ (and $Q = \sum_{a=1}^d \lambda_a w_a^2$ when $d < \infty$).
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{$s \ge 3, c = 0$:} Accumulate each $u_a v_a$ into $R_0$ using clean registers $R_1, R_2$, clearing them after each MAC ($p$ MACs).
+  \item \emph{$s = 2, c = 0$ (squares allowed, $d<\infty$):} Accumulate each $\lambda_a w_a^2$ into $R_0$ using clean $R_1$ ($d$ MACs).
+  \item \emph{$s = 2, c \ge 1$:} Using clean $R_1$ and dirty $C_0 = \tau_0$, accumulate $\sum_{a=1}^p u_a(\tau_0 + v_a)$ ($p$ strict MACs, clearing $R_1$ and restoring $C_0$ after each step) and subtract $(\sum_{a=1}^p u_a)\tau_0$ in one final strict MAC ($p+1$ MACs; with squares allowed, pick the cheaper of $p+1$ and $d$).
+  \item \emph{$s = 1, c \ge 2$ (strict):} Let $m=p+2$ (or $p+3$ over $\F_2$ when $p$ is odd). Choose nonzero scalars $\lambda_1,\dots,\lambda_m \in \F^\times$ summing to $0$: pairs $(1,-1)$ suffice for even $m$ (all $1$'s over $\F_2$), and when $m$ is odd we have $|\F|\ge 3$, so choosing $a\in\F\setminus\{0,1\}$ and one triple $(1,-a,a-1)$ together with opposite pairs suffices. Accumulate $\sum_{t=1}^m \lambda_t (\tau_0 + U_t)(\tau_1 + V_t)$ into $R_0$ (undoing each input load after the MAC) with offsets $(u_a,\, v_a/\lambda_a)$ for $1\le a\le p$, $(-\lambda_{p+1}^{-1}\sum_{a=1}^p \lambda_a u_a,\, 0)$ at $t=p+1$, $(0,\, -\lambda_{p+2}^{-1}\sum_{a=1}^p v_a)$ at $t=p+2$, and $(0,0)$ at $t=p+3$ if $m=p+3$. All $\tau_0\tau_1$, $\tau_0$, and $\tau_1$ terms vanish identically, leaving $Q(z)$.
+  \item \emph{$Q = \IP_r$ at $s=1, c=1$ ($\mathrm{char}(\F)\neq 2$, squares allowed):} Accumulate $\sum_{a=1}^r[(\tau_0 + \frac{x_a+y_a}{2})^2 - (\tau_0 + \frac{x_a-y_a}{2})^2] + (\tau_0 - \frac{1}{2}\sum_{a=1}^r y_a)^2 - (\tau_0 + \frac{1}{2}\sum_{a=1}^r y_a)^2 \equiv \IP_r$ in $2r+2$ squaring MACs. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{remark}[Exact Total-Step Thresholds for $\IP_r$]\label{rem:total-steps}
+Under zero clean garbage and exact restoration every variable of $\IP_r$ must be read at least twice. An unread variable cannot affect the output. For a sole nonzero read, fix its partner to zero and vary the variable. The states immediately after the read differ, but their common bijective suffix would have to give identical final states. This proves a lower bound of $4r$ reads.
+At $(s=2,c=1)$ let $x_0=x_{r+1}=0$, $\epsilon_t=(-1)^{t-1}$, $X_t=x_{t-1}+x_t$ and $Y_t=\sum_{a=t}^r\epsilon_a y_a$. Accumulate
+$\sum_{t=1}^{r+1}\epsilon_t X_t(\tau+Y_t)$.
+The coefficient of $x_a$ is $\epsilon_a(Y_a-Y_{a+1})=y_a$. Sliding the window and deleting each suffix term after its use reads every variable exactly twice, including the final clearing of the window. This attains $4r$ reads and $r+1$ strict MACs, hence the minimum $5r+1$ total steps over every field.
+
+At $(s=1,c=2)$ for $\IP_2$ over $\F_5$, temporarily index the two pairs by $0,1$. Cycle the dirty offsets through $(x_0,-y_1)$, $(x_0+x_1,-y_1-y_0)$, $(x_1,-y_0)$ and $(0,0)$, accumulating products with signs $+,-,+,-$. This attains eight reads and four MACs, hence twelve steps formally. The same lower bound holds functionally on $\F_5^6$. With at most two MACs the entire state has degree at most four, so grid uniqueness applies. With three MACs invert the affine suffix on the prescribed output and restored dirty coordinates. Immediately after the third MAC each coordinate agrees on the grid with a polynomial of degree at most two. The unchanged operands have formal degree at most four, so grid uniqueness forces them to have degree at most two. The updated destination then has degree at most four as well. Applying grid uniqueness to the full state gives formal agreement, contradicting the formal lower bound.
+\end{remark}
+
+We next record the polar-saturation geometry of tight $(r+1)$-MAC schedules for $\IP_r$ at $s=2$, which underpins the multi-output proofs in Section~\ref{sec:multi}.
+
+\begin{lemma}[Polar-Saturation Rigidity for $\IP_r$ at $s=2$]\label{lem:polar-sat}
+For any homogeneous quadratic form $f(z)$ of polar rank $\rho \ge 2$ over any field $\F$, every $\CatReg_{\F}(2,c)$ program (without requiring restoration) satisfies $\TMAC(f;2,c) \ge \lceil \rho/2 \rceil + 1$. Moreover, if $m = r + 1$ retained MACs ($I$, $|I|=r+1$) compute $\IP_r(x,y)$ at $s=2$, then one of two cases holds:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{(Clean-square branch):} $r=1$, $\mathrm{char}(\F)\neq 2$, all retained MACs are clean squares ($j_t=k_t$, $b_{j_t}=0$), and their two linear operands are linearly independent in $\mathrm{span}\{x_1,y_1\}$.
+  \item \emph{(Saturated distinct-source branch):} all $r+1$ retained MACs have distinct sources ($j_t \neq k_t$), every $\gamma_t \neq 0$, and stacking their $2(r+1)$ operand rows as $A z + B\tau \in \F^{2(r+1)}$ with polar form $H = \bigoplus_{t\in I}\bigl(\begin{smallmatrix}0&\gamma_t\\\gamma_t&0\end{smallmatrix}\bigr)$ satisfies $d_B := \rank(B) = 1$, say $\im(B) = \mathrm{span}\{\mathbf{a}\}$ with $\mathbf{a} = B v \neq 0$ nonzero on each $2$-row pair, $\dim\col[A,\mathbf{a}] = 2r+1$, and $\col[A,\mathbf{a}]^{\perp_H} = \mathrm{span}\{\mathbf{a}\}$. After one invertible linear shear on the dirty coordinates fixing $z$, all $2(r+1)$ operands depend solely on $(x,y,\tau')$ for a single sheared dirty coordinate $\tau'$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Let $m_1$ and $m_2$ count distinct-source and squaring MACs in $I$ ($m_1 + m_2 = m$). Polarization into the invertible polar form $H$ (dropping squares in characteristic $2$, where $\rho$ is even, and keeping $1$ row per square in characteristic $\neq 2$) gives $2 d_B \le 2m_1 + m_2 - \rho$ where $d_B=\rank(B)$ for the remaining dirty rows. Indeed, restrict the input columns to a complement of the radical of $P_f$. Its image $U$ under the operand matrix is nondegenerate of dimension $\rho$. The dirty columns are totally isotropic in the nondegenerate complement $U^{\perp_H}$ by the zero mixed and dirty polar blocks. Their dimension is at most half the dimension of that complement. If $m_1 \ge 1$, the $s=2$ clean-subspace argument in Theorem~\ref{thm:scalar-quad} gives $d_B \ge 1$, so $2m \ge 2m_1 + m_2 \ge \rho + 2 \implies m \ge \lceil \rho/2 \rceil + 1$. If $m_1 = 0$, then $\mathrm{char}(\F)\neq 2$ and $m = m_2 \ge \rho + 2 d_B \ge \rho \ge \lceil \rho/2\rceil + 1$ for $\rho \ge 2$.
+
+For $f=\IP_r$ ($\rho=2r$) at $m = r+1$: if $m_1 = 0$, then $r+1 = m_2 \ge 2r + 2 d_B$ forces $r=1, d_B=0, m_2=2$, giving Case~(1). If $m_1 \ge 1$, then $2(r+1) = 2m_1 + 2m_2 \ge 2m_1 + m_2 \ge 2r + 2 d_B$ with $d_B \ge 1$ forces equality everywhere: $m_2=0$, $m_1 = r+1$, $d_B = 1$, and $\im(B)=\mathrm{span}\{\mathbf{a}\}$. Let $U$ be the span of the $2r$ columns of $A$ for $(x,y)$. This space is nondegenerate of dimension $2r$. Every other input column belongs to $U^{\perp_H}$ because the mixed polar block vanishes. It is orthogonal to $\mathbf a$ by $A^\top H B=0$. In the two-dimensional nondegenerate space $U^{\perp_H}$ the orthogonal complement of the nonzero isotropic vector $\mathbf a$ is its own span. Thus each remaining input column is a multiple of $\mathbf a$. Writing $B=\mathbf a\beta^\top$, absorb those multiples by a shear $\tau'=\beta^\top\tau+c^\top z_{\mathrm{other}}$ fixing the inputs. In particular $\col[A,\mathbf a]=U\oplus\mathrm{span}\{\mathbf a\}$ has dimension $2r+1$ and its orthogonal complement is $\mathrm{span}\{\mathbf a\}$. The vector $\mathbf a$ is nonzero on each pair since a retained distinct-source MAC at $s=2$ cannot have two clean operand rows.
+\end{proof}
+
+\section{Multi-Output Clean-Slack Cliffs and Exact Two-Output Settlement}\label{sec:multi}
+
+We now consider $k \ge 1$ simultaneous homogeneous quadratic outputs in $R_0(T),\dots,R_{k-1}(T)$ at clean space $s \ge k$, parameterized by the \emph{clean slack} $\sigma := s - k \ge 0$. Set $E_k := [I_k \mid 0_{k\times(s+c-k)}]\in\F^{k\times w}$ and define the transported output matrix $H_t := E_k J_T \cdots J_{t+1} \in \F^{k\times w}$ (rank $k$, $\row(H_t)\subseteq\Wclean(t)$ since $E_k V(T)=0$). Writing $u_t := \alpha_t H_t e_{i_t}\in\F^k$ and $P_t := L_{j_t}(t-1)L_{k_t}(t-1)$, unrolling~\eqref{eq:quad-rec}--\eqref{eq:cubic-rec} yields
+\begin{align}
+  \mathbf{f}(z) &= E_k Q(T) = \sum_{t\in\mathcal{R}} u_t\, P_t, \label{eq:multi-q}\\
+  \mathbf{0} &= E_k C(T) = \sum_{t\in\mathcal{R}} u_t\bigl(Q_{j_t}(t-1) L_{k_t}(t-1) + Q_{k_t}(t-1) L_{j_t}(t-1)\bigr), \label{eq:multi-c}
+\end{align}
+where $\mathcal{R} := \{t : u_t \neq 0\}$ is the set of retained MACs. Every unretained MAC ($H_t e_{i_t}=0$) drops identically from both~\eqref{eq:multi-q} and~\eqref{eq:multi-c} and satisfies $H_t Q(t) = H_{t-1} Q(t-1)$.
+
+\begin{theorem}[Clean-Slack Cliff for Disjoint Inner Products]\label{thm:slack-cliff}
+Let $\mathbf{f} = (\IP_{r_0},\dots,\IP_{r_{k-1}})$ ($k\ge 1$, $r_a\ge 1$, $R := \sum_{a=0}^{k-1} r_a$) be $k$ inner products on pairwise disjoint variable blocks $(x^{(a)},y^{(a)})$ computed into $R_0(T),\dots,R_{k-1}(T)$ by $\CatReg_{\F}(s,c)$ over any field $\F$ (with arbitrary finite $c\ge 0$, strict or squaring, arbitrary clean garbage, and without requiring restoration for lower bounds). With $\sigma := s - k \ge 0$:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{($\sigma \ge 2$):} $\TMAC^*(\mathbf{f};s,c) = R$, achieved at $c=0$ with zero clean garbage.
+  \item \emph{($\sigma = 1$):} Every program has at least $R+1$ retained MACs ($|\mathcal{R}|\ge R+1$) uniformly over all finite $c\ge 0$ and all $\F$. Exact $\TMAC^*(\mathbf{f};k+1,c)=R+1$ holds whenever $c\ge 1$ or ($k\ge 2$ and $c=0$); in the sole exception $(k=1,c=0)$, $\IP_{r_0}$ is impossible in strict mode or characteristic $2$, and costs $2r_0$ with squares in characteristic $\neq 2$.
+  \item \emph{($\sigma = 0$):} $\TMAC(\mathbf{f};k,c) \ge R + 2$ unconditionally for every $k\ge 1$, finite $c\ge 0$, and field $\F$. For $k\ge 2$ and $k+c\ge 3$, sequential peeling achieves $R+3$ (or $R+4$ over $\F_2$ when every $r_a$ is odd); for $k=1$ and $c\ge 1$, Theorem~\ref{thm:scalar-quad} gives the exact count.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part~(2), retained-MAC lower bound ($|\mathcal{R}|\ge R+1$ at $s=k+1$).} Suppose $|\mathcal{R}|\le R$. Summing outputs gives $\mathbf{1}^\top \mathbf{f} = \IP_R = \sum_{t\in\mathcal{R}} \gamma_t P_t$ ($\gamma_t := \mathbf{1}^\top u_t$). Polar rank $2R \le 2 m_1 + m_2 \le 2R - m_2$ forces $m_2=0$, $|\mathcal{R}|=m_1=R$, and every $\gamma_t\neq 0$. Stacking the $2R$ operand rows as $A z + B\tau\in\F^{2R}$ with invertible $H = \bigoplus_{t\in\mathcal{R}}\bigl(\begin{smallmatrix}0&\gamma_t\\\gamma_t&0\end{smallmatrix}\bigr)$, polarization gives $A^\top H A = P_{\mathrm{sum}}$ (invertible $2R\times 2R$) and $A^\top H B = 0$, forcing $A\in\mathrm{GL}_{2R}(\F)$ and $B=0$. Thus every retained operand is $\tau$-free ($e_{j_t}, e_{k_t} \in \Wclean(t)$).
+
+For each $a\in\{0,\dots,k-1\}$, write $P_{f_a} = A^\top H_a A$ where $H_a := \bigoplus_{t\in\mathcal{R}}\bigl(\begin{smallmatrix}0&u_{a,t}\\u_{a,t}&0\end{smallmatrix}\bigr)$. Disjointness of variable blocks gives $P_{f_a} P_{\mathrm{sum}}^{-1} P_{f_b} = 0$ for all $a \neq b$, whence
+\[
+  0 \;=\; A^\top H_a A (A^{-1} H^{-1} A^{-\top}) A^\top H_b A
+    \;=\; A^\top (H_a H^{-1} H_b) A,
+\]
+whence $H_a H^{-1} H_b = 0$.
+The $t$-th $2\times 2$ block gives $\gamma_t^{-1} u_{a,t} u_{b,t} = 0$ for all $a \neq b$. Thus each $t\in\mathcal{R}$ supports a unique block $a(t)$ ($u_{a(t),t} = \gamma_t \neq 0$, $u_{b,t}=0$ for $b\neq a(t)$), and $e_{2t-1}^\top A = \gamma_t^{-1} e_{2t}^\top A^{-\top} P_{f_{a(t)}} \in \row(P_{f_{a(t)}})$ shows that both operands of MAC $t$ depend solely on block $a(t)$'s variables.
+
+Let $t^* := \max\mathcal{R}$ and $a^* := a(t^*)$. For every $b \neq a^*$, extract the pure other-block monomial $x^{(b)}_1 y^{(b)}_1$ from coordinate $a^*$ of~\eqref{eq:multi-c}:
+\[
+  0 \;=\; \sum_{t\in\mathcal{R}:\,a(t)=a^*} \gamma_t
+    \bigl(q^{(b)}_{j_t}(t-1) L_{k_t}(t-1) + q^{(b)}_{k_t}(t-1) L_{j_t}(t-1)\bigr)
+\]
+inside $\F[\text{block } a^*]$, where $q^{(b)}(t-1)\in\F^w$ collects the scalar $x^{(b)}_1 y^{(b)}_1$-coefficients of $Q(t-1)$. Linear independence of $\{L_{j_t}, L_{k_t} : a(t)=a^*\}$ (rows of $A\in\mathrm{GL}_{2R}$) forces $q^{(b)}_{j_{t^*}}(t^*-1) = q^{(b)}_{k_{t^*}}(t^*-1) = 0$ for all $b \neq a^*$. Let $v_0^\top,\dots,v_{k-1}^\top$ be the rows of $H_{t^*}$, and set $j:=j_{t^*}, k':=k_{t^*}, i:=i_{t^*}$. Because no retained MAC follows $t^*$, $H_{t^*} Q(t^*) = \mathbf{f}$; subtracting MAC $t^*$ (supported purely on block $a^*$) and noting $J_{t^*} q^{(b)}(t^*-1) = q^{(b)}(t^*-1)$ gives $v_c^\top q^{(b)}(t^*-1) = \delta_{c,b}$ for all $c$ and all $b\neq a^*$. Suppose $\sum_{c=0}^{k-1} \beta_c v_c + \mu_1 e_j + \mu_2 e_{k'} = 0$: dotting with $q^{(b)}(t^*-1)$ kills $\beta_b$ ($b\neq a^*$); coordinate $i$ has $(v_{a^*})_i = \alpha_{t^*}^{-1}\gamma_{t^*}\neq 0$ while $(e_j)_i=(e_{k'})_i=0$, killing $\beta_{a^*}$; finally $j\neq k'$ kills $\mu_1,\mu_2$. Thus $\dim \Wclean(t^*)\ge k+2 > s$, contradiction.
+
+\medskip\noindent\emph{Part~(3), lower bound ($T_{\mathrm{MAC}}\ge R+2$ at $s=k$).} For $k=1$ width one is impossible, and otherwise Theorem~\ref{thm:scalar-quad} suffices. For $k\ge 2$, extend scalars to $\F'\supseteq\F$ with $|\F'|\ge 3$ (e.g.\ $\F_2\hookrightarrow\F_4$), preserving formal identities, and suppose $m=R+1$ MACs compute $\mathbf{f}$ at $s=k$. By Part~(2) (which bounds retained MACs even at $s=k < k+1$), every $u_t \neq 0$. Put $S_t := \supp(u_t)\subseteq\{0,\dots,k-1\}$.
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item If every $|S_t|=1$, then at most one block $a^*$ receives $r_{a^*}+1$ MACs; discarding output $a^*$ leaves $k'=k-1$ blocks of rank sum $R-r_{a^*}$ at slack $s-k'=1$ with $R-r_{a^*}$ retained MACs, contradicting Part~(2).
+  \item If some $t^*$ has $|S_{t^*}|=2$ (say $\{0,1\}$), replacing $(f_0,f_1)$ by $u_{1,t^*} f_0 - u_{0,t^*} f_1 \cong \IP_{r_0+r_1}$ leaves $k'=k-1$ disjoint inner products of rank sum $R$ at slack $1$ with $\le R$ retained MACs, contradicting Part~(2).
+  \item If some $t^*$ has $|S_{t^*}| = p \ge 3$ (say $\{0,\dots,p-1\}$), form the $k-1$ outputs $\tilde{f}_a := u_{0,t^*} f_a - u_{a,t^*} f_0$ ($1\le a\le k-1$) spanning $u_{t^*}^\perp\cdot\mathbf{f}$, with retained set $\tilde{\mathcal{R}}\subseteq[R+1]\setminus\{t^*\}$ of size $\le R$. Since $|\F'|\ge 3$, picking $\mu_2,\dots,\mu_{k-1}\in(\F')^\times$ and choosing $\mu_1\in(\F')^\times$ with $\sum_{a=1}^{k-1}\mu_a u_{a,t^*}\neq 0$ produces $\tilde{f}_\mu = \sum_{a=0}^{k-1} c_a f_a$ with every $c_a\neq 0$ (polar rank $2R$). As in Part~(2), $|\tilde{\mathcal{R}}|=R$, $m_2=0$, $A\in\mathrm{GL}_{2R}(\F')$, $B=0$, and $P_{\tilde{f}_\mu}=A^\top H_\mu A$, $P_{\tilde{f}_a}=A^\top \tilde{H}_a A$. Since $1,2\in S_{t^*}$, $P_{\tilde{f}_1} P_{\tilde{f}_\mu}^{-1} P_{\tilde{f}_2} = \frac{u_{1,t^*} u_{2,t^*}}{c_0} P_{f_0}$ shows that $P_{f_0}=A^\top H_0 A$ with $H_0$ a direct sum of anti-diagonal $2\times2$ blocks. The same therefore holds for all $H_a$ in $P_{f_a}=A^\top H_a A$. Block disjointness $P_{f_a} P_{\tilde{f}_\mu}^{-1} P_{f_b}=0$ partitions $\tilde{\mathcal{R}}$ into $k$ blocks $a(t)$ ($r_a$ MACs each), with operands supported purely in block $a(t)$ and $w^\top u_t = w_{a(t)} h_{a(t),t}$ ($h_{a(t),t}\neq 0$) for all $w\in u_{t^*}^\perp$ and $t\in\tilde{\mathcal{R}}$. Let $t_{\max} := \max\tilde{\mathcal{R}}$ and $a^* := a(t_{\max})$. For any $b \neq a^*$, choose $w\in u_{t^*}^\perp$ supported on $\{a^*\}$ (if $a^*\notin S_{t^*}$) or on $\{a^*,c\}$ for some $c\in S_{t^*}\setminus\{a^*,b\}$ (using $|S_{t^*}|\ge 3$); then $w_b=0$ and $w_{a^*}\ne0$. Extracting $x^{(b)}_1y^{(b)}_1$ with one further variable from block $a^*$ in $w^\top E_k C(T)=0$ eliminates all other blocks. Independence of the operand rows in block $a^*$ forces the vanishing of $q^{(b)}_{j_{t_{\max}}}(t_{\max}-1)$ and $q^{(b)}_{k_{t_{\max}}}(t_{\max}-1)$. Evaluating a projected row $w'^\top H_{t_{\max}}$ on this coefficient vector gives $w'_b$ because the remaining projected outputs are complete and the current Jacobian fixes that coefficient vector. Testing linear independence of the $(k-1)$-dimensional subspace $(u_{t^*}^\perp)^\top H_{t_{\max}}$ together with $e_{j_{t_{\max}}}, e_{k_{t_{\max}}}$ inside $\Wclean(t_{\max})$ via $q^{(b)}$ ($b\neq a^*$) and coordinate $i_{t_{\max}}$ (if $a^*\notin S_{t^*}$) gives $\dim \Wclean(t_{\max}) \ge k+1 > s$, contradiction.
+\end{itemize}
+
+\medskip\noindent\emph{Peeling upper bounds.} Compute $R_0,\dots,R_{k-1}$ sequentially (placing an even-$r_a$ block last when $\sigma=0$ and $\F=\F_2$). While computing $R_a$, $s-a-1$ clean scratch registers and $a+c$ occupied/dirty registers are available (already-computed outputs act as self-catalytic scratch even when $c=0$). Applying Theorem~\ref{thm:scalar-quad} at $s'=s-a$ costs $r_a$ while $s-a\ge 3$, $r_a+1$ once at $s-a=2$ (needing $a+c\ge 1$), and $r_a+2$ (or $r_a+3$ over $\F_2$ when all $r_a$ are odd) once at $s-a=1$ (needing $a+c=k-1+c\ge 2$).
+\end{proof}
+
+\begin{proposition}[Broadcast-MAC Bilinear Compilation and Zero-Catalytic Matrix Multiplication]\label{prop:matmul}
+Let $\mathbf{f}:\F^p\times\F^q\to\F^k$ be any bilinear map of tensor rank $R^*$, i.e.\ $f_a(x,y)=\sum_{\ell=1}^{R^*} u_{a,\ell} L_\ell(x) R_\ell(y)$. Then $\CatBilin_{\F}(s,c)$ computes $\mathbf{f}$ with zero clean garbage and exact restoration in:
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item $R^*$ MACs at $\sigma = s - k \ge 2, c = 0$ (e.g.\ $7$ MACs for Strassen $2\times 2$ matrix multiplication at $s=6,c=0$ over every $\F$~\cite{Strassen1969});
+  \item at most $R^* + \min(k,p,q)$ MACs at $\sigma = 1, c = 1$ (e.g.\ $9$ MACs for $2\times 2$ matrix multiplication at $s=5,c=1$ over $\F_5$ via diagonal rescaling);
+  \item at most $R^* + \min(k,p) + \min(k,q) + 1$ MACs at $\sigma = 0, c = 2$ over every $\F$.
+\end{enumerate}
+For $n\times n$ matrix multiplication ($k=p=q=n^2$, $n\ge 2$, tensor rank $\RMM(n)$), even at zero clean slack and zero catalytic registers ($s=n^2,c=0$),
+\[
+  \tfrac{1}{2}\RMM(n) \;\le\; \TMAC(A_{n\times n} B_{n\times n};\, n^2, 0) \;\le\; \RMM(n) + 2n + 4 \;=\; (1 + o(1))\RMM(n).
+\]
+\end{proposition}
+
+\begin{proof}
+To broadcast a scalar product $L_\ell R_\ell$ with weight vector $u_\ell\in\F^k\setminus\{0\}$ (pick $a_0$ with $u_{a_0,\ell}\neq 0$) in one MAC, shift $R_a \leftarrow R_a - (u_{a,\ell}/u_{a_0,\ell}) R_{a_0}$ for $a\neq a_0$, execute $R_{a_0}\leftarrow R_{a_0} + u_{a_0,\ell} S_1 S_2$, and invert the shifts. At $\sigma\ge 2$, two clean sources give $R^*$ MACs. At $\sigma=1,c=1$, loading $(L_\ell, \tau_0+R_\ell)$ leaves residual $\tau_0 \sum_\ell u_\ell L_\ell(x)$, whose vector of $x$-forms has rank $\le \min(k,p)$ (symmetrically $\le \min(k,q)$), cancelled by $\le \min(k,p,q)$ broadcast MACs. At $\sigma=0,c=2$, loading $(\tau_0+L_\ell, \tau_1+R_\ell)$ leaves rank-$\le\min(k,p)$ terms in $\tau_1 x$, rank-$\le\min(k,q)$ terms in $\tau_0 y$, and one $\tau_0\tau_1$ vector, cancelled in at most $\min(k,p)+\min(k,q)+1$ broadcast MACs. Here a correction for $\tau_1 L$ uses $(\tau_0+L)\tau_1$ and one for $\tau_0 R$ uses $\tau_0(\tau_1+R)$. Include all induced copies of $\tau_0\tau_1$ in the single final broadcast.
+
+For the nine-MAC example, write the first matrix in row-major order as $(a,b,c,d)$. Order Strassen's seven products by their left factors
+$(a+d,c+d,a,d,a+b,c-a,b-d)$
+and use the standard output combinations
+\[
+ (P_1+P_4-P_5+P_7,\ P_3+P_5,\ P_2+P_4,\ P_1-P_2+P_3+P_6).
+\]
+Multiply the left factors by $(1,2,2,1,4,3,2)$ over $\F_5$, and divide the respective right factors by the same scalars. The residual coefficient vector is
+$(2a+3b,a+4b,2c+3d,c+4d)$, of rank two, so two cleanup products suffice.
+
+For $n\times n$ matrix multiplication at $s=n^2,c=0$ ($n\ge 2$), reserve two of the $n^2$ output registers as clean sources, project every rank-$\RMM(n)$ broadcast onto the remaining $n^2-2$ outputs (skipping zero projections and clearing both sources after each MAC), and then compute the two omitted dot products of length $n$ sequentially via peeling using the $n^2-2\ge 2$ completed outputs as dirty scratch: the first costs $n+1$ MACs (Theorem~\ref{thm:scalar-quad} at $s'=2,c'\ge 1$) and the second costs at most $n+3$ MACs (at $s'=1,c'\ge 2$, covering $\F_2$ odd $n$), totalling at most $\RMM(n)+2n+4$. Since the $n^2$ output entries are linearly independent bilinear forms, $\RMM(n)\ge n^2$, so $(2n+4)/\RMM(n) = O(1/n) = o(1)$. For the lower comparison, polarizing~\eqref{eq:multi-q} and extracting only $x$--$y$ cross-terms shows each MAC contributes at most two separated rank-$1$ bilinear tensors, giving $\RMM(n)\le 2\TMAC$.
+\end{proof}
+
+We now tighten Theorem~\ref{thm:slack-cliff}(3) at $\sigma=0, k\ge 2$, beginning with three structural observations.
+
+\begin{lemma}[Zero-Slack Transport Identity and Syzygy-Collapse]\label{lem:syzygy}
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{(Zero-slack transport):} In any $\CatReg_{\F}(k,c)$ program computing $k$ $\tau$-free outputs (without assuming restoration), $\Wclean(t) = \row(H_t)$ at every step $t$. For $k=s=2$ and any retained MAC $t$ ($u_t\neq 0$) with $w^{(t)}\in\F^2\setminus\{0\}$ orthogonal to $u_t$: if $j_t\neq k_t$ and $\lambda_1 b_{j_t}+\lambda_2 b_{k_t}=0$ with $(\lambda_1,\lambda_2)\neq(0,0)$ (where $b_r^\top := e_r^\top V(t)$), then $\lambda_1 e_{j_t}^\top+\lambda_2 e_{k_t}^\top = \mu_t (w^{(t)})^\top H_t$ ($\mu_t\in\F^\times$) and $\lambda_1 Q_{j_t}(t-1)+\lambda_2 Q_{k_t}(t-1) = \mu_t\sum_{s<t}((w^{(t)})^\top u_s) P_s$; if $j_t=k_t$ and $b_{j_t}=0$, then $e_{j_t}^\top = \mu_t (w^{(t)})^\top H_t$ and $Q_{j_t}(t-1)=\mu_t\sum_{s<t}((w^{(t)})^\top u_s) P_s$.
+  \item \emph{(Prime-ideal syzygy-collapse):} Let $L_{j_1},L_{k_1},\dots,L_{j_{R+1}},L_{k_{R+1}}$ ($R\ge 1$) be $2(R+1)$ nonzero linear forms spanning a space of dimension $2R+1$, and put $P_s := L_{j_s}L_{k_s}$. If linear forms $M_1,\dots,M_R$ satisfy $\sum_{s=1}^R P_s M_s = 0$ with $M_s \in \mathrm{span}\{L_{j_t},L_{k_t} : s < t \le R+1\}$ for all $1\le s\le R$, then $M_1=\dots=M_R=0$.
+  \item \emph{(Collinearity rigidity at $s=2$):} Suppose $t_1 < \dots < t_{R+1}$ are all MACs of a $\CatReg_{\F}(2,c)$ program up to $t_{R+1}$ (all retained), and $w\in\F^2\setminus\{0\}$ satisfies $w^\top \mathbf{f} = \sum_{a=1}^{R+1} \gamma_a P_{t_a} \cong \IP_R$ ($\gamma_a := w^\top u_{t_a}$) and $w^\top E_2 C(T) = \sum_{a=2}^{R+1} \gamma_a(Q_{j_{t_a}} L_{k_{t_a}} + Q_{k_{t_a}} L_{j_{t_a}}) = 0$. Then $u_{t_1},\dots,u_{t_{R+1}}$ are pairwise collinear.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{(1)} Since $\row(H_t)\subseteq \Wclean(t)$ and both have dimension $k$, $\Wclean(t)=\row(H_t)$. For $v := \lambda_1 e_{j_t}+\lambda_2 e_{k_t}\neq 0$ (or $e_{j_t}$ in the clean-square case), $v\in\Wclean(t)$ gives $v^\top = \tilde{w}^\top H_t$; dotting with $e_{i_t}$ ($i_t\notin\{j_t,k_t\}$) gives $\tilde{w}^\top u_t = 0$, so $\tilde{w} = \mu_t w^{(t)}$ ($\mu_t\neq 0$). Since $(w^{(t)})^\top H_t e_{i_t}=0$, $(w^{(t)})^\top H_t J_t = (w^{(t)})^\top H_t$, and applying both sides to $Q(t-1)$ gives the claimed sum.
+
+\emph{(2)} By backward induction on $s=R,\dots,1$, assume $M_{s+1}=\dots=M_R=0$ and suppose $M_s\neq 0$. For $s=1$, $L_{j_1}L_{k_1}M_1=0$ is impossible. For $s\ge 2$, let $\mathcal{S}_s := (L_{j_1},L_{k_1},\dots,L_{j_s},L_{k_s},M_s)$ and $U_{\mathrm{tail}} := \mathrm{span}\{L_{j_t},L_{k_t}:s<t\le R+1\}$ ($\dim U_{\mathrm{tail}}\le 2(R+1-s)$). Because $M_s \in \mathrm{span}(\mathcal{S}_s)\cap U_{\mathrm{tail}}\setminus\{0\}$, Grassmann's formula gives $\dim\mathrm{span}(\mathcal{S}_s)\ge (2R+1)-2(R+1-s)+1=2s$, so $\dim\ker(\mathcal{S}_s)\le 1$. For every tuple $\mathbf{F}=(F_1,\dots,F_{s-1})\in\prod_{r=1}^{s-1}\{L_{j_r},L_{k_r}\}$, the ideal $I_{\mathbf{F}}=(F_1,\dots,F_{s-1})$ is prime, so $\sum_{r=1}^s P_r M_r=0$ forces some $G\in\{L_{j_s},L_{k_s},M_s\}$ into $\mathrm{span}\{F_1,\dots,F_{s-1}\}$, yielding a nonzero vector $\mathbf{c}^{(\mathbf{F})}\in\ker(\mathcal{S}_s)$ with a single nonzero entry among the last three positions and $0$ on every unchosen entry of $\{L_{j_r},L_{k_r}\}$. Since $\dim\ker(\mathcal{S}_s)\le 1$, all $\mathbf{c}^{(\mathbf{F})}$ span one generator $\mathbf{c}$. Varying $F_r\in\{L_{j_r},L_{k_r}\}$ forces both coefficients of pair $r$ in $\mathbf{c}$ to vanish (if $L_{j_r}\parallel L_{k_r}$, that proportional relation would itself span $\ker(\mathcal{S}_s)$, impossible since $\mathbf{c}^{(\mathbf{F})}$ is nonzero in the last three slots), leaving $\mathbf{c}$ with one nonzero entry, forcing one of $L_{j_s},L_{k_s},M_s$ to vanish, contradiction.
+
+\emph{(3)} Apply Lemma~\ref{lem:polar-sat} to $w^\top \mathbf{f}\cong\IP_R$. The $R+1$ lower bound forces all $\gamma_a\ne0$. In the clean-square branch ($R=1$, $\mathrm{char}\neq 2$), Part~(1) gives $Q_{j_{t_2}}(t_2-1) = \mu_2((w^{(t_2)})^\top u_{t_1})P_{t_1}$, so $0 = 2\gamma_2 Q_{j_{t_2}} L_{j_{t_2}}$ forces $u_{t_1}\parallel u_{t_2}$. In the saturated distinct-source branch, the unique linear relation among the $2(R+1)$ operands is $H\mathbf{a}$, which is nonzero on every pair; hence every proper sublist of entire pairs is linearly independent, and in particular $\{P_{t_1},\dots,P_{t_R}\}$ are linearly independent. Writing $Q_{j_{t_a}}(t_a-1) = \sum_{b<a}\alpha_{a,b} P_{t_b}$ and $Q_{k_{t_a}}(t_a-1) = \sum_{b<a}\beta_{a,b} P_{t_b}$ (valid since no other MAC precedes $t_{R+1}$), collecting coefficients of $P_{t_b}$ in $w^\top E_2 C(T)=0$ yields $\sum_{b=1}^R P_{t_b} M_b = 0$ with $M_b = \sum_{a>b}\gamma_a(\alpha_{a,b} L_{k_{t_a}} + \beta_{a,b} L_{j_{t_a}})$. Part~(2) forces every $M_b = 0$; since $\{L_{j_{t_a}},L_{k_{t_a}} : a > b\}$ is a proper sublist of pairs (hence linearly independent!), every $\alpha_{a,b}=\beta_{a,b}=0$. Let $\eta_a,\eta'_a$ be the two entries of the common dirty-column generator $\mathbf a$ in pair $a$. Part~(1) then yields $0 = -\eta'_a\alpha_{a,b}+\eta_a\beta_{a,b} = \mu_a((w^{(t_a)})^\top u_{t_b})$, forcing $u_{t_b}\parallel u_{t_a}$ for all $b<a$.
+\end{proof}
+
+\begin{theorem}[Exact Settlement of $(x_1 y_1, x_2 y_2)$ at $s=2$ and Scoped Extensions]\label{thm:two-output}
+Consider $\mathbf{f}=(x_1 y_1, x_2 y_2)$ at clean space $s=2$ (strict or squaring, arbitrary finite $c\ge 0$, without requiring restoration):
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{(Unconditional lower bound, all $\F$ and finite $c$):} $\TMAC((x_1 y_1, x_2 y_2); 2, c) \ge 5$. Hence exact $\TMAC^* = 5$ for every $|\F|\ge 3$ and $c\ge 1$.
+  \item \emph{(Exact binary optimum at $c=1$):} Over $\F_2$ at $c=1$, $\TMAC^*((x_1 y_1, x_2 y_2); 2, 1) = 6$ (proved by exhaustive affine-span infeasibility verification across all $5$-MAC configurations, including retained zero products and all $121$ unretained clean products).
+  \item \emph{(All-$c$ analytical binary $(3,2,0)$ obstruction):} Over $\F_2$ for every finite $c\ge 1$, no $5$-MAC block-separated schedule with three $e_0$-only MACs and two $e_1$-only MACs can compute $(x_1 y_1, x_2 y_2)$ at $s=2$.
+  \item \emph{(Scoped general-$R$ and $k=3$ extensions):} For $(\IP_{r_0},\IP_{r_1})$ at $s=2$ ($R=r_0+r_1$, any finite $c$, any $\F$), $R+2$ MACs are impossible whenever the schedule is block-separated, or the last MAC has full support, or either block uses $r_a+1$ MACs. For $(x_1 y_1, x_2 y_2, x_3 y_3)$ at $(s=3,c=0)$ in $\CatBilin_{\F}(3,0)$, every non-interleaved block-separated schedule (and every $(2,2,1)$ schedule with the earlier doubleton gate at $t_a\in\{1,2,4\}$) requires at least $6$ MACs (peeling gives a six-gate construction over $|\F|\ge 3$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part~(1) and the general-$R$ half of Part~(4).} First establish the general-$R$ reduction for $(\IP_{r_0},\IP_{r_1})$ in $m=R+2$ MACs (extending scalars to $|\F'|\ge 5$). Write $X=(x^{(0)},y^{(0)})$, let $S_0 := \{t : u_t \propto e_0\}$ be the $e_0$-only MACs, and let $S_1 := [m]\setminus S_0$ be all MACs with $u_{1,t}\neq 0$. Note every $u_t\neq 0$ by Theorem~\ref{thm:slack-cliff}(3).
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{Full-support last MAC:} If $u_m$ has full support, Lemma~\ref{lem:syzygy}(3) applied to $(w^{(m)})^\top \mathbf{f}\cong\IP_R$ (using $[m-1]$) forces $u_1\parallel\dots\parallel u_{m-1}$; taking $w\perp u_1$ leaves $w^\top \mathbf{f}$ (polar rank $\ge 2$) in $1$ MAC, contradicting Lemma~\ref{lem:polar-sat}.
+  \item \emph{Case A ($|S_1|=r_1+1$, $|S_0|=r_0+1$):} By Lemma~\ref{lem:polar-sat} on $f_1 = \IP_{r_1}$, after a dirty shear fixing $z$, all operands of $S_1$ depend solely on $Y$ (all variables outside $X$, including the sheared dirty variables), and either $S_1$ is saturated ($d^{(1)}=1$, $\col[A_{S_1},\mathbf{a}]^{\perp_H}=\mathrm{span}\{\mathbf{a}\}$) or clean-square ($r_1=1,\mathrm{char}\neq 2$, two independent clean forms in $Y$). Let $t_{\max}:=\max S_1$.
+    \begin{itemize}[leftmargin=1.6em,itemsep=1pt]
+      \item If $S_1$ precedes all of $S_0$: Lemma~\ref{lem:syzygy}(3) on $S_1$ forces all $u_t$ ($t\in S_1$) collinear. If they have full support, taking $w\perp u_t$ computes $\IP_R$ in $r_0+1\le R$ MACs, contradicting Theorem~\ref{thm:scalar-quad}. If they are $\propto e_1$, the schedule is block-separated and MAC $m\in S_0$ sees $f_1$ completed; applying Lemma~\ref{lem:polar-sat} to $S_0$ and extracting the pure-$Y$ quadratic $x^{(1)}_1 y^{(1)}_1$ from $e_0^\top C(T)=0$ contradicts Lemma~\ref{lem:syzygy}(1) at MAC $m$.
+      \item Otherwise let $S_0^< := \{t\in S_0 : t < t_{\max}\}$ and $S_0^> := \{t\in S_0 : t > t_{\max}\}$. Extract only terms of \emph{degree $2$ in $X$} from $e_1^\top C(T)=0$ (which involves only $S_1$, whose operands lie in $Y$): saturation (or independence of the two clean forms in the clean-square branch) together with Lemma~\ref{lem:syzygy}(1) at $t_{\max}$ implies that the pure-$X$ quadratic part of $\sum_{s\in S_0^<} u_{0,s} P_s$ vanishes identically! Hence $S_0^>$ must supply polar rank $2r_0$ in $X$, forcing $|S_0^>|\ge r_0$ and $|S_0^<|\le 1$. If $S_0^< = \varnothing$ (so $S_1$ precedes $S_0$), the previous bullet applies. If $S_0^< = \{a\}$ ($|S_0^>|=r_0$), the entire cubic identity $e_1^\top C(T)=0$ takes the form $P_a M(Y) + G(Y) = 0$ (since every other preceding injection comes from $S_1$ and depends only on $Y$). If $M(Y)=0$, the vector of $P_a$-coefficients in the $S_1$ source quadratics would lie in $\col[A_{S_1},\mathbf{a}]^{\perp_H}=\mathrm{span}\{\mathbf{a}\}$ (or vanish in the clean-square branch), contradicting the nonzero perpendicular pairing $(w^{(t_{\max})})^\top u_a \neq 0$ in Lemma~\ref{lem:syzygy}(1) (which applies coefficientwise to the transported injection $P_a$ even if $P_a$ were dependent). Thus $M(Y)\neq 0$, forcing $P_a$ to be independent of $X$. Therefore the $r_0$ MACs of $S_0^>$ realize $\IP_{r_0}(X)$ with zero $X$--$Y$ cross-terms; invertibility of their $2r_0\times 2r_0$ $X$-operand matrix forces all their dirty columns to vanish, contradicting the impossibility of two clean rows at a retained distinct-source MAC when $s=2$.
+    \end{itemize}
+\end{itemize}
+This proves the general-$R$ part of~(4), since in a block-separated schedule each block needs at least $r_a+1$ terms. For $R=2$, a repeated full-support direction can be annihilated, leaving at most two products for a projection of polar rank four. A repeated coordinate direction forces the other output to have exactly two terms, already excluded by Case A. Specializing to $R=2$ ($m=4$) settles every schedule except when no two of $u_1,u_2,u_3,u_4$ are collinear, at least two have full support, and $u_4\propto e_0$ (WLOG). Applying Lemma~\ref{lem:polar-sat} to $(w^{(t_a)})^\top \mathbf{f}\cong\IP_2$ and $(w^{(t_b)})^\top \mathbf{f}\cong\IP_2$ for two full-support MACs $t_a,t_b$ forces $m_2=0$ and $\rank(B^{\text{all }4})=1$, since the two saturated triples overlap in pairs with nonzero dirty rows. Write $e_1^\top C(T) = P_1 M_1 + P_2 M_2 = 0$, where $M_2 = u_{1,3}(a_2 L_{k_3} + b_2 L_{j_3})$ and $M_1 = u_{1,2}(c_2 L_{k_2}+c'_2 L_{j_2}) + u_{1,3}(a_1 L_{k_3}+b_1 L_{j_3})$. Linear dependence $P_2 = \lambda P_1$ is impossible: if $u_3$ has full support, $\{1,2,4\}$ computes $\IP_2$ (requiring span dimension $5$, whereas $P_2\parallel P_1$ caps it at $4$); if $u_3\propto e_1$, then $u_1,u_2$ have full support and taking $w\perp(u_1+\lambda u_2)$ leaves at most $\{P_3,P_4\}$ to compute $w^\top \mathbf{f}$. A full-support projection requires three terms and an axis projection leaves only one term, contradicting Lemma~\ref{lem:polar-sat}. By Lemma~\ref{lem:syzygy}(1) at MAC $3$ and $u_2\not\parallel u_3$, $(a_2,b_2)\neq(0,0)$ and $M_2\neq 0$. Unique factorization forces $P_1, P_2$ to share one linear factor (say $L_{j_1}\parallel L_{j_2}$), giving $M_2\parallel L_{k_1}$ and $M_1\parallel L_{k_2}$, so $U_{123}:=\mathrm{span}\{L_{j_1},\dots,L_{k_3}\}=\mathrm{span}\{L_{j_2},L_{k_2},L_{j_3},L_{k_3}\}$ has dimension $\le 4$. If $\dim U_{123}\le 3$, then $P_1,P_2,P_3$ depend only on $(x_2,y_2,\tau'')$ after a dirty shear, leaving MAC $4$ alone to supply $x_1 y_1$, contradicting Lemma~\ref{lem:polar-sat}. Thus $\dim U_{123}=4$, so $\{L_{j_2},L_{k_2},L_{j_3},L_{k_3}\}$ is linearly independent; $M_1\in\mathrm{span}\{L_{k_2}\}$ forces $a_1=b_1=0$, and Lemma~\ref{lem:syzygy}(1) at MAC $3$ forces $u_1\parallel u_3$, contradiction. This proves Part~(1).
+
+\medskip\noindent\emph{Part~(2) (Exact binary optimum at $c=1$).} Over $\F_2$ at $s=2,c=1$, write $L_t, L'_t$ for the two homogeneous linear operands of gate $t$ and $P_t := L_t L'_t$. Transporting source rows via the inverse suffix Jacobian (including the current gate) represents each target as $v_t=(u_t,w_t)\in\F_2^2\times\F_2$ and its two source rows as $(p_t,\eta_t), (p'_t,\eta'_t)\in\F_2^2\times\F_2$ annihilating $v_t$, where $\eta_t,\eta'_t$ are the dirty linear coefficients of $L_t,L'_t$. The cubic contribution of gate $t$ equals
+\[
+  u_t \sum_{s<t} P_s\Bigl[(p_t\cdot u_s + \eta_t w_s) L'_t + (p'_t\cdot u_s + \eta'_t w_s) L_t\Bigr].
+\]
+For a retained gate $u_t\ne0$, let $a_t$ be a coordinate unit vector at a set bit of $u_t$ and let $n_t$ be the unique nonzero vector perpendicular to $u_t$. Then $p_t\cdot u_t=\eta_t w_t$ gives
+\[
+ p_t=(\eta_t w_t)a_t+h_t n_t,\qquad h_t\in\F_2,
+\]
+and similarly for the primed row. A clean source must have $h_t=1$ because a transported row cannot vanish. Unequal forms require distinct rows, so equal dirty parts of unequal forms require $h_t+h'_t=1$. In particular two clean operands of a retained gate must coincide. When the forms coincide we may relax any further constraints on the two rows. For an unretained gate $u_t=0$ and $w_t=1$. Its two operands must be clean. Only their product enters the test, giving zero or $\binom{15}{2}+15=120$ distinct nonzero products of two clean linear forms.
+
+Here is the finite certificate procedure. The three nonzero projections of the two outputs require at least $2,2,3$ nonzero retained products respectively, by Lemma~\ref{lem:polar-sat} applied to the corresponding quadratic identities. Each retained product occurs in exactly two projections, so at least four nonzero retained products are needed. Enumerate multisets of four or five such gates, using unordered pairs of nonzero linear forms on five variables. At least one factor must involve the dirty variable unless the factors coincide. Separate gates by $u_t=10,01,11$ and call their respective product sums $X,Y,Z$. Keep exactly
+\[
+ X+Z=x_1y_1,\qquad Y+Z=x_2y_2.
+\]
+By simultaneous exchange of output and input blocks we can require at least as many gates of type $10$ as of type $01$. This gives $608$ four-gate and $71{,}744$ five-gate multisets. In the four-gate case also try inserting a retained zero product (three directions, and the zero form paired with itself or one of sixteen dirty forms), or an unretained product (121 choices). Permute the labeled gates in all orders, including repeated labels' permutations.
+
+The displayed cubic expressions are affine jointly in the hidden bits $w_t,h_t,h'_t$ after these substitutions. Set their sum to zero on the $35$ formal cubic monomials per output, retaining repeated powers. Test membership of the constant column in the span of the variable columns by binary elimination. The following are the ordered trial counts, with zero feasible systems in each case.
+\[
+\begin{array}{lr}
+\text{Five nonzero retained products}&8{,}609{,}280\\
+\text{Four nonzero retained products alone}&14{,}592\\
+\text{Four plus one retained zero product}&3{,}720{,}960\\
+\text{Four plus one unretained product}&8{,}828{,}160
+\end{array}
+\]
+The independent C++17 implementations agree on the five-gate infeasibility. The direct four-gate count is from \texttt{p6binary.cpp}. A four-gate solution would also survive insertion of a final unretained zero product. Peeling supplies a six-MAC witness, proving $\TMAC^*((x_1y_1,x_2y_2);2,1)=6$ over $\F_2$.
+
+\medskip\noindent\emph{Part~(3) (All-$c$ analytical binary $(3,2,0)$ proof).} Work over $\F_2$ with arbitrary finite $c\ge 1$. Call the three $e_0$-only gates $A$ and the two $e_1$-only gates $B$, and set $X=(x_1,y_1)$, $F=x_1 y_1$, $G=x_2 y_2$. By Part~(1)'s pure-$X$ extraction at the last $B$ gate, the final gate $t=5$ must be in $A$. By Lemma~\ref{lem:polar-sat}, the $B$ pair is saturated with one dirty direction; after a dirty shear its products involve no $X$ and take the form $P = D U + \varepsilon D^2$, $P' = D' U + \varepsilon (D')^2$, with $V := D+D'$ clean, $U$ clean, $\varepsilon\in\{0,1\}$, and $G = V(U+\varepsilon V)$ (so $U,V$ are independent in block $1$). Indeed the dirty coefficients of the two products must cancel in both degrees, giving the common $U$ and $\varepsilon$. Normalize the final dirty linear matrix to $I_c$ by an invertible change of final dirty coordinates. Any distinct-source gate $t$ with one dirty direction $\beta$ and product $T J + \varepsilon T^2$ ($T$ dirty, $J$ clean) has clean combination row equal to the other output covector and $T$-row component along its own output equal to $\beta\cdot w_t$, giving cubic injection
+\begin{equation}\label{eq:f2-cubic}
+  T H + J\Bigl(q H + \sum_{s<t} \bigl[\beta\cdot(w_s + w_t\,\mathbf{1}_{u_s=u_t})\bigr] P_s\Bigr),
+\end{equation}
+where $q\in\F_2$ and $H$ is the accumulated quadratic in the other output (squaring MACs inject $0$ into degree $3$ in characteristic $2$).
+
+Let $h\in\{1,2,3\}$ count $A$ gates after $B$ finishes, and write $Y$ for all coordinates outside $X$ (including sheared dirty variables). By~\eqref{eq:f2-cubic}, each earlier $A$ gate $i$ enters the $B$ cubic identity with multiplier $M_i = V + q U$ (if $i$ precedes both $B$ gates, same $q$ for all such $i$) or $M_i = D' + q_i U$ (if $i$ lies between them); all other $B$ cubic terms lie in $Y$, and every $M_i \neq 0$. The $A$ dirty rank is $1$ or $2$ by polarization (a square cannot supply a new independent dirty direction). At rank one, in the calculations for $A$ below, write $w_s$ for the scalar projection $\beta\cdot w_s$ along its common dirty direction. At dirty rank $2$,  all three $A$ gates are distinct-source and saturated; shearing the two $A$ dirty coordinates to remove block-$1$ variables and extracting $x_2 y_2$ from the $A$ cubic identity shows every late $A$ gate (after $B$ finishes) must have two independent dirty rows (otherwise their clean combination would have zero extracted coefficient, contradicting Lemma~\ref{lem:syzygy}(1) since $G$ is complete). Because the three $A$ wedges sum to $0$ in $\Lambda^2(\F_2^2)\cong\F_2$, $h$ cannot be $3$ at rank $2$.
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{$h=3$, rank $1$:} Write each distinct-source $A$ product as $T_i J_i + \varepsilon_i T_i^2$ ($T_i = \tau + v_i$). The dirty derivative gives $\sum J_i = 0$. If all three $A$ gates have distinct sources, taking the $\tau$-coefficient of their summed cubics~\eqref{eq:f2-cubic} (where the common $B$-prefix cancels by $\sum J_i = 0$) gives $G + \sum_{s<i}(w_s+w_i) J_s J_i = G + \sum_i w_i J_i^2 = 0$, impossible since $G=x_2 y_2$ is not a square. If exactly two gates have distinct sources, both $J_i$ equal $J$ (involving $X$ since $F|_X$ is nonsquare); reducing the cubic sum modulo $J$ forces $J \mid (T_1+T_2)G$, hence $J \mid (T_1+T_2)$, making the quadratic sum a sum of squares, impossible. Fewer distinct-source gates force $J=0$.
+  \item \emph{$h=2$:} The single earlier $A$ product is independent of $X$ since $M_i\neq 0$. At rank $2$, both late wedges equal $1$, making the two late dirty columns isotropic in the $4$-dimensional polar space and perpendicular to the nondegenerate $2$-dimensional $X$-columns, forcing rank $\le 1$, impossible. At rank $1$, both late gates $b, 5$ are distinct-source with $J_b|_X = J_5|_X \neq 0$. In~\eqref{eq:f2-cubic}, the only term of $X$-degree $\ge 2$ in the summed $A$ cubics is $(w_b+w_5) J_5 P_b$ (the early product has no $X$ terms, except possibly a distinct-source zero product with $J=0$ and $T|_X\neq 0$ occurring between $B$ gates, which adds $T|_X\cdot P$ where $P, G$ are linearly independent and hence leaves the $G$-coefficient intact). Since $\partial_\tau P_b=J_b$ has a nonzero $X$-part, $J_5 P_b$ has $X$-degree at least two. Thus $w_b = w_5$, and the $X$-linear part forces $(T_b+T_5)|_X \parallel J_b|_X$, impossible for $F = x_1 y_1$.
+  \item \emph{$h=1$:} Let $1, 2$ be the two earlier $A$ gates in order. If $M_1 = M_2$, then $P_1+P_2$ is independent of $X$, forcing $P_5$ alone to supply $F$ with no mixed terms, impossible by Lemma~\ref{lem:polar-sat}. Otherwise $M_1, M_2$ are independent; since $M_1 P_1 + M_2 P_2$ is independent of $X$, both pure-$X$ quadratics vanish and coprimality yields mixed parts $L(X)M_2$ and $L(X)M_1$. Hence $P_5$ restricts to $F$ on $X$ with mixed part $L(M_1+M_2)$; independence of its two $X$-factors forces dirty rank $\le 1$, excluding rank $2$. If both earlier gates precede both $B$ gates their multipliers coincide. Nor can both lie between $B$ gates (since then $M_1+M_2=U$ is clean), forcing order $A, B, A, B, A$ with $L\neq 0$, $M_1$ clean, and $M_2$ dirty. By factorization, the first $A$ product has factors $M_2$ and $L + Y_1$, and the second has factors $M_1$ and $L + Y_2$ ($Y_2$ dirty), so in~\eqref{eq:f2-cubic} for the second $A$ gate the $X$-linear part is divisible by $L$. At gate $5$, $J_5|_X = L$ by the dirty derivative; its $X$-quadratic cubic contribution forces $(w_1+w_5)M_2 + (w_2+w_5)M_1 = 0$, hence $w_1=w_2=w_5$. Reducing the remaining $X$-linear part modulo $L$ leaves $T_5|_X\cdot G \equiv 0 \pmod{L}$, contradicting independence of $T_5|_X$ and $J_5|_X = L$.
+\end{itemize}
+
+\medskip\noindent\emph{Part~(4), $k=3, c=0$ strictly bilinear extension.} Suppose $5$ strictly bilinear block-separated MACs compute $(x_1 y_1, x_2 y_2, x_3 y_3)$ at $(s=3,c=0)$. Partitioning the $5$ MACs across the three blocks gives multiplicities $(2,2,1)$ or $(3,1,1)$. At any singleton gate for block $a$, both linear operands are proportional to $x_a, y_a$ in some order; the cubic identity $e_a^\top C(T)=0$ forces both source quadratics into the ideal $(x_a,y_a)$. At $c=0$, the span of the two source quadratics contains every previously completed other block by transport, which is impossible if even one other block is complete. This excludes $(3,1,1)$ (at least one singleton follows another completed block) and forbids the singleton of $(2,2,1)$ from occurring last. Thus the final gate $5$ belongs to a doubleton $S_1 = \{t_a, 5\}$ (say block $1$, with block $0$ and block $2$ complete before gate $5$). Since $c=0$ and $j_5\neq k_5$, $\mathrm{span}\{Q_{j_5}(t_5-1), Q_{k_5}(t_5-1)\} = \mathrm{span}\{x_1 y_1, x_3 y_3\}$ has rank $2$. The two completed output covectors span the source plane at gate $5$ and their transported cubic components vanish. Thus both source cubics vanish, leaving just the product of the two source quadratics in the degree-four injection. The same argument applies at gate $4$ when both other blocks have already finished. At gate $2$ no source cubic is present, and both source quadratics are multiples of $P_1$. Examining the pure $(x_1 y_1, x_3 y_3)$-part of $e_1^\top R^{[4]}(T) = 0$: if $t_a = 1$, $Q_{j_5} Q_{k_5} = 0$, impossible; if $t_a = 2$, $\beta P_1^2 + \lambda Q_{j_5} Q_{k_5} = 0$, impossible because $Q_{j_5}, Q_{k_5}$ are independent multilinear combinations of disjoint products (squarefree by multilinearity and coprime since their span contains both disjoint products); if $t_a = 4$, both block $0$ and block $2$ have completed with zero cubic garbage before gate $4$, so $Q_{j_4}^{(0,2)} Q_{k_4}^{(0,2)} + \lambda Q_{j_5} Q_{k_5} = 0$ inside $\F[x_1 y_1, x_3 y_3]$, forcing $\{Q_{j_4}^{(0,2)}, Q_{k_4}^{(0,2)}\} = \{c_1 Q_{j_5}, c_2 Q_{k_5}\}$ with $c_1 c_2 = -\lambda$ by unique factorization; substituting into $e_1^\top C(T)=0$ uses coprimality of $Q_{j_5}, Q_{k_5}$ to force $L_{j_4} = c_1 L_{j_5}$ and $L_{k_4} = c_2 L_{k_5}$, yielding $e_1^\top Q(T) = (c_1 c_2 + \lambda) L_{j_5} L_{k_5} = 0 \neq x_2 y_2$, contradiction.
+\end{proof}
+
+\section{Higher-Degree Compilers and Sub-\texorpdfstring{$\log_2 3$}{log2 3} Width-3 Product Trees}\label{sec:compilers}
+
+We now pass from quadratic forms to general arithmetic DAGs, $N$-fold products $P_N = x_1\cdots x_N$, and high-$\tau$-degree nonlinear DAGs at $s=1$.
+
+\begin{proposition}[Homogenized 1-Parameter Dirty-Shift Lagrange DAG Compiler]\label{prop:lagrange-dag}
+Let $\mathcal{C}$ be an arithmetic straight-line DAG with $M$ multiplication gates $g_0,\dots,g_{M-1}$ ($g_r = U_r V_r$, where $U_r, V_r$ are non-constant affine combinations of $\{1, x_1,\dots,x_n, g_0,\dots,g_{r-1}\}$) computing $f(x) = c_0 + f_{\ge 1}(x)$ of syntactic degree $d \ge 1$ over a field $\F$ with $|\F|\ge d+1$. Then $\CatBilin_{\F}(1,c)$ computes $f(x)$ identically with exact restoration in:
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item $2(d+1)M$ MACs at $c = M+2$ for general affine output $f = c_0 + \sum\alpha_j x_j + \sum\beta_r g_r$;
+  \item $(d+1)(2M-1)$ MACs at $c = M+1$ when $f = c_0 + \beta g_{M-1}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Assign syntactic degrees $\deg(1)=0$, $\deg(x_j)=1$, $\deg(U_r) = \max_{h\in U_r}\deg(h)\ge 1$, $\deg(g_r)=\deg(U_r)+\deg(V_r)\ge 2$. Pick $d+1$ distinct scalars $t_0,\dots,t_d\in\F$ and Lagrange top-coefficient weights $\lambda_m := \prod_{\ell\neq m}(t_m - t_\ell)^{-1}$ so $\sum_{m=0}^d \lambda_m P(t_m) = [t^d]P(t)$ for $\deg_t P \le d$. Allocate $R_0=0$, gate registers $W_r=\tau_r$, and scratch $A=\tau_M, B=\tau_{M+1}$. Define $H(1)(t):=1$, $H(x_j)(t):=t x_j$, and recursively $W_r(t) := \tau_r + A_r(t) B_r(t)$ where $A_r(t) := \tau_M + \sum_{h\in U_r}\alpha_h t^{\deg(U_r)-\deg(h)} H(h)(t)$ (symmetrically for $B_r(t)$). By induction, $\deg_t W_r \le \deg(g_r)$ and $[t^{\deg(g_r)}]W_r(t) \equiv g_r(x)$. For each $m=0,\dots,d$: evaluate $W_0(t_m),\dots,W_{M-1}(t_m)$ forward ($1$ MAC per gate, immediately subtracting linear shifts from $A,B$), accumulate $\lambda_m$ times the homogenized non-constant part $f_{\ge 1}$ at $t_m$ into $R_0$ (omitting $W_{M-1}$ and MACing directly into $R_0$ when $f_{\ge 1}=\beta g_{M-1}$), and uncompute the gate registers in reverse order ($1$ MAC per gate). Finally add the constant $c_0$ to $R_0$ outside the interpolation sum. Here $H(g_r)(t)=W_r(t)$. In the affine output recipe replace every term $\beta h$ other than the literal constant $c_0$ by $\beta t^{d-\deg h} H(h)(t)$. Thus $c_0$ need not equal $f(0)$. In the direct version reindex the two scratch registers after removing the last gate register.
+\end{proof}
+
+\begin{theorem}[Linear-Time Twin-Pass Compiler and $O(N^{1+\varepsilon})$ Barrier Over Every Field]\label{thm:twin-pass}
+Over every field $\F$ (including $\F_2$), in $\CatBilin_{\F}(1,c)$ with exact restoration:
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item For every $d\ge 2$, $P_d = x_1\cdots x_d$ is computed at $c = d$ in exact $7d-10$ MACs and $8d-10$ reads.
+  \item Any single scalar entry of a length-$d$, width-$W$ layered arithmetic branching program (ABP) is computed at $c = dW+1$ in $O(d W^2)$ MACs ($28d-20$ MACs for $W=2$).
+  \item For every integer $m\ge 2$ and arbitrary $N\ge 1$, recursing the $m$-way twin-pass difference at constant catalytic space $c = m$ (padding by constant ones to powers of $m$) computes $P_N = x_1\cdots x_N$ in
+  \[
+    \TMAC^{\mathrm{bilin}}(P_N;\, 1, m) \;=\; O\!\left(N^{\log_m(8m-10)}\right) \;=\; O\!\left(N^{1 + \frac{\log(8-10/m)}{\log m}}\right).
+  \]
+  In particular, for every $\varepsilon > 0$, choosing $c = m = \lceil 8^{1/\varepsilon}\rceil$ achieves $O(N^{1+\varepsilon})$ MACs over every field including $\F_2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{(1)} Allocate $R_0=0$, chain registers $W_0=\tau_0,\dots,W_{d-2}=\tau_{d-2}$, and scratch $C=\tau_{d-1}$. Define \emph{clean-step} (when $R_0=0$): load $R_0\leftarrow x$, execute $W_k\leftarrow W_k + W_{k-1} R_0$, clear $R_0\leftarrow 0$ ($1$ MAC, $2$ reads); and \emph{dirty-step} (any $R_0$): $C\leftarrow C+x$, $\mathrm{dst}\leftarrow \mathrm{dst}\pm W_{k-1} C$, $C\leftarrow C-x$, $\mathrm{dst}\leftarrow \mathrm{dst}\mp W_{k-1} C$ ($2$ MACs, $2$ reads, net increment $\pm W_{k-1} x$).
+In Pass~1, set $W_0\leftarrow \tau_0+x_1$, run clean-step for $k=1,\dots,d-2$ ($d-2$ MACs) so $W_{d-2} = (\tau_{d-2} + \tau_{d-3} x_{d-1} + \dots + \tau_0 x_2\cdots x_{d-1}) + x_1\cdots x_{d-1}$ is affine-linear in $\tau$, accumulate $+W_{d-2} x_d$ into $R_0$ via dirty-step ($2$ MACs), uncompute $W_{d-2},\dots,W_1$ via dirty-step ($2(d-2)$ MACs), and restore $W_0\leftarrow W_0 - x_1$. In Pass~2 (with $x_1=0$), recompute $W_1,\dots,W_{d-2}$ via dirty-step ($2(d-2)$ MACs), subtract $W'_{d-2} x_d$ from $R_0$ via dirty-step ($2$ MACs, cancelling all $\tau$-terms and leaving $R_0 \equiv x_1\cdots x_d$), and uncompute $W_{d-2},\dots,W_1$ via dirty-step ($2(d-2)$ MACs). Total MACs $= (d-2)+2+2(d-2)+2(d-2)+2+2(d-2)=7d-10$ and total reads $=8d-10$.
+
+\emph{(2)} Replacing each scalar $W_k$ by a width-$W$ register vector and $x_{k+1}$ by a $W\times W$ linear transition matrix preserves affine $\tau$-linearity of every layer; Pass~1 minus Pass~2 cancels all $\tau$-terms in $O(d W^2)$ MACs ($c=dW+1$). Start the first pass by adding the selected basis vector to the first dirty vector. Propagate through $d-1$ full matrices and accumulate the selected final column product. Repeat without the basis vector, subtracting the result. The cost is $7(d-1)W^2+4W$ MACs.
+
+\emph{(3)} Replacing Pass~1's clean-step by dirty-step makes the $m$-way product $U_1\cdots U_m$ work for arbitrary initial contents of $R_0$, calling $U_1$ twice, $U_m$ four times, and each $U_2,\dots,U_{m-1}$ eight times, with each call shifting its designated target and restoring all other registers. Thus $T(N) \le (8m-10) T(\lceil N/m\rceil) + O(m) = O(N^{\log_m(8m-10)})$.
+\end{proof}
+
+Theorem~\ref{thm:twin-pass}(1) shows that any superlinear lower bound on $P_N$ must depend on bounded $c$. At the minimal strict width $w=3$ ($s=1,c=2$), we now strictly beat both Ben-Or--Cleve's $O(N^2)$~\cite{BenOrCleve1992} and $\log_2 3 \approx 1.584963$ over every field including $\F_2$.
+
+\begin{theorem}[Three-Tier Width-3 Product-Tree Compiler Breaking $\log_2 3$]\label{thm:three-tier}
+Over every field $\F$ (including $\F_2$), $\CatBilin_{\F}(1,2)$ supports three mutually recursive procedures on arbitrary register triples $(D,A,B)$:
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt]
+  \item $\mathcal{T}(P,\epsilon)$ on $(D,A,B)$: $(D,A,B)\mapsto(D+\epsilon P,\,A,\,B)$ (cost $T(n)$);
+  \item $\mathcal{S}(P,\epsilon)$ on $(A,B,D)$: $(A,B,D)\mapsto(A+\epsilon P,\,B,\,D+\epsilon Q_P)$ (1-shift, cost $S(n)$);
+  \item $\mathcal{D}(P,\epsilon)$ on $(A,B,D)$: $(A,B,D)\mapsto(A+\epsilon P,\,B+\epsilon R_P,\,D+\epsilon Q_P)$ (2-shift, cost $D(n)$);
+\end{itemize}
+where $Q_P, R_P$ depend only on the input variables in $P$, $T(1)=S(1)=D(1)=1$ (one read, $0$ MACs), and the optimal costs within these routines satisfy the following inequalities for every split $n=a+b$ ($a,b\ge 1$),
+\begin{equation}\label{eq:three-tier-rec}
+  D(a+b) \le 2 S(a) + S(b) + 4, \quad
+  T(a+b) \le 2 S(a) + 2 D(b) + 4, \quad
+  S(a+b) \le 2 D(a) + T(b) + 4.
+\end{equation}
+Consequently:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{(Two-tier $(\mathcal{T},\mathcal{S})$ exponent):} Omitting $\mathcal{D}$ ($T(a+b)=2S(a)+2S(b)+4$, $S(a+b)=2T(a)+T(b)+4$) yields $O(N^{\alpha_2})$ steps and MACs, where $\alpha_2 = 1.6896626333\dots$ solves $2r(1+r)=1$ with $r = 2^{-1/(\alpha_2-1)}$.
+  \item \emph{(Three-tier $(\mathcal{T},\mathcal{S},\mathcal{D})$ exponent):} The full system~\eqref{eq:three-tier-rec} computes $P_N=x_1\cdots x_N$ strictly bilinearly over every field $\F$ (including $\F_2$) with exact restoration in $O(N^{\alpha_3}) = O(N^{1.545701})$ steps and MACs, where $\alpha_3 = 1.5457006911\dots < \log_2 3 \approx 1.5849625007$ solves $2r^2 + 3r = 1$ with $r = 2^{-1/(\alpha_3-1)}$.
+  \item \emph{(Minimal-width small-$N$ constructions over $|\F|\ge 3$):} Using the $3$-MAC Lagrange product gadget $\Lag(\mathrm{tgt},c_0,c_1;u,v;\alpha)$ ($\alpha\sum_{r=0}^2 \lambda_r(c_0+t_r u)(c_1+t_r v)=\alpha uv$ for three distinct $t_0,t_1,t_2\in\F$), $\CatBilin_{\F}(1,2)$ computes $P_3$ in $9$ MACs and $P_4$ in $15$ MACs over every field with $|\F|\ge 3$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Algebraic correctness of~\eqref{eq:three-tier-rec} (valid over $\Z$, hence every $\F$).}
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{$\mathcal{D}(uv,\epsilon)$ on $(A,B,D)$:} Run (1)~$A\mathrel{+}= BD$; (2)~$\mathcal{S}(u,+1)$ on $(B,D,A)$ (setting $B\leftarrow B+u$, $A\leftarrow A+BD+Q_u$); (3)~$A\mathrel{-}= BD$ (leaving $A+Q_u - uD$); (4)~$\mathcal{S}(v,\epsilon)$ on $(D,A,B)$ (setting $D\leftarrow D+\epsilon v$, $B\leftarrow B+u+\epsilon Q_v$); (5)~$A\mathrel{+}= BD$; (6)~$\mathcal{S}(u,-1)$ on $(B,D,A)$ (cancelling $u$ and $Q_u$); (7)~$A\mathrel{-}= BD$. Final state: $(A+\epsilon uv,\, B+\epsilon Q_v,\, D+\epsilon v)$, so $R_{uv}=Q_v$, $Q_{uv}=v$, cost $2S(|u|)+S(|v|)+4$.
+  \item \emph{$\mathcal{T}(UV,\epsilon)$ on $(D,A,B)$:} Run (1)~$\mathcal{S}(U,+1)$ on $(A,B,D)$ ($A\leftarrow A+U, D\leftarrow D+Q_U$, crucially $R_U=0$); (2)~$D\mathrel{-}=\epsilon AB$; (3)~$\mathcal{D}(V,+1)$ on $(B,A,D)$ ($B\leftarrow B+V, A\leftarrow A+U+R_V, D\leftarrow D+Q_V$); (4)~$D\mathrel{+}=\epsilon AB$; (5)~$\mathcal{S}(U,-1)$ on $(A,B,D)$ ($A\leftarrow A+R_V, D\leftarrow D-Q_U$); (6)~$D\mathrel{-}=\epsilon AB$; (7)~$\mathcal{D}(V,-1)$ on $(B,A,D)$ (restoring $A,B$ and cancelling $Q_V$); (8)~$D\mathrel{+}=\epsilon AB$. Using the exact same split and variant on paired $(+1,-1)$ calls cancels $+Q_U+Q_V-Q_U-Q_V=0$, and the four MAC products form the parallelogram sum
+  \[
+    \epsilon\bigl[-(A+U)B + (A+U+R_V)(B+V) - (A+R_V)(B+V) + AB\bigr] \;=\; \epsilon\,UV,
+  \]
+  since $R_U R_V = 0$. Cost: $2S(|U|)+2D(|V|)+4$.
+  \item \emph{$\mathcal{S}(uv,\epsilon)$ on $(A,B,D)$:} Run (1)~$A\mathrel{+}= BD$; (2)~$\mathcal{D}(u,+1)$ on $(B,D,A)$ ($B\leftarrow B+u$, $D\leftarrow D+R_u$, $A\leftarrow A+BD+Q_u$); (3)~$A\mathrel{-}= BD$; (4)~$\mathcal{T}(v,\epsilon)$ on $(D,A,B)$ ($D\leftarrow D+R_u+\epsilon v$, $A,B$ unchanged); (5)~$A\mathrel{+}= BD$; (6)~$\mathcal{D}(u,-1)$ on $(B,D,A)$ (cancelling $u,R_u,Q_u$); (7)~$A\mathrel{-}= BD$. Final state: $(A+\epsilon uv,\, B,\, D+\epsilon v)$, cost $2D(|u|)+T(|v|)+4$.
+\end{itemize}
+At a clean top-level $\mathcal T$ call on $(D,A,B)$ the initial output $D$ is zero. This is the third register of its first $\mathcal S$ call. Omit a product only when one of its sources is known to be zero at that instruction. In particular this applies to the first product there. The intervening $\mathcal D$ call can shift that source, so recheck it before pruning a second product.
+
+\medskip\noindent\emph{Rigorous integer-split exponent proof.} For any $\alpha>1$, put $t := 1/(\alpha-1)$ and $r := 2^{-t}\in(0,1)$. By H\"older's inequality, for positive weights $A,B>0$,
+\[
+  \min_{x\in(0,1)}\bigl(A x^\alpha + B(1-x)^\alpha\bigr) \;=\; \bigl(A^{-t} + B^{-t}\bigr)^{-1/t},
+\]
+attained at $x = A^{-t}/(A^{-t}+B^{-t})$. For the two-tier system, normalize $c_T = 1$; then $c_S^{-t} = 1 + 2^{-t} = 1 + r$ and $c_T^{-t} = 2\cdot 2^{-t} c_S^{-t} = 2r(1+r)$, giving $2r(1+r)=1$, whose unique root in $(0,1)$ yields $\alpha_2 = 1.6896626333\dots$. For the three-tier system~\eqref{eq:three-tier-rec}, normalize $c_S = 1$; then $c_D^{-t} = 2^{-t} + 1 = 1 + r$, $c_T^{-t} = 2^{-t}(1 + c_D^{-t}) = r(2+r)$, and $1 = c_S^{-t} = 2^{-t} c_D^{-t} + c_T^{-t} = r(1+r) + r(2+r) = 2r^2 + 3r$, whose unique root $r = (-3+\sqrt{17})/4\in(0,1)$ yields $\alpha_3 = 1 + 1/\log_2(1/r) = 1.5457006911\dots < \log_2 3$.
+
+To turn the continuous weights $(c_D,c_T,c_S)$ into an exact upper bound with integer splits, induct on $n\ge 2$ with hypothesis $F_i(n) \le K c_i (n-1)^\alpha$ for $F_i\in\{D,T,S\}$ ($K$ large, base range $n\le n_0$ absorbed into $K$; leaves $n=1$ handled separately with cost $1$). Given $n\ge 2$ and the minimizing continuous split $x\in(0,1)$ for recurrence $F_i(n) = A_i F_{j_1}(a) + B_i F_{j_2}(b) + 4$, set $a := 1 + \lfloor x(n-1)\rfloor$ and $b := n - a$. Then $1\le a,b\le n-1$, $a-1 \le x(n-1)$, and $b-1 \le (1-x)(n-1)$, with $(a-1)+(b-1) = n-2 = (n-1) - 1$. By the mean value theorem and strict convexity of $u\mapsto u^\alpha$ ($\alpha>1$), since both $a-1$ and $b-1$ grow linearly with $n$, reducing the sum of arguments by $1$ saves $\Omega(K n^{\alpha-1})$ relative to $K c_i (n-1)^\alpha$, which dominates the additive $+4$ local MACs for all $n > n_0$. Thus $T(n) = O(n^{\alpha_3}) = O(n^{1.545701})$ (and $O(n^{\alpha_2})$ for the two-tier compiler).
+
+\medskip\noindent\emph{Part~(3) ($9$-MAC $P_3$ and $15$-MAC $P_4$ over $|\F|\ge 3$).} On $(R_0,W_0,W_1)=(0,\tau_0,\tau_1)$:
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt]
+  \item \emph{$9$-MAC $P_3$:} set $W_0\mathrel{+}= x_1 x_2$ using clean $R_0$ ($2$ MACs: $R_0\leftarrow x_1$, $W_1\mathrel{+}=x_2$, $W_0\mathrel{+}=R_0 W_1$, $W_1\mathrel{-}=x_2$, $W_0\mathrel{-}=R_0 W_1$, $R_0\leftarrow 0$); accumulate $R_0\mathrel{+}= W_0(W_1+x_3)-W_0 W_1 = (\tau_0+x_1 x_2)x_3$ ($2$ MACs); restore $W_0$ via $\Lag(W_0,R_0,W_1;x_1,x_2;-1)$ ($3$ MACs, preserving $R_0,W_1$); subtract $W_0(W_1+x_3)-W_0 W_1 = \tau_0 x_3$ from $R_0$ ($2$ MACs). Total $=9$ MACs. Over the binary field substitute the four-product signed rectangle for the three-product restoration, giving $2+2+4+2=10$ MACs.
+  \item For $P_4$, first shift $W_0$ by $x_1 x_2$ using the two MACs above. Write $U=W_0 W_1$ for the product of the current registers. Alternate these output updates with the indicated shifts, in reading order:
+\begin{align*}
+  R_0 &\mathrel{-}= U, & &\Lag(W_1,R_0,W_0;x_3,x_4;+1),\\
+  R_0 &\mathrel{+}= U, & &\Lag(W_0,R_0,W_1;x_1,x_2;-1),\\
+  R_0 &\mathrel{-}= U, & &\Lag(W_1,R_0,W_0;x_3,x_4;-1),\\
+  R_0 &\mathrel{+}= U. &&
+\end{align*}
+The two dirty registers return to their initial values. The cost is $2+4+3\cdot3=15$ MACs. \qedhere
+\end{itemize}
+\end{proof}
+
+Empirically, the three-tier compiler with safe clean-root pruning achieves $P_8 = 92$ steps ($56$ MACs), $P_{16}=284$ ($184$ MACs), $P_{32}=866$ ($554$ MACs), and $P_{64}=2402$ ($1578$ MACs) over every field including $\F_2$ (compared with Ben-Or--Cleve's $148, 596, 2388, 9556$ and the two-tier compiler's $104, 320, 1118, 3708$).
+
+We next apply these compilers to three high-$\tau$-degree nonlinear DAG families: the iterated-squaring chain $S_M$ ($g_0=x_0$, $g_k=g_{k-1}^2+x_k$ for $1\le k\le M$), the strictly bilinear iterated diamond $B_M$ ($h_0=x_0$, $h_k=(h_{k-1}+x_k)(h_{k-1}+y_k)$), and the complete depth-$h$ binary product-sum tree $F_h$ ($M=2^h-1$ multiplications, $g_v = g_{L(v)} g_{R(v)} + x_v$).
+
+\begin{theorem}[Complete trees and iterated diamonds]\label{thm:nonlinear-dags}
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item In characteristic two, with squaring allowed, one clean register and $M$ dirty registers suffice for $S_M$ in $4M-2$ MACs with exact restoration.
+  \item The strict three-register model with one clean register evaluates $F_h$ with $M=2^h-1$ multiplications over any field with exact restoration. Its MAC count is
+  \[
+    O((\lambda^*)^h)=O(M^{\log_2\lambda^*})= O(M^{1.654175}),
+  \]
+  where $\lambda^*=3.14743023369\dots$ is the unique positive root of $\lambda^3-8\lambda-6=0$.
+  \item \emph{(Iterated diamond DAGs $S_M$ and $B_M$):}
+  \begin{itemize}[leftmargin=1.4em,itemsep=1pt]
+    \item Clean zero-garbage ($c=0$): exact $2M-1$ MACs at $s=M+1$ for $S_M$ (squaring) and $s=M+2$ for $B_M$ (strict); Bennett's binary-split pebbling~\cite{Bennett1989} achieves $O(M^{\log_2 3})$ MACs at $s=\lceil\log_2(M+1)\rceil+1$ (resp.\ $+2$).
+    \item Catalytic $(s=1,c=1)$ ($\mathrm{char}(\F)\neq 2$, squaring) for $S_M$: dirty-shift squaring $\frac{1}{2}[(\tau+g)^2+(\tau-g)^2]-\tau^2 = g^2$ gives $T_{\mathrm{dirty}}(k)=3T_{\mathrm{dirty}}(k-1)+3 = \frac{3}{2}(3^k-1)$ MACs; clean-root initialization with exact inverse-subprogram uncomputation achieves $3,10,34,102$ MACs for $M=1,2,3,4$ ($O(3^M)$).
+    \item Catalytic $(s=1,c=2)$ (strict, every $\F$ incl.\ $\F_2$) for $B_M$: three-tier $(\mathcal{T},\mathcal{S},\mathcal{D})$ achieves $O(3.147431^M)$ MACs ($B_1=4, B_2=20, B_3=68$).
+    \item Catalytic $(s=1,c=M+1)$ ($|\F|>2^M$): Proposition~\ref{prop:lagrange-dag}(2) computes $S_M$ and $B_M$ in $(2^M+1)(2M-1) = O(M\cdot 2^M)$ MACs, beating $3^M$ for every $M\ge 6$ (at $M=5$, $297 > 243$).
+  \end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{(1)} In characteristic $2$, $(a+b)^2 = a^2 + b^2$ is $\F_2$-linear, so squaring a dirty register adds no $x$--$\tau$ cross-terms. Pass~1 loads $W_0\leftarrow\tau_0+x_0$, computes $W_k\leftarrow W_k+W_{k-1}^2+x_k$ for $k=1,\dots,M-1$ ($M-1$ MACs), accumulates $R_0\mathrel{+}=W_{M-1}^2+x_M$ ($1$ MAC), and uncomputes $W_{M-1},\dots,W_1$ ($M-1$ MACs) and $W_0\leftarrow W_0-x_0$. Pass~2 repeats with $x=0$ to subtract the identical pure-$\tau$ polynomial from $R_0$ ($2M-1$ MACs), totalling $4M-2$ MACs.
+
+\emph{(2)} Applying Theorem~\ref{thm:three-tier} to $F_h$ (emitting \texttt{ADD\_IN} for each $+x_v$ at $0$ MACs) yields the balanced recurrence
+\[
+  T(h) = 2S(h-1)+2D(h-1)+4,\quad S(h)=2D(h-1)+T(h-1)+4,\quad D(h)=3S(h-1)+4.
+\]
+Its transfer matrix $\bigl(\begin{smallmatrix}0&2&2\\1&0&2\\0&3&0\end{smallmatrix}\bigr)$ is primitive with characteristic polynomial $\lambda^3 - 8\lambda - 6 = 0$ and Perron root $\lambda^* = 3.14743023369\dots$ ($\log_2 \lambda^* = 1.6541743993\dots < 1.654175$), giving $O((\lambda^*)^h) = O(M^{1.654175})$ MACs (and identically $O(3.147431^M)$ on $B_M$).
+
+\emph{(3)} For the clean-root $S_M$ construction at $(s=1,c=1)$ ($\mathrm{char}(\F)\neq 2$), define three mutually recursive procedures on $(R_0, C_0)$:
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt]
+  \item $\mathcal{D}_k$: maps arbitrary $(a,d)\mapsto (a+\alpha g_k, d)$ using $T_{\mathrm{dirty}}(0)=0$ and the dirty-shift squaring identity $\frac{1}{2}[(d+g_{k-1})^2+(d-g_{k-1})^2]-d^2=g_{k-1}^2$, costing $T_{\mathrm{dirty}}(k)=3 T_{\mathrm{dirty}}(k-1)+3 = \frac{3}{2}(3^k-1)$ MACs ($0,3,12,39$ for $k=0,1,2,3$).
+  \item $\mathcal{F}_k$: maps $(0,d)\mapsto (0, d+g_k)$ (assuming $R_0=0$ at entry and restoring $R_0=0$). For $k=0$, add $x_0$ to $C_0$ ($0$ MACs). For $k\ge 1$, run the clean-input routine $\mathcal{C}_{k-1}$ to map $(0,d)\mapsto(g_{k-1},d)$, execute the single MAC $C_0\leftarrow C_0 + R_0^2$ and $C_0\leftarrow C_0 + x_k$ to reach $(g_{k-1}, d+g_k)$, and then apply the exact \emph{reversed negated} instruction list $\mathcal{C}_{k-1}^{-1}$ (negating the scalar coefficient of each instruction in reverse order; note $\mathcal{C}_{k-1}$ uses only \texttt{ADD\_IN}, \texttt{ADD\_REG}, and \texttt{MAC}). Because $\mathcal{C}_{k-1}$ maps $(0,d')\mapsto (g_{k-1},d')$ for every dirty value $d'$, its inverse $\mathcal{C}_{k-1}^{-1}$ maps $(g_{k-1}, d+g_k)\mapsto (0, d+g_k)$ identically! Thus $F(0)=0$ and $F(k) = 2 T_{\mathrm{clean}}(k-1) + 1$.
+  \item $\mathcal{C}_k$: maps $(0,d)\mapsto (\alpha g_k, d)$. Set $T_{\mathrm{clean}}(0)=0$, $T_{\mathrm{clean}}(1)=3$ (via $\mathcal{D}_1$). For $k\ge 2$, apply $\mathcal{F}_{k-1}$ to reach $(0, d+g_{k-1})$, execute $R_0\mathrel{+}=\frac{\alpha}{2} C_0^2$, apply $\mathcal{D}_{k-1}$ with multiplier $-2$ to reach $C_0 = d-g_{k-1}$, execute $R_0\mathrel{+}=\frac{\alpha}{2} C_0^2$, apply $\mathcal{D}_{k-1}$ with multiplier $+1$ to restore $C_0 = d$, execute $R_0\mathrel{-}=\alpha C_0^2$, and add $\alpha x_k$.
+\end{itemize}
+This yields $T_{\mathrm{clean}}(k) = F(k-1) + 2 T_{\mathrm{dirty}}(k-1) + 3$ for $k\ge 2$, giving exact MAC counts $T_{\mathrm{clean}}(1)=3$, $T_{\mathrm{clean}}(2)=1+6+3=10$, $T_{\mathrm{clean}}(3)=7+24+3=34$, and $T_{\mathrm{clean}}(4)=21+78+3=102$, with asymptotic growth $O(3^M)$. 
+
+For the clean constructions load $x_0$ and keep one new register for each of the $M$ steps. Reverse the first $M-1$ steps after computing the last and erase $x_0$. A strict diamond uses one additional reusable copy for its second shifted operand. The degree argument of Theorem~\ref{thm:two-m-sep} gives the matching clean lower bound for $M\ge2$, and degree two needs one MAC. In the three-register construction for $B_M$, add the signed fresh linear term to the shifted register on each call. The cancellation identities work even when the two child polynomials share inputs.
+
+For the shorter clean schedule, when the starting value is already available, $j\ge1$ free registers including the endpoint suffice for up to $2^{j-1}$ steps. Compute a midpoint, keep it for the second half, then reverse the midpoint computation. With $j$ registers in total and an unloaded start, the capacity is at least $2^{j-1}-1$. The case $j=1$ just loads the start. Otherwise produce a midpoint at distance at most $2^{j-2}-1$ with $j-1$ registers, advance at most $2^{j-2}$ steps with the midpoint held, and erase that midpoint by reversal with the endpoint held. Shorter intervals use a midpoint at the start if needed. Both recursions cost $O(3^{j-1})$ MACs. Take $j=1+\lceil\log_2(M+1)\rceil$, adding one reusable register for strict copies.
+
+The interpolation count follows from Proposition~\ref{prop:lagrange-dag}(2). Comparing $(2^M+1)(2M-1)$ with $3^M$ gives $297>243$ at $M=5$ and $715<729$ at $M=6$. The ratio of consecutive interpolation counts is at most $2(2M+1)/(2M-1)<3$ thereafter.
+\end{proof}
+
+\section{Higher-Degree Lower Bounds and Infinite-Family Separation}\label{sec:lower-bounds}
+
+We now turn to unconditional lower bounds at $s=1$ for higher-degree formal polynomials ($P_d = x_1\cdots x_d$ and $x_0^{2^M}, S_M, B_M$), uniformly over every finite $c\ge 0$. Unlike the quadratic lower bounds of Sections~\ref{sec:scalar}--\ref{sec:multi}, the target-rank and tail-collapse arguments below explicitly require exact restoration $R_{1+\ell}(T)\equiv \tau_\ell$ (so that $R^{[k]}(T)=0$ for all $k\ge 2, k\neq d$).
+
+\begin{lemma}[Reads, Target Rank, and Homogeneous Tail Collapse]\label{lem:tail-collapse}
+Let a program with one clean register and $c$ dirty registers compute a nonzero homogeneous polynomial $f(z)$ of degree $d\ge3$, with exact restoration. The read assertion below also applies at degree two. Index its $m$ nonzero MAC instructions by their times $t_1<\cdots<t_m$. For such a time $t$ put
+\[
+v_t=\alpha_t J_T\cdots J_{t+1} e_{i_t},
+\qquad P_t=L_{j_t}(t-1)L_{k_t}(t-1).
+\]
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{(Universal read bound for $P_d$, $d\ge 2$):} $\Tread(P_d;1,c) \ge 2d$, both formally and functionally over every field $\F$.
+  \item \emph{(Target-rank and quadratic-span bound):} Set $r := \dim\mathrm{span}\{v_1,\dots,v_m\}$ and $K := \dim\mathrm{span}\{P_1,\dots,P_m\}$. Then $r \ge 2$ and $K \le m - r$ (so $m \ge K + r$).
+  \item \emph{(Homogeneous tail collapse):} For every integer $b\in\{1,\dots,\lceil\log_2 d\rceil - 1\}$ (i.e.\ $2^b < d$), the $b$-th MAC from the end ($t_{m-b+1}$) contributes $0$ to $R^{[d]}(T)$ and satisfies $R^{[k]}(t_{m-b+1}-1) = 0$ for every $2^b+1 \le k \le d-1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{(1)} Every variable must be read, since otherwise the output is independent of it. If some variable $x_a$ of $P_d$ ($d\ge 2$) is read at most once, choose $b\neq a$, set $x_b=0$, and vary $x_a$: states immediately after the sole read differ while the final state $(0,\tau)$ is invariant, contradicting bijectivity of the common suffix.
+
+\emph{(2)} Since $d\ge 3$ and every catalytic register restores to $\tau_\ell$ (degree $1$), $Q(T) = R^{[2]}(T) = 0$. Unrolling~\eqref{eq:quad-rec} gives $\sum_{t=1}^m v_t P_t = 0$, so the coefficient vectors of $P_1,\dots,P_m$ lie in $\ker([v_1,\dots,v_m])$, forcing $K \le m - r$. Suppose for contradiction $r=1$, so every $v_t = \beta_t w$ for a single nonzero vector $w\in\F^{1+c}$. Set $u_{t'} := (J_T\cdots J_{t'})^{-1} w$. By Lemma~\ref{lem:jacobian}(1), $\beta_{t'} u_{t'} = \alpha_{t'} J_{t'}^{-1} e_{i_{t'}} = \alpha_{t'} e_{i_{t'}}$; since $\beta_{t'}\neq 0$ (as $v_{t'}\neq 0$), $(u_{t'})_a = 0$ for every $a \neq i_{t'}$, in particular for $a\in\{j_{t'},k_{t'}\}$. By induction on $t'=1,\dots,m$, $R^{[k]}(t'-1)=0$ for all $k\ge 3$ and $Q(t'-1) = (\sum_{t<t'} \beta_t P_t) u_{t'}$, so $Q_{j_{t'}}(t'-1)=Q_{k_{t'}}(t'-1)=0$ and MAC $t'$ injects $0$ into every degree $k\ge 3$. Thus $R^{[d]}(T)=0$, contradicting $f\neq 0$. Hence $r\ge 2$.
+
+\emph{(3)} Induct on $b\ge 1$. At $b=0$ ($t=T$), $R^{[k]}(T)=0$ for all $2\le k\le d-1$. Undo any terminal affine gap, which preserves vanishing in degrees at least two. Suppose $R^{[k]}(t_{m-b+1}) = 0$ for all $2^{b-1}+1 \le k \le d-1$ (transported backward across the invertible affine gap from $t_{m-b+2}-1$). Applying $J_{t_{m-b+1}}^{-1}$ (which fixes $e_{i_{m-b+1}}$ by Lemma~\ref{lem:jacobian}(1)) to~\eqref{eq:deg-m-rec} at $t = t_{m-b+1}$ yields
+\[
+  R^{[k]}(t-1) \;=\; -\alpha_t e_{i_t} \sum_{a=1}^{k-1} R_{j_t}^{[a]}(t-1) R_{k_t}^{[k-a]}(t-1) \qquad (2^{b-1}+1\le k\le d-1).
+\]
+Reading coordinates $j_t, k_t \neq i_t$ forces $R_{j_t}^{[k]}(t-1) = R_{k_t}^{[k]}(t-1) = 0$ for all $2^{b-1}+1\le k\le d-1$. Hence for every $k\in\{2^b+1,\dots,d\}$, every summand $(a,k-a)$ with $1\le a\le k-1$ has $\max(a,k-a)\ge 2^{b-1}+1$ (and $\le d-1$), so every product $R_{j_t}^{[a]}(t-1) R_{k_t}^{[k-a]}(t-1)$ vanishes identically. Thus $R^{[k]}(t-1)=0$ for all $2^b+1\le k\le d-1$, and when $d\ge 2^b+1$, MAC $t_{m-b+1}$ contributes $0$ to $R^{[d]}(T)$.
+\end{proof}
+
+\begin{remark}[Lean 4 Bridge for Tail Collapse]\label{rem:lean-bridge}
+Rescaling each normalized nonzero MAC target before and after step $t$ (absorbing $\alpha_t$ and $J_t$ into the adjacent linear gaps) reduces the degree-$k$ recurrence~\eqref{eq:deg-m-rec} on homogeneous degrees $k\ge 2$ to the abstract recurrence formalized in the companion Lean~4 module \texttt{CatalyticTailCollapse.lean} (where gap zero-preservation is assumed strictly for $k\ge 2$, because constant and input shifts act at degrees $0$ and $1$).
+\end{remark}
+
+\begin{theorem}[Higher-Degree Lower Bounds for $P_3, P_4, P_d$ and $r=2$ Obstruction]\label{thm:higher-deg-lb}
+Over every field $\F$ (including $\F_2$) and every finite $c\ge 0$, every $\CatReg_{\F}(1,c)$ program computing $P_d = x_1\cdots x_d$ with exact restoration satisfies:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item $\TMAC(P_3;1,c) \ge 5$ (compared with exact $3$ MACs in clean zero-garbage mode with four clean registers; bracketed by $5 \le \TMAC^*(P_3;1,2)\le 9$ over $|\F|\ge 3$ and $\le 10$ over $\F_2$).
+  \item \emph{(Exact $r=2$ determinant formula and double-dirty last-MAC obstruction for $P_3$):} No $5$-MAC restored program computing $P_3$ at $s=1$ can end with a double-dirty MAC (meaning $b_{j_5}\neq 0$, $b_{k_5}\neq 0$, and $b_{j_5},b_{k_5}$ linearly independent whenever $j_5\neq k_5$).
+  \item $\TMAC(P_4;1,c) \ge 5$ and $\TMAC(P_d;1,c) \ge d$ for every $d\ge 3$ (both already forced upon specializing $\tau = 0$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{(1)} For comparison, with four clean registers one can form the first product, multiply by the third input into the output, then undo the first product and erase the input loads. Two MACs cannot suffice. Indeed, before the last MAC the unchanged sources have zero quadratic parts since the final prescribed state has none and the terminal affine map is invertible. The first MAC alone cannot create a cubic.
+ 
+ Let $\mathcal{R} := \{t : \gamma_t := (v_t)_0 \neq 0\}$ be the retained MACs. At $s=1$, deleting row $i_t$ of $V(t)$ leaves $c$ independent rows for every $t\in\mathcal{R}$, so $b_{j_t}, b_{k_t}$ are linearly independent if $j_t\neq k_t$, and equal and nonzero if $j_t = k_t$. In particular $P_t\neq 0$ for every $t\in\mathcal{R}$. The set $\{P_t : t\in\mathcal{R}\}$ cannot have dimension $1$ (say $\mathrm{span}\{P_{r_1}\}$): otherwise by unique factorization every $L_{j_t},L_{k_t}$ ($t\in\mathcal{R}$) lies in $\mathrm{span}\{L_{j_{r_1}},L_{k_{r_1}}\}$, placing $x_1 x_2 x_3 = e_0^\top C(T)$ inside the prime ideal $(L_{j_{r_1}},L_{k_{r_1}})$ and forcing some $x_a\in\mathrm{span}\{L_{j_{r_1}},L_{k_{r_1}}\}$, impossible because no nonzero combination of $L_{j_{r_1}},L_{k_{r_1}}$ is $\tau$-free.
+
+Suppose $K = \dim\mathrm{span}\{P_1,\dots,P_m\}\le 2$. Then two retained MACs $r_1, r_2\in\mathcal{R}$ span $\mathrm{span}\{P_1,\dots,P_m\}$, so every $Q_a(t-1)$ lies in $\mathrm{span}\{P_{r_1},P_{r_2}\}$, and $e_0^\top C(T)=x_1 x_2 x_3$ reads
+\[
+  x_1 x_2 x_3 \;=\; L_{j_{r_1}} L_{k_{r_1}} M_1 + L_{j_{r_2}} L_{k_{r_2}} M_2
+\]
+for linear forms $M_1, M_2\in\F[x,\tau]_1$. For every $(F_1,F_2)\in\{L_{j_{r_1}},L_{k_{r_1}}\}\times\{L_{j_{r_2}},L_{k_{r_2}}\}$, primality of $(F_1,F_2)$ places some $x_a$ into $\mathrm{span}\{F_1,F_2\}$, forcing $b(F_1)\parallel b(F_2)$ (since both are dirty). Checking all four pairs forces $b_{j_{r_1}}\parallel b_{k_{r_1}}\parallel b_{j_{r_2}}\parallel b_{k_{r_2}}$, so both $r_1, r_2$ are squares ($P_{r_1}=L_1^2, P_{r_2}=L_2^2$) with $b_1\parallel b_2$. Scaling so $b_1=b_2$ gives $L_1 - L_2 = \lambda x_a$ ($\lambda\neq 0$). Substituting $L_1 = 0$ (solving for one dirty coordinate in terms of $x$ and remaining $\tau$) yields $x_1 x_2 x_3 = \lambda^2 x_a^2 (M_2|_{L_1=0})$, contradicting squarefreeness of $x_1 x_2 x_3$. Thus $K\ge 3$, and Lemma~\ref{lem:tail-collapse}(2) gives $m\ge K+r\ge 5$.
+
+\emph{(2)} Suppose a $5$-MAC restored program for $P_3$ ends with a double-dirty MAC $5$. By Lemma~\ref{lem:tail-collapse}(2) and Part~(1), $r=2$ and $K=3$. Put $W := \mathrm{span}\{v_1,\dots,v_5\} = \mathrm{span}\{e_0, w\}$ ($\dim W = 2$, $w_0=0$) and write $v_t = (\gamma_t,\delta_t)^\top\in\F^2\setminus\{0\}$. For each $t\in\{1,\dots,5\}$, $\phi_t(u):=(J_T\cdots J_t)^{-1} u$ satisfies $\phi_t(v_t) = \alpha_t e_{i_t}$, so coordinates $j_t, k_t \neq i_t$ of $\phi_t$ on the $2$-dimensional space $W$ vanish on $v_t$ and must be scalar multiples of $\det(v_t,\cdot)$: there exist $\sigma_t,\xi_t\in\F$ with $(\phi_t(u))_{j_t} = \sigma_t\det(v_t,u)$ and $(\phi_t(u))_{k_t} = \xi_t\det(v_t,u)$ for all $u\in W$. Since $(J_T\cdots J_t)Q(t-1) = \sum_{s<t} v_s P_s = -\sum_{s\ge t} v_s P_s\in W$ (as $Q(T)=0$), taking the determinant against $v_t$ removes the term $s=t$. Thus we obtain the \emph{exact $r=2$ determinant formula}
+\begin{align*}
+  Q_{j_t}(t-1) &= \sigma_t D_t, \qquad Q_{k_t}(t-1) = \xi_t D_t, \\
+  D_t &:= \sum_{s<t}\det(v_t,v_s) P_s = -\sum_{s>t}\det(v_t,v_s) P_s.
+\end{align*}
+In particular $D_1 = D_5 = 0$, $D_2 = \det(v_2,v_1)P_1$, and $D_4 = -\det(v_4,v_5)P_5$. Putting $M_t := \sigma_t L_{k_t}+\xi_t L_{j_t}$, the vector cubic identity $C(T) = x_1 x_2 x_3 e_0$ reads
+\begin{equation}\label{eq:det-cubic}
+  v_2 D_2 M_2 + v_3 D_3 M_3 + v_4 D_4 M_4 \;=\; x_1 x_2 x_3 e_0.
+\end{equation}
+Notice that for any retained MAC $t$ ($\gamma_t\neq 0$), every nonzero $M\in\mathrm{span}\{L_{j_t},L_{k_t}\}$ is dirty ($b(M)\neq 0$). Split into two cases:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{Case 1 ($\delta_3 \neq 0$):} Applying $\det(v_3,\cdot)$ to~\eqref{eq:det-cubic} eliminates $v_3$ and yields $x_1 x_2 x_3 = P_1 \tilde{M}_2 + P_5 \tilde{M}_4$ (neither term can vanish: $P_5\nmid x_1 x_2 x_3$ since $\deg_\tau(P_5)=2$, and $P_1\nmid x_1 x_2 x_3$ since at $s=1$ a distinct-source MAC cannot have two clean operands and a square cannot divide $x_1 x_2 x_3$). Here $P_1$ cannot be a clean square $L_1^2$: otherwise $x_1 x_2 x_3\in(L_1,L_{j_5})$ forces $L_1\parallel x_a$, setting $x_a=0$ forces $\tilde{M}_4\parallel x_a$, and dividing by $x_a$ gives $x_b x_c = \lambda x_a\tilde{M}_2 + \mu P_5$, contradicting $\deg_\tau(P_5)=2 > \deg_\tau(\lambda x_a\tilde{M}_2)$. Thus $P_1$ has a dirty factor $D_1$. Primality of $(D_1,L_{j_5})$ and $(D_1,L_{k_5})$ forces $b_{j_5}\parallel b(D_1)\parallel b_{k_5}$; by the double-dirty hypothesis, $j_5 = k_5$ ($P_5 = L_5^2, b_5\neq 0$). If $b(\tilde{M}_4)=0$, then $\tilde{M}_4\parallel x_a$, setting $x_a=0$ and dividing yields $x_b x_c = U V + \mu L_5^2$ with $b(U)\parallel b(V)\parallel b_5$, where writing $H=L_5$, $U=aH+u$, $V=bH+v$ with clean $u,v$ gives $ab+\mu=0$, $av+bu=0$ and $ab\ne0$. This forces $x_b x_c$ to be a scalar multiple of a square in every characteristic, contradiction. If $b(\tilde{M}_4)\neq 0$ and $b(\tilde{M}_4)\not\parallel b_5$, let $\tau_0 := b_5^\top\tau$ and $\tau_1 := b(\tilde{M}_4)^\top\tau$ (independent); unique factorization of the leading $\tau$-cubic forces $(\tau_0+u_1)(\tau_0+u_2)(\tau_1+u_3) - (\tau_0+\ell_5)^2(\tau_1+w_4) = \lambda x_1 x_2 x_3$, whose $\tau_1$-coefficient forces $u_1=u_2=\ell_5$ and hence $(\tau_0+\ell_5)^2(u_3-w_4)=\lambda x_1 x_2 x_3$, impossible. If $b(\tilde{M}_4)\parallel b_5$, substituting $\hat{\tau}:=L_5$ at $\hat{\tau}=0$ gives $u_r - \ell_5 = c_r x_r$ ($c_1 c_2 c_3\neq 0$), whose $\hat{\tau}^1$-coefficient $c_1 c_2 x_1 x_2 + c_1 c_3 x_1 x_3 + c_2 c_3 x_2 x_3 \not\equiv 0$, contradiction.
+  \item \emph{Case 2 ($\delta_3 = 0$, so $v_3 = \gamma_3 e_0$, $\gamma_3\neq 0$):} The $w$- and $e_0$-coordinates of~\eqref{eq:det-cubic} are $\delta_2 D_2 M_2 + \delta_4 D_4 M_4 = 0$ and $\gamma_2 D_2 M_2 + \gamma_3 D_3 M_3 + \gamma_4 D_4 M_4 = x_1 x_2 x_3$. If $\delta_2=\delta_4=0$, then $Q(T)=0$ in coordinate $w$ gives $\delta_1 P_1 + \delta_5 P_5 = 0$, making $D_2,D_3,D_4$ multiples of $P_5$ (or all $0$), impossible. If exactly one of $\delta_2,\delta_4$ vanishes, using the prefix or suffix expression for $D_3$ and the $w$ equation gives $P_5\mid x_1 x_2 x_3$ or $P_1\mid x_1 x_2 x_3$, impossible. Thus $\delta_2\delta_4\neq 0$, giving $c P_5 M_4 + \gamma_3 D_3 M_3 = x_1 x_2 x_3$. If $M_3=0$ this forces divisibility by $P_5$, impossible. Because MAC $3$ is retained ($\gamma_3\neq 0$), $M_3$ is dirty, so $c P_5 M_4\neq 0$ and pairing $M_3$ with $L_{j_5}, L_{k_5}$ forces $j_5=k_5$ ($P_5=L_5^2, b_5\parallel b(M_3)$). Write $M_3 = \kappa(L_5+\lambda x_a)$ ($\kappa,\lambda\neq 0$); evaluating at $L_5=0$ gives $D_3|_{L_5=0} = \mu x_b x_c$. Since $D_3 = -\gamma_3\delta_4 P_4 - \gamma_3\delta_5 L_5^2$, unique factorization forces $L_{j_4}=\alpha_4 L_5+\beta_b x_b$ and $L_{k_4}=\alpha'_4 L_5+\beta_c x_c$ ($\beta_b\beta_c\neq 0$). Substituting $D_3$ back and extracting the $L_5^1$-coefficient yields $0 = -\gamma_3^2\delta_4[\beta_b\beta_c x_b x_c + \lambda x_a(\alpha_4\beta_c x_c + \alpha'_4\beta_b x_b)]$, contradicting $\gamma_3^2\delta_4\beta_b\beta_c \neq 0$.
+\end{itemize}
+
+\emph{(3)} Specialize $\tau = 0$ (retaining exact restoration $R(T)=(P_d,0,\dots,0)$).
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{$d=4$ ($m\ge 5$):} Write $F=x_1x_2x_3x_4$, reserving $P_4$ locally for the fourth quadratic injection. The general bound below gives $m\ge4$. Suppose $m=4$, and put $M_{3\to 4}:=J_{t_4-1}\cdots J_{t_3+1}$, $M_{2\to 3}:=J_{t_3}\cdots J_{t_2+1}$. By Lemma~\ref{lem:tail-collapse}(3) ($b=1$), MAC $4$ contributes $0$ to $R^{[4]}(T)$, $R^{[3]}(t_4-1)=0$, and $Q(t_4-1)=-\alpha_4 P_4 e_{i_4}$. Transporting backward across $M_{3\to 4}$ gives $R^{[3]}(t_3)=0$, $Q(t_3)=-\alpha_4 P_4 M_{3\to 4}^{-1}e_{i_4}$, and $R^{[4]}(t_3) = w_0 F$. MAC $1$ contributes $0$ to degree $4$; MAC $2$ contributes $\beta P_1^2 e_{i_2}$; undoing MAC $3$ via $J_{t_3}^{-1}$ (fixing $e_{i_3}$) yields $C_{j_3}(t_3-1)=C_{k_3}(t_3-1)=0$ and $Q_{j_3}(t_3-1),Q_{k_3}(t_3-1)\in\mathrm{span}\{P_4\}$, so MAC $3$ contributes $\gamma P_4^2 e_{i_3}$. Hence $w_0 F = \beta P_1^2 (M_{2\to 3} e_{i_2}) + \gamma P_4^2 e_{i_3}$. Because $x_1 x_2 x_3 x_4$ is not a scalar multiple of a square, $\beta,\gamma\neq 0$ and $P_1^2, P_4^2$ are independent, forcing $M_{2\to 3} e_{i_2} = \lambda e_{i_3}$ ($\lambda\neq 0$), whence $J_{t_3-1}\cdots J_{t_2+1} e_{i_2} = \lambda e_{i_3}$. Expanding $Q(t_3-1) = \alpha_1 P_1 u_1 + (\alpha_2\lambda P_2) e_{i_3}$ forward and reading coordinates $j_3,k_3\neq i_3$ kills $P_2$, forcing $Q_{j_3}(t_3-1),Q_{k_3}(t_3-1)\in\mathrm{span}\{P_1\}$. Thus MAC $3$'s contribution is $\gamma' P_1^2 e_{i_3}$, making $x_1 x_2 x_3 x_4 = (\beta\lambda+\gamma') P_1^2$, contradiction.
+  \item \emph{General $d\ge 3$ ($m\ge d$):} Embed $\F\hookrightarrow\F(t)$ (formal rational function field, valid over every $\F$ including $\F_2$) and suppose $m\le d-1$. By Lemma~\ref{lem:tail-collapse}(3) ($b=1$) applied to all degrees $k\ge 2, k\neq d$ (all of which vanish at $T$), undoing MAC $m$ yields $R_{j_m}^{[k]}(t_m-1)=R_{k_m}^{[k]}(t_m-1)=0$ for all $k\ge 2, k\neq d$, while $R^{[d]}(t_m)=w_0 P_d$ gives $R_{j_m}^{[d]}(t_m-1)=\beta_j P_d$ and $R_{k_m}^{[d]}(t_m-1)=\beta_k P_d$ ($\beta_j,\beta_k\in\F$). Greedily linearize MACs $1,\dots,m-1$ through the transcendental point $\mathbf{a}:=(t,\dots,t)\in\F(t)^d$: starting from $W_0=\F(t)^d$, at each MAC $s\in\{1,\dots,m-1\}$ the left operand restricts to an affine form $u_s$ on $W_{s-1}\ni\mathbf{a}$, and we set $W_s := W_{s-1}\cap\{u_s(x)=u_s(\mathbf{a})\}$. Then $W_{\mathrm{aff}}:=W_{m-1}\ni\mathbf{a}$ has codimension $r\le m-1\le d-2$. In shifted coordinates $y_i := x_i - t$, $W_{\mathrm{aff}}$ is defined by $y_p = \ell_p(y_F)$ ($|P|=r$, $|F|=d-r\ge 2$, $\ell_p\in\F(t)[y_F]_1$), so $P_d|_{W_{\mathrm{aff}}} = \prod_{i\in F}(t+y_i)\prod_{p\in P}(t+\ell_p(y_F))$ has exact degree $(d-r)+|\{p\in P:\ell_p\not\equiv 0\}|\ge d-r\ge 2$ in $y_F$. If $\beta_j\neq 0$ (or $\beta_k\neq 0$), then $R_{j_m}(t_m-1)|_{W_{\mathrm{aff}}}$ has degree $\le 1$ in $y_F$ while $(d_{j_m}+L_{j_m}+\beta_j P_d)|_{W_{\mathrm{aff}}}$ has degree $\ge 2$, contradiction. If $\beta_j=\beta_k=0$, then $R_{j_m}(t_m-1)=d_{j_m}+L_{j_m}$ and $R_{k_m}(t_m-1)=d_{k_m}+L_{k_m}$ are affine over $\F$, so $g(x) := P_d(x) - \gamma_m(d_{j_m}+L_{j_m})(d_{k_m}+L_{k_m})$ differs from $e_0^\top J_T\cdots J_{t_m+1} R(t_m-1)$ by at most an affine suffix shift (which has degree $\le 1$ and does not affect degree-$\ge 2$ terms), hence $g|_{W_{\mathrm{aff}}}$ has degree $\le 1$ in $y_F$. This forces $\deg_{y_F}(P_d|_{W_{\mathrm{aff}}})\le 2$, hence $d-r=2$ ($F=\{i_1,i_2\}$, $|P|=d-2\ge 1$) and every $\ell_p\equiv 0$ ($x_p=t$ for all $p\in P$). Comparing the $y_{i_1} y_{i_2}$-coefficient on $W_{\mathrm{aff}}$ gives $t^{d-2}\in\F(t)\setminus\F$ on the left versus an element of the base field $\F$ on the right, contradiction. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{theorem}[Restoration at a power-of-two degree]\label{thm:two-m-sep}
+Over any field let $f(z)$ have total degree $d=2^M$, $M\ge2$. With one clean register and any finite number of exactly restored dirty registers, computing $f$ requires at least $2M$ MACs, even allowing squares. With arbitrarily many clean registers, no dirty registers and zero final garbage, the lower bound is $2M-1$. Both bounds apply to $x_0^{2^M}$, $S_M$ and $B_M$. The latter clean count is attained on these chains, using a strict copy when needed.
+\end{theorem}
+\begin{proof}
+Let $p=d/2$. Every MAC at most doubles the degree, so the count $m$ is at least $M$. Suppose $m\le2M-1$. Split immediately after MAC $M$. Every register has degree at most $d$ and only its destination may exceed $p$.
+
+Invert the suffix symbolically from $(H,\tau)$ with a fresh variable $H$, or from $(H,0,\ldots,0)$ in the all-clean case. The inverse MACs subtract their products because their sources are unchanged. Every inverse split coordinate has degree at most $2^{m-M}\le p$ including the variable $H$. Substituting $H=f$ gives the forward split state.
+
+Write a nonzero coordinate as $\sum_{k=0}^j A_k(z,\tau)H^k$ with $A_j\ne0$. If $j>0$, after substitution its highest-index term has degree $jd+\deg A_j$, and lower terms have degree at most $(j-1)d+p<jd$. Thus $j\le1$, and any coefficient of $H$ is constant. Some coordinate depends on $H$, since the forward suffix recovers $H$ identically. It must be the destination of MAC $M$.
+
+Consequently both operands of MAC $M$ had degree exactly $p$. Their leading forms multiply to a nonzero scalar multiple of the leading form of $f$. Additivity of degree in each dirty variable forces both forms to depend on $z$ alone. Either unchanged source therefore has an $H$-independent inverse expression of degree $p$ with leading form in $z$ alone. This forces $2^{m-M}\ge p$, proving the clean bound.
+
+In the one-clean case it remains to exclude $m=2M-1$. The inverse suffix attains degree $p$ in exactly $M-1$ MACs. Let $U,V$ be the homogeneous linear parts of the first inverse MAC operands. After $r\ge1$ inverse MACs every degree-$2^r$ component is a scalar multiple of $(UV)^{2^{r-1}}$. Indeed the first gate has that property, affine transport preserves it, and only a product of two preceding top components can attain the next degree. Before the first inverse MAC the coefficient matrix on $(H,\tau)$ is invertible. Thus both $U$ and $V$ depend on those variables. Every nonzero top component then depends on at least one of them, contradicting the unchanged source above. The proof uses formal polynomials throughout.
+\end{proof}
+
+\begin{remark}[Conditional superpolynomial formal MAC complexity at width $3$]\label{rem:hc-superpoly}
+While Theorems~\ref{thm:higher-deg-lb} and~\ref{thm:two-m-sep} establish unconditional exact separations between catalytic and all-clean formal MAC counts, any superpolynomial arithmetic circuit lower bound for a family of polynomials in polynomially many variables immediately yields a superpolynomial mandatory-work lower bound in $\CatReg_{\F}(s,c)$ at fixed register width $w = 3$. Consider the directed Hamiltonian-cycle polynomial
+\[
+  \mathrm{HC}_n(X) \;:=\; \sum_{\pi} \prod_{i=1}^n x_{i,\pi(i)} \;\in\; \F[x_{i,j} : 1\le i,j\le n],
+\]
+summed over all $(n-1)!$ single $n$-cycles $\pi$. Specializing every dirty indeterminate $\tau_r \mapsto 0$ in an $m$-MAC straight-line $\CatReg_{\F}(s,c)$ program computing $\mathrm{HC}_n$ (even with arbitrarily many registers, free affine operations, and uncleaned garbage) leaves every register before MAC~$t$ inside the affine span of $1$, the $n^2$ inputs, and the first $t-1$ products. Reconstructing the two operands of each MAC and the final output as dense affine combinations compiles the program into a fan-in-$2$ arithmetic circuit of size $O((m+1)(n^2+m+1))$. Hence any superpolynomial arithmetic circuit lower bound $S(\mathrm{HC}_n) = n^{\omega(1)}$ forces $m = n^{\omega(1)}$ MACs as well (for instance, assuming the formal arithmetic circuit bounds in the two preprints~\cite{HCAnth,HCOpen} of order $\exp(\Omega((\log n)^{4/3}))$ and $\exp(\Omega((\log n)^2/(\log\log n)^2))$ for $\mathrm{HC}_n$, one obtains the respective rates for $m$ up to constants in the exponent, with the characteristic fixed). Conversely, $\mathrm{HC}_n$ is feasible in $\CatReg_{\F}(1,2)$ with exact restoration: enumerating the $(n-1)!$ directed cycles and evaluating each degree-$n$ monomial recursively by the three-register identity $AB-(A+u)B+(A+u)(B+v)-A(B+v)=uv$ uses $O(n^2)$ MACs per cycle ($O(n^2(n-1)!)$ overall), while inclusion--exclusion $\mathrm{HC}_n = \sum_{1\in S\subseteq[n]}(-1)^{n-|S|}(X_S^n)_{11}$ gives $O(n^3 2^n)$ MACs with $O(n^2)$ dirty registers. This contrast holds strictly in the formal polynomial model $\F[x,\tau]$, where registers store unbounded-degree formal polynomials rather than bounded bit strings, and does not transfer directly to Boolean circuit or Turing-machine complexity (over $\F_2$, adding $(\sum x_{i,j})^2 + \sum x_{i,j}$ leaves every Boolean value unchanged while altering the formal polynomial).
+\end{remark}
+
+\section{Open Problems}\label{sec:open}
+
+\begin{enumerate}[leftmargin=1.8em,itemsep=3pt]
+  \item \textbf{Tight $P_3$ MAC complexity at $s=1$.} Close the bracket $5 \le \TMAC^*(x_1 x_2 x_3; 1, 2) \le 9$ (over $|\F|\ge 3$; $\le 10$ over $\F_2$), starting with the remaining non-double-dirty last-MAC cases at $m=5$ left open by Theorem~\ref{thm:higher-deg-lb}(2).
+  \item \textbf{Remaining $\sigma = 0$ multi-output subcases.} Settle $(x_1 y_1, x_2 y_2)$ over $\F_2$ at $s=2, c\ge 2$ for non-block-separated schedules such as $(2,2,1)$, the remaining narrow $R\ge 3$ subcase of $(\IP_{r_0},\IP_{r_1})$ at $s=2$ ($|S_0|=r_0, |S_1|=r_1+2, u_m\propto e_0$), and the interleaved $t_a=3$ and squaring subcases of $(x_1 y_1, x_2 y_2, x_3 y_3)$ at $(s=3, c=0)$.
+  \item \textbf{Superlinear lower bounds at fixed strict width $w=3$.} Theorem~\ref{thm:twin-pass}(3) precludes uniform-in-$c$ superlinear bounds on $P_N$, while Theorem~\ref{thm:three-tier}(2) cuts the width-$3$ upper bound to $O(N^{1.545701})$ over every field including $\F_2$. Does $P_N$ require $\omega(N)$ MACs in $\CatBilin_{\F}(1,2)$?
+  \item \textbf{High-$\tau$-degree exponential-degree DAGs.} Bridge the gap on $S_M$ ($\mathrm{char}\neq 2$) and $B_M$ at $s=1$ between the unconditional lower bound $2M$ (Theorem~\ref{thm:two-m-sep}) and the best catalytic upper bounds $O(M\cdot 2^M)$ ($c=M+1$, $|\F|>2^M$) and $O(3^M)$ / $O(3.147431^M)$ ($c=1,2$), including whether $\TMAC(x_0^{2^M};1,c) \ge 2M+1$ or $\omega(M)$ holds.
+\end{enumerate}
+
+\section*{Code and Reproducibility}
+This technical review copy uses symbolic Python~3 verification suites, two independent C++17 searches for the binary case of Theorem~\ref{thm:two-output} (including \texttt{p6binary.cpp}), finite scalar quadratic controls, and Lean~4 formalizations (\texttt{CatalyticTailCollapse.lean}, \texttt{ThreeTierWidth3.lean}) that check selected statements. A versioned public archive of the exact reviewed sources at \texttt{github.com/monadic/complexity} is pending final staging.
+
+\section*{Acknowledgments and AI-Assistance Disclosure}
+This work was conducted in collaboration with large language model systems (Antigravity/Gemini and Codex) used for proof exploration, adversarial review, counterexample search, drafting, and generating executable verification scripts. The mathematical definitions, theorem statements, proofs, and computational revisions in this technical review copy await final independent human author review and attestation prior to public release.
+
+\begin{thebibliography}{10}\raggedright
+\bibitem{BenOrCleve1992}
+M.~Ben-Or and R.~Cleve, \emph{Computing algebraic formulas using a constant number of registers}, SIAM J.\ Comput.\ \textbf{21}(1) (1992), 54--58.
+\bibitem{Bennett1989}
+C.~H.~Bennett, \emph{Time/space trade-offs for reversible computation}, SIAM J.\ Comput.\ \textbf{18}(4) (1989), 766--776.
+\bibitem{BCKLS2014}
+H.~Buhrman, R.~Cleve, M.~Kouck\'y, B.~Loff, and F.~Speelman, \emph{Computing with a full memory: Catalytic space}, Proc.\ 46th STOC (2014), 857--866.
+\bibitem{CookMertz2024}
+J.~Cook and I.~Mertz, \emph{Tree evaluation is in space $O(\log n \cdot \log\log n)$}, Proc.\ 56th STOC (2024), 1268--1278.
+\bibitem{Strassen1969}
+V.~Strassen, \emph{Gaussian elimination is not optimal}, Numer.\ Math.\ \textbf{13}(4) (1969), 354--356.
+\bibitem{Williams2025}
+R.~Williams, \emph{Simulating time with square-root space}, Proc.\ 57th STOC (2025), arXiv:2502.17779.
+\bibitem{HCAnth}
+Claude (Anthropic), \emph{VP $\ne$ VNP Over Every Field}, Theorem~1.1,
+\href{https://github.com/anthropics/formal-math/blob/main/vp-vnp/paper.pdf}{preprint}.
+\bibitem{HCOpen}
+OpenAI, \emph{Circuit Lower Bounds for Hamiltonian Cycle and the Permanent}, Theorem~1.1,
+\href{https://github.com/openai/math/blob/main/preprints/Circuit-lower-bounds-for-Hamiltonian-cycle-and-the-permanent-November-24-2026/paper.pdf}{preprint}.
+\end{thebibliography}
+
+\end{document}

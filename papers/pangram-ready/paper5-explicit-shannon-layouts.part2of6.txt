@@ -1,0 +1,75 @@
+For the pair-graph signed-norm lemma, let g_1,...,g_2d list the indexed multiset S with signs s_r in -1,+1 attached by index, and set T^(2):= (1)/(2d) sum_r=1^2d(P_g_r x P_g_r). For balanced f:[N] -> -1,+1, Cauchy-Schwarz gives
+
+Decompose [N]^2= Delta union Omega_2 (both T^(2)-invariant). On Delta, f(z)^2=1 contributes (1)/(N^2) * N= (1)/(N). On Omega_2, sum_u!= vf(u)f(v)=(sum_u f(u))^2-N=-N, so the constant-component projection has mean - (1)/(N-1) and contributes (1)/(N^2) * (N^2)/(N(N-1)) = (1)/(N(N-1)). The centered residual (f x f)|_Omega_2+ (1)/(N-1) 1_Omega_2 in L^2_0(Omega_2) has squared norm N(N-1)- (N)/(N-1) <N^2, contributing at most lambda_2^(2)(S). Adding (1)/(N) + (1)/(N(N-1)) = (1)/(N-1) and taking square roots finishes Part 2.
+
+Part 3. In SL_2(Z), Gamma (2)= < -I,A^2,B^2 > (A^2,B^2 have diagonal entries = 1 mod 4 and miss -I, yet generate the projective group Gamma (2) <= PSL_2(Z): given a matrix in Gamma (2), its first column has one odd and one even entry, and subtracting the nearest even multiple of the smaller entry's row from the other strictly lowers the maximum absolute value because equality would require an odd ratio between opposite-parity entries, terminating at a signed even translation). Modulo every odd prime p, A^2,B^2 generate all translations and transposes, hence surject onto PSL_2(F_p). By Selberg's congruence expansion applied to the projective congruence group of level 2, the upper spectral gap of (1)/(4) (A^2+A^-2+B^2+B^-2) on L^2_0(P^1(F_p)) is bounded away from 1 uniformly in p >= 5 (which already suffices inside Part 2's proof). To bound the bottom eigenvalue as well, twist by the projective congruence character gamma -> (-1)^(gamma_12+ gamma_21)/2 (well-defined projectively modulo 4, equal to -1 on both A^2 and B^2, and admitting no invariant vector on the twisted level-4p quotient since A^2p acts as -I), giving an absolute gap lambda_+(sigma^2, tau^2) <= 1-c_Sel and hence E(id, sigma, tau) >= 2+c_3>2. (No numerical value of c_Sel is supplied; exact rational squared-norm checks show lambda_+(A^2,B^2)>0.8587 at p=59 and >0.8658 at p=179.)
+
+For LPS p=5 and odd prime q >= 11, each quaternion a_0+a_1 i +a_2 j +a_3 k of norm 5 (a_0>0 odd, a_1,a_2,a_3 even) has a_0=1, so its matrix representative has trace 2a_0=2!= 0 mod q and nonscalar projective reduction, yielding 6 distinct non-involution elements in 3 inverse pairs g_1^+/- 1,g_2^+/- 1,g_3^+/- 1. By Theorem 3.2(2), lambda_2^(2)(S_5) <= sqrt(5) /3 for both Legendre symbols (5/q)= +/- 1. Substituting Part 2's pair-graph signed-norm bound directly into the balanced-f_1 step of Part 1's proof gives the stated finite-N bound and its limit 2.3596603654....
+
+table[ht]
+
+Exact unrestricted finite-N minima on P^1(F_p) (N=p+1) certified by fraction-free integer branch-and-bound, fraction-free positive-definiteness brackets on LB_4(A^2,B^2):=2+h_2((1- lambda_sgn (A^2,B^2))/2), and m=4 witness upper bounds adding (smallmatrix1&2\ 1 &3 smallmatrix) (with f_i=g o pi_i^-1). At N=16, F_16= F_2[t]/(t^4+t+1) uses the Mobius maps x -> a+b/(x+c) (0^-1:=0) with (a,b,c) in (1,3,2),(5,7,11),(9,13,6) (exact identical-cut and annealing controls, not an unrestricted proof). Certified LB_4 entries are truncated downward to four decimal places so every printed figure is a strict lower bound; exact minima and witness upper bounds are rounded to four decimal places.
+
+table
+
+Table 1 highlights an instructive finite-N phenomenon: at N=24 on P^1(F_23), taking f_1=f_2=f_3 to be the balanced indicator of 0,1,2,4,5,10,12,15,17,18,22, infinity (bitmask 0xc69437) produces exactly four words 111,100,010,001 occurring six times each in V, certifying exact E(id,A^2,B^2)=1+2=3.0000. Thus freeness of < A^2,B^2 > over Z does not prevent low-entropy cuts modulo finite primes. For m=4 (adding (smallmatrix1&2\ 1 &3 smallmatrix) to (id,A,B)), bitmasks 0xb65, 0x95555, and 0x355555 give U-multiplicities [4,3,2,2,2,1], [7,6,2,2,1,1,1], and [7,7,4,3,1,1,1] at N=14,20,24, respectively.
+
+Can optimal signed Ramanujan spectral expansion alone force E(id, sigma, tau) >= 3-o(1) at m=3? The following correlated lift proves it cannot.
+
+For every integer L >= 1 (N=6L), identify [N]=[L] x 0,1,2 x 0,1. Given permutations p_1,...,p_6 in S_L, define sigma, tau in S_N by
+
+Then:
+
+Deterministic sub-3 witness. For every choice of p_1,...,p_6 in S_L, setting f_1=f_2=f_3=f with f(x,c,b):=(-1)^b yields exact balance and witness cost
+
+(attained with equality at L=1 by exhaustive check).
+
+Asymptotically optimal signed Ramanujan expansion. When p_1,...,p_6 ~ Unif (S_L), with probability 1-o_L(1) as L -> infinity,
+
+Part 1. Because sigma preserves b, f(sigma (x,c,b))=f(x,c,b) identically, whereas f(tau (x,c,b))=-f(x,c,b) if and only if c=0 (probability 1/3, independent of b). Thus U(X)=(-1)^b(1,1,1) has H_1(U)=1, and V(X)=(-1)^b(1,1,(-1)^1 [c=0]) has distribution (1/3,1/3,1/6,1/6) with H_1(V)=1+h_2(1/3).
+
+Part 2. The sheet-flip involution (x,c,b) -> (x,c,b XOR 1) commutes with both sigma and tau, decomposing L^2_0([N])=(L^2_0([3L]) x 1_+) XOR (L^2([3L]) x 1_-). Identifying L^2([3L]) ~= C^3 x L^2([L]), the operators T_+/-:= (1)/(4) ((P_sigma +P_sigma^-1) +/- (P_tau +P_tau^-1)) act on the 1_+ sector as A_+/- and on the 1_- sector as M_+/-:
+
+where E_ab in M_3(C) are standard matrix units and P_k:=P_p_k. Each operator preserves (C^3 x 1_L) XOR (C^3 x L^2_0([L])).
+
+On the old subspace C^3 x 1_L (P_k -> 1), the four 3 x 3 quotient matrices have the common form (1)/(4) (smallmatrixa&1&1\ 1 &0&b\ 1 &b&0 smallmatrix) with (a,b) in (2,3),(-2,-1),(-2,3),(2,-1), whose antisymmetric eigenvalue is -b/4 and whose symmetric 2 x 2 block is (1)/(4) (smallmatrixa&2\ 1 &b smallmatrix). Their exact nontrivial spectra are: A_+^(0)|_1^perp:1/4,-3/4; A_-^(0):0,1/4,-3/4; M_+^(0):-3/4,(1 +/- sqrt(33))/8; and M_-^(0):1/4,(1 +/- sqrt(17))/8. Every nontrivial old eigenvalue satisfies | lambda_old | <= (1+ sqrt(33))/8 ~ 0.843070 < sqrt(3) /2.
+
+On the new subspace C^3 x L^2_0([L]), all four operators are degree-1 self-adjoint matrix polynomials in six independent uniform random permutation matrices P_1,...,P_6 (accounting for the shared edge permutations across the two sheets). By Bordenave and Collins, with probability 1-o_L(1) the operator norm of each of A_+/-, M_+/- on C^3 x L^2_0([L]) converges to the norm of the corresponding free operator on C^3 x l^2(F_6). Each connected component of the free cover is the infinite 4-regular tree T_4 because nonbacktracking paths spell nonempty reduced words in distinct edge labels. Every +/- 1 edge signing on a tree is unitarily gauge-equivalent (by flipping vertex signs along breadth-first layers) to the all-+1 signing, whose norm is the Kesten-McKay radius rho (T_4)= (2 sqrt(3))/(4) = (sqrt(3))/(2). A union bound over the four operators finishes the proof.
+
+Pair-Graph Coupling, All-Even-N PGL2(Fq) LPS Layouts, and Direct-Product Refutations
+
+Passing from single-vertex eigenvalues on [N] to a single off-diagonal pair-graph norm on Omega_2=[N]^2 minus Delta removes all exponential subset-union hypotheses and yields the first unconditional growing 2-layout Shannon entropy bounds in O(log N) space.
+
+Let N >= 4 be even and pi =(pi_1,..., pi_m) in S_N^m with lambda:= lambda_2^(2)(pi):=\| (1)/(m) sum_i=1^m(P_pi_i x P_pi_i)|_L^2_0(Omega_2)\|_op (not requiring pi to be symmetric). Put kappa:= (1+(N-2) lambda)/(N-1) and C:=m kappa.
+
+Single-norm zero-edge disagreement bound. For every tuple f_1,...,f_m:[N] -> -1,+1 (not even requiring balance) and every (u,v) in supp (U) x supp (V) with Hamming distance d:=d_H(u,v) >= 1, writing mu (u):= P [U=u] and nu (v):= P [V=v],
+
+Exact coupling entropy and support bound. Let mu, nu be any two distributions on -1,+1^m satisfying d_H(u,v) mu (u) nu (v) <= C for all u!= v.
+
+If every coordinate marginal of mu and nu is balanced (P [U_i= +/- 1]= P [V_i= +/- 1]=1/2), then
+
+If every coordinate marginal satisfies min (P [U_i= +/- 1], P [V_i= +/- 1]) >= (1)/(2) - eta for some eta in [0,1/2), then with R:= (1+2 eta)/(1-2 eta),
+
+Part 1. First note that the one-point norm lambda_1:=\| (1)/(m) sum_i=1^m P_pi_i|_L^2_0([N])\|_op satisfies lambda_1 <= lambda (even for nonsymmetric averages) via the S_N-equivariant isometry phi:L^2_0([N]) -> L^2_0(Omega_2), (phi f)(x,y):=f(x)/ sqrt(N-1). Let A:=V^-1(v) (nu:=|A|/N>0), B:=U^-1(u) (mu:=|B|/N>0), a:= 1_A- nu 1, b:= 1_B- mu 1, v_a:= nu (1- nu), and v_b:= mu (1- mu). For every disagreeing coordinate i in D(u,v):=i in [m]:u_i!= v_i, no x in A can have pi_i(x) in B, so (1)/(N) < a,P_pi_i b > =- nu mu. Squaring and summing over i in D(u,v) yields
+
+where T^(2):= (1)/(m) sum_i=1^m(P_pi_i x P_pi_i). Project a x a orthogonally onto the T^(2)-invariant subspace span 1_Delta, 1_Omega_2. Because sum_x a (x)=0 and sum_x a (x)^2=N v_a, the block averages are v_a on Delta (size N) and - (v_a)/(N-1) on Omega_2 (size N(N-1)), giving squared projection norm N v_a^2 + (N v_a^2)/(N-1) = (N^2 v_a^2)/(N-1) out of total squared norm \| a \|_2^4=N^2 v_a^2. Hence the orthogonal residual in L^2_0(Delta) XOR L^2_0(Omega_2) has squared norm N^2 v_a^2 (N-2)/(N-1), and symmetrically for b x b. Because T^(2) preserves Delta and Omega_2 with norm at most max (lambda_1, lambda)= lambda on L^2_0(Delta) XOR L^2_0(Omega_2), Cauchy-Schwarz gives
+
+Dividing by mu nu >0 gives d mu nu <= m kappa =C.
+
+Part 2. When coordinate marginals are balanced, E_V[d_H(u,V)]=m/2 for every fixed u in -1,+1^m and E_U[d_H(U,v)]=m/2 for every fixed v. Therefore Q(u,v):= (2)/(m) d_H(u,v) mu (u) nu (v) is a probability distribution on -1,+1^m x -1,+1^m with exact marginals mu and nu. Since every entry satisfies Q(u,v) <= 2C/m, subadditivity of Shannon entropy yields
+
+and 1= sum_u,vQ(u,v) <= | supp (mu) || supp (nu)| * (2C/m).
+
+For eta-near-balanced marginals, set D:= E_U perp V[d_H(U,V)]. Every coordinate i has P [U_i!= V_i] >= 2((1)/(2) - eta)((1)/(2) + eta) >= (1)/(2) - eta (more simply, for any fixed u_i in +/- 1, P [V_i!= u_i] in [(1)/(2) - eta, (1)/(2) + eta]), so ((1)/(2) - eta)m <= D <= ((1)/(2) + eta)m. Define Q(u,v):=d_H(u,v) mu (u) nu (v)/D. Its marginals satisfy Q_1(u)= (E_V[d_H(u,V)])/(D) mu (u) <= R mu (u) and Q_2(v) <= R nu (v), while every entry obeys Q(u,v) <= C/D. Because D_KL (Q || mu x nu) >= 0 implies H_1(Q) <= E_Q[- log_2(mu (U) nu (V))],
+
+Substituting D >= ((1)/(2) - eta)m and dividing by R completes the proof.
+
+Let p = 1 mod 4 be prime (m:=p+1 >= 6) and let q!= p be any odd prime (either Legendre symbol (p/q)= +/- 1). On P^1(F_q)= F_q union infinity (N=q+1 even), let pi_1,..., pi_m in S_N be the indexed multiset of Mobius actions of the p+1 LPS generators S_p subset of PGL_2(F_q) defined by integer quaternions a_0+a_1 i +a_2 j +a_3 k with a_0>0 odd, a_1,a_2,a_3 even, and sum_j=0^3 a_j^2=p, mapped via the canonical LPS splitting for q = 1 mod 4 and via i -> (smallmatrixx&y\ &-x smallmatrix), j -> (smallmatrix0&-1\ 1 &0 smallmatrix) (with the lexicographically first x,y in F_q satisfying x^2+y^2 = -1 mod q) for q = 3 mod 4. Then:
+
+Uniformity and workspace. Whenever p <= N^O(1), given (q,p,i,z) both pi_i(z) and pi_i^-1(z) are deterministically computable in O(log N) bits of workspace (and safe time O((p^3/2+q^2) poly (log (pq))) by streaming integer quaternion coordinates and inverting via the adjugate).
+
+Exact Ramanujan pair-graph norm across both Legendre symbols. Viewing S_p as an indexed multiset of size p+1,
+
+Unconditional support and Shannon amplification. For every balanced (f_1,...,f_m) on P^1(F_q),
+
+yielding ((1)/(2) -o(1)) log_2 m whenever m=o(N^2) and (1-o(1)) log_2 N when m= Theta (N^2) (matching the universal identical-function ceiling 1+ log_2 N up to o(log N)).
