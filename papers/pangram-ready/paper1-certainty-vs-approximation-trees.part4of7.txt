@@ -18,7 +18,7 @@ and D_*(B) >= (1)/(4) P_*(B) exp (-6 sqrt(ln (2/P_*(B))) -8). Thus - ln D ~ - ln
 
 At the golden fixed point p^*= phi^-2 on T_2h(p^*) (N=4^h), for every 2^h <= B=o(phi^2h):
 
-Even if an unrestricted adaptive policy could gain a constant or subexponential edge over DFS at intermediate deadlines, exponential tilting at the saddlepoint locks the two rare-event envelopes together. Because the tilted variance obeys the conservation bound s^2 sigma_s^2 <= 2H(s) inductively across alternating levels, DFS concentrates around the saddlepoint mean tightly enough to match the optimal leading log-probability across all heights, budgets, and common priors.
+Even if an unrestricted adaptive policy could gain a subexponential factor over DFS at intermediate deadlines, exponential tilting controls the rare-event exponent of both policies on the same scale. Because the tilted variance obeys s^2 sigma_s^2 <= 2H(s) inductively across alternating levels, enough tilted probability remains near the chosen cost that undoing the tilt changes the logarithmic estimate only by a lower-order term, so DFS matches the optimal leading log-probability across all heights, budgets, and common priors.
 
 Part (1): Tilted-variance inequality. Call a child value decisive if it settles the gate alone and neutral otherwise. Conditional on a neutral gate outcome, DFS evaluates both children, so its cost is the sum of two independent neutral child costs. Conditional on a decisive gate outcome, conditioning on which child pattern occurred shows that the subtrees are independent with their respective conditional laws and the decisive child cost has the same distribution in either position, giving the exact distributional decomposition
 
@@ -48,6 +48,6 @@ For the matching upper bound on - ln D_v(B), let C' >= 1 be a uniform upper cons
 
 All-Heights Minimum-Rank Priority and Structural Obstructions
 
-We now resolve the entire interleaved-DFS game at every height and arbitrary level arity, and map the remaining structural boundaries for serial orders and unbalanced read-once trees.
+The scheduler may now switch copies after each probe, provided that it follows DFS within each copy. Which property of a residual determines the next probe?
 
 Take the OR of finitely many disjoint copies of the same level-balanced alternating read-once tree B of arbitrary depth d >= 0 and arbitrary level fan-ins (f_1,...,f_d) (f_i >= 2), each starting at any unresolved local-DFS residual (discarding copies already resolved to 0). At each step the scheduler picks one live copy and advances it by one probe of its local DFS (with arbitrary switching across copies). Then in the 2D augmented slice game (Definition 2.1, including announced weight j and dummy draws), advancing any copy of minimum positive certificate rank r(s) is exact-optimal in every slice (b,j) simultaneously for positive, negative, and two-sided certification, and hence for every common prior p in (0,1) and every fixed tie-breaking rule. In particular, starting from fresh copies (or one active copy plus fresh siblings), pure DFS weakly dominates arbitrary interleaved switching across children at every height, fan-in, deadline, and common prior. (Dually for outer AND seeking 0.)

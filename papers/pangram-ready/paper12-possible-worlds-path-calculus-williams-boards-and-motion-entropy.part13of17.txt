@@ -1,6 +1,10 @@
+At an X tick, send the finite transition tuple and private-pop last flags (O_M(1) bits); all pushed symbols enter public chunks.
+
+During a U run, only public symbols and virgin blanks are consumed, so both parties execute U deterministically with zero timing bits. Crucially, no X tick can interrupt a U run at a privately chosen time: by inclusion-minimality of X, every t in X lies on a meeting in D minus (X minus t), so t must have an incoming edge from a privately reachable vertex or anchor. Because the preceding chronology link of a U tick is absent, U, or X, a new private reachability can enter only through a stack top owned by A or B; hence both parties stop the U run deterministically at halt or immediately before the exact first tick whose next pop is private.
+
 During an A run (no B pop occurs, all pushes are A), the public symbols popped on stack j form a prefix of the public stream visible above any obstructing B chunk. Reporting only the integer count u_r,j of public symbols popped and a 1-bit flag indicating whether a leading A chunk remains updates the public chunk list completely (handling u=0, partial exhaustion, exact exhaustion exposing an earlier A chunk, merging, and virgin pops). B runs are symmetric.
 
-As in Lemma 5.1, any two locally valid private witnesses splice chronologically into a real run, producing a monochromatic rectangle. Let U_*:= sum_r,j u_r,j. Every counted public pop is a U,X -> A,B scan transition at some tape site c. After c's first private scan, consecutive-scan edges propagate private reachability at c, so returning c to U,X requires an intervening X scan of site c. Summing <= 1+#(X scans of c) over all distinct sites proves the non-renewable budget
+As in Lemma 5.1, any two locally valid private witnesses splice chronologically into a real run, producing a monochromatic rectangle. Let U_*:= sum_r,j u_r,j. Every counted public pop is a U,X -> A,B scan transition at some tape site c. After c's first private scan, consecutive-scan edges propagate private reachability at c, so returning c to U,X requires an intervening X scan of site c. Summing <= 1+#(X scans of c) over all distinct sites gives the public-pop bound
 
 Encoding each u_r,j with a self-delimiting code of O(1+ log_2(1+u_r,j)) bits over at most N <= 2q_M(k+1) run-stack pairs yields, by concavity of log_2,
 
@@ -8,7 +12,7 @@ At any middle-half boundary i in [n/4,3n/4], at least m/2-O(1) inner-product pai
 
 For any polylogarithmically computable parameter 1 <= b <= floor(log_2 m) with r:= ceil(m/b) and Q:=2^b, there is a fixed deterministic multitape machine deciding F(x,y)= XOR_j=1^m x_j y_j on every valid input x#y (n=2m+1) in time T= Theta (m+rQ) and scanned sites S= Theta (m+rQ) whose execution DAG admits, simultaneously for every input boundary c in 0,...,2m, a directed meeting blocker X_c of size O(r+ log m)=O(m/b) (matching (24) across all four resource regimes of Table 25).
 
-Extra tape space S lowers forward meetings from Theta (n) down to Theta (n/ log (2+S/n)) because spatial position itself becomes a communication channel. By pre-writing a public ruler of Q=2^b zeros before looking at x and parking the head at displacement v in [0,Q-1], Red transmits b bits of x to Blue through a single blocker tick, matching Theorem 5.2 across every space regime and every cut simultaneously.
+Extra tape space S lowers forward meetings from Theta (n) down to Theta (n/ log (2+S/n)) because spatial position itself becomes a communication channel. After Red copies x, the preparation phase uses only its length m to write r rows of Q=2^b zeros terminated by a delimiter; in each row Red selects an offset v in [0,Q-1] and Blue recovers it by counting to the delimiter across a single blocker tick. This upper bound holds simultaneously at every input cut, matching the probabilistic lower bound of Theorem 5.2 on middle-half cuts across all four space regimes.
 
 Use dedicated sequential tapes (input, copy, signal, red_m_ctr, u_m_copy, u_scratch, red_v_reg, blue_v_reg):
 
@@ -22,7 +26,7 @@ On the middle cut, every actor switch passes through an all-head X-stay (interru
 
 table[t]
 
-Exact four-regime resource hierarchy for transition-disjoint forward meetings on two-page inner product, matched simultaneously across all 2m+1 input cuts by Theorem 5.3.
+Orders of growth for tick-disjoint forward meetings on two-page inner product: the lower bounds of Theorem 5.2 hold with probability 1-2^- Omega_M(n) on middle-half cuts, while Theorem 5.3 attains the corresponding upper bounds simultaneously across all 2m+1 input cuts.
 
 table
 
@@ -38,7 +42,7 @@ For every fixed exact deterministic multitape solver M of two-page inner product
 
 (Attainability across all exponents in linear space): For every gamma in [0,1], a linear-space (O(n)) sweeping-buffer machine achieves T=O(n^2- gamma) and peak span B=O(n^gamma) (and satisfies the L_p convexity bound sum_t L_t^p >= (sum_t L_t)^p/T^p-1).
 
-Submodularity of hyperedge cuts nests all optimal level cuts S_0^* subset of... subset of S_n^* into a single monotone labeling whose total tick span equals the exact boundary sum sum_i=0^n b_i. Since every middle cut carries b_i= Omega_M(n) bichromatic hyperedges by Lemma 5.1, the integrated span across all T ticks is Omega_M(n^2), yielding the unconditional spacetime conservation law TB= Omega_M(n^2).
+Submodularity of hyperedge cuts nests all optimal level cuts S_0^* subset of... subset of S_n^* into a single monotone labeling whose total tick span equals the exact boundary sum sum_i=0^n b_i, so the coarea identity holds on every execution. For a fixed exact solver of two-page inner product, Lemma 5.1 implies that all middle cuts have linear cost b_i= Omega_M(n) simultaneously except on an exponentially small fraction of uniform valid inputs, yielding sum_i=0^n b_i= Omega_M(n^2) and the product bound TB= Omega_M(n^2) with the same high probability.
 
 (1) Thresholding lambda at i in 0,...,n counts each tick t across exactly L_t(lambda) boundaries, giving sum_t L_t(lambda) >= sum_i=0^n b_i. For equality, each hyperedge cut indicator f_e(S):= 1_e intersect S!= empty + 1_e intersect S^c!= empty -1 is submodular on 2^V, so the total cut weight w(S)= sum_t f_e_t(S) is submodular. Let S_i^* be the unique inclusion-minimal minimizer of w(S) containing anchors <= i and excluding anchors >i. For i<j, S_i^* intersect S_j^* is feasible at i and S_i^* union S_j^* is feasible at j, so submodularity forces both optimal; minimality at i gives S_i^* subset of S_j^*. Defining lambda^*(v):= min (i:v in S_i^* union n+1) attains b_i at every boundary simultaneously. For B, the triangle inequality gives necessity; conversely, setting B to the right-hand side of (26), the clipped McShane-Whitney extension lambda (v):= min (n+1 union max (0,a+B d_G(a,v)):a anchor) (and 0 on unanchored components) fixes all anchors and varies by at most B across every clique e_t.
 
@@ -51,7 +55,3 @@ Using the infinite family of three-monotone-matching bipartite expanders of Dujm
 Every partition of the 2m data vertices with smaller side sizes (a,b) (a <= b <= m/2 up to swap) has F_2 crossing rank Omega (a+b).
 
 Yet encoding the seven monotone matchings by membership masks in the input, a single uniform 3-tape deterministic machine decides the masked inner product XOR_u,v in E(G) x_u y_v in O(m) time and O(m) space, furnishing forward tape-scan routes for every edge of G with per-tick route congestion at most 14 simultaneously across all balanced cuts.
-
-Large unsigned balanced-cut capacities alone do not force superlinear multitape running time. Symmetrizing a three-monotone-matching expander keeps F_2 crossing rank linear across every cut, yet decomposing the edges into 7 monotone matchings lets 7 parallel linear tape sweeps align every edge in O(m) time and congestion at most 14, showing that chronological order rather than unsigned cut size drives hard routing.
-
-(1) Since a <= m/2, the identity matching I contributes at least b-a crossing edges while expansion of G_0 contributes at least (1+c)a-b. Hence the crossing count is at least max (b-a,(1+c)a-b) >= (c)/(4+c) (a+b). Greedily selecting a crossing edge and deleting all edges incident to neighbors of its endpoints removes at most 2 * 7^2=98 edges per pick, yielding an induced matching and F_2 crossing rank >= (c)/(98(4+c)) (a+b)= Omega (a+b).

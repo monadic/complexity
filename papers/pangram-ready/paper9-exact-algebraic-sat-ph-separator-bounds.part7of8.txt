@@ -24,9 +24,9 @@ Mixing JOIN and CHAIN slowdowns inside Theorem 4.1 strictly improves upon both t
 
 Universal RAM Embeddings and Hereditary Separator Limits
 
-Proposition 3.4(1) proves that 1/ gamma is an exact ceiling for the rule system (S1)-(S3). We now prove Theorem 1.4, showing that 1/ gamma = 1+1/d is also a genuine computational limit for unrestricted physical space: pushing any Sigma_k SAT (or even TQBF) lower bound past 1+1/d on d-D single-tape machines would separate PH (or PSPACE) from linear-time word RAMs.
+Proposition 3.4(1) proves that 1/ gamma is an upper bound for the rule system (S1)-(S3). We now prove Theorem 1.4, showing that this same exponent 1/ gamma = 1+1/d also occurs in a deterministic RAM simulation on a d-D tape. A stronger lower bound for any Sigma_k SAT (or TQBF) past 1+1/d on d-D single-tape machines would therefore imply the following conditional RAM lower bound separating PH (or PSPACE) from linear-time word RAMs.
 
-Sparse-BST pebble-dragging RAM simulation on a d-D tape: For every fixed dimension d >= 1 and constructible time bound t(n) >= n,
+RAM simulation by a sparse binary search tree on a d-D tape: For every fixed dimension d >= 1 and constructible time bound t(n) >= n,
 
 where gamma = d/(d+1).
 

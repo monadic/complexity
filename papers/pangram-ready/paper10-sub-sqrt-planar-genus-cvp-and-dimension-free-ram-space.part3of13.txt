@@ -14,7 +14,7 @@ Four-Bank F_2^2w
 
 GF(2\^(2w)) Catalytic Epoch-Batching: Proof of Theorem 1.1
 
-Classical separator pebbling commits O(T^gamma) bits to hold an entire cut at once, whereas evaluating one boundary vertex per recursive node would push stack depth up to O(T/s^1- gamma * log T). Grouping boundary gates into epochs of width B ~ s^gamma and batching u gates per round across four F_2^2w catalytic banks trades bank width B against epoch-tree height (T/s^1- gamma) sqrt(log T/B), balancing at T^(2 gamma)/(2+ gamma) (log T)^(gamma)/(2+ gamma) and dipping strictly below T^1/2 for every gamma < 2/3.
+Classical separator pebbling commits O(T^gamma) bits to hold an entire cut at once, whereas evaluating one boundary vertex per recursive node would push stack depth up to O(T/s^1- gamma * log T). Grouping boundary gates into epochs of width B ~ s^gamma and batching u gates per round across four F_2^2w catalytic banks trades bank width B against the total bits retained by suspended calls, O((T/s^1- gamma) sqrt(log T/B)) (equivalently O(E sqrt(B log T))), balancing at T^(2 gamma)/(2+ gamma) (log T)^(gamma)/(2+ gamma) and dipping strictly below T^1/2 for every gamma < 2/3.
 
 Choose bank width B and region size s:= Theta (B^1/ gamma) with a sufficiently small constant (or enlarge B by a constant factor) so that |D(v)| <= B for every v in d by Lemma 2.3(1). Order d =(v_1,...,v_| d |) in canonical topological order (Lemma 2.3(2)) and partition d into E:= ceil(| d |/B) = O_gamma (1 + T/(B s^1- gamma)) consecutive epochs H_0,...,H_E-1 in 0,1^B (zero-padding the final epoch). Split each epoch into R:= ceil(B/u) rounds of u vertices each, writing H_e,r in 0,1^B for the prefix of H_e containing the first r u bits (zero-padded in later coordinates), with H_e,0=0^B and H_e,R=H_e.
 
@@ -24,11 +24,11 @@ For any Boolean predicate psi:0,1^B -> 0,1, extend psi to F_q^2^m by Lagrange in
 
 extending off-codebook inputs (unused padding bits) by 0. For every affine line Z(lambda)=X^*+ lambda D, psi (Z(lambda)) has lambda-degree at most m(q-1). Because | F_q^2^x |=q^2-1 is odd and F_q^2 has characteristic 2, summing any polynomial P(lambda) of degree strictly less than q^2-1 over all lambda in F_q^2^x vanishes on every positive power lambda^j (1 <= j<q^2-1) and leaves (q^2-1) * P(0) = P(0).
 
-Inductive contract and bit-level LinearExtract. Define recursively EvalEpoch (e, r, dst) (0 <= e<E, 0 <= r <= R, dst in 0,1,2,3) whose contract, universally over arbitrary initial dirt in all four banks, is to add H_e,r in F_q^m into Bank [dst] while restoring the other three banks identically. Write EvalEpoch (e, dst):= EvalEpoch (e,R, dst).
+Inductive contract and bit-level LinearExtract. Define recursively EvalEpoch (e, r, dst) (0 <= e<E, 0 <= r <= R, dst in 0,1,2,3) whose contract, for arbitrary initial contents of all four banks, is to add H_e,r in F_q^m into Bank [dst] while restoring the other three banks identically. Write EvalEpoch (e, dst):= EvalEpoch (e,R, dst).
 
 Given a set Z subset of d intersect H_<e of |Z| <= B earlier-epoch boundary vertices (enumerated on the fly by Lemma 2.3(1)) and two distinct auxiliary banks (r_bk, t_bk) disjoint from the outer destination and history bank, the helper LinearExtract (Z, r_bk, t_bk) XOR-adds the Boolean vector of values on Z into Bank [r_bk] while restoring all other banks identically: for each z in Z (at rank l in [B] in Z, located in earlier epoch e'<e at bit position p in [B], corresponding to bit p mod w of coordinate c= floor(p/w)), let pi_p, l: F_q^2^m -> F_q^2^m be the F_2-linear map that extracts bit p mod w from the F_q-basis expansion of coordinate c (in a fixed F_2-basis of F_q^2 extending F_q) and places it into bit l mod w of coordinate floor(l /w). Perform four steps:
 
-The two pi_p, l (t_bk) projections cancel the unknown dirt in t_bk and leave pi_p, l (H_e') XORed into r_bk, while the second EvalEpoch (e', t_bk) restores t_bk bit-for-bit in characteristic 2. Running LinearExtract (Z, r_bk, t_bk) a second time cancels the load and restores r_bk identically.
+The two pi_p, l (t_bk) projections cancel the contribution of the initial contents of t_bk and leave pi_p, l (H_e') XORed into r_bk, while the second EvalEpoch (e', t_bk) restores t_bk bit-for-bit in characteristic 2. Running LinearExtract (Z, r_bk, t_bk) a second time cancels the load and restores r_bk identically.
 
 Inductive round recursion EvalEpoch (e,r, dst). For r=0, H_e,0=0^B, so the procedure returns immediately. For r >= 1, set h_bk:=(dst +1) mod 4, r_bk:=(dst +2) mod 4, and t_bk:=(dst +3) mod 4. Let v_r,0,...,v_r,u-1 be the u vertices of round r in epoch e (padding any trailing dummy slots past | d | with constant-0 gates), let Z_i:=D(v_r,i) intersect H_<e (|Z_i| <= B), and let pad_r(Y) in F_q^m denote the constant packed vector placing Y=(y_0,...,y_u-1) in 0,1^u in the bit positions of round r and 0 elsewhere. Execute:
 
@@ -42,7 +42,7 @@ With no recursive calls inside, allocate reusable O(B) clean scratch to evaluate
 
 Invoke LinearExtract (Z_i, r_bk, t_bk) a second time and multiply Bank [r_bk] by mu^-1, restoring Bank [r_bk] identically.
 
-Because deg_mu (P_r,i) <= m(q-1)<q^2-1, after the mu-loop val_i equals P_r,i(H_e,r-1+ lambda D_H, X_Z_i^*, Y_<i, y_i) identically, independent of the dirt D_R in r_bk and of lambda-degree at most m(q-1). Update prod <- prod * val_i.
+Because deg_mu (P_r,i) <= m(q-1)<q^2-1, after the mu-loop val_i equals P_r,i(H_e,r-1+ lambda D_H, X_Z_i^*, Y_<i, y_i) identically, independent of the initial contents D_R in r_bk and of lambda-degree at most m(q-1). Update prod <- prod * val_i.
 
 Add prod * pad_r(Y) into Bank [dst] (still inside the Y-loop).
 

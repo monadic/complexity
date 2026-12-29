@@ -1,3 +1,5 @@
+computable in O(r)=O(log N) bits of workspace (O(r) bit time on P_k(t) via one fold t^r=1+t^r/2, and O(r^2) bit time for arbitrary supplied P). Then:
+
 Exact affine optimum. For every tuple of balanced affine functions f_i(x)=(-1)^Tr (alpha_i x)+c_i (alpha_i in F_2^r minus 0, c_i in 0,1),
 
 attaining the universal maximum m+1 (tight at f_1=... =f_m= chi_1).
@@ -6,7 +8,7 @@ Linear amplification for Fourier-correlated functions and juntas. For every tupl
 
 In particular, balanced s-Fourier-sparse functions (eta >= s^-1/2) satisfy H_1(U)+H_1(V) >= (m+1)/((2 ln 2)s), and balanced d-juntas over arbitrary linear functionals (s <= 2^d-1) satisfy H_1(U)+H_1(V) >= (m+1)/((2 ln 2)(2^d-1)).
 
-Strict affine boundary and nonlinear controls. Exact m+1 fails strictly for nonlinear 3-juntas: on F_2[t]/(t^4+t+1) (r=4,m=3), taking every f_i to be balanced majority of the low three polynomial-basis bits (| f_i |=1/2, Fourier support size 4) gives V-counts (4,3,3,2,2,1,1) and H_1(U)+H_1(V) ~ 3.655639 < 4. On F_2^8= F_2[t]/(t^8+t^4+t^3+t+1) (m=4, where ord (t)=51 partitions F_2^8^x into five < t >-cosets of size 51), coloring two full < t >-cosets +1, two -1, 0 as +1, and a 25-element arc of the fifth coset +1 gives H_1(U)+H_1(V) ~ 2.2475 with flat spectrum max_alpha!= 0| f (alpha)|=0.125.
+Nonlinear examples and the scope of the affine bound. Exact m+1 fails strictly for nonlinear 3-juntas: on F_2[t]/(t^4+t+1) (r=4,m=3), taking every f_i to be balanced majority of the low three polynomial-basis bits (| f_i |=1/2, Fourier support size 4) gives V-counts (4,3,3,2,2,1,1) and H_1(U)+H_1(V) ~ 3.655639 < 4. On F_2^8= F_2[t]/(t^8+t^4+t^3+t+1) (m=4, where ord (t)=51 partitions F_2^8^x into five < t >-cosets of size 51), coloring two full < t >-cosets +1, two -1, 0 as +1, and a 25-element arc of the fifth coset +1 gives H_1(U)+H_1(V) ~ 2.2475 with flat spectrum max_alpha!= 0| f (alpha)|=0.125.
 
 Restricting the adversary to balanced affine functions turns Shannon entropy into the exact F_2-linear dimension of the frequency spans before and after applying the field shifts g_i=t^2^i-2. Because binary-power exponents give distinct subset sums below the field degree r, Edmonds's matroid intersection theorem guarantees a nonvanishing Laplace determinant whenever d_1+d_2 <= m, locking in the sharp linear rate m+1 even at k=2 and carrying over proportionally to functions with nontrivial Fourier correlation.
 
@@ -44,7 +46,7 @@ For every N >= 25 and every symmetric S=S^-1 subset of S_N, lambda_2^(4)(S)<1 fo
 
 Explicit O(log N)-space symmetric A_N generator achieving lambda_2^(4)<1. For every prime p >= 5 (N=p+1 >= 6, using the two Mobius generators A,B of PSL_2(F_p) on P^1(F_p)) or N=2^r (r >= 4, using the modular shift rho (x)=(x+1) mod 2^r, optionally augmented by any O(1)-size explicit generating subset of AGL_1(F_2^r)), let S_theory subset of S_N adjoin the explicit O(log N)-gate 3-cycle gamma_3=(0 1 2), and set S_sym:=S_theory union S_theory^-1. Then S_sym is an explicit O(1)-size set computable in O(log N) space, satisfies < S_sym > superset of A_N (1 single orbit on Omega_4), and obeys strict lambda_2^(4)(S_sym)<1.
 
-Moving from pairs Omega_2 to 4-tuples Omega_4 exposes geometric invariants that projective groups cannot erase: PGL_d(F_q) preserves collinear triples for d >= 3 and cross-ratios of 4-tuples for d=2, producing nonconstant invariant functions that pin lambda_2^(4) at 1. By the classification of 4-transitive permutation groups, eliminating all 4-tuple invariants for N >= 25 requires generating A_N or S_N, which Jordan's theorem achieves explicitly by adjoining a single 3-cycle gamma_3.
+Moving from pairs Omega_2 to 4-tuples Omega_4 exposes geometric invariants that projective groups cannot erase: PGL_d(F_q) preserves collinear triples for d >= 3 and cross-ratios of 4-tuples for d=2 and q >= 4, producing nonconstant invariant functions that pin lambda_2^(4) at 1. By the classification of 4-transitive permutation groups, eliminating all 4-tuple invariants for N >= 25 requires generating A_N or S_N, which Jordan's theorem achieves explicitly by adjoining a single 3-cycle gamma_3.
 
 Part 1. In counting norm the pullback
 

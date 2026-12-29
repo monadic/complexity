@@ -1,4 +1,8 @@
-Weighting each active stack block by the descending potential sequence mu_1 >=... >= mu_k produces a conserved lower bound across every split, elimination, and re-entry step. Whenever (c+ tau)(c-1) >= 1+(k-1)c, the inequality (c+ tau) mu_k >= 1 ensures that every replacement watch block pushed by X starts at least as large as the block it replaced, sealing the entire rule system S4^+ at the exact curve of Theorem 3.8.
+We contradict this containment directly by elementary padded universal nondeterministic diagonalization without invoking a same-polarity alternating-time hierarchy theorem: define L_diag on input x of length n beginning with a self-delimiting code for an ordinary nondeterministic multitape machine B (rejecting invalid codes) by simulating B(x) nondeterministically for n^D/3 of its own steps (storing at most n encoded tapes in a sequential array and scanning code and arrays per simulated step in time O(n^C_0(1+n^D/3)^2) subset of O(n^D) for large D, where C_0 is independent of D). Since L_diag in NTIME (n^D) subset of coNTIME (n^D/4), its complement L_diag is decided by some fixed O(n^D/4)-time nondeterministic machine B^*; on a sufficiently long padded input x^* beginning with B^*'s code, n^D/3 exceeds B^*'s runtime, so x^* in L_diag iff B^*(x^*) accepts iff x^* in L_diag, a contradiction.
+
+Let k >= 1, c >= 1, tau >= 0, e >= 0, and let the input-tax coefficient of X (g) be any theta >= 0. If (c+ tau)(c-1) >= 1+(k-1)c, then no S4^+(theta) derivation of any length (allowing arbitrary interior re-entry X (g) and joint elimination E (g) for 1 <= g <= k) is accepted. Combined with Theorem 3.8, (c+ tau)(c-1)=1+(k-1)c is the exact e=0 boundary of S4^+ for every k >= 1.
+
+Weighting each active stack block's kernel time by the descending potential sequence mu_1 >=... >= mu_k produces a lower bound preserved across every split, elimination, and re-entry step. Although a replacement watch block pushed by X has first exponent 0, the inequality (c+ tau) mu_k >= 1 (valid whenever (c+ tau)(c-1) >= 1+(k-1)c) ensures that its new kernel time (c+ tau)m_l is at least as large as the removed child's starting kernel time (while the parent block retains its b-exponent), so the weighted potential after re-entry covers the contribution lost when the old blocks are removed. This seals the rule system S4^+ at the exact curve of Theorem 3.8.
 
 The inequality (c+ tau)(c-1) >= 1+(k-1)c forces c>1. Define the multi-block potential mu_1 >= mu_2 >=... >= mu_k>0 by
 
@@ -14,7 +18,7 @@ Now suppose for contradiction that some S4^+(theta) derivation is accepted. If L
 
 Let k=1, c >= 1, tau >= 0, e in [0,1), and theta >= 0, and define D_h(c):=c^-h+ sum_i=1^h c^-i. An accepted S4^+(theta) derivation exists if and only if ce<1 and there exists an integer h >= 0 such that
 
-At tau =0 and literal 1D sequential tax theta =1, this raises the plain-SAT exclusion from S4 to 1.618034 (e=0), 1.510725 (e=0.05, h^*=5), 1.438289 (e=0.10, h^*=4), and 1.282162 (e=0.25, h^*=4), before crossing over at e_crit =0.387664... ~ 0.388 (c ~ 1.182128, where h=3 0-re-entry S4 overtakes h=4 X (1) re-entry; e.g. 1.138627 versus 1.1194 at e=0.50).
+At tau =0 and literal 1D sequential tax theta =1, this raises the plain-SAT exclusion from S4 to 1.618034 (e=0), 1.510725 (e=0.05, h^*=5), 1.438289 (e=0.10, h^*=4), and 1.282162 (e=0.25, h^*=4), before crossing over at e_crit =0.387664... ~ 0.388 (c ~ 1.182128, where h=3 0-re-entry S4 gives a larger exponent than h=4 X (1) re-entry; e.g. 1.138627 versus 1.1194 at e=0.50).
 
 Once the witness budget e>0 is genuinely polynomial, every top-level re-entry pays both a witness tax ce and a sequential input-scan tax theta e. Tracking the balance between that additive tax and the geometric split capacity D_h(c) exposes two distinct regimes: for e<e_crit repeated re-entry contracts strictly further than S4, while for e>e_crit the scan tax overtakes the compression gain and zero-re-entry S4 becomes optimal.
 
@@ -26,16 +30,10 @@ Finally, every parameter tuple (c, tau,e) accepted by S4^+(1) at positive e in (
 
 Direct Zero-Slowdown Watch-Stack Simulation
 
-Compiling a p-stack controller into a reread-bounded Turing machine via unary markers incurs a per-step slowdown; we remove this overhead completely (tau =0) by verifying LIFO stack heights directly.
+Compiling a p-stack controller into a reread-bounded Turing machine via unary markers incurs a per-step slowdown; we avoid this particular overhead (tau =0) by verifying LIFO stack heights directly.
 
 Let M be a deterministic p-stack controller (p >= 1 fixed) running in time T with private work space s, B-bit stack words (B >= 1), arbitrary stack height (up to T), and at most m push/pop contacts. Put m':= max (1,m) (using a dummy watch when m=0). Then
 
 where each deterministic verifier C_j(x,W) allocates zero stack tapes and runs in time O(T+mB) using redundant binary height counters (or O (T+mB) using standard binary counters) and space O(s+B+ log (T+2)).
 
-Encoding a LIFO stack onto a 1D Turing tape via unary markers introduces a per-step scanning slowdown tau >0. By maintaining only p exact integer stack heights and latching the target pop's pre-pop height (k^*,h^*), a two-pass verifier locates the unique matching push in linear time with zero stack storage and tau =0, preserving deterministic trace uniqueness for both quantifier orders.
-
-Let W=(W_pop,b_ans) where W_pop in (0,1^B union bot_EMPTY, bot_PUSH)^m records the claimed outcome of each contact i in [m] (bot_PUSH for pushes and unused trailing slots) and b_ans in 0,1 is the claimed verdict. Given (x,W,j), C_j maintains p height counters h_1,...,h_p in 0,...,m (O(p log (m+2)) bits) and one B-bit register last_val:
-
-Pass 1 (Syntax and watch capture): Simulate M's private controller sequentially through time T, scanning W_pop [i] once left-to-right on contact i. On PUSH (k, val), verify W_pop [i]= bot_PUSH (else reject), ignore val, and set h_k <- h_k+1. On POP (k), if h_k=0 verify W_pop [i]= bot_EMPTY and feed EMPTY to M; if h_k>0 verify W_pop [i] in 0,1^B, set h_k <- h_k-1, and feed W_pop [i] to M. Verify total steps <= T, contacts <= m, all trailing slots equal bot_PUSH, and clean halting with verdict b_ans. If contact j occurs as a nonempty POP (k^*) at pre-pop height h^* >= 1, latch (k^*,h^*,W_pop [j]).
-
-Pass 2 (LIFO height consistency): If contact j latched a nonempty POP (k^*) from height h^* >= 1, replay M with W_pop from t=0 up to contact j-1, setting last_val <- val on every PUSH (k^*, val) that raises h_k^* from h^*-1 to h^*. Accept iff last_val =W_pop [j].
+Encoding a LIFO stack onto a 1D Turing tape via unary markers introduces a per-step scanning slowdown tau >0. Two passes suffice: by recording only p exact integer stack heights and latching the target pop's pre-pop height (k^*,h^*), the verifier need not store the stack contents and locates the unique matching push in a linear-length scan of the trace (with O(1)-amortized counter work per step under redundant binary counters, or O(log T) per step under standard binary counters), giving tau =0 and preserving deterministic trace uniqueness for both quantifier orders.

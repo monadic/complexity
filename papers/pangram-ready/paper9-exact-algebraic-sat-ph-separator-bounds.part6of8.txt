@@ -20,7 +20,7 @@ Symbolic lower bound: Whenever p_5 (iterated against the clamped base pair (1, a
 
 Continuous-domain zero-epsilon proof-calculus ceilings: For k=1,2,3, evaluating Lemma 3.7 on the scaled seven-piece family P_j (Lemma 3.6) at a rational ceiling c_hi in (c_7(1/2,k), c_7(1/2,k)+10^-6) certifies Psi_1(1,0) >= 1 and min (T(Psi)- Psi)=0 at every anchor, proving c^*(1/2,k) <= c_hi inside (S1)-(S3).
 
-At d=1 (gamma =1/2), the surface-to-volume ratio sits just below the four-piece phase boundary of Remark 3.9, so the boundary cap triggers three alternation bounces later than for d >= 2. Those extra bounces close into an exact seven-piece rational family whose fixed-point condition is the degree-10 law (2).
+In dimension one (d=1, gamma =1/2), the active constraint changes relative to the four-piece regime of Remark 3.9. This leads us to test a seven-piece rational family whose threshold satisfies the degree-10 equation (2), with the branch and anchor conditions certified in part (2) for k=1,2,3.
 
 Explicit reduction to (2) and uniqueness of c_7(1/2,k) in (alpha_k,2). Substituting v_5 = 2/u and z_5 = 1/c yields
 
@@ -40,11 +40,11 @@ At gamma =2/3, c^*(2/3,1) > 47/39 = 1.2051282...: an explicit 31-rule literal pr
 
 At gamma =3/4, c^*(3/4,1) <= 1.146799 < 39/34 = 1.1470588...: direct exact rational evaluation of Theorem 3.8(2) at c=39/34 yields Psi_1(1,0) = 1.00070094... > 1 and min (T(Psi)- Psi) = 0.
 
-At gamma =0 (where alpha_k = k and the boundary cap z_i/ gamma disappears), the same scaling M_1 = k M_k gives the exact cubic lower-bound equation c^3 - kc^2 - 2kc + k^2 = 0. At k=1, this recovers Williams's cubic c^3 - c^2 - 2c + 1 = 0 with root 2 cos (pi /7) = 1.8019377358.... At k=2, it yields c^3 - 2c^2 - 4c + 4 = 0 with root 2.9032119259...; an explicit 4,898-rule literal proof certifies c^*(0,2) >= 2.9030 (at u_0=10^-6), while grid-based monotone-invariant verification gives the proof-calculus ceiling c^*(0,2) <= 2.9115. Because the gamma =0 fixed point has infinitely many pieces, finite-piece zero-epsilon certificates do not apply to the gamma =0, k=2 upper bound.
+At gamma =0 (where alpha_k = k and the boundary cap z_i/ gamma disappears), the same scaling M_1 = k M_k recovers the general cubic of Williams, with lower-bound equation c^3 - kc^2 - 2kc + k^2 = 0. At k=1, this recovers Williams's cubic c^3 - c^2 - 2c + 1 = 0 with root 2 cos (pi /7) = 1.8019377358.... At k=2, it yields c^3 - 2c^2 - 4c + 4 = 0 with root 2.9032119259...; an explicit 4,898-rule literal proof certifies c^*(0,2) >= 2.9030 (at u_0=10^-6), while grid-based monotone-invariant verification gives the proof-calculus ceiling c^*(0,2) <= 2.9115. Because the gamma =0 fixed point has infinitely many pieces, finite-piece zero-epsilon certificates do not apply to the gamma =0, k=2 upper bound.
 
 table[t]
 
-Complete master table of exact algebraic alternation-trading exponents across all 18 pairs (d,k) in 1,...,6 x 1,2,3 (gamma = d/(d+1)) plus the small-space control (gamma =0,k=2). Three quantities are kept strictly separate: (i) the exact algebraic root c_alg of (1) or (2) (uniformly truncated to 10 decimal digits, never rounded up); (ii) an explicit finite exact-rational literal proof floor c_lo < c_alg verified at u_0=10^-6 with strict shrinkage 0< sigma <d (rule counts shown where highlighted; 4/3 uses 63 rules and 47/39 uses 31 rules); and (iii) the continuous-domain zero-epsilon Lemma 3.3 ceiling c_hi (piece count in parentheses), which bounds the two-variable (t,u) proof calculus (S1)-(S3) rather than the true optimal running time of Sigma_k SAT.
+Algebraic roots and certified bounds for alternation trading across all 18 pairs (d,k) in 1,...,6 x 1,2,3 (gamma = d/(d+1)) plus the small-space control (gamma =0,k=2). Three quantities are kept strictly separate: (i) the exact algebraic root c_alg of (1) or (2) (uniformly truncated to 10 decimal digits, never rounded up); (ii) an explicit finite exact-rational literal proof floor c_lo < c_alg verified at u_0=10^-6 with strict shrinkage 0< sigma <d (rule counts shown where highlighted; 4/3 uses 63 rules and 47/39 uses 31 rules); and (iii) the continuous-domain zero-epsilon Lemma 3.3 ceiling c_hi (piece count in parentheses), which bounds the two-variable (t,u) proof calculus (S1)-(S3) rather than the true optimal running time of Sigma_k SAT.
 
 table
 
@@ -54,4 +54,4 @@ Unconditional Transfer of (S1)-(S3)
 
 (S1)-(S3) to d-D Single-Tape Machines
 
-The rule system of Section 3 abstracts away machine details into three axioms (S1)-(S3). To deduce Theorem 1.1 without hidden gaps on Models A, B1, and B2, we must check three concrete obligations: strict sub-box shrinkage at every speedup, deterministic global verification of each witness without inflating the next input size, and a strictly positive initial input exponent u_0 = 1/D > 0.
+The rule system of Section 3 abstracts away machine details into three axioms (S1)-(S3). To deduce Theorem 1.1 on Models A, B1, and B2, we must check three concrete obligations: strict sub-box shrinkage at every speedup, deterministic global verification of each witness without inflating the next input size, and a strictly positive initial input exponent u_0 = 1/D > 0.

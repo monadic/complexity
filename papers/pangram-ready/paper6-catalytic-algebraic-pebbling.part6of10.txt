@@ -30,4 +30,4 @@ Let C be an arithmetic straight-line DAG with M multiplication gates g_0,...,g_M
 
 (d+1)(2M-1) MACs at c = M+1 when f = c_0 + beta g_M-1.
 
-Multiplying every input by a scalar parameter t while leaving each dirty register offset tau_r unscaled places the clean degree-d gate value exclusively in the leading t^d coefficient. Evaluating the shifted DAG at d+1 distinct field points and weighting by Lagrange coefficients cancels every lower-degree dirty cross-term automatically, turning any M-gate DAG into a reversible catalytic schedule at s=1.
+Before adding terms in a gate or output combination, multiply each by the power of the scalar parameter t that brings it to the common syntactic degree. The desired values then share the top t^d coefficient, while unscaled catalytic offsets tau_r contribute only to lower coefficients. Evaluating the shifted DAG at d+1 distinct field points and weighting by Lagrange coefficients cancels every lower-degree dirty cross-term, turning any M-gate DAG into a reversible catalytic schedule at s=1.

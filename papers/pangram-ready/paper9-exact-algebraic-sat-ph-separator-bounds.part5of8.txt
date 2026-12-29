@@ -14,7 +14,7 @@ JOIN (from (z_i,v_i) at type j+1 to type j, 1 <= j<k): set s:= min (v_i, z_i/ ga
 
 CHAIN (from (z_j,v_j) at type j and (z_i,v_i) at type 1 to type j): set T_b:= v_j/c, w_j:= min (z_j,T_b), and s:= min (T_b v_i, T_b z_i/ gamma) (or T_b v_i if gamma =0), requiring the mandatory shrinkage guard gamma s < w_j (equivalently s < v_new); this yields (z_new, v_new):= (min (w_j, T_b z_i), w_j + delta s).
 
-At k=1, these rules coincide verbatim with the two-variable backwards-capacity DAG with BASE (1,1) and guarded outer-merge CHAIN.
+At k=1, these rules describe a directed acyclic graph of derivations of capacity pairs with BASE (1,1) and guarded outer-merge CHAIN.
 
 Fix gamma in (0,1), k >= 1, and c > alpha_k:= (1- delta^k)/ gamma. Given any finite set P_k subset of (0,1] x [1, infinity) containing (1,1) whose non-base pairs (z,v) in P_k minus (1,1) satisfy z <= 1/c, define for each j in 1,...,k
 
@@ -24,7 +24,7 @@ Iterating k-j nested JOIN steps from (1,1) in P_k derives (1, alpha_k-j+1) in P_
 
 For every non-base (z,v) in P_k and every j in 1,...,k, alpha_k-j+1z <= alpha_k/c < 1, so the min (1, *) clamp is inactive on all non-base pairs. Consequently, applying CHAIN to (z_j,v_j) = (alpha_k-j+1z, alpha_k-j+1v) in P_j against (alpha_k z', alpha_k v') in P_1 multiplies every intermediate quantity (T_b, w_j, s, z_new, v_new) identically by alpha_k-j+1.
 
-Inner quantifier levels j < k differ from the bottom level k only in how many nested JOIN steps remain before an elimination closes. Because each JOIN rescales capacity linearly by delta = 1- gamma, the entire k-level invariant collapses onto a single curve P_k scaled homogeneously by alpha_k-j+1 at level j.
+Inner quantifier levels j < k differ from the bottom level k only in how many nested JOIN steps remain before an elimination closes. On the base pair, each JOIN applies the affine update v -> 1+ delta v (adding one unit to the discounted capacity), whose iteration gives the geometric sum alpha_k-j+1; for all non-base pairs, the input clamp stays inactive and CHAIN scales both coordinates homogeneously by alpha_k-j+1, collapsing the entire k-level invariant onto a single curve P_k.
 
 (1) At m=1, alpha_1=1 gives (1,1) in P_k. Inductively, from (1, alpha_m) in P_k-m+1, we have alpha_m < 1/ gamma (so s= min (alpha_m,1/ gamma)= alpha_m and gamma s < 1), and JOIN produces (1, 1+ delta alpha_m) = (1, alpha_m+1) in P_k-m.
 
@@ -46,6 +46,6 @@ Whenever gamma v_1 > z_1 holds at c = c_4(gamma,k) (the gamma-capped branch), fi
 
 Continuous-domain zero-epsilon proof-calculus ceilings: For all 15 pairs (gamma,k) in 2/3, 3/4, 4/5, 5/6, 6/7 x 1,2,3, applying Lemma 3.7 to the scaled four-piece family P_j (Lemma 3.6) at rational c_hi in (c_4(gamma,k), c_4(gamma,k)+10^-6) certifies Psi_1(1,0) >= 1 and min (T(Psi)- Psi)=0 at every anchor over all real (d,y) in [0, infinity)^2 and sigma in (0,d], proving c^*(gamma,k) <= c_hi inside (S1)-(S3).
 
-In the small-space regime (gamma = 0), nested speedups keep generating infinitely many new slopes because witness size never caps local input length. Once gamma >= 2/3 (d >= 2), the boundary-input term gamma v_1 overtakes z_1 early enough that Bellman iteration closes cleanly after four linear pieces, locking c^*(gamma,k) to the single degree-6 self-consistency equation (1) across all d >= 2.
+In the small-space regime (gamma = 0), nested speedups generate infinitely many slopes because witness size never caps local input length. Once gamma >= 2/3 (d >= 2), the boundary-input constraint gamma v_1 > z_1 becomes active early enough to yield a four-piece construction whose threshold satisfies the degree-6 equation (1); the corresponding branch and anchor conditions are certified in part (2) for all 15 pairs (gamma,k) in Table 4.
 
 Uniqueness of c_4(gamma,k) in (alpha_k,1/ gamma). On the gamma-capped branch s_0 = alpha_k v_2 z_1/(c gamma) = alpha_k^2 v_2^2/(gamma c^3), we have

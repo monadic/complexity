@@ -1,12 +1,14 @@
-Why noise-stable MAJ_m outperforms golden-ratio trees T_2h(p^*): Composing T_2h(p^*) (p^*= phi^-2, t:=1-p^*, bottom OR, root AND) with independent copies having the golden prior conditional on either status (q-live), both the 0-live 1-certificate map f_1(x)=(2x-x^2)^2 and the 0-live 0-certificate map f_0(y)=2y^2-y^4 share unstable derivative lambda =4 phi^-2 ~ 1.527864. Drawing two independent completions of the erased signs, let z= E [Q(1-Q)] be the probability of observing ordered root values (1,0) (at height 0, z=q p^* t; optimal prediction error lies in [z,2z]). At one OR gate the joint (1,1) probability is 1-2t^2+(t-z)^2=t-2tz+z^2, and the AND above it squares this quantity, giving the exact two-level uncertainty map
+Pure-Boolean finite DAGs (zero hidden gates): On the 4-leaf, 11-node AND-OR Cyclic-Butterfly-4 (Threshold_3 -of- 4), non-sliding physical root-placement counts for s=2,3,4 pebbles are 0/16, 11/16, 16/16 (sliding: 11/16, 16/16, 16/16), whereas a memoryless player with two pebbles achieves 13/16 prediction accuracy at B=2 and 16/16 at B=4; on MUX5-DAG (5 leaves, 10 nodes), non-sliding root placements for s=2,3,4 are 0/32, 31/32, 32/32 (sliding: 31/32, 32/32, 32/32).
+
+Erasure thresholds for MAJ_m and golden-ratio trees T_2h(p^*): Composing T_2h(p^*) (p^*= phi^-2, t:=1-p^*, bottom OR, root AND) with independent copies having the golden prior conditional on either status (q-live), both the 0-live 1-certificate map f_1(x)=(2x-x^2)^2 and the 0-live 0-certificate map f_0(y)=2y^2-y^4 share unstable derivative lambda =4 phi^-2 ~ 1.527864. Drawing two independent completions of the erased signs, let z= E [Q(1-Q)] be the probability of observing ordered root values (1,0) (at height 0, z=q p^* t; optimal prediction error lies in [z,2z]). At one OR gate the joint (1,1) probability is 1-2t^2+(t-z)^2=t-2tz+z^2, and the AND above it squares this quantity, giving the exact two-level uncertainty map
 
 Since t^2=p^*, this map is increasing and strictly concave on [0,p^* t], fixes both endpoints, and has derivative 4t^2 = 4p^* = 4 phi^-2 = lambda at z=0. Iterating F(x)= lambda x+O(x^2) shows that both erasure uncertainty and 0-live certification share the identical critical threshold q_c(h)= Theta ((4 phi^-2)^-h) (leaving no asymptotic separation window, unlike MAJ_m where influence Theta (sqrt(m)) separates cleanly from qm).
 
-Pure-Boolean XOR structural control and semantic countercontrol: On the same uniform family m=n-1, q=1/ log_2 n, instantiate each copy purely with fan-in-2 Boolean gates from fair strings x,y in 0,1^n, fair bits z, tau, and live flag t (P [t=1]=q):
+Structural and semantic evaluation of a Boolean XOR circuit: On the same uniform family m=n-1, q=1/ log_2 n, instantiate each copy purely with fan-in-2 Boolean gates from fair strings x,y in 0,1^n, fair bits z, tau, and live flag t (P [t=1]=q):
 
 with w_0=v_0 XOR 0 and r=(t AND (w_n-1 XOR z)) OR ((NOT t) AND tau). Projecting v_j pebbles onto u_rev (j) preserves Theorem 3.2 with zero space increase, so this explicit zero-oracle Boolean DAG satisfies the identical physical separation of Corollary 3.4. Yet algebraically w_n-1= XOR_i=0^n-1(u_i AND NOT y_(rev (i)+1) mod n), which evaluates semantically in a single natural-order scan of x paired with permuted y using O(N) source probes and O(log N) bits of state.
 
-Together, these three controls map the boundary between physical DAG pebbling and genuine semantic hardness. Pure-Boolean finite DAGs reproduce the certainty-versus-prediction gap without hidden-gate oracles, read-once golden trees show why high noise sensitivity eliminates the separation window available to majority, and the XOR DAG demonstrates that physical pebbling restrictions can be bypassed completely by algebraic reorganization once all persistent state is charged directly.
+Together, these three examples map the boundary between physical DAG pebbling and bounded-state semantic hardness. Pure-Boolean finite DAGs reproduce the certainty-versus-prediction gap without hidden-gate oracles, read-once golden trees show why high noise sensitivity eliminates the separation window available to majority, and in the XOR example, pairing repeated parities permits a different evaluation order under direct state accounting without obeying the physical pebbling restrictions.
 
 For the finite counts, take independent fair inputs. In the butterfly, AND adjacent pairs on a four-cycle, OR opposite edge results, then AND those two results. For the multiplexer put a=x_0 AND x_1, b=x_2 OR x_3 and compute (a AND b) OR (NOT a AND x_4) with a complemented wire. Here is a finite recurrence to reproduce the counts. For each input separately, start with the empty pebble set and close under deletions and legal placements until no new set is added. Count inputs with a reachable root. For an adaptive lower bound let V(P,W,b) count successes from held vertices P, compatible input set W and b remaining placements. It is |W| if the root is present and zero otherwise at b=0. In the other cases use
 
@@ -20,9 +22,9 @@ In the XOR graph, merge coinciding projections of v_j and u_rev (j). A placement
 
 Bounded-State Certainty on Public Boolean DAGs
 
-Proposition 3.5(3) shows that to obtain a genuine bounded-state separation without hidden-gate oracles, every persistent bit must be charged in an order-free branching program (Definition 2.2).
+Proposition 3.5(3) motivates studying public gates in an order-free branching program that charges every persistent bit (Definition 2.2).
 
-Shifted-Hankel Checksum Exception Rule (Repaired Parameters)
+Shifted-Hankel Checksum Exception Rule
 
 Let L:= ceil(sqrt(n)) (for Parts (1)-(2) below one may more generally take L -> infinity, L=o(n)) and draw independent uniform bits a in 0,1, x in 0,1^n, y in 0,1^n_y with n_y:=2n+L-2, and z in 0,1^L (D=3n+2L-1 fair source bits). Define the L shifted triangular Hankel checksums and rare-exception predicate:
 
@@ -34,7 +36,7 @@ Fix any constant C >= 1. Every adaptive Boolean branching program (even given (a
 
 For any fixed xi in (0,1), every branching program with s <= n^1- xi state bits and at most kn bit probes, where k=c_0 sqrt(log_2 n/ log_2 log_2 n) (c_0>0 sufficiently small), achieves sound certification coverage at most 2^-n^1- xi /2 for all sufficiently large n.
 
-In the rare-exception rule F=a XOR 1 [Q(x,y)=z], the checksum coincidence Q(x,y)=z occurs with probability only 2^-L, so probing the single bit a predicts F with accuracy 1-2^-L. Achieving zero-false-positive certainty requires ruling out that rare coincidence on every compatible world, yet high disjoint-minor rank of the shifted Hankel matrices prevents any Cn-probe, o(n)-bit branching program from concentrating enough information inside its combinatorial rectangles to separate the exception event from the uniform background.
+In the rare-exception rule F=a XOR 1 [Q(x,y)=z], the checksum coincidence Q(x,y)=z occurs with probability only 2^-L, so probing the single bit a predicts F with accuracy 1-2^-L. To certify the prediction based on the first bit, the procedure must exclude a checksum match on every compatible input (while certifying the opposite answer would require establishing a match on every compatible input), yet high disjoint-minor rank of the shifted Hankel matrices prevents any Cn-probe, o(n)-bit branching program from concentrating enough information inside its combinatorial rectangles to separate the exception event from the uniform background.
 
 Part (1) is immediate because z ~ Unif (0,1^L) is independent of (a,x,y). For Parts (2)-(3), let C be the probe count divided by n allowed in that part, and use the internal integer k= max (8, ceil(C) +2). Set
 

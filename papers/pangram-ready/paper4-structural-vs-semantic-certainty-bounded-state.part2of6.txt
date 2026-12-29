@@ -1,3 +1,5 @@
+For every n=2^k and integer s >= 1 with 3(s+1) <= n, every valid s-pebble evaluation of BR_n with compulsory dependencies from empty (with or without sliding pebbles, and with unlimited control memory) uses at least
+
 pebble placements, whereas s=n+2 pebbles completes in 2n placements and s=3 pebbles completes in O(n^2) placements.
 
 When the top chain advances through an epoch of length L= Theta (s), the L required bottom targets sit at uniform spacing d=n/L, while at most s pebbles can reside on the bottom chain when the epoch opens. At least L-1-s of the intervening length-d bottom segments start completely empty and must be swept end to end to reach their targets, conserving the space-time product s * T= Omega (n^2) even when pebbles may slide.
@@ -24,7 +26,7 @@ Full-space certainty: s=n+O(log m) pebbles achieve 100% physical and semantic ce
 
 uniformly over q in (0,1).
 
-Schedule-free small-space certainty collapse (APebble): For any s >= 1 with 3(s+1) <= n and any hard placement budget B, write T_lb:=n+ (2n^2)/(9(s+1)) and b:= floor(B/T_lb). Every adaptive s-pebble policy (with sliding, unlimited control memory, and arbitrary cross-copy interleaving) has both physical root-placement and all-history semantic certification probability bounded by
+Upper bound on certification for every small-space schedule (APebble): For any s >= 1 with 3(s+1) <= n and any hard placement budget B, write T_lb:=n+ (2n^2)/(9(s+1)) and b:= floor(B/T_lb). Every adaptive s-pebble policy (with sliding, unlimited control memory, and arbitrary cross-copy interleaving) has both physical root-placement and all-history semantic certification probability bounded by
 
 whenever 2b <= qm. Moreover, whenever B/(mn) is bounded above and >1, 2 <= s=o(qn), q -> 0, and q^2 m >> ln m, the optimal all-history semantic certification probability obeys the exact leading exponent - ln P_cert ~ q^2 m/2.
 
@@ -49,5 +51,3 @@ Setting m=n-1 and q_n=1/ log_2 n places both regimes inside a single uniform fam
 The two upper schedules fit the indicated clocks. For s=O(N^1/2- delta), s/(qn)=O(n^-2 delta log n)=o(1) and q^2m >> ln m. The schedule-free estimate for B=CN thus gives vanishing physical success.
 
 The boundary between structural pebbling and semantic computation is witnessed by three explicit constructions:
-
-Pure-Boolean finite DAGs (zero hidden gates): On the 4-leaf, 11-node AND-OR Cyclic-Butterfly-4 (Threshold_3 -of- 4), non-sliding physical root-placement counts for s=2,3,4 pebbles are 0/16, 11/16, 16/16 (sliding: 11/16, 16/16, 16/16), whereas a memoryless player with two pebbles achieves 13/16 prediction accuracy at B=2 and 16/16 at B=4; on MUX5-DAG (5 leaves, 10 nodes), non-sliding root placements for s=2,3,4 are 0/32, 31/32, 32/32 (sliding: 31/32, 32/32, 32/32).

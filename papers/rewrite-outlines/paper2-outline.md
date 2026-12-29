@@ -11,7 +11,7 @@
 - **3 main results:**
   1. Zero-false-positive fluctuation inequalities (Thm 2.2): $\mathbb{E}[t\mid E,Y=y]\ge\mathbb{E}[J_y\mid E,Y=y]-\log_2(1/p_y)-S\log_2(3/2)$ and ordered refinement on $E'=E\cap\{U\in\mathcal{C}(\vec B)\}$ adding $\Delta_{\mathrm{order}}$.
   2. Discovery-order dissipation (Thm 3.1): $Q_\alpha - J_\alpha = \beta RD + O(Rm)$ ($D=\log_2(m!)$, $\beta=2\alpha-1$), attaining $(\beta/4+o(1))S\log_2 S$ at $a=S$ (fixed $\beta>0$, $R=\lceil 16\log_2 m\rceil$) and $\Omega_{p,\beta}(S\log\log S)$ for fixed $p,\beta>0$ at $a=\lceil(\log S)^p\rceil$.
-  3. Expected-work vs.\ hard-cap cliff (Thm 4.3, under its parameter hypotheses $a\ge 3b+d$, fixed $\eta\in(0,1], C$): at $B=R(A+(1-\eta)D)+O(Rm)$, zero-FP TPR under conditional expected work $\mathbb{E}[t\mid Y=y]\le B$ tends to $1$, whereas hard cap $t\le B$ collapses TPR tightly to $2^{-\Theta(Rm^\eta)}$ and two-sided advantage $\gamma$ to $2^{-\Theta(1+RD/a)}$ ($-\log_2\gamma\sim\eta RD/a$ as $RD/a\to\infty$).
+  3. Expected-work vs.\ hard-cap cliff (Thm 4.3, under its parameter hypotheses $a\ge 3b+d$, fixed $\eta\in(0,1], C$): at $B=R(A+(1-\eta)D)+O(Rm)$, zero-FP TPR under conditional expected work $\mathbb{E}[t\mid Y=y]\le B$ tends to $1$, whereas hard cap $t\le B$ reduces TPR to $2^{-\Theta(Rm^\eta)}$ and reduces two-sided advantage $\gamma$ to $2^{-\Theta(1+RD/a)}$ ($-\log_2\gamma\sim\eta RD/a$ as $RD/a\to\infty$).
 
 ## Section 1 · Introduction
 - **Core conceptual thesis:** Posterior cylinder surprise $J_y(U,T)$ of the variables finally revealed does NOT bound the work required to discover *which* variables to read next; and replacing expected work by a hard per-instance cap produces an exponential certainty cliff.
@@ -24,7 +24,7 @@
 ## Section 1.1 · Related Work (3 citations — keep all cited)
 - Nonequilibrium fluctuation relations analogy for Eq. (1): Jarzynski `\cite{Jarzynski1997}`.
 - Optional-stopping martingale bounds / sequential testing: Ville `\cite{Ville1939}`.
-- Scope boundary: oracle mixed-test model does NOT imply unrestricted multitape TM lower bounds beyond Williams's $\sqrt{t\log t}$ simulation `\cite{Williams2025}`.
+- Scope boundary: Ryan Williams's $\sqrt{t\log t}$ space simulation `\cite{Williams2025}` is a space upper bound for deterministic computation; our oracle mixed-test query lower bounds imply no corresponding lower bound for unrestricted deterministic Turing machines.
 
 ## Section 5 · Open Problems (2 items)
 1. Realize discovery-order dissipation (Thm 3.1) or the expected-vs.-hard-cap cliff (Thm 4.3) in an explicit non-oracle model (bounded-pass streaming, algebraic branching programs).

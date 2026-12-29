@@ -30,7 +30,7 @@ Let m_1 and m_2 count distinct-source and squaring MACs in I (m_1 + m_2 = m). Po
 
 For f= IP_r (rho =2r) at m = r+1: if m_1 = 0, then r+1 = m_2 >= 2r + 2 d_B forces r=1, d_B=0, m_2=2, giving Case (1). If m_1 >= 1, then 2(r+1) = 2m_1 + 2m_2 >= 2m_1 + m_2 >= 2r + 2 d_B with d_B >= 1 forces equality everywhere: m_2=0, m_1 = r+1, d_B = 1, and im (B)= span a. Let U be the span of the 2r columns of A for (x,y). This space is nondegenerate of dimension 2r. Every other input column belongs to U^perp_H because the mixed polar block vanishes. It is orthogonal to a by A^T H B=0. In the two-dimensional nondegenerate space U^perp_H the orthogonal complement of the nonzero isotropic vector a is its own span. Thus each remaining input column is a multiple of a. Writing B= a beta^T, absorb those multiples by a shear tau '= beta^T tau +c^T z_other fixing the inputs. In particular col [A, a]=U XOR span a has dimension 2r+1 and its orthogonal complement is span a. The vector a is nonzero on each pair since a retained distinct-source MAC at s=2 cannot have two clean operand rows.
 
-Multi-Output Clean-Slack Cliffs and Exact Two-Output Settlement
+Clean Slack for Multiple Outputs and Bounds for Two Products
 
 We now consider k >= 1 simultaneous homogeneous quadratic outputs in R_0(T),...,R_k-1(T) at clean space s >= k, parameterized by the clean slack sigma:= s - k >= 0. Set E_k:= [I_k | 0_k x (s+c-k)] in F^k x w and define the transported output matrix H_t:= E_k J_T... J_t+1 in F^k x w (rank k, row (H_t) subset of W_clean (t) since E_k V(T)=0). Writing u_t:= alpha_t H_t e_i_t in F^k and P_t:= L_j_t(t-1)L_k_t(t-1), unrolling (3)-(4) yields
 
@@ -43,5 +43,3 @@ Let f = (IP_r_0,..., IP_r_k-1) (k >= 1, r_a >= 1, R:= sum_a=0^k-1 r_a) be k inne
 (sigma = 1): Every program has at least R+1 retained MACs (| R | >= R+1) uniformly over all finite c >= 0 and all F. Exact T_MAC^*(f;k+1,c)=R+1 holds whenever c >= 1 or (k >= 2 and c=0); in the sole exception (k=1,c=0), IP_r_0 is impossible in strict mode or characteristic 2, and costs 2r_0 with squares in characteristic!= 2.
 
 (sigma = 0): T_MAC (f;k,c) >= R + 2 unconditionally for every k >= 1, finite c >= 0, and field F. For k >= 2 and k+c >= 3, sequential peeling achieves R+3 (or R+4 over F_2 when every r_a is odd); for k=1 and c >= 1, Theorem 2.1 gives the exact count.
-
-Holding k simultaneous outputs leaves sigma = s - k clean scratch registers. Two clean scratch registers (sigma >= 2) evaluate every term x_a y_a cleanly in exact R MACs; a single scratch register (sigma =1) cannot hold two clean sources alongside k outputs at the final retained gate without exceeding dim W_clean =k+1, forcing +1 MAC; and zero scratch (sigma =0) forces outputs themselves to share cancellation duty, raising the floor to R+2 uniformly over all finite c.

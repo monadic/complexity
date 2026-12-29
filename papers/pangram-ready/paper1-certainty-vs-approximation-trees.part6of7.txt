@@ -6,7 +6,7 @@ Finally, on fresh OR ([AND (OR (L^f_3), OR (L^f_3))]^f_1), breaking max-partner 
 
 Under unrestricted probing OPT_U for YES certification on reduced OR-rooted residuals of level-balanced alternating trees (in contrast to Theorem 5.1's local-DFS model):
 
-Bad tie-breaking fails at 8 leaves. On balanced OR-rooted (2,2,2), setting displayed leaves 1,3,5 to 0 yields OR (AND_2, AND (L, OR_2)), where both children have rank 2; at b=3, probing AND_2 gives (0,0,2,1) while probing the singleton L gives (0,0,3,1) (loss p^2(1-p)).
+Tied moves need not be equally good at 8 leaves. On balanced OR-rooted (2,2,2), setting displayed leaves 1,3,5 to 0 yields OR (AND_2, AND (L, OR_2)), where both children have rank 2; at b=3, probing AND_2 gives (0,0,2,1) while probing the singleton L gives (0,0,3,1) (loss p^2(1-p)).
 
 Forced higher-rank probing at 12 mixed / 16 binary leaves. Every depth-2 tree and every depth-3 tree with fewer than 12 leaves (necessarily middle arity 2) admits a (b,j)-universal optimal move by Theorem 5.3. At 12 leaves OR (2,3,2) (responses 1,0,0,0,0 at leaves 1,3,5,7,9) and 16 leaves binary OR (2,2,2,2) (responses 1,1,0,0,1,1 at leaves 1,2,5,9,13,15), the reachable 6-leaf residual
 

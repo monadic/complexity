@@ -8,9 +8,9 @@ Myopic Information Gain versus Multi-Step Lookahead
 
 We now show that greedy 1-step information maximization coincides with DFS at all heights and priors, whereas multi-step lookahead interleaving strictly improves Bayes accuracy and posterior entropy on T_4(p^*).
 
-On any finite level-balanced strictly alternating read-once AND-OR tree with arbitrary level arities >= 2 and i.i.d. Bern (p) leaves (0<p<1), the 1-step myopic Maximum Mutual Information leaf arg max_i I(root; X_i | history) (under any tie-breaking rule) remains strictly depth-first at every step until certification. Moreover, on binary T_2h(p^*) (p^*= phi^-2, bottom OR, root AND), every active unresolved DFS subtree u of height k >= 1 obeys the sharp golden-ratio boost M_act (u) >= phi^1-k = phi * M_fresh (k).
+On any finite level-balanced strictly alternating read-once AND-OR tree with arbitrary level arities >= 2 and i.i.d. Bern (p) leaves (0<p<1), the 1-step myopic Maximum Mutual Information leaf arg max_i I(root; X_i | history) (under any tie-breaking rule) remains strictly depth-first at every step until certification. Moreover, on binary T_2h(p^*) (p^*= phi^-2, bottom OR, root AND), every active unresolved DFS subtree u of height k >= 1 obeys the sharp golden-ratio influence bound M_act (u) >= phi^1-k = phi * M_fresh (k).
 
-In a read-once tree, the one-step Shannon mutual information of a leaf is strictly monotone in its marginal influence on the root. Partial resolution inside an active branch raises the conditional likelihood that its remaining leaves decide the root relative to any untouched sibling, so myopic information gain and depth-first commitment select the exact same leaf at every step.
+In a read-once tree, the one-step Shannon mutual information of a leaf is strictly monotone in its marginal influence on the root. Partial resolution inside an active branch raises the marginal influence of its remaining leaves relative to any untouched sibling, so the influence comparison strictly favors the active branch; ties among symmetric leaves permit different depth-first orders, and under a common tie-breaking rule myopic information gain selects the same leaf as DFS at every step.
 
 Conditioned on any history, let an unresolved node have posterior probability q in (0,1) of equaling 1, and let d= d q/ d p_i >= 0 be the influence of an unqueried leaf i. By continuity of binary entropy at the endpoints and differentiating on the interior, I(node; X_i | history) = h_2(q) - p h_2(q+(1-p)d) - (1-p)h_2(q-pd) has derivative p(1-p)[h_2'(q-pd)-h_2'(q+(1-p)d)]>0 for d>0, so maximizing mutual information is strictly equivalent to maximizing influence d.
 
@@ -20,7 +20,7 @@ with M>M_0 at every active internal node, the second inequality strict at an act
 
 strict in the first term (either u>v or u=v<1 and m>m_0). Dualizing 0 <-> 1 proves the OR case. At an AND with an active OR child and an untouched sibling, comparing root influences compares m/a > m_0/b (strictly favoring the active child); dually at an OR, m/(1-a)>m_0/(1-b) strictly favors the active AND child. Thus no greedy maximizer ever leaves an active branch.
 
-For the sharp golden-ratio boost on T_2h(p^*), a fresh sibling is neutral with probability phi^-1 at every level, giving M_fresh (k)= phi^-k. At height 1 the remaining leaf has influence 1= phi^0. Inductively, an active node of height k >= 2 either has a completed neutral child (leaving >= M_fresh (k-1)= phi^1-k) or an active first child beside a fresh sibling (giving >= phi^-1 * phi^2-k= phi^1-k), with equality immediately after a neutral child completes.
+For the sharp golden-ratio influence bound on T_2h(p^*), a fresh sibling is neutral with probability phi^-1 at every level, giving M_fresh (k)= phi^-k. At height 1 the remaining leaf has influence 1= phi^0. Inductively, an active node of height k >= 2 either has a completed neutral child (leaving >= M_fresh (k-1)= phi^1-k) or an active first child beside a fresh sibling (giving >= phi^-1 * phi^2-k= phi^1-k), with equality immediately after a neutral child completes.
 
 On the 16-leaf symmetric tree T_4(p^*) (AND root, bottom OR, q:=1-p^*=(sqrt(5) -1)/2), let q_root be the posterior root probability after B adaptive leaf queries.
 
@@ -52,4 +52,4 @@ All exact integer, rational, Z [q], interval-certified entropy, and 2D-slice Pyt
 
 Acknowledgments and AI-Assistance Disclosure
 
-This work was conducted by the human author in collaboration with large language model systems (Antigravity/Gemini and Codex) used for proof exploration, independent proof checking, counterexample search, and generating executable verification scripts. All mathematical definitions, theorem statements, proofs, and computational checks were independently checked and verified by the author, who takes full responsibility for the mathematical correctness and exposition of this manuscript.
+This work was conducted by the human author in collaboration with large language model systems (Antigravity/Gemini and Codex) used for proof exploration, checking proof steps, counterexample search, and generating executable verification scripts. All mathematical definitions, theorem statements, proofs, and computational checks were independently checked and verified by the author, who takes full responsibility for the mathematical correctness and exposition of this manuscript.

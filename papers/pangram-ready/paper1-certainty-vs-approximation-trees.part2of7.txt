@@ -28,7 +28,7 @@ Moreover, the following are equivalent:
 
 (equivalently, no AND gate along the surviving active spine of A' has a previously resolved 1-child).
 
-Viewed through the possible-worlds slice distribution, an unresolved local-DFS residual A' has already survived partial pruning along its active spine, so its stopping-time law stochastically dominates a fresh copy B on every (b,j) Hamming-weight slice simultaneously. Abandoning A' to open B discards that accumulated progress toward a certificate without improving the odds on any slice or under any common prior, yielding Corollary 3.3 immediately.
+The advantage of the work already done along the active spine of A' appears when we compare finishing the active copy first with opening the fresh copy B first: on every (b,j) Hamming-weight slice simultaneously, the order A' -> B certifies at least as many streams as B -> A'. Abandoning A' to run B to completion therefore never improves the odds on any slice or under any common prior, yielding Corollary 3.3 immediately.
 
 Induct on d. At d=0 (B=L), A'=L and Delta (L,L)=0, r(L)=1, attained by the empty prefix. For d >= 1, every unresolved DFS residual A' of B has the form AND (C', C^m) (if B= AND (C^f_1)) or OR (D', D^m) (if B= OR (D^f_1)) for some 0 <= m <= f_1-1 and some unresolved DFS residual C' of C (resp. D' of D). Since P_C, Q_D, P_C', U_C >= 0 and Delta (C',C), Delta (D',D) >= 0 by induction, Lemma 3.1 yields Delta (A', B) >= 0.
 
@@ -38,11 +38,11 @@ For certifying OR (A,B)=1 (or dually AND (A,B)=0, with complemented bits) on iso
 
 Geometric Deadlines, Endpoint Deadlines, and Leading-Log Equivalence
 
-We next establish four all-heights results for unrestricted adaptive leaf policies on complete binary alternating trees.
+We first consider geometric deadlines for unrestricted policies on level-balanced alternating trees. We then study fixed deadlines and rare certification events on complete binary alternating trees.
 
 On any level-balanced alternating tree with i.i.d. Bern (p) leaves (0<p<1), for either verdict v in 0,1 and every discount factor 0<z<1, DFS maximizes E [z^T 1_root =v] (and any fixed nonnegative combination of the two verdicts) over all adaptive leaf policies, where T is the first step at which a verdict is logically forced. Letting z -> 0 shows that DFS is exact-optimal at the minimum feasible hard deadline for verdict v (given by the product of AND-level arities for v=1 and OR-level arities for v=0, both equaling 2^h on binary T_2h) at every height and every p in (0,1).
 
-A geometric deadline z^T is memoryless, so conditioning on survival up to any step leaves the distribution of the remaining horizon unchanged. Under this compositional invariance, adapting Tarsi's exchange argument bottom-up shows that every internal gate prefers completing its most-advanced child before switching away, locking DFS as exact-optimal for every discount z in (0,1) and every prior p.
+A geometric deadline z^T is memoryless, so conditioning on survival up to any step leaves the distribution of the remaining horizon unchanged. Under this compositional invariance, adapting Tarsi's exchange argument bottom-up shows that every internal gate prefers completing its active child before switching away. This gives optimality of depth-first search for every discount z in (0,1) and every prior p in (0,1).
 
 Extend any adaptive policy to total evaluation after early stopping or timeout, assigning zero reward to paths that never logically certify v; here T is the first query step at which the root verdict is logically forced, and the objective equals the probability of certifying v before an independent unobserved geometric deadline with survival probability P [B >= t]=z^t. Repeated queries can be answered from memory, and any probe to an unqueried leaf already rendered irrelevant by earlier gate decisions can be simulated using a fresh private Bern (p) coin (remembered if revisited), which preserves the joint law of relevant leaf outcomes under the i.i.d. product prior and can only move logical certification earlier. Fixing private coins reduces the problem to pruned deterministic policies.
 

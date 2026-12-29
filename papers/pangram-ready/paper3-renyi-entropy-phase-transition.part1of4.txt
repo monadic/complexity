@@ -8,9 +8,9 @@ Keywords: Renyi entropy, phase transitions, balanced Boolean functions, permutat
 
 Introduction
 
-Evaluating m balanced sign functions f_1,...,f_m:[N] -> -1,+1 through suitable k-layout permutations supplies no fresh source bits, yet forces sum_j=1^k H_1(U^(j)) >= (k-1) min (m, log_2 N)-O_k(1) bits of Shannon entropy for every choice of balanced functions. A natural question is whether this linear entropy amplification survives when uncertainty is measured by higher-order Renyi entropies H_alpha (alpha >1), such as collision entropy (alpha =2) or min-entropy (alpha = infinity).
+Evaluating m balanced sign functions f_1,...,f_m:[N] -> -1,+1 through suitable k-layout permutations supplies no fresh source bits, yet forces sum_j=1^k H_1(U^(j)) >= (k-1) min (m, log_2 N)-O_k(1) bits of summed marginal Shannon entropy for every choice of balanced functions. A natural question is whether this linear entropy amplification survives when uncertainty is measured by higher-order Renyi entropies H_alpha (alpha >1), such as collision entropy (alpha =2) or min-entropy (alpha = infinity).
 
-We prove that it collapses discontinuously right at Shannon order alpha_c = 1: as m,N -> infinity with log m=o(N), for every fixed alpha in (1, infinity) the maximin sum M_k(alpha;N,m) drops from linear growth (k-1)L down to the m-independent constant (alpha)/(alpha -1) C_infinity^(k) (and to C_infinity^(k) at alpha = infinity), governed by a sharp (1)/(alpha -1) pole (Section 3). Zooming into the critical window alpha = 1 + lambda /m (L/m -> c) reveals an exact finite-dimensional variational profile V_k,c(lambda) with at most three row classes per layout (Section 4, full proof in Appendix A), showing that the transition away from k-1 begins immediately at lambda =0^+ when c=1 yet exhibits a genuine initial plateau at (k-1)c whenever 0<c<1.
+Setting L:= min (m, log_2 N), the pointwise limit of M_k(alpha;N,m)/L is discontinuous at Shannon order alpha_c = 1: as m,N -> infinity with log m=o(N), for every fixed alpha in (1, infinity) the maximin sum M_k(alpha;N,m) drops from linear growth (k-1)L down to the m-independent constant (alpha)/(alpha -1) C_infinity^(k) (and to C_infinity^(k) at alpha = infinity), governed by a sharp (1)/(alpha -1) pole (Section 3). Analysis of the critical window alpha = 1 + lambda /m (L/m -> c) reveals an exact finite-dimensional variational profile V_k,c(lambda) with at most three row classes per layout (Section 4, full proof in Appendix A), showing that the transition away from k-1 begins immediately at lambda =0^+ when c=1 yet exhibits a genuine initial plateau at (k-1)c whenever 0<c<1.
 
 Related Work
 
@@ -34,7 +34,7 @@ Linear amplification (0 <= alpha <= 1): Uniformly over 0 <= alpha <= 1, M_k(alph
 
 If in addition m >= 2, then M_k(alpha;N,m) <= (k-1)m + H_alpha (Bern (2/N)) for every even N >= 4 and every alpha in (0,1]; consequently, for fixed alpha in (0,1], m >= 2, and 2^m=o(N), M_k(alpha;N,m) = (k-1)m + o(1).
 
-Constant collapse with (1)/(alpha -1) pole (1< alpha < infinity):
+Constant limit with (1)/(alpha -1) pole (1< alpha < infinity):
 
 and more generally (alpha -1)/(alpha) M_k(alpha;N,m) -> C_infinity^(k) whenever m,N -> infinity with log m=o(N) and (alpha -1)L -> infinity.
 
@@ -42,7 +42,7 @@ Min-entropy floor (alpha = infinity):
 
 (Without a growth restriction on m, the upper bound in (2)-(3) can fail: at k=2 and m=N! for sufficiently large even N using all permutations once, H_infinity (U^(1))+H_infinity (U^(2)) >= -2 log_2(1/4+1/(2N)) = 4-o(1) > C_infinity^(2).)
 
-Rearranging the same m balanced functions across k permutations introduces zero fresh source bits, yet for 0 <= alpha <= 1 the entropy averages log-probabilities across the entire support, where no balanced assignment can stay simultaneously concentrated in all k perspectives and the sum scales linearly as (k-1)L. Once alpha >1, the Renyi norm sum_u P(u)^alpha becomes sensitive to a single heavy atom rather than the typical bulk: for every layout choice, a balanced adversary can plant a constant-mass cluster of weight alpha_k=1-2^-1/k in each layout (spending the remaining complement to restore balance), collapsing the maximin sum discontinuously to an m-independent constant with a 1/(alpha -1) pole.
+Rearranging the same m balanced functions across k permutations introduces no fresh source bits, yet at Shannon order alpha =1 a counting argument forces a large sum of marginal entropies (k-1)L-O_k(1), and monotonicity in the order extends this lower bound to every alpha in [0,1]. At each fixed order alpha >1, by contrast, a single heavy word alone bounds the Renyi entropy independently of the number of columns: for every layout choice, a balanced assignment can plant a constant-mass atom of weight alpha_k=1-2^-1/k in each layout (using the remaining complement to restore balance), so while the finite Renyi entropy remains continuous at alpha =1, the asymptotic limit drops to an m-independent constant with a 1/(alpha -1) pole.
 
 Part 1 (0 <= alpha <= 1). Since H_alpha is non-increasing in alpha, H_alpha (U^(j)) >= H_1(U^(j)). After normalizing layout 1 to the identity and column 1 to the identity across all layouts, taking f_1=... =f_m=f gives H_alpha (U^(1))=1 and H_alpha (U^(j)) <= L for j >= 2, proving M_k(alpha;N,m) <= (k-1)L+1.
 

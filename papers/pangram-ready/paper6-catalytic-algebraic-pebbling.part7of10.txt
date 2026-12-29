@@ -2,7 +2,7 @@ Assign syntactic degrees deg (1)=0, deg (x_j)=1, deg (U_r) = max_h in U_r deg (h
 
 Over every field F (including F_2), in CatReg_bilin_F (1,c) with exact restoration:
 
-For every d >= 2, P_d = x_1... x_d is computed at c = d in exact 7d-10 MACs and 8d-10 reads.
+For every d >= 2, P_d = x_1... x_d is computed at c = d using exactly 7d-10 MACs and 8d-10 reads.
 
 Any single scalar entry of a length-d, width-W layered arithmetic branching program (ABP) is computed at c = dW+1 in O(d W^2) MACs (28d-20 MACs for W=2).
 
@@ -38,7 +38,7 @@ Consequently:
 
 (Minimal-width small-N constructions over | F | >= 3): Using the 3-MAC Lagrange product gadget Lag_3 (tgt,c_0,c_1;u,v; alpha) (alpha sum_r=0^2 lambda_r(c_0+t_r u)(c_1+t_r v)= alpha uv for three distinct t_0,t_1,t_2 in F), CatReg_bilin_F (1,2) computes P_3 in 9 MACs and P_4 in 15 MACs over every field with | F | >= 3.
 
-Classical Ben-Or-Cleve commutators recurse on four full sub-calls (O(N^2)), because each child call restores all auxiliary registers before the next product. Allowing two lighter helper tiers S and D that leave controlled input-only shifts (Q_P, R_P) behind, and cancelling those shifts pairwise around an asymmetric parallelogram sum where R_U R_V = 0, cuts the recursive branching strictly below log_2 3 at minimal width w=3 over every field.
+Classical Ben-Or-Cleve commutators recurse on four full sub-calls (O(N^2)), because each child call restores all auxiliary registers before the next product. Allowing two lighter helper tiers S and D that leave controlled input-only shifts (Q_P, R_P) behind, and cancelling those shifts pairwise around an asymmetric parallelogram sum where R_U R_V = 0, gives a MAC count with exponent strictly below log_2 3 at minimal width w=3 over every field.
 
 Algebraic correctness of (9) (valid over Z, hence every F).
 
@@ -52,7 +52,7 @@ S (uv, epsilon) on (A,B,D): Run (1) A + = BD; (2) D (u,+1) on (B,D,A) (B <- B+u,
 
 At a clean top-level T call on (D,A,B) the initial output D is zero. This is the third register of its first S call. Omit a product only when one of its sources is known to be zero at that instruction. In particular this applies to the first product there. The intervening D call can shift that source, so recheck it before pruning a second product.
 
-Rigorous integer-split exponent proof. For any alpha >1, put t:= 1/(alpha -1) and r:= 2^-t in (0,1). By Holder's inequality, for positive weights A,B>0,
+Choice of exponent and rounding of the split. For any alpha >1, put t:= 1/(alpha -1) and r:= 2^-t in (0,1). By Holder's inequality, for positive weights A,B>0,
 
 attained at x = A^-t/(A^-t+B^-t). For the two-tier system, normalize c_T = 1; then c_S^-t = 1 + 2^-t = 1 + r and c_T^-t = 2 * 2^-t c_S^-t = 2r(1+r), giving 2r(1+r)=1, whose unique root in (0,1) yields alpha_2 = 1.6896626333.... For the three-tier system (9), normalize c_S = 1; then c_D^-t = 2^-t + 1 = 1 + r, c_T^-t = 2^-t(1 + c_D^-t) = r(2+r), and 1 = c_S^-t = 2^-t c_D^-t + c_T^-t = r(1+r) + r(2+r) = 2r^2 + 3r, whose unique root r = (-3+ sqrt(17))/4 in (0,1) yields alpha_3 = 1 + 1/ log_2(1/r) = 1.5457006911... < log_2 3.
 
