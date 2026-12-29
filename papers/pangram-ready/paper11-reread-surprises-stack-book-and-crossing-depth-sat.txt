@@ -1,0 +1,491 @@
+We study how predictive reread surprises on a deterministic Turing machine's work tapes, and the closely related geometry of multi-stack contact schedules, govern deterministic space simulation and superlinear time lower bounds for satisfiability and the Polynomial Hierarchy.
+
+First, discounting all first visits to fresh blank tape cells as free, we establish a simultaneous time-space characterization of old-arrival (reread) surprises E_o against causal s-space observers with peak observer space charged. An online O(T^2)-time zero-tape simulator places polynomial-time low-reread computation in Steve's Class SC and yields the exact scaling-observer equality P-Reread (O(S),0,0) = P-Reread (O(S),O(S/ log n),O(S/ log n)) = DTISP (poly,O(S)) for all S >= log n, complemented by a non-constructible Floyd-guarded two-pass verifier, exact L calibration, 2p-versus-3p multi-tape frontier bounds with a 2R^2+5R+1 dynamic-counter obstruction, a uniform two-slot archive compiler (E_o <= p_0 T_0/b for a p_0-work-tape machine), and a disjoint branching-program slice decomposition of width 2^O(s+ log n) (alongside three explicit counterexamples refuting unqualified local frontier splitting).
+
+Second, combining a parked-head windowed DTISP simulator, a dual exists for all intersect for all exists hindsight zero-tape verifier, a Batcher bitonic sorting-network Sigma_k SAT reduction of size O(U log^4 U), and a unified backwards capacity recursion B_h = r(1-e) + yq^-h + m sum_i=1^h(yq^-i-e), we prove unconditional strict fixed-exponent lower bounds for SAT (c >= psi ~ 1.465571 at e= tau =0) and Sigma_k SAT (c >= ((k-1)+ sqrt((k-1)^2+8))/(2)) under arbitrary physical tape space S_phys <= pT+p. A direct zero-slowdown watch-stack verifier yields the same exponents for p-stack controllers with mB=O(n^e) and arbitrary stack height.
+
+Third, lifting to unlimited stack contacts (m=T) under bounded directed crossing-chain depth D >= 1, binarized Dyck-tree centroid decomposition handles D=1 (1-stack AuxPDAs: SAT up to phi ~ 1.618034 and 2 cos (pi /7) ~ 1.801938, Sigma_k SAT up to (k+ sqrt(k^2+4))/(2)), while good-arc run cuts and a new Materialized Source-Block Replay verifier (at most 2^D replays per block, linear time O_p,D(T/q), independent of p) exclude c(c+e)<2 for plain SAT (c< sqrt(2) at e=0) and c<2-e for Sigma_k SAT (k >= 2) for all p >= 2 stacks with e_D B = O(n^e) crossing exceptions.
+
+Fourth, for explicit-table m-contact p-stack schedules with b-bit labels, we prove an exact p=1 versus p=2 versus p >= 3 geometric phase transition: p=1 is outerplanar (tw <= 2, exact L for all m= poly (log N)); p=2 forms a 2-page planar book (tw = Theta (sqrt(m))) obeying a continuous three-regime (m,b) law giving O(log N sqrt(log log N)) at m=b= log N (matching the Theta (b+ sqrt(mb log b)) direct-grouping grid barrier, strengthened via 1-lane monotone routing and a two-stretch Disjoint-Bin-Pair bound); arbitrary p admits exact L for solvable-group transitions via 1-bit invertible navigation; and p=3 hits an immediate m=8 K_3,3 minor and an explicit radix-2 Margulis-Gabber-Galil expander embedding (m <= 32n log_2 n+33n) proving tw (G_sched)= Omega (m/ log m).
+
+Keywords: reread surprises, catalytic space, Steve's Class, satisfiability lower bounds, polynomial hierarchy, crossing depth, book embeddings, expanders.
+
+Introduction and Main Results
+
+A central question in deterministic time-space complexity is which structural features of a long memory trajectory actually force large deterministic space. Classical simulation results by Hopcroft, Paul, and Valiant compress time T into space O(T/ log T) via black pebbling, while recent catalytic breakthroughs by Buhrman, Cleve, Kouck\'y, Loff, and Speelman, Cook and Mertz, and Williams evaluate trees of height h and width b in space O(b+h log b) and simulate 1-dimensional multitape DTIME (T) in space O(sqrt(T log T)). On the lower-bound side, Fortnow and van Melkebeek, Fortnow, Lipton, van Melkebeek, and Viglas, van Melkebeek and Raz, Williams, and Buss and Williams establish superlinear time lower bounds for SAT and Sigma_k SAT on deterministic machines whose physical tape space is sublinear (S_phys <= n^e, e<1).
+
+Both lines of inquiry meet around an operational information measure on deterministic computations: predictive reread surprises. Consider a deterministic p-work-tape Turing machine M running in time T with completely unrestricted physical tape space S_phys <= pT+p. Whenever a work head moves onto a previously unvisited blank cell, the symbol _ is completely determined by the running visited interval [L_i(t),R_i(t)]; we therefore count every first-blank visit (E_f) as free. Only old arrivals (rereads of cells inside [L_i(t),R_i(t)]) can surprise a causal s-space observer O predicting each returning symbol before seeing it (equivalent up to a logarithmic factor to causal log-loss on returning letters). How much deterministic space, simultaneous time-space (such as Steve's Class SC), and SAT/PH lower-bound power is controlled by the reread-surprise count E_o?
+
+A tightly coupled formulation arises when the work memory consists of p explicit stacks executing m push/pop contacts on b-bit words, or an explicitly tabulated m-contact p-stack program on an input of length N with b=O(log N)-bit labels. Applying Cook-Mertz tree evaluation directly to an arbitrary m-contact schedule uses space O(b+m log b), placing m=O(log N/ log log N) contacts in deterministic logspace L (corresponding to DTIME (w^2/ log w) subset of DSPACE (w) at w= log_2 N). Crossing the logarithmic threshold from m= Theta (log N/ log log N) to m= Theta (log N) corresponds to the quadratic-time-to-linear-space test DTIME (w^2) subset of DSPACE (w), whereas deciding whether any explicit language in P forces even E_o >= 1 against every polynomial-time solver and O(log n)-space observer (with J=0 template edits) is equivalent to L!= P.
+
+This paper resolves the reread-surprise space spectrum, proves unconditional superlinear SAT and Sigma_k SAT lower bounds under both bounded reread surprises and unlimited-contact bounded crossing depth, and determines the exact geometric phase transition of p-stack contact schedules as p increases from 1 to 2 to 3.
+
+Main Results
+
+Let M be a halting deterministic p-work-tape Turing machine running in time T(x) on x in 0,1^n with arbitrary physical space S_phys <= pT+p, paired with a deterministic causal observer O of peak workspace s(x) (charging initialization, temporary work, persistent state, and cursors), E_o(x) old-arrival prediction mistakes (all first-blank visits free), and J(x) rolling-template edits.
+
+Zero-tape simulation and SC containment: An online zero-tape simulator decides L(M) simultaneously in space S_sim (x)=O_M,O(s(x)+(E_o(x)+1) log (T(x)+2)+(J(x)+1) log (n+2)) and time O_M,O(T(x)^2) times the polynomial per-step observer overhead (at most pT(T-1)/2 inner transitions), placing P-Reread (s,k,J) subset of DTISP (poly (n),O(s+(k+J+1) log n)) and in particular P-Reread (polylog, polylog,0) subset of SC. For arbitrarily slow s-space observers, a workspace-doubling two-pass verifier with Floyd cycle detection on complete per-call configurations achieves S_sim (x) with zero space-constructibility assumptions.
+
+Exact scaling-observer spectrum and L calibration: For every S(n) >= log n and polynomial-per-call observers with input access and peak space charged,
+
+and L = P-Reread (O(log n),O(1),O(1))= P-Reread (O(1),0,0) via a 3-work-tape painted-unary compiler.
+
+Multi-tape frontier bounds, dynamic-counter obstruction, and two-slot archive tightness: Across a one-way cut removing input, template, cursors, and clock from both parties, exact distinguishable frontier counts are C(E_f+2p,2p) (shift-invariant) and N(p,E_f)= sum_j=0^min (p,E_f) C(p,j) C(E_f-j+3p,3p) <= 2^p C(E_f+3p,3p) (coordinate-aware). While static p-digit storage uses span Theta (p 2^k/p), dynamic counting obeys T=O(B(E_f+1)^2) and a literal 3-digit painted-unary counter uses exact span 2R^2+5R+1. Conversely, a uniform two-slot block-swap archive compiler for any p_0-work-tape machine achieves E_o(x) <= min R_blk (x), sum_i=1^p_0 floor(m_i/b) <= p_0 T_0(x)/b on every input simultaneously.
+
+Disjoint slice branching programs and counterexamples to unqualified local splitting: For J=0, every L in P-Reread (s,k,0) partitions disjointly into at most (p| Gamma |T+1)^k slices, each decided by a layered deterministic branching program of length O_M,O(T^2 t_O) and width 2^O(s+ log n) independent of k. Meanwhile, three explicit two-input counterexamples refute unqualified local frontier splitting and same-time-write divergence under general observers.
+
+Fix p >= 1, c >= 1, 0 <= e<1, and tau >= 0.
+
+Windowed DTISP and dual hindsight simulation: Causal reread-bounded machines admit a parked-head windowed simulation in DTISP (O((T^2/L)(t_O+ log (2T))),O(pL+s+E_o log (2T)+J log (n+T)+p log (2T)+ log (n+2))) for every constructible 1 <= L <= T, and even non-unique hindsight rolling-reference observers admit simultaneous exists^O(W_O) for all^O(log T) and for all^O(W_O) exists^O(log T) zero-tape DTISP verification.
+
+Unified backwards capacity recursion and SAT/PH exclusions: Pairing the dual verifier with a Batcher bitonic sorting-network Sigma_k SAT reduction of size O(U log^4 U) bits and the backwards capacity recursion
+
+excludes SAT and Sigma_k SAT from TIME-Reread (n^c,n^e,n^tau) (solver time O(n^c), per-call observer time O (n^tau), combined peak observer space plus full witness record s+|W|= O (n^e), arbitrary physical space S_phys <= pT+p, free first blanks) whenever c+ tau < B_h for some integer h >= 0. In particular, at e= tau =0:
+
+plain SAT excludes every fixed c < psi = 1.46557123... (the real root of c^3-c^2-1=0; at h=1, c^2(c+ tau +e) >= 2 forces c>1 whenever e+ tau <1);
+
+Sigma_k SAT (k >= 2) excludes every fixed c < ((k-1)+ sqrt((k-1)^2+8))/(2) (Sigma_2: 2; Sigma_3: 1+ sqrt(3) ~ 2.7321; Sigma_4: 3.5616; unbounded as k -> infinity).
+
+Zero-slowdown watch-stack lower bounds: Every deterministic p-stack controller of runtime T, private space s, B-bit words, arbitrary stack height, and m contacts admits a two-pass zero-stack dual verifier in time O (T+mB) and space O(s+B+ log (T+2)), eliminating unary-marker slowdown (tau =0) and yielding the exact exclusions of Part (2) whenever s,B,mB=O(n^e).
+
+Fix p >= 1, D >= 1, and 0 <= e<1. Consider deterministic p-stack controllers running in bit-charged time T=O(n^c) with private space s=O(n^e), B-bit words (B=O(n^e)), arbitrary stack height, and unlimited push/pop contacts m=T.
+
+Depth-1 (1-stack AuxPDA): Every 1-stack trace admits a binarized Dyck-tree <= 1-hole centroid partition into at most 9q fragments and at most 9q join nodes (CONCAT and PAIR), excluding plain SAT for every fixed c< phi = (1+ sqrt(5))/(2) ~ 1.618034 (sequential coupled, c(c+e-1)<1) and c<2 cos (pi /7) ~ 1.801938 at e=0 (under Williams's unbalanced alternation-trading DP), and excluding Sigma_k SAT (k >= 2) for every fixed c< (k+ sqrt(k^2+4))/(2) at e=0.
+
+Arbitrary p >= 2 stacks at fixed crossing depth D >= 1 with e_D B=O(n^e) exceptions (Cross_D (c,e)): Suppose deleting at most e_D exceptional matched arcs (e_D B=O(n^e)) leaves no directed crossing chain (a_1,c_1) ->... -> (a_D+1,c_D+1) (where (a,c) -> (u,v) iff a<u<c<v). Via good-arc run cuts and a Materialized Source-Block Replay verifier performing at most 2^D block replays in linear time O_p,D(T/q) (independent of p),
+
+Consequently, no Cross_D (c,e) machine solves plain SAT whenever c(c+e)<2 (c< sqrt(2) ~ 1.414214 at e=0, strictly c>1 for all e<1), nor Sigma_k SAT (k >= 2) whenever c<2-e (c<2 at e=0).
+
+Let G_sched =(1,...,m,E_spine union E_match) be the degree-<= 4 schedule DAG of an explicitly given m-contact p-stack program with b-bit labels on an input of length N.
+
+p=1 and bounded treewidth (tw =O(1)): Every 1-stack schedule is outerplanar (tw <= 2). For every bounded-degree (Delta =O(1)) m-vertex DAG of treewidth tw and fixed k >= 1, recursive separator catalytic evaluation uses deterministic space
+
+Hence for p=1 or any bounded-degree tw =O(1) schedule (and via tree-decomposition-guided fan-out reduction for constant-treewidth bounded-fan-in DAGs) with b=O(log N), all m= poly (log N) contacts with arbitrary explicit tables evaluate in exact deterministic L.
+
+p=2 canonical 2-page planar book (tw = Theta (sqrt(m))): Every 2-stack schedule is planar (tw =O(sqrt(m)), tight on the k x k snake grid with m=(2k-2)k and crossing depth Theta (m)) and evaluates in deterministic space
+
+where L= log (bm). At m=b= Theta (log N), this gives O(log N sqrt(log log N)) space, shaving sqrt(log log N) off O(log N log log N) and matching the Theta (b+ sqrt(mb log b)) direct-grouping 2-page grid barrier (which we sharpen via 1-lane monotone cell-disjoint routing and extend to two-stretch traces via a Disjoint-Bin-Pair bound).
+
+Arbitrary p with algebraic transitions: Because both spine edges and matched push-pop edges are 1-to-1 invertible in O(log m) clean space (1-bit navigation per level, independent of p), constant-length per-lane solvable-group G-word-product transitions (including non-abelian Q_8 and S_4) evaluate in O_G(b+m) space (exact L at m=b=O(log N)) and linear-width TC^0 transitions in O(b+m log log b) space.
+
+Sharp p=3 expander cliff: At p=3 stacks, an explicit 8-contact schedule already contains a K_3,3 minor, and for every q=2^r (n=q^2), an explicit 3-stack LSB-first double-reversal radix-2 schedule of length m <= 32n log_2 n + 33n realizes the 8-regular Margulis-Gabber-Galil expander H_q as a minor via pairwise vertex-disjoint connected item branch sets, proving tw (G_sched)= Omega (m/ log m).
+
+Related Work
+
+Deterministic space simulation of time-bounded Turing machines and circuits builds on Hopcroft, Paul, and Valiant, Lipton and Tarjan, Reingold, Elberfeld, Jakoby, and Tantau, Buhrman, Cleve, Kouck\'y, Loff, and Speelman, Cook and Mertz, Williams, Shalunov, and the companion study on oracle-free bounded-genus circuit evaluation. Algebraic register reuse over solvable groups originates in Ben-Or and Cleve and Barrington. Steve's Class SC was introduced by Cook. Alternation-trading lower bounds for SAT and Sigma_k SAT build on Cook, Zak, Fortnow and van Melkebeek, Fortnow, Lipton, van Melkebeek, and Viglas, van Melkebeek and Raz, Williams, and Buss and Williams; our local Sigma_k SAT reduction uses Batcher's bitonic sorting network rather than Pippenger-Fischer oblivious tape simulation. Our p=3 treewidth barrier uses the explicit expanders of Margulis and Gabber and Galil.
+
+The Reread-Surprise Space and DTISP Spectrum
+
+Formal Model and Contiguous-Frontier Geometry
+
+Let M be a deterministic p-work-tape Turing machine (p >= 1 fixed) with a two-way read-only input tape (Tape 0) holding x in 0,1^n at cells 0,...,n-1 flanked by endmarkers at -1 and at n (head starting at pos_0(0)=0), and p bi-infinite read-write work tapes (Tapes 1,...,p) over a finite alphabet Gamma contains_ initially filled with _ (every head starting at pos_i(0)=0). At step t >= 0,
+
+writes w_i in Gamma at (i, pos_i(t)) and shifts each head by d_i in -1,0,+1. If q' in q_acc,q_rej, the machine halts immediately at time T=t+1 with no further symbol reads.
+
+Let V_i(t):=pos_i(0),..., pos_i(t) be the cells visited on work tape i during transitions 0,...,t. For every t >= 0 and i in 1,...,p, V_i(t) is a single contiguous integer interval [L_i(t),R_i(t)] containing 0 and pos_i(t). Serializing post-move arrivals at step t in order i=1,...,p, every arrival falls into exactly one of three disjoint cases:
+
+Stay (d_i(t)=0): pos_i(t+1)= pos_i(t), so cur_i(t+1)=w_i(t) deterministically.
+
+First blank / fresh arrival (d_i(t)!= 0 and pos_i(t+1) not in [L_i(t),R_i(t)]): unit head speed forces pos_i(t+1) in L_i(t)-1,R_i(t)+1, so cur_i(t+1)=_ deterministically and [L_i,R_i] expands by 1.
+
+Old arrival / reread (d_i(t)!= 0 and c:= pos_i(t+1) in [L_i(t),R_i(t)]): since d_i(t)!= 0, c!= pos_i(t); hence cell (i,c) was last written at some strictly earlier step u^*= max u in 0,...,t-1: pos_i(u)=c, with exact content w_i(u^*).
+
+Base t=0 gives V_i(0)=0=[0,0]. Inductively, | pos_i(t+1)- pos_i(t)|=|d_i(t)| <= 1 with pos_i(t) in [L_i(t),R_i(t)], so pos_i(t+1) in [L_i(t)-1,R_i(t)+1]; if outside [L_i(t),R_i(t)] it lies at L_i(t)-1 or R_i(t)+1, has never been written, and holds _. If d_i(t)!= 0 and c= pos_i(t+1) in [L_i(t),R_i(t)], then c in V_i(t) minus pos_i(t), so u^*<t is well defined and w_i(u^*) is the last write to (i,c).
+
+A deterministic causal observer O with peak workspace s(x) (explicitly charging initialization, all temporary work during every call, persistent state between calls, and cursor storage; with a fixed number of bounded read-only input heads and an optional n-bit rolling template W^(0) modified by at most J(x) single-cell edits charged explicitly, and no free search through prior transcripts) receives the causal step context (q(t), pos_0(t),w_1(t),...,w_p(t),d_0(t),...,d_p(t)) and updates its state on every moving work-head arrival (d_i(t)!= 0, both fresh and old). At each old arrival (t,i), O outputs a prediction a_t,i in Gamma before seeing the true symbol a_t,i in Gamma, then updates on a_t,i. First-blank arrivals are completely free (O still receives _). Let E_o(x) denote the count of old-arrival mistakes a_t,i!= a_t,i, and let P-Reread (s,k,J) denote the class of languages decided in polynomial time by such pairs (M,O) with peak workspace at most s, at most k old-arrival mistakes, and at most J template edits.
+
+Charging only persistent bits retained between calls would allow an O(log n)-persistent observer to keep the serial arrival counter and rerun any polynomial-time solver from scratch on x inside temporary workspace, trivially collapsing P = L with E_o=0. Charging peak workspace across every call prevents this artifact.
+
+Zero-Tape Online Simulation and Floyd-Guarded Verification
+
+Let (M,O) be a halting pair deciding L in time T(x) with peak observer space s(x), E_o(x) old-arrival mistakes, and J(x) rolling-template edits. Put d:= ceil(log_2(n+2)), v:= ceil(log_2(T(x)+2)), and
+
+(General slow observers, zero constructibility): A deterministic two-pass zero-tape simulator decides L in space S_sim (x) without any space-constructibility assumption on (s,E_o,J,T), halting cleanly even if O loops on forged symbol feeds.
+
+(Simultaneous DTISP online simulator): If each honest call to O runs in time at most t_O(x) and indexed reads to W^(0) take time t_W^(0)(n), then an online zero-tape simulator decides L without candidate enumeration simultaneously in space S_sim (x) and time
+
+executing at most pT(x)(T(x)-1)/2 inner replayed transitions (plus T(x) outer transitions). In particular, for polynomial-per-call O and logspace-indexable W^(0),
+
+and P-Reread (polylog, polylog,0) subset of SC.
+
+We first define the blind-replay primitive Replay (x, L,t_stop). Given a strictly lexicographically sorted canonical mistake list L =((tau_1,i_1,a_1),...,(tau_r,i_r,a_r)) with 0 <= tau_j<t_stop, 1 <= i_j <= p, and a_j in Gamma, Replay stores zero tape arrays: only the frontier (q, pos_0,(pos_i,L_i,R_i, cur_i)_i=1^p), O's s-bit workspace, the J-entry rolling-template overlay (O(Jd) bits, scanned in reverse before falling back to W^(0)[addr]), step counter t, monotonic pointer ptr into L, and optionally one watched coordinate (wt, wc, last_write). At step t: apply delta using x[pos_0] and (cur_1,..., cur_p); if watching (wt, wc) and pos_wt (t)= wc, set last_write <- w_wt (t). Update pos_0 and q, halting immediately on q_acc,q_rej. Then serialize i=1,...,p: on Stay (d_i=0), set cur_i <- w_i; on First Blank (pos_i not in [L_i,R_i]), expand [L_i,R_i], set cur_i <-_, and update O with _; on Old Arrival (d_i!= 0, pos_i in [L_i,R_i]), query O for a, take a <- a_ptr (requiring a_ptr!= a) and advance ptr if (tau_ptr,i_ptr)=(t,i), else take a <- a, set cur_i <- a, and update O with a.
+
+Proof of (2) (Online Zero-Tape Simulator): Initialize L <- () and run outer steps t=0,1,.... Stays and First Blanks update the outer state directly. On an Old Arrival (t,i) landing at c= pos_i(t+1) in [L_i(t),R_i(t)]: (i) query outer O for a; (ii) run one non-recursive inner pass Replay (x, L,t) over u in 0,...,t-1 watching (i,c) to obtain last_write; (iii) if last_write!= a, append (t,i, last_write) to L; (iv) set cur_i <- last_write and update outer O. By strong induction on t: even if an earlier tape i'<i at step t just appended (t,i',w') to L, the inner pass strictly stops before t (u<t) and ignores timestamp t, so by induction it reproduces every write w_i(u) at pos_i(u) for u<t. By Lemma 2.1(3), c in V_i(t) minus pos_i(t), so last_write =w_i(u^*) is exact, keeping L strictly sorted and exact. Only one outer state, one reused inner state, and L are stored (space S_sim (x)). At most p inner passes of length t run at step t, giving at most sum_t=0^T-1pt=pT(T-1)/2 inner transitions; charging O(t_O(Jd+t_W^(0)+n)+s+pv) per transition (accounting for overlay scan, W^(0) fallback, input-head multiplexing, work-head rewind, and monotonic L pointer) plus O(TS_sim) for inner-workspace resets yields the stated time bound. Because O only ever sees honest symbols, bogus-input loops never arise.
+
+Proof of (1) (Two-Pass Floyd-Guarded Verifier): Define Verify (x, L,B) to check strict sorting of L, run outer Replay (x, L,B), verify last_write = claimed via an inner watch pass at every old arrival, and verify exact consumption ptr =| L | upon halting within B steps. Guard every call to O (init, predict, and update) with Floyd's tortoise-and-hare cycle detector running two copies of O's complete per-call configuration (workspace, finite control, read-only input/transcript heads, and any mid-call scratch edits: space O(s_try +d+ log B+J_try d) bits), immediately rejecting L on any repeated configuration or workspace/edit overflow. By the same strong induction as Part (2), no forged list passes Verify, and the unique canonical list L^* passes once (2^j,r,s_try,J_try) >= (T(x),E_o(x),s(x),J(x)). Doubling the total workspace budget W=d,2d,4d,... and enumerating (j,r,s_try,J_try) with j >= 1, r >= 0, s_try >= 1, J_try >= 0 satisfying s_try +(r+p)j+J_try d <= W (note j >= 1 strictly bounds r <= W) halts at the first sufficient budget W = O_M,O(s(x)+(E_o(x)+1)v+(J(x)+1)d) with zero constructibility assumptions.
+
+(Exact scaling-observer spectrum): For every S(n) >= log n, polynomial-per-call observers with read-only access to x, and peak observer space charged,
+
+In particular, taking S= log^c n characterizes SC^c= DTISP (poly,O(log^c n)) exactly.
+
+(Exact L calibration via painted-unary): One has L = P-Reread (O(log n),O(1),O(1))= P-Reread (O(1),0,0) via a 3-work-tape painted-unary compiler.
+
+(Unconditional linear-space lower bounds): There exists an explicit language L_n in DSPACE (n) (with no known polynomial-time solver) such that every halting pair (M,O) deciding L_n satisfies s(x)+(E_o(x)+1) log (T_M(x)+2)+(J(x)+1) log (n+2)= Omega (n) infinitely often. Moreover, by direct normalized-code diagonalization, a second language in DSPACE (n) forces this bound at every sufficiently large length on the specific input h^*z0 carrying the pair's own self-delimiting normalized simulator code h^* (with T_M(h^*z0) >= n forced automatically). On these hard inputs, whenever s(x)=o(n) and T_M(x)=2^o(n) one obtains E_o(x)+J(x)= Omega (n/ log (T_M(x)+n)), which sharpens to E_o(x)+J(x)= Omega (n/ log n) for every polynomial-time solver.
+
+(1) The inclusion P-Reread (O(S),O(S/ log n),O(S/ log n)) subset of DTISP (poly,O(S)) follows immediately from Proposition 2.4(2). Conversely, if L in DTISP (poly,O(S)) is decided by a polynomial-time O(S)-space solver M_0, then an observer O of peak space O(S) keeps only an O(log n)-bit serial arrival counter between calls and on each old arrival (t,i) reruns M_0(x) from scratch in temporary O(S) workspace up to the requested arrival, outputting the exact true symbol with E_o=J=0 (and because S >= log n, the peak space remains O(S)).
+
+(2) P-Reread (O(log n),O(1),O(1)) subset of L holds by Proposition 2.4(2). For the reverse inclusion L subset of P-Reread (O(1),0,0), normalize any O(log n)-space decider M_0 to one work tape over Gamma_0 using S_0(n) <= c log_2 n cells. Set radix b:=| Gamma_0|+1 with code: Gamma_0 -> 1,...,b-1 (0 marking empty stack), and encode M_0's tape as current symbol a_cur in Gamma_0 in finite control plus two base-b stack integers C_L,C_R in [0,b^S_0(n))= poly (n) and a scratch integer C_S. Store (C_L,C_R,C_S) on three work tapes over _, 1 maintaining the painted-unary invariant: every visited cell in [L_i,R_i] holds 1 before the head leaves it, and counter i represents v_i=R_i- pos_i >= 0. Operation inc writes 1 and moves left (v_i <- v_i+1); operation try_dec writes 1 and moves right, where reading old 1 decrements v_i and reading fresh _ (free!) signals v_i=0 and shifts R_i <- pos_i. Every base-b push (C <- bC+d) and pop (divmod (C,b)) takes O(C_L+C_R)= poly (n) counter operations, so the compiled machine runs in poly (n) time and every old work arrival reads 1, giving E_o=0 against the O(1)-space constant-1 observer.
+
+(3) For the infinitely-often bound, apply Proposition 2.4(1) to any language L_n in DSPACE (n) minus DSPACE (o(n)) given by the Deterministic Space Hierarchy Theorem; retaining both +J(x) log (n+2) and + log (T_M(x)+2) is sharp because an exponential-time T=2^Theta (n) painted-unary simulation achieves E_o=J=0 with log T= Theta (n). For the every-large-length bound, parse inputs via a self-delimiting normalized one-work-tape machine code h as hzb (padding z, final bit b in 0,1), simulate h on hz0 with an n-cell cap, define F(hz0) to complement the halting verdict (0 on overflow or cycle), and output F(hz0) XOR b. Any fixed (M,O) whose zero-tape simulator has normalized code h^* must exceed the n-cell cap specifically on h^*z0 at every sufficiently large length (halting within n cells on h^*z0 would contradict F(h^*z0) XOR 0), and the dependence on the final bit b in 0,1 forces a sequential input head to read all n cells of h^*z0, giving T_M(h^*z0) >= n automatically.
+
+When S(n) >> log n, the inclusion P-Reread (O(log n),O(S/ log n),0) subset of DTISP (poly,O(S)) is strictly one-sided: ruling out an O(S/ log n) combined mistake-and-edit bound against a fixed O(log n)-space observer does not by itself separate L from DTISP (poly,O(S)) (or from SC) unless one quantifies over O(S)-space observers (respectively every polylogarithmic observer level). At S= Theta (log n), however, Theorem 2.5(2) makes forcing even E_o >= 1 against every polynomial-time solver and O(log n)-space observer (with J=0, or combined E_o+J) equivalent to L!= P.
+
+Multi-Tape Frontier Bounds, Dynamic Counters, and Two-Slot Archives
+
+Because every tape cell can be visited for the first time at most once, the exact number of observed fresh-arrival tags prior to halting satisfies
+
+(counting unread halting head moves only if geometric span is used, and distinguishing observed fresh-arrival tags from fresh prediction errors, which can be zero).
+
+(2p vs. 3p multi-tape one-way retention bounds): Consider the two-phase one-way echo task ECHO_k: Phase 1 reads u in 0,1^k once from a one-way input tape; at the Phase-1 -> 2 cut, remove access by both M and O to the original input, template, uncharged cursors, and prior clock, placing all residual observer bits inside s; Phase 2 runs in at most T steps with E_o^(2)(u) reread surprises and outputs u. Let E_f:= max_u E_f^obs (u) at the cut and E_o^(2):= max_u E_o^(2)(u).
+
+(Shift-invariant observer): Distinguishable cut frontiers number exactly C(E_f+2p,2p) <= ((eE_f)/(2p) +e)^2p (and even with unlimited Phase-1 preprocessing, truncating cut distances at horizon T leaves at most (T+1)^2p distinguishable vectors), forcing
+
+(Coordinate-aware observer, without global clock): Exact coordinate-aware cut configurations number
+
+requiring polynomial cut span or total time for the polynomial-time ECHO_k lower bound (since unlimited Phase 1 could set R=2^k+ val (u)).
+
+(Static digit storage vs. dynamic counting obstruction): Static radix-ceil(2^k/p) digit storage across p painted-unary tapes uses span Theta (p 2^k/p). In contrast, a literal 3-digit painted-unary counter counting up and down on k=3d bits (R=2^d) reaches exact right endpoints (2R^2-1,2R-1,1) and left endpoints (-R,-R,1-R) for exact total span 2R^2+5R+1 (53,169,593,2209 at R=4,8,16,32). More generally, for any halting M and shift-invariant zero-mistake observer with at most B reachable tuples (control, current letters, input pos, observer state), every run satisfies T=O(B(E_f+1)^2), ruling out O(p2^k/p) dynamic counting span for fixed p>2 and polynomial B.
+
+(Uniform two-slot block-swap archive compiler): For any fixed rational alpha >0 and all sufficiently large n so that b:= floor(alpha log_| Gamma_0|n) >= 1 (W=| Gamma_0|^b <= n^alpha), every T_0(n)-time, S(n)-space p_0-work-tape TM M_0 over Gamma_0 contains_ compiles into a fixed-|Q| TM M running in time O((T_0+R_blk) poly (n)) with an O(1)-space observer such that on every input simultaneously,
+
+where R_blk (x) is the number of crossings into previously visited b-cell blocks and m_i(x) counts moves of work head i.
+
+(1) At the cut, a shift-invariant observer sees only the relative distances a_i:= pos_i-L_i >= 0 and b_i:=R_i- pos_i >= 0 (i=1,...,p), satisfying sum_i=1^p(a_i+b_i)= sum_i=1^p(R_i-L_i)=E_f^obs <= E_f. By stars-and-bars, the number of nonnegative integer solutions to sum_i=1^p(a_i+b_i) <= E_f is C(E_f+2p,2p). Because the Phase-2 run is uniquely determined by the cut control state, p current symbols, s-bit observer state, cut distances, and canonical Phase-2 mistake list of length at most E_o^(2) (each entry in [p] x Gamma x [T] plus a sentinel), pigeonhole over u in 0,1^k gives (1a); replacing (a_i,b_i) by (min (a_i,T), min (b_i,T)) handles unlimited Phase-1 preprocessing. For a coordinate-aware observer without the global clock, each tape i of span m_i=R_i-L_i >= 0 satisfies L_i <= 0 <= R_i and L_i <= pos_i <= R_i, giving (m_i+1)^2 valid triples (L_i, pos_i,R_i). Summing over sum_i=1^p m_i <= E_f via the generating function
+
+yields the exact coefficient N(p,E_f)= sum_j=0^min (p,E_f) C(p,j) C(E_f-j+3p,3p) <= 2^p C(E_f+3p,3p), proving (1b).
+
+(2) In a 3-digit radix-R painted-unary counter with borrow/carry tests, each wrap of the low digit consumes a fresh right-hand zero test on Tape 1 (R^2 carries plus R^2-1 borrows give right endpoint 2R^2-1 and left endpoint -R), while Tape 2 spans [-R,2R-1] and Tape 3 spans [1-R,1], giving exact total cell span (2R^2-1-(-R)+1) + (2R-1-(-R)+1) + (1-(1-R)+1) = (2R^2+R) + 3R + (R+1) = 2R^2+5R+1. For the general dynamic obstruction, consider any maximal run between consecutive fresh arrivals (E_f+1 such segments). With E_o=0 and a shift-invariant observer, the next transition depends solely on the current B-valued tuple (control, current letters, input pos, observer state). By pigeonhole, within B+1 steps a tuple repeats; let Delta be the resulting period (Delta <= B). Because M halts, the net work-head displacement over the period cannot be all-zero (otherwise M loops forever without hitting a fresh blank). Hence some work head moves by at least 1 cell per period, and since total physical span across all tapes is at most E_f+p, the periodic loop can repeat at most E_f+p times before hitting a fresh blank. Summing over E_f+1 segments gives T <= (E_f+1)(B + B(E_f+p)) = O(B(E_f+1)^2).
+
+(3) Fix a base-| Gamma_0| bijection id: Gamma_0^b -> 0,...,W-1 with id (_^b)=0. At startup, scan Tape 0 once into a painted-unary counter (E_o=0) and compute (b,W=| Gamma_0|^b <= n^alpha) on dedicated painted-unary register tapes (E_o=0). Give each work tape of M_0 an archive tape partitioned into W-cell slots Slot_l =[l W,(l +1)W-1] maintaining the one-hot archive invariant: every active cached slot holds all 0s, while every inactive previously visited slot Slot_l holds a single 1 at offset v_l = id (B_l) and W-1 0s. An O(1)-space observer predicts 0 on archive tapes and 1 on painted-unary helper tapes. Note why a single cached slot fails to guarantee floor(m_i/b) uniformly: with b=2, two heads repeating 0,1,2,1,0 for four round trips incur 7+7=14 revisits under either alignment shift, and on one tape the two inputs (1,0)^8 and (1,2)^8 incur [0,15] versus [14,0] revisits under the two shifts. Instead, cache two adjacent active blocks per tape in painted-unary registers (starting with one block, expanding to two for free on the first crossing, keeping both cached archive slots all-0). Internal crossings between the two cached slots cost 0 surprises. On leaving the cached pair, walk across 0s to the far slot, pack its value v in painted-unary, walk to offset v and write 1 without rereading v (0 surprises), walk back across the retained all-0 slot, and sweep the entering slot overwriting every cell with 0 (all fresh _ if unvisited, costing 0 surprises; or reading a single 1 at v' if visited, costing at most 1 surprise and restoring the all-0 invariant). Immediately after loading, the simulated head sits at the entry boundary between the two cached slots, so exiting the new pair in either direction requires at least b head moves, proving E_o(x) <= min R_blk (x), sum_i=1^p_0 floor(m_i(x)/b) <= p_0 T_0(x)/b on every input simultaneously. (For unknown-length one-way ECHO_k without a second input scan, use growing block j >= 1 of width 1+ floor(log_2 j) in power-of-2 slots, storing bit length and archive length in painted counters, giving O(k/ log k) blocks and at most 2 mark arrivals per block.)
+
+Counterexamples to Unqualified Local Splitting and Disjoint Slice Branching Programs
+
+A tempting local intuition is that whenever two inputs x,x' share the same machine-observer frontier state Phi (x,t)= Phi (x',t) and diverge at step t, they must split on an old-arrival mistake caused by a differing write at the same earlier step. Under Definition 2.2, that unqualified claim fails in three distinct ways.
+
+(Three explicit counterexamples on two-bit inputs x=00, x'=10): Let M advance Tape 0 once to the common second bit 0 using fixed step-index control.
+
+First-bit-lookup observer: M writes x[0] at work cell 0, moves right (yielding identical blind machine states), and returns left. An observer reading x[0] independently predicts both returns with E_o=0, yet the cached letters differ (0 versus 1).
+
+Blind predictor with no differing same-time write: With constant prediction 0, let M write the identical symbol stream 0100 on both inputs while executing work moves (0,+1,0,-1) on 00 versus (+1,0,0,-1) on 10. Just before the final move, heads, extrema, current letters, and control agree identically; the returning symbols at cell 0 differ (1 versus 0) because the last writes to cell 0 occurred at different times (u=1 versus u'=0), with no same-time write differing anywhere.
+
+Unanimous error without splitting: M writes constant 1, moves right, and returns left under constant prediction 0. Both worlds incur the identical mistake and no pair splits.
+
+(Repaired local frontier law): Include all mutable observer data in Phi (x,t) and serialize arrivals i=1,...,p. If x,x' satisfy Phi (x,t)= Phi (x',t), x[pos_0(t)]=x'[pos_0(t)], and agree on all observer input answers through the first differing old arrival (or O has no independent input access), then either neither world errs and Phi (x,t+1)= Phi (x',t+1), or at least one world errs at the first differing old arrival (t,i) landing on some cell c whose last writes in the two worlds differ at strictly earlier, possibly distinct, steps u,u'<t (w_i(x,u)!= w_i(x',u')).
+
+Part (1) holds by direct trace inspection of the three 2-bit machines. For Part (2), since Phi (x,t)= Phi (x',t) and x[pos_0(t)]=x'[pos_0(t)], step t's transition delta produces identical (q',w,d_0,d_1,...,d_p). Proceeding along i=1,...,p: Stays and First Blanks yield identical symbols (w_i or _) and identical observer updates. At the first old arrival (t,i) where a_t,i(x)!= a_t,i(x'), both worlds query O in the same state with identical input answers, producing the same prediction a; hence a!= a_t,i(x) or a!= a_t,i(x'). By Lemma 2.1(3), a_t,i(x)=w_i(x,u) and a_t,i(x')=w_i(x',u') for the last visits u,u'<t to c.
+
+For J=0, every language L in P-Reread (s,k,0) on 0,1^n admits a canonical disjoint partition L intersect 0,1^n = union_| L | <= k(n)(L intersect X_L) into at most (p| Gamma |T+1)^k(n) slices such that each X_L and L intersect X_L is decided by a layered deterministic branching program B_L of length O_M,O(T^2 t_O) and width 2^O(s(n)+ log n) independent of k(n) (with local edge transitions computable in O(s+ log n) space on supplied state encodings).
+
+(Conditional CVP and TreeEval corollaries): Write E_max (N):= max_|x|=N E_o(x). For any fixed pair (M,O) with J=0 and any S(N)= Omega (log N), whenever L lies outside DTISP (poly,O(S)) one has limsup_N E_max (N) log N / S(N) = infinity against polynomial-per-call O(S)-space observers (in particular, if CVP not in L or CVP not in SC, then every polynomial-time solver incurs unbounded E_o against O(log N)-space observers or every polylogarithmic observer level; note the direct indexed-gate binary CVP encoding of uses O(n log^2 n) bits). Likewise, since TreeEval lies in DSPACE (O(log N log log N)), TreeEval not in L forces every polynomial-time solver to satisfy limsup_N E_max (N)= infinity against O(log N)-space observers, while TreeEval not in DSPACE (o(log N log log N)) forces limsup_N E_max (N)/ log log N > 0 against o(log N log log N)-space observers.
+
+(1) Hardwire each canonical list L (| L | <= k) into the layer schedule of the two-pass verifier Verify (x, L,T) from Proposition 2.4, rejecting malformed or unused entries, matching predictions, and failed watch checks, and verifying each old symbol before updating O. Storing two frontiers, complete observer workspace and bounded cursors, pending transition fields, and clocks takes O(s(n)+ log n) bits independent of k(n), giving width 2^O(s(n)+ log n) and length O_M,O(T^2 t_O). (Note that an asymptotic 2^O(s+ log n) bound is unavoidable even at s=0: MAJ_5 is computed by a finite-control solver with no moving work head and a singleton observer, yet remains non-affine on all 51 restrictions fixing at most 2 bits, so no width-2 layered branching program with sinks computes it.) Part (2) follows directly from Proposition 2.4(1)-(2) and Theorem 2.5(1).
+
+Superlinear SAT and Sigma_k SAT Reread-Surprise and Watch-Stack Lower Bounds
+
+Classical time-space lower bounds for SAT and Sigma_k SAT break down once physical work space is linear or superlinear (S_phys = Theta (T)). Here we prove unconditional strict fixed-exponent lower bounds allowing arbitrary physical space S_phys <= pT+p and free first-blank visits, charging simultaneously solver time O(N^c), per-call observer time O (N^tau), and combined peak observer space plus full witness/reference record s+|W|= O (N^e) (0 <= e<1). We write TIME-Reread (N^c,N^e,N^tau) for this class.
+
+Parked-Head Windowed DTISP Simulation
+
+Fix a tape center c_i in Z and window radius L >= 1. On a single 1-dimensional work tape win_i of width 2L+3 over Gamma union #_L,#_R holding [#_L, cell_1,..., cell_2L+1,#_R] (where interior cell k represents coordinate c_i-L-1+k, so center cell L+1 represents c_i) paired with a nonnegative binary excursion counter depth_i (O(log T) bits), one can maintain across every replay step u >= 0 the invariant:
+
+depth_i=0 iff pos_i(u) in [c_i-L,c_i+L], with win_i's head at interior cell L+1+(pos_i(u)-c_i);
+
+depth_i>0 with head on #_L iff pos_i(u)=(c_i-L)- depth_i < c_i-L;
+
+depth_i>0 with head on #_R iff pos_i(u)=(c_i+L)+ depth_i > c_i+L.
+
+Initialization from pos_i(0)=0 takes O(L+ log T) literal 1D tape steps, and each step u -> u+1 performs at most 1 literal move on win_i plus O(log T) counter steps, with zero random access and zero scans of the window.
+
+At u=0, clear interior cells to _, write #_L,#_R, and position the head from Delta:=-c_i: park on #_L with depth_i=c_i-L if Delta <-L, on #_R with depth_i=-c_i-L if Delta >L, or at cell L+1-c_i with depth_i=0 otherwise. At step u, overwrite the current cell of win_i with w_i(u) iff depth_i=0. On head move d_i(u) in -1,0,+1: if depth_i=0, shift win_i's head by d_i(u) and set depth_i <- 1 whenever it lands on #_L or #_R; if depth_i>0 on #_L, increment depth_i on d_i=-1 and decrement on d_i=+1, shifting right onto cell 1 (c_i-L) when depth_i reaches 0; symmetrically on #_R. By unit head speed |d_i(u)| <= 1, every exit and re-entry crosses c_i +/- L one cell at a time, preserving the invariant for all u >= 0.
+
+Let (M,O) be a halting p-work-tape 1D causal reread pair with runtime T, peak observer space s, literal per-call time t_O, E_o old-arrival surprises (advancing O on every moving arrival including fresh blanks), and J rolling-template edits. For every window width 1 <= L <= T constructible within the stated time and space bounds (counting any initialization or input-head shuttle explicitly),
+
+Partition [0,T) into N_B:= ceil(T/L) blocks [t_b, min (T,t_b+L)) with t_b=bL. Maintain p parked-head tapes win_1,..., win_p, saved centers (c_1,...,c_p) initialized to (0,...,0), and the growing chronological mistake list L.
+
+Phase A (Window rebuild over [0,t_b)): For b >= 1, rewind Tape 0 to 0 (at most min (n,t_b) <= T steps), reset win_i around c_i= pos_i(t_b) via Lemma 3.1, clear only the dirty visited frontier [L_O,R_O] of O's workspace and overlay (O(min (s,pTt_O)) steps, avoiding an O((T/L)s) penalty when s>Tt_O), rewind the monotonic pointer into L (O(E_o log T)), and execute a single blind replay over u=0,...,t_b-1. By induction on b, L equals the exact mistake prefix on [0,t_b), so at u=t_b every win_i holds the exact true symbols on [c_i-L,c_i+L] with depth_i=0 and head on center cell L+1, while Tape 0's head stands at pos_0(t_b).
+
+Phase B (Lockstep block execution over [t_b,t_b+L)): Execute up to L steps of M directly on win_1,..., win_p. Starting at center L+1, every pre-move cell obeys | pos_i(t)-c_i| <= L-1 and every post-move arrival obeys | pos_i(t+1)-c_i| <= L, remaining strictly inside interior cells 1,...,2L+1. Every old arrival reads its true symbol directly from win_i (zero inner replays), queries O, appends (t,i,a) to L iff a!= a, and updates O on every moving arrival. On exiting the block without halting, store c_i <- pos_i(t_b+L).
+
+Exact total replay steps equal sum_b=1^N_B-1bL = LN_B(N_B-1)/2 <= T^2/(2L)+T/2 (0 at L=T), each costing O(p(t_O+ log (2T))) literal 1D moves; adding window resets, Tape-0 rewinds, dirty-frontier resets, and L-pointer rewinds yields total time O_M,O((T^2/L)(t_O+ log (2T))) and space O_M,O(pL+s+E_o log (2T)+J log (n+T)+p log (2T)+ log (n+2)) (retaining p log (2T) for superpolynomial T).
+
+Dual Hindsight Verification and Bitonic Sorting-Network Reduction
+
+Let M be a halting deterministic p-work-tape 1D TM running in time T(n) with arbitrary physical space S_phys <= pT+p, paired with any observer O (causal or non-unique hindsight rolling-reference) using peak workspace s(n), per-call step cap t_O(n), and full witness record W=(L, Edits, Ref) of bit-length W_O = O((E_o+J) log (n+T)+r_ref) (storing every auxiliary reference, edit, synchronization, and timing datum inside W, advancing O on every moving arrival including fresh blanks, with constructible bounds (T,s,t_O,W_O)). Then L(M) satisfies simultaneously on literal 1D multitape alternating Turing machines:
+
+and
+
+Fix a nonempty watch domain J:=([0,T) x 1,...,p) union bot (the dummy bot handles empty histories). Given (x,W,j) with W fixed before j, define the deterministic verifier V(x,W,j) outputting (SyntaxFail, WatchFail, SimAccept):
+
+Pass 0 (Syntax and budget check, O(W_O) time): Scan W sequentially to verify (L, Edits, Ref) respects all length bounds, L is strictly sorted in (tau,i), and Edits is sorted in timestamp. Any violation sets SyntaxFail= True.
+
+Pass 1 (Identical blind replay across all j, O(T(t_O+ log T)) time): Run Replay (x,W,T) storing zero tape arrays, enforcing marked peak-workspace boundaries of width s and a total deterministic replay step counter capping the run even on forged witnesses (rejecting out-of-bounds work or time via SyntaxFail= True). Also set SyntaxFail= True if any listed (tau,i) in L hits a Stay or First Blank, if a= a, if M fails to halt within T steps, or if entries remain unconsumed at halt. If j=(t^*,i^*) occurs as an old arrival, latch c^*= pos_i^*(t^*+1) and claimed. Set SimAccept:=[q_halt =q_acc].
+
+Pass 2 (Watch-cell check, O(t^*(t_O+ log T)+W_O) time): If NOT SyntaxFail and j=(t^*,i^*) latched an old arrival, rewind Tape 0 and W and run Replay (x,W,t^*) over u=0,...,t^*-1 updating one register last_write <- w_i^*(u) whenever pos_i^*(u)=c^*. Set WatchFail:=[last_write!= claimed] (and False otherwise).
+
+Put Valid(x,W):= NOT SyntaxFail(x,W) AND for all j in J NOT WatchFail(x,W,j). Strong induction on t=0,...,T(x)-1 shows that every valid W drives Pass 1 through the exact unique trace and verdict of M(x) (even when multiple distinct valid witnesses W_1!= W_2 exist with distinct Ref_1!= Ref_2 or L_1!= L_2): because M is deterministic, Pass 2 on challenge (t,i) replays the exact true writes w_i(u) for u<t, forcing claimed =w_i(u^*) by Lemma 2.1(3) without ever invoking uniqueness of W or of O's state. Since an honest witness W^*(x) always exists for both accepting and rejecting inputs,
+
+Both directions follow immediately from trace uniqueness and instantiation at W=W^*(x).
+
+Fix k >= 1 and a fast constructible power clock U=n^D (recording original scale n in a delimited header). For every A in Sigma_k TIME (U) (or Pi_k TIME (U)) with normalized padded binary choices (U bits per block), there is a mapping x -> Phi_x to a Sigma_k SAT formula of bit-length N=O(U log^4 U) (3-CNF for odd k, 3-DNF for even k; for a leading universal language, compile its complement and flip the final decision without adding a quantifier block) such that x in A iff Phi_x in Sigma_k SAT (for Pi_k, x in A iff Phi_x not in Sigma_k SAT), and on a literal 1D multitape TM:
+
+given binary index m in [0,N), bit Phi_x[m] is computed deterministically in O(log U) scratch and polylog (U) time plus at most one round trip over x (normalized exponent 1/D);
+
+printing the entire formula Phi_x sequentially takes O (U) time (with one forward scan of x).
+
+Encode O(U) step records (each O(log U) bits: tape positions, time, control, read/write symbols, moves) plus initialization records for x and the k choice blocks at their initial coordinates (read-only tapes write back their read symbol). Check adjacent steps, initial heads, and local transitions via O(U log U) gates. For each tape, pad records with tagged dummies to a power of two and sort by (address, time) (initialization first) using Batcher's bitonic sorting network: O(log^2 U) comparator layers, each composed of a ripple comparator and parallel conditional swaps of O(log U) bits, where the endpoints in layer (span, stride) are idx and idx XOR stride with comparison direction selected by one bit of idx. Enforce _ on every uninitialized first visit and equality between each read and the immediately preceding write at every repeated address; chronological induction makes the sorted consistency checks equivalent to valid tape execution. Tseitin biconditionals over fixed-width rectangular binary variable slots yield O(U log^3 U) gates and N=O(U log^4 U) bits. At an existential last block, existentially quantify auxiliary variables and require an accepting history (3-CNF); at a universal last block, universally quantify auxiliary variables and negate the 3-CNF for a valid rejecting history to obtain a 3-DNF (duplicating literals to width 3 if needed). Placing x's literal signs in a contiguous increasing input-initialization region yields O(log U)-scratch bit lookup in polylog (U) time plus at most one round trip over x, and O (U) sequential printing.
+
+Backwards Capacity Recursion and the SAT/Sigma_k SAT Ladder
+
+Assume Sigma_k SAT in TIME-Reread (N^c,N^e,N^tau) (k >= 1, c >= 1, 0 <= e<1, tau >= 0). For any A in Sigma_k TIME (n^D) union Pi_k TIME (n^D), running Proposition 3.3's verifier V on Phi_x via Lemma 3.4(1) costs time O (n^Dt_0) with t_0:=c+ tau +1/D and work space S_V= O (n^De) on read-only input y=(x,W,j) of length O (n+n^De), in both exists W for all j and for all W exists j forms. At every inner quantifier elimination, printing Phi sequentially via Lemma 3.4(2) and running the deterministic solver directly (without O) yields the elimination rule
+
+Clamp V's transition function delta_V on fixed-width configurations of size S_cfg = Theta (S_V+ log n)= O (n^De) so that halting configurations self-loop in canonical C_acc,C_rej and any overflow or malformed encoding routes to an absorbing sink C_ovf!= C_acc. Define Reach_V(y,u,v,T):=[delta_V^T(u)=v]. For any block count B= ceil(n^Dz) >= 1, the exact telescoping segment lengths
+
+satisfy sum_j=1^B T_j = T identically (the ceiling is tight, e.g. T=10,B=3 produces lengths 3,3,4= ceil(10/3)). Totality and determinism of delta_V give three exact 1-split characterizations over a fixed-width checkpoint string W_chk =(C_1,...,C_B) of length O (n^D(z+e)) (C_0:=u):
+
+On a literal 1D multitape ATM, inside for all j (or exists j), a single sequential left-to-right scan of W_chk in time O (n^D(z+e)) checks fixed-width syntax and the endpoint condition, copying only the single pair (C_j-1,C_j) of size O (n^De) onto a reusable work tape Pair; hence inner subproblems always keep input length O (n+n^De), independent of B and recursion depth.
+
+For any m >= 1 and z>0 (B= ceil(n^Dz)), alternating Negative and Negated-Negative 1-splits after a Positive 1-split yields an exact (m+1)-block Sigma_m+1-predicate exists_1 W_1 for all_2(j_1,W_2)... Q_m+1 j_m Phi_leaf for Reach_V(y,u,v,n^Dt) (and with C_B!= v on W_1, for NOT Reach_V) running in literal 1D ATM time O (n^D max (z+e, t-mz)), where each block s+1 validates W_s+1 immediately before entering block s+2 (rejecting on malformed existential W_s+1, vacuously accepting on malformed universal W_s+1). The terminal block m+1 is exists_m+1j_m on NOT Reach_V for even m, and for all_m+1j_m on Reach_V for odd m. Symmetrically, starting inside exists_1 W for all_2 j Reach_V with a Negative split merging into for all_2, m_top =k-2 alternating splits fill blocks 2,...,k (staying in Sigma_k) with terminal block for all_k on Reach_V for even k and exists_k on NOT Reach_V for odd k.
+
+At odd split s inside for all_s+1j_s with leaf Reach_V, applying the Negative 1-split merges for all W_s+1 into for all_s+1, appending only exists_s+2j_s+1 on NOT Reach_V. At even split s inside exists_s+1j_s with leaf NOT Reach_V, applying the Negated-Negative 1-split merges exists W_s+1 into exists_s+1, appending only for all_s+2j_s+1 on Reach_V. Strict chronological validation at each block prevents an invalid outer existential W_s from hiding behind an invalid inner universal W_s+1. Each sequential scan costs O (n^D(z+e)) and m telescoping splits reduce step count to O(n^D(t-mz)).
+
+Fix k >= 1, c >= 1, 0 <= e<1, and tau >= 0. Suppose Sigma_k SAT in TIME-Reread (n^c,n^e,n^tau) on literal 1D multitape TMs (arbitrary S_phys <= pT+p, free first blanks). For any valid tuple (q,m,r,y) below and any integer h >= 0 satisfying y>e and yq^-h>e, define the backwards capacity and marginal gain
+
+Then c+ tau >= B_h (strict fixed-exponent exclusion: no fixed (c,e, tau) with c+ tau < B_h can occur). Specifically:
+
+Plain SAT (k=1), uncoupled (q=c^2,m=1,r=0,y=1) (h >= 1): At h=1, c^2(c+ tau +e) >= 2 (strictly c>1 whenever e+ tau <1; c >= 2^1/3 ~ 1.259921 at e= tau =0). As h -> infinity at e=0, (c^2-1)(c+ tau) >= 1, giving c >= rho =1.32471795... (the Plastic number) at tau =0.
+
+Plain SAT (k=1), coupled (q=c,m=1,r=0,y=1/c) (h >= 1): As h -> infinity at e=0, c(c-1)(c+ tau) >= 1; at tau =0, c^3-c^2-1 >= 0, giving c >= psi =1.46557123... (the Supergolden ratio).
+
+Sigma_k SAT (k >= 2), polarity-alternating uncoupled (q=c,m=k-1,r=k-2,y=1) (h >= 0): At h=0 (k >= 3, zero eliminations), c+ tau >= (k-1)-(k-2)e; as h -> infinity at e=0, (c-1)(c+ tau) >= (k-2)c+1, giving c >= mu_k-1= ((k-1)+ sqrt((k-1)^2+4))/(2) at tau =0.
+
+Sigma_k SAT (k >= 2), polarity-alternating coupled (q=c,m=k,r=k-2,y=1) (h >= 0): As h -> infinity at e=0, (c-1)(c+ tau) >= (k-2)c+2; at tau =0,
+
+(giving 2 for Sigma_2 SAT, 1+ sqrt(3) ~ 2.732051 for Sigma_3 SAT, (3+ sqrt(17))/(2) ~ 3.561553 for Sigma_4 SAT, and unbounded exponents as k -> infinity).
+
+Optimal depth and tie boundary: Adding a layer improves the exclusion iff Delta B_h>0 (which automatically implies leaf feasibility yq^-h>e). At the critical equality Delta B_1=0, depths h=0 and h=1 tie (for example at k=4,e=1/4,c=5/2, where Delta B_1=(5-5/2)(2/5)-4(1/4)=0 and B_0=B_1=5/2), so beyond the critical threshold h=0 is optimal, possibly tied.
+
+All-polynomial TQBF exclusion: By the linear-size embedding Sigma_k SAT subset of TQBF, for every fixed e in [0,1) and tau >= 0, no polynomial-time machine of any degree n^c in TIME-Reread (n^c,n^e,n^tau) decides TQBF.
+
+Consider the abstract price recursion F_0(t)=t and F_l (t)=q min_z>0 max (z+e, F_l -1(t-mz)) for l >= 1. Tracing backwards from a target output bound F_h(t_in) <= y, level l (i=h- l +1 in 1,...,h) sets z_l +e = F_l -1(t_l -1) = yq^-i (strictly positive since yq^-i >= yq^-h>e), which consumes m z_l = m(yq^-i-e) of step-count exponent while leaving leaf exponent t_0=F_0(t_0)=yq^-h>e. Adding r top-level splits of size z_top =1-e>0 (balancing z_top +e=1 against t_in =t_top -r(1-e)) gives exact maximum starting exponent B_h = r(1-e) + yq^-h + m sum_i=1^h(yq^-i-e), with Delta B_h = y(q^-h-q^-(h-1)) + m(yq^-h-e) = (m+1-q)yq^-h-me.
+
+If c+ tau < B_h strictly for some feasible h, shrink the target 1 slightly to 1- delta, round every split z_l,z_top to rationals preserving strict inequalities (z_l >0, t_0>e), and pick an explicit integer scale D large enough that 1/D lies below every margin (with Dz_l >1, Dt_0>1, padding shorter runs with absorbing self-loops so only a finite-depth simulator is used). We realize each tuple (q,m,r,y) by induction on l =0,...,h:
+
+Coupled cases (2) and (4): Maintain deterministic 1D TMs M_l^+,M_l^- running in time O (n^D * F_l (t_l)) such that Reach_V iff exists W_chk (M_l^+=1) iff for all W_chk (M_l^-=0). At base l =0, direct deterministic simulation of V (verifying encodings once) takes O (n^Dt_0) time (M_0^+:=[delta_V^T_0(u)=v], M_0^-:=[delta_V^T_0(u)!= v]). At step l -1 -> l (l >= 1), apply Lemma 3.5 with m=k (m=1 for k=1) alternating splits and substitute M_l -1^- at terminal block k+1, matching parity identically (even k: exists_k+1j_k on NOT Reach_V = exists W'(M_l -1^-=1) merges exists W'; odd k: for all_k+1j_k on Reach_V = for all W'(M_l -1^-=0) merges for all W'). Eliminating blocks 2,...,k+1 in one shot via (1) (factor q=c) produces deterministic M_l^+ and M_l^- in time O (n^D * c(z_l +e)). At the top level for A in Sigma_k TIME (n^D): for k=1 (r=0), substituting for all W'(M_h^-=0) merges into for all j and one final application of (1) requires c * F_h(t_top)<1 (i.e. y=1/c, placing A in NTIME (n^D(1- delta /2))); for k >= 2, r=k-2 top-level alternating splits via Lemma 3.5 end at block k with matching parity (merging M_h^- with zero outer eliminations, i.e. y=1, placing A in Sigma_k TIME (n^D(1- delta /2))).
+
+Uncoupled cases (1) and (3): Maintain a deterministic simulation deciding Reach_V in DTIME (O (n^D * F_l)) at all l >= 0 (and for k=1, only at positive depths l >= 1, also in coNTIME (O (n^D * F_l /c)) before the second elimination of for all W_chk; note this auxiliary divided-exponent claim is neither needed nor asserted at base l =0). At k=1, each Negative 1-split eliminates exists j then for all W_chk (q=c^2, m=1, y=1 for h >= 1 since the top-level for all W_chk merges into for all j); at k >= 2, m=k-1 alternating splits form a Sigma_k-ATM eliminated once (q=c, r=k-2, y=1).
+
+In every case, A in Sigma_k TIME (n^D(1- delta /2)) contradicts the Alternating Time Hierarchy Theorem (for k >= 2, equally reachable via direct self-referential printer diagonalization). Taking h -> infinity at e=0 evaluates sum_i=1^infinity q^-i=1/(q-1) and yields the closed-form roots in Parts (1)-(4); Parts (5)-(6) follow directly. Table 3 collects the resulting thresholds for plain SAT and Sigma_2 SAT through Sigma_8 SAT alongside the classical small-space benchmarks.
+
+table[t]
+
+Strict fixed-exponent exclusions from Theorem 3.6 (arbitrary physical space S_phys <= pT+p, free first blanks) and Theorem 3.8 (tau =0 watch-stacks), contrasted with classical small-space bounds. All non-integer decimal entries are rounded to the displayed precision.
+
+table
+
+Direct Zero-Slowdown Watch-Stack Simulation
+
+Compiling a p-stack controller into a reread-bounded Turing machine via unary markers incurs a per-step slowdown; we remove this overhead completely (tau =0) by verifying LIFO stack heights directly.
+
+Let M be a deterministic p-stack controller (p >= 1 fixed) running in time T with private work space s, B-bit stack words (B >= 1), arbitrary stack height (up to T), and at most m push/pop contacts. Put m':= max (1,m) (using a dummy watch when m=0). Then
+
+where each deterministic verifier C_j(x,W) allocates zero stack tapes and runs in time O(T+mB) using redundant binary height counters (or O (T+mB) using standard binary counters) and space O(s+B+ log (T+2)).
+
+Let W=(W_pop,b_ans) where W_pop in (0,1^B union bot_EMPTY, bot_PUSH)^m records the claimed outcome of each contact i in [m] (bot_PUSH for pushes and unused trailing slots) and b_ans in 0,1 is the claimed verdict. Given (x,W,j), C_j maintains p height counters h_1,...,h_p in 0,...,m (O(p log (m+2)) bits) and one B-bit register last_val:
+
+Pass 1 (Syntax and watch capture): Simulate M's private controller sequentially through time T, scanning W_pop [i] once left-to-right on contact i. On PUSH (k, val), verify W_pop [i]= bot_PUSH (else reject), ignore val, and set h_k <- h_k+1. On POP (k), if h_k=0 verify W_pop [i]= bot_EMPTY and feed EMPTY to M; if h_k>0 verify W_pop [i] in 0,1^B, set h_k <- h_k-1, and feed W_pop [i] to M. Verify total steps <= T, contacts <= m, all trailing slots equal bot_PUSH, and clean halting with verdict b_ans. If contact j occurs as a nonempty POP (k^*) at pre-pop height h^* >= 1, latch (k^*,h^*,W_pop [j]).
+
+Pass 2 (LIFO height consistency): If contact j latched a nonempty POP (k^*) from height h^* >= 1, replay M with W_pop from t=0 up to contact j-1, setting last_val <- val on every PUSH (k^*, val) that raises h_k^* from h^*-1 to h^*. Accept iff last_val =W_pop [j].
+
+On the honest transcript W^*=(W^*_pop,M(x)), LIFO semantics guarantee that the most recent push raising h_k^* from h^*-1 to h^* prior to contact j supplies the popped word, so C_j(x,W^*)=1 for all j. Conversely, if C_j(x,W)=1 for all j in [m'] yet W_pop!= W^*_pop, let j_0 be the smallest index with W_pop [j_0]!= W^*_pop [j_0]. Determinism of M ensures that Pass 1 and Pass 2 on challenge j_0 match true M(x) through contact j_0-1, so C_j_0(x,W) detects the mismatch (whether nonempty pop, empty pop, push dummy, or trailing slot) and rejects, a contradiction. Hence W_pop =W^*_pop uniquely and b_ans =M(x), giving both exists for all and for all exists forms in time O (T+mB) and space O(s+B+ log (T+2)).
+
+Fix p >= 1 and 0 <= e<1. Whenever a fixed exponent c >= 1 satisfies c < B_h(q,m,r,y;e) in (2) for some feasible h >= 0 with tau =0, no deterministic p-stack controller running in time O(n^c) with s,B,mB=O(n^e) and arbitrary stack height solves the corresponding problem. In particular:
+
+Plain SAT excludes every fixed c< psi =1.46557123... at e=0, and excludes c^3+ec^2<2 (strictly c>1, tightened by optimal h^* to 1.2454,1.1386,1.0612,1.0231 at e=1/4,1/2,3/4,9/10, rounded to four decimals) for every 0 <= e<1.
+
+Sigma_k SAT (k >= 2) excludes every fixed c< ((k-1)+ sqrt((k-1)^2+8))/(2) at e=0 and strictly c>1 for every 0 <= e<1.
+
+Since mB=O(n^e) <= O(n^c)=O(T), Lemma 3.7 supplies both exists for all and for all exists verifiers running in time O (T) (tau =0) and space O(s+B+ log (T+2))= O (n^e) with witness length O(mB)=O(n^e). Substituting directly into Theorem 3.6 at tau =0 yields Parts (1) and (2).
+
+Unlimited-Contact Depth-D SAT and PH Lower Bounds
+
+When stack contacts are unrestricted (m=T=O(n^c)), guessing the pop transcript W_pop takes Theta (TB) >> n^e bits and breaks Lemma 3.7. We now remove the mB=O(n^e) contact cap completely, first at crossing depth D=1 (1-stack AuxPDAs) and then for arbitrary p >= 2 stacks at any fixed directed crossing-chain depth D >= 1 with e_D B=O(n^e) exceptions.
+
+Depth-1: 1-Stack AuxPDAs with Unlimited Contacts
+
+Let M be a deterministic 1-stack controller running in bit-charged time T with private space s, B-bit stack words, arbitrary stack height, and unlimited contacts m=T. Pad M's trace with at most T trailing dummy pops so the stack empties at time T' <= 2T. For any 1 <= q <= T', set L:= max (2, ceil(T'/q)). Then [0,T'] partitions into at most 9q fragments F_1,...,F_r joined by a binary join tree of at most 9q internal join nodes (of types CONCAT and PAIR) such that:
+
+every fragment F_i has weight (step count) at most L and has at most one hole: either a 0-hole surface interval I=[a,b] (h(a)=h(b)= min_t in Ih(t)) or a 1-hole context I minus J=[a,u] union [v,b] where both I=[a,b] and J=[u,v] are surface intervals;
+
+each fragment boundary consists of at most 4 surface configurations (C_a,C_u,C_v,C_b) (private state, stack height h(*), base word, and timestamp: O(s+B+ log T) bits);
+
+given its boundary, every fragment F_i is verified deterministically in time O(L) using a fresh local stack (rejecting any underflow below h(a), jumping across the balanced hole [u,v] from C_u to C_v, and enforcing empty local stack and exact C_b at b), and every CONCAT or PAIR join node checks O(1) portal equalities (or a single matched push-pop pair) in O(s+B+ log T) time.
+
+Represent the balanced Dyck trace [0,T'] as a rooted tree where every matched push-pop pair (a,b-1) is an internal PAIR node of own-weight 2 enclosing its interior [a+1,b-1], every non-stack step is a weight-1 leaf, and any sequence of sibling surface intervals is binarized into CONCAT nodes of own-weight 0 (total weight T', maximum branching 2). Recursively split any fragment F of weight W>L:
+
+Case 1 (0-hole subtree F= T (v)): Walk down heavier children from v to the centroid x (first node whose children all have weight <= W/2). Splitting at x yields the upper 1-hole piece T (v) minus T (x) (weight <W/2, omitted if x=v), at most 2 child 0-hole subtrees (each weight <= W/2), and x's join node: at most 3 fragments, each weight <= W/2.
+
+Case 2 (1-hole context F= T (v) minus T (u)): Along the spine v=w_0,...,w_k=u, pick the unique w_m whose cumulative above-weight is <= W/2 while including w_m and its off-spine sibling subtree S_m exceeds W/2. Splitting at w_m yields upper 1-hole T (v) minus T (w_m) (weight <= W/2), lower 1-hole T (w_m+1) minus T (u) (weight <= W/2), and S_m (if wt (S_m)>W/2, split S_m via Case 1 into <= 3 pieces of weight <= W/2): at most 5 fragments, all weight <= W/2.
+
+We claim the fragment count satisfies M(W) <= 9W/L-4 for all W>L (with M(W)=1 for W <= L). When W>L splits into r <= 5 pieces w_1,...,w_r with sum w_i <= W, each w_i <= W/2, and k of them exceeding L: if k=0, r <= 5=9(1)-4 < 9W/L-4; if k=1, L<w_1 <= W/2 implies W-w_1 >= W/2 > L, so M <= (9w_1/L-4)+(r-1) <= 9(W-L)/L < 9W/L-4; if k >= 2, M <= sum_i=1^k(9w_i/L-4)+(r-k) <= 9W/L+5-5k <= 9W/L-5 < 9W/L-4. Hence M(T') <= 9T'/L <= 9q, and the same induction bounds internal join nodes by J(W) <= 9W/L-2 <= 9q (setting L >= 2 avoids any weight-2 PAIR corner case).
+
+Soundness follows by structural induction on the join tree: every verified 0-hole fragment never dips below h(a) and leaves zero unmatched pushes at b; every verified subtree filling a 1-hole [u,v] preserves all stack words below h(u) unchanged; every CONCAT node checks C_b^left =C_a^right; and every PAIR node checks that the push at a and pop at b-1 match in height and word value. Thus no adversary can forge a hole dipping below h(u) or drop an unmatched push.
+
+Fix 0 <= e<1. Let M be a deterministic 1-stack AuxPDA running in bit-charged time T=O(n^c) with s,B=O(n^e), arbitrary stack height, and unlimited contacts m=T.
+
+Plain SAT (sequential coupled): No such AuxPDA solves SAT whenever c(c+e-1)<1, excluding every fixed c< phi = (1+ sqrt(5))/(2) =1.61803398... at e=0 and strictly c>1 for all 0 <= e<1.
+
+Plain SAT (Williams unbalanced trading, e=0): On standard random-access ATMs, plugging Lemma 4.1 into Williams's unbalanced alternation-trading DP (a_0=1, a_1=c-1, a_2=ca_1-1, ca_2<a_1 iff c^3-c^2-2c+1<0) excludes every fixed c<2 cos (pi /7)=1.80193773... at e=0.
+
+Sigma_k SAT (k >= 2): Applying (2) with r=k-1 (gaining one full outer split because no top-level watch wrapper is needed), m=k, q=c, y=1 excludes every fixed c< (k+ sqrt(k^2+4))/(2) at e=0 (Sigma_2: 1+ sqrt(2) ~ 2.4142; Sigma_3: 3.3028; Sigma_4: 4.2361; unbounded as k -> infinity).
+
+Lemma 4.1 splits any <= 1-hole fragment of time n^t and space n^e into O(n^z) <= 1-hole fragments and join nodes of time O(n^t-z) using O(n^z+e) witness bits, with no outer mistake-list wrapper. This realizes the exact speedup and split alternation-trading rules of. For Part (1), iterating merged universal splits on NTIME (n^a) subset of AuxPDA (n^ac,n^ae) obeys t_0=a and t_i=(c+e)t_i-1-x, reaching t_m <= x in finite rounds whenever x>(c+e-1)a; choosing x in ((c+e-1)a,a/c) yields NTIME (n^a) subset of coNTIME (n^cx) and symmetrically coNTIME (n^a) subset of NTIME (n^cx), whence NTIME (n^a) subset of NTIME (n^cx) strict subset of NTIME (n^a) whenever c(c+e-1)<1, contradicting. Part (2) follows directly by substituting Lemma 4.1 into Williams's recurrence.
+
+For Part (3), we realize the Negated-Negative 1-split of Theorem 3.6 for the negated fragment predicate NOT ValidFrag (C_a,C_u,C_v,C_b) (covering unbalanced or underflowing runs). Whenever a claimed <= 1-hole fragment fails, determinism of M yields a positive balanced <= 1-hole Dyck witness of weight at most 2L in one of four exhaustive cases: (i) a first local stack underflow step t^* in (a,u] (a balanced 0-hole Dyck run on [a,t^*-1] followed by one underflowing POP); (ii) no underflow on [a,u] but mismatched exit (C'_u,h'_u)!= (C_u,h_u) (padding [a,u] with h'_u-h_a trailing dummy pops into a balanced 0-hole Dyck run); (iii) matching (C_u,h_u) and jumping to (C_v,h_v) followed by a first local underflow t^* in (v,b] (a balanced 1-hole Dyck run on [a,u] union [v,t^*-1] plus one underflowing POP); or (iv) no underflow on [v,b] but mismatched exit (C'_b,h'_b)!= (C_b,h_b) (padding [a,u] union [v,b] with h'_b-h_a trailing dummy pops into a balanced 1-hole Dyck run). Applying Lemma 4.1 to this positive witness plugs directly into Theorem 3.6's capacity formula (2) with r=k-1.
+
+Multi-Stack (p >= 2) Fixed Crossing Depth D >= 1 with Unlimited Contacts
+
+On the actual execution trace of a deterministic p-stack controller (p >= 1 fixed), draw a matched arc (a,c) from each push at time a to its LIFO-matched pop at time c>a (ignoring unmatched pushes and empty pops). Direct a crossing between two matched arcs across all p stacks combined by
+
+The rank of an arc in a sub-collection of arcs is the maximum number of arcs in a directed crossing chain ending at that arc (starting at rank 1); hence arcs of a single rank never cross. Notice that the crossing relation depends only on timestamps across all p stacks combined: for example, pushing h words on Stack 1, pushing h words on Stack 2, and draining Stack 1 then Stack 2 produces h^2 pairwise crossings yet has maximum rank 2, whereas alternating arcs (2i-1,2i+2) form a directed chain of rank h.
+
+Fix p >= 1, D >= 1, c >= 1, and 0 <= e<1. A language L belongs to Cross_D (c,e) if it is decided by a deterministic p-stack controller running in bit-charged time T=O(n^c) (or contact-clock time O(n^c) with B=O(polylog n); for word-contact clock with B=n^b, replace c by c+b in replay time), private space s=O(n^e), B-bit stack words (B=O(n^e)), arbitrary stack height, and unlimited contacts m=T, such that on every input x in 0,1^n there exists a set E of at most e_D exceptional ("bad") matched arcs satisfying e_D * B=O(n^e) whose deletion leaves all remaining ("good") matched arcs with maximum rank at most D.
+
+Fix any execution trace of a p-stack controller of length T with exceptional arc set E (|E| <= e_D) leaving all good arcs of rank at most D, and fix 1 <= q <= T. There exists a partition of [0,T) into K <= 2^D q consecutive blocks I_1,...,I_K (I_t=[l_t,h_t) of length <= L:= ceil(T/q)) satisfying:
+
+(Unique unpaid source per rank, independent of p): For each block t and each rank r in 1,...,D, all external good rank-r pops in I_t (matched to pushes in strictly earlier blocks) come from at most one earlier source block u<t.
+
+(At most 2pK segments and <= e_D paid letters): On each stack sigma in [p], external pops in I_t served from one earlier block u<t form one contiguous segment consuming consecutive surviving bottom-based ordinals of I_u in strictly decreasing order, with at most 2pK nonempty interblock segments across all blocks and stacks. Paying for all letters strictly after each segment's last good arc (or the entire segment if none is good) pays for at most e_D bad arcs (<= e_D B bits).
+
+(Suffix checkpoints and <= D e_D saved pre-checkpoint top words): For each block I_t=[l_t,h_t) and each rank r in 1,...,D having an outgoing good rank-r push in I_t, there exists a suffix start s_t,r in [l_t,h_t) such that:
+
+every local pop in [s_t,r,h_t) consuming a word pushed in [l_t,s_t,r) is a bad internal arc of I_t, so the peak depths c_t,r, sigma of prefix [l_t,s_t,r) popped during [s_t,r,h_t) satisfy sum_t=1^K sum_r=1^D sum_sigma =1^p c_t,r, sigma <= D e_D (<= D e_D B bits total);
+
+every good external pop in [s_t,r,h_t) has rank strictly below r; and
+
+every unpaid letter needed from an incoming segment during a full block or suffix replay of ceiling r is pushed at or after s_u',r' in its source block u' for some rank r'<r, even when that letter's own arc is bad.
+
+Start with the uniform partition of [0,T) into at most q blocks of length at most L= ceil(T/q). Refine across D rounds r=1,...,D: in round r, freeze the current k blocks, list all external good rank-r pops in time order within each block, and insert a cut immediately before the first pop of every new run of equal source blocks except the first run. Because good rank-r arcs across all p stacks are pairwise non-crossing, their endpoints obey a single LIFO stack discipline: upon entering any block, surviving good rank-r pushes from each earlier block form one contiguous group, and every run except possibly the last in a block permanently exhausts its source group. Since at most k groups are born across all k blocks, round r adds at most k cuts, giving K <= 2^D q. Moreover, earlier rounds remain stable: if a round-r cut sits right before an external good rank-r pop c matched to a, then any good push u before the cut in the same old block whose matched pop v lies after the cut satisfies a<u<c<v (disjoint endpoints preclude v=c), so (a,c) -> (u,v) forces rank (u,v)>r. Hence no formerly internal good arc of rank <= r becomes external, and all outgoing good pushes of rank <= r from a split source lie in its last child, preserving (1).
+
+For (2), after removing internal matched pairs of each block, LIFO order on stack sigma groups every block's surviving pushes into contiguous stack intervals; hence external pops in I_t routed to one earlier block u<t consume consecutive bottom-based survivor ordinals of I_u in strictly decreasing order. Every segment in I_t except possibly the last permanently exhausts its source interval on stack sigma (<= K exhaustions plus <= K last segments per stack implies <= 2pK total). Paying strictly after each segment's last good arc pays only for bad arcs in E, costing at most e_D words.
+
+For (3), let t_0 in [l_t,h_t) be the first outgoing good rank-r push in I_t (writing p(u) for the matched pop of a good push u), and iterate t_j+1:= min u in [l_t,t_j): t_j<p(u)<h_t over good arcs until the set is empty, setting s_t,r:=t_j. By construction, p(t_0) >= h_t gives (t_1,p(t_1)) -> (t_0,p(t_0)), and for j >= 1 minimality of t_j forces p(t_j+1)<t_j-1<p(t_j), so (t_j+1,p(t_j+1)) -> (t_j,p(t_j)); ranks strictly decrease at each step and the process terminates in <r steps. By the stopping condition, no good local pop in [s_t,r,h_t) reads a word pushed in [l_t,s_t,r), so every such pop is a bad internal arc of I_t; since blocks are disjoint, each bad internal arc contributes to at most D checkpoints (t,1),...,(t,D), proving (3a). Any good external pop in [s_t,r,h_t) crosses either (t_0,p(t_0)) (if after t_0) or some (t_j,p(t_j)) (if between t_j and t_j-1) from the left, forcing rank strictly <r and proving (3b). Finally, in any incoming segment of a full run or suffix of ceiling r, the exterior pops executed form a suffix of that segment; if any unpaid letter is popped, the segment's last good arc (say of rank r') is also popped, so r'<r by (3b), its push lies at or after s_u',r', and every earlier unpaid pop in the segment consumes a strictly higher bottom-based survivor ordinal of I_u', which among pushes surviving to h_u' was pushed even later, hence also inside [s_u',r',h_u'), proving (3c).
+
+For every 0 <= e<1, fixed p,D >= 1, and split parameter q=n^z (0<z<c), every L in Cross_D (c,e) satisfies
+
+Choosing z=(c-e)/2 gives Cross_D (c,e) subset of Sigma_2 TIME (O_p,D(n^(c+e)/2)) intersect Pi_2 TIME (O_p,D(n^(c+e)/2)).
+
+Fix a candidate witness W listing: for each of the K <= 2^D q blocks I_t=[l_t,h_t), its endpoints, entry/exit private states (O(s) bits), p exterior-pop and survivor counts (O(p log T) bits), up to D checkpoint headers (s_t,r, state_t,r,H_t,r,E_t,r,c_t,r) and at most D unpaid direct source pointers (one per rank r in 1,...,D); one paid-tail length per interblock segment (O(pK log T) bits); the raw B-bit paid tail words (<= e_D B bits); the raw B-bit saved pre-checkpoint top words (<= D e_D B bits); and the claimed halting verdict b_ans. By Lemma 4.4, |W|=O_p,D(q(s+ log T)+e_D B)= O_p,D(n^z+e).
+
+Given (x,W) and a universally chosen block index t in 1,...,K, the deterministic multitape verifier first checks that I_1,...,I_K partition [0,T) contiguously with every h_t-l_t <= L:= ceil(T/q), and computes all at most 2pK routing segments in O(pK log T)= O_p,D(q) time via an interval stack (pushing and splitting contiguous (src, lo, hi) survivor intervals without iterating individual pops).
+
+Next define the recursive procedure Materialize (u,r) for block u and ceiling r in 1,...,D+1 (replaying suffix [s_u,r,h_u), or full [l_u,h_u) when r=D+1):
+
+Exact 2^D replay tree (independent of p): For each rank r' in 1,...,r-1 appearing as an unpaid direct source (u',r') of block u (with u'<u enforced by causal routing), recursively call Materialize (u',r') once to obtain its materialized survivor array Surv [u',r'] (all words pushed in [s_u',r',h_u') surviving to h_u', indexed by bottom-based survivor ordinal a, together with boolean mask pushed_in_suffix [a]; size at most L words). Since node (u,r) calls at most one child per distinct rank r' in 1,...,r-1, the worst-case replay tree size satisfies F(1)=1 and F(r) <= 1+ sum_r'=1^r-1F(r')=2^r-1, giving
+
+block replays total (avoiding both any factor of p and any (T/q)^D blowup).
+
+Single forward pass with sequential multitape access: Simulate [s_u,r,h_u) forward once with an explicit local stack of height <= L, tracking suffix exterior attempts q_sigma and suffix-local height h'_sigma, so combined block height is (H_u,r, sigma -q_sigma)_++h'_sigma (do not require a>H_u,r, sigma, since the suffix may pop and replace pre-checkpoint words). Mark pushed_in_suffix [a]= True when a suffix push writes combined height a (unmarking if later popped). On the z-th exterior pop on stack sigma: if z <= H_u,r, sigma, pop from W's saved pre-checkpoint array (reject immediately if z>c_u,r, sigma); if z>H_u,r, sigma, look up full-block exterior ordinal a_ext:=E_u,r, sigma +z-H_u,r, sigma in the segment table: if a_ext exceeds the pre-block stack height computed by the interval stack, feed EMPTY to M; otherwise the lookup returns source block u' and bottom-based survivor ordinal a_src of I_u'. If the slot is paid, read its B-bit word sequentially from the segment's paid tail in W; if unpaid and routed to (u',r'), require pushed_in_suffix [a_src]= True (else reject) and read Surv [u',r'][a_src]. By Lemma 4.4(1)-(2), block u has at most pD=O_p,D(1) unpaid segments (and chronologically ordered paid words across the p stacks), and consecutive unpaid pops within each segment consume source ordinals a_src in strictly decreasing order, so O_p,D(1) monotone sequential tape heads suffice on a strict multitape TM.
+
+Root full-block validation at (t,D+1): Check entry-state chaining with block t-1 (and initial/halting boundary conditions at t=1,K), exact exit state and exterior/survivor counts, exact agreement of every outgoing paid word sent by I_t with I_t's materialized final stacks (verified sequentially via mergesort by (sigma, bottom_ord) in O_p,D(|W|+L) time), and exact agreement of every guessed checkpoint (s_t,r, state_t,r,H_t,r,E_t,r, top c_t,r prefix words) encountered during the full pass (including s_t,r=h_t, guarding | top_sigma | <= H_t,r, sigma).
+
+Total deterministic verifier time is O_p,D(|W|+2^D L)= O_p,D(n^max (z+e, c-z)). Completeness on the honest witness W^* follows directly from Lemma 4.4. For soundness, note that every recursive call strictly decreases both u and r, precluding cycles; double induction (outer chronological induction on t=1,...,K and inner induction on rank r=1,...,D) proves that once all blocks <t pass (certifying their outgoing paid words and checkpoints), every paid, pre-checkpoint, and unpaid read in (t,D+1)'s replay tree returns the exact true stack word of M(x), even for fully adaptive non-oblivious controllers. Uniqueness of the true execution trace yields both exists W for all t and for all W exists t.
+
+Fix p >= 1, D >= 1, and 0 <= e<1.
+
+Plain SAT: If c(c+e)<2 (equivalently c< (-e+ sqrt(e^2+8))/(2)), then SAT not in Cross_D (c,e). In particular, at e=0 this excludes every fixed c< sqrt(2) =1.41421356..., and for every 0 <= e<1 it excludes strictly superlinear exponents c>1 (1.2947,1.1861,1.0881,1.0341 at e=1/4,1/2,3/4,9/10, rounded to four decimals).
+
+Sigma_k SAT (k >= 2): If c<2-e, then Sigma_k SAT not in Cross_D (c,e) (excluding every fixed c<2 at e=0 and strictly c>1 for every 0 <= e<1).
+
+Suppose SAT in Cross_D (c,e) with c(c+e)<2. For a large integer scale D_sc, applying Lemma 4.5 to the Cross_D (c,e) solver on Phi_x of length N= O (n^D_sc) and composing with Lemma 3.4(1) places Sigma_1 TIME (n^D_sc) subset of Pi_2 TIME (O (n^D_sc (c+e+1/D_sc)/2)) (with no outer mistake-list wrapper). Eliminating the single inner existential quantifier via (1) (paying only one factor of c, not c^2) gives Sigma_1 TIME (n^D_sc) subset of Pi_1 TIME (O (n^D_sc * c(c+e+1/D_sc)/2)), contradicting the Nondeterministic Time Hierarchy Theorem once D_sc places 1/D_sc below the margin 2/c-(c+e)>0. For Sigma_k SAT in Cross_D (c,e) (k >= 2) with c<2-e, the identical composition gives Sigma_2 TIME (n^D_sc) subset of Pi_2 TIME (O (n^D_sc (c+e+1/D_sc)/2)), contradicting the Sigma_2 Time Hierarchy directly with zero eliminations once (c+e+1/D_sc)/2<1.
+
+Unlike 1-stack AuxPDAs (Theorem 4.2), where every <= 1-hole fragment is itself a standalone space-O(n^e) subproblem, Lemma 4.5 explicitly materializes up to 2^D survivor arrays of size O((T/q)B) words inside the verifier. Lifting Theorem 4.6 to multi-round alternation trading without superpolynomial time overhead remains open and is highlighted in Section 6.2.
+
+The Exact p=1 vs. p=2 vs. p>=3 Stack-Book Phase Transition
+
+Consider an explicitly tabulated m-contact p-stack program on an input of total encoded length N with b-bit labels (b=O(log N)): a prescribed sequence of m push, pop, or idle instructions on p initially empty stacks, where each contact t in 1,...,m supplies an explicit finite transition table mapping the preceding label (and the popped word or empty flag on a pop) to the next label and (on a push) an emitted b-bit word. Its dependency graph is the schedule DAG G_sched =(1,...,m,E_spine union E_match) consisting of chronological spine edges (t-1,t) and LIFO matched push-pop edges (u,t) across all p stacks; every vertex has in-degree at most 2, out-degree at most 2, and total degree Delta <= 4.
+
+Directly unfolding G_sched and applying Cook-Mertz tree evaluation uses deterministic space O(b+m log b), placing m=O(log N/ log log N) contacts in L. Conversely, uniformly evaluating arbitrary explicit-table p-stack programs at m= Theta (log N) and b= Theta (log N) in deterministic L is operationally tied to the quadratic-time-to-linear-space test DTIME (w^2) subset of DSPACE (w) (via enumerating candidate O(log N)-bit operation words and regenerating polynomial-size local controller tables in logspace). We now classify the exact geometric and algebraic phase transition of G_sched across p=1, p=2, and p >= 3.
+
+p=1 Outerplanar (tw <= 2) and Bounded Treewidth in Exact L
+
+L
+
+Every 1-stack LIFO schedule graph G_sched admits a 1-page book embedding (outerplanar graph, tw (G_sched) <= 2, Delta <= 4).
+
+For every bounded-degree (Delta =O(1)) m-vertex DAG G of treewidth tw with b-bit explicit transition tables, and every fixed integer k >= 1, the output label of G is computable in deterministic space
+
+Consequently, for p=1 stack or any bounded-degree schedule with tw (G_sched)=O(1) and b=O(log N), every m=O((log N)^c) (for fixed c) evaluates in exact deterministic L (taking k>c).
+
+(1) Place vertices 1,...,m in order along a horizontal spine; LIFO nesting forbids crossing matched arcs u_1<u_2<t_1<t_2, so drawing all arcs of the single stack as semicircles in the upper half-plane yields a 1-page outerplanar embedding (hence tw <= 2).
+
+(2) Apply k-scale recursive balanced (tw +1)-vertex separator decompositions at piece sizes m_j=m^(k-j)/k (j=1,...,k). At each scale j, a region R of size at most m_j-1 decomposes via two-phase separator splitting (Phase 1 splits pieces >m_j; Phase 2 splits boundary-heavy leaves using Delta =O(1)) into regions of size at most m_j with total boundary | d_j(R)|=O(tw * m_j-1/m_j)=O(tw * m^1/k) and per-vertex directed incoming boundary |D_j(v)|=O(tw). Because balanced (tw +1)-separators are found canonically by lexicographic search over (tw +1)-tuples using Reingold's logspace undirected connectivity, recomputing the separator hierarchy on the fly takes O(tw log^2 m) clean space across O(log m) recursive levels. At each scale j, run Cook-Mertz catalytic evaluation over the | d_j(R)|=O(tw * m^1/k) boundary vertices with bank width O(tw * b) bits (holding the O(tw) incoming b-bit words of D_j(v)): each level pushes both the interpolation index (O(log (tw * b)) bits) and the active boundary vertex identifier (O(log | d_j(R)|)=O(log (tw * m)) bits, since D_j(v) is not 1-bit invertible). Summing across the k fixed scales (reusing the O(tw * b) catalytic banks and leaf workspace, and noting O(tw log^2 m) is absorbed into O_k(tw * m^1/k log (tw * bm))) gives O_k(tw * b + tw * m^1/k log (tw * bm)). At tw =O(1), b=O(log N), and m=O((log N)^c), taking k>c gives m^1/k log (bm)=o(log N) and total space O(log N).
+
+In Theorem 5.1(2), every p-stack schedule automatically obeys Delta <= 4. For general bounded-fan-in DAGs of unbounded fan-out, replacing a high-fan-out vertex by an arbitrary-order linear BUF chain does not preserve treewidth: on the outerplanar fan DAG F_m=v P_m (tw =2, fan-in <= 2), attaching a linear chain u_1 ->... -> u_m to (w_pi (1),...,w_pi (m)) already produces a K_4 minor (tw =3) on F_4 for pi =(1,3,2,4) and a cubic expander of treewidth Theta (m) for random pi in S_m. However, whenever a width-tw tree decomposition (T,B_t) is supplied (or computed in deterministic L for constant tw =O(1) via Elberfeld, Jakoby, and Tantau), routing a binary BUF tree along the bag subtree T_v of each high-fan-out vertex v yields an equivalent DAG G' of size O(m), degree Delta <= 4, and treewidth tw (G') <= tw +1 (transition bags along edges of T_v hold at most one extra BUF copy alongside the <= tw +1 original vertices), extending the exact-L corollary of Theorem 5.1(2) to all constant-treewidth bounded-fan-in DAGs.
+
+p=2 Planar Book (tw = Theta (sqrt(m))
+
+tw = Theta(sqrt(m))) and the Matching Grid Barrier
+
+Every 2-stack schedule graph G_sched is planar with Delta <= 4 and tw (G_sched)=O(sqrt(m)) (tight via the k x k alternating snake grid with m=(2k-2)k contacts and crossing depth D= Theta (m)). Writing L:= log (bm), every explicit-table 2-stack schedule evaluates deterministically in space
+
+Each sigma_i translates one coordinate by a fixed residue modulo 2^r while keeping the other coordinate fixed; therefore every orbit has length dividing 2^r. In particular, every nontrivial cycle has even (power-of-2) length and 2-edge-colors into at most 2 disjoint matchings, decomposing all four bijections into at most 8 matchings total (spanning all edges of the 8-regular expander H_q). For each matching M, run one radix-2 permutation (4n log_2 n contacts) placing every matched pair u,v in M at adjacent positions (2i,2i+1) on Stack 0, followed by a 4n-contact pop-to-Stack 1 and restore-to-Stack 0 sweep: as u and v are popped consecutively, the spine edge from u's immediate push onto Stack 1 to v's pop from Stack 0 connects branch sets B_u and B_v. Total contact count is at most
+
+Hence H_q is a minor of G_sched. By Gabber-Galil, the second eigenvalue satisfies lambda_2(H_q) <= 5 sqrt(2) <8, giving edge expansion h(H_q) >= (8-5 sqrt(2))/2 > 0.464 and therefore tw (G_sched) >= tw (H_q)= Omega (n)= Omega (m/ log m). Table 5 summarizes the complete phase transition across p=1, p=2, and p >= 3.
+
+table[t]
+
+Exact p=1 vs. p=2 vs. p >= 3 stack-book phase transition (Theorems 5.1-5.6).
+
+table
+
+Mechanized Verification, Scope Limits, and Open Problems
+
+Executable Verification Suites and Lean 4.37.1 Mechanization
+
+Every finite simulation, adversarial forgery control, exact-rational contradiction certificate, and graph-minor gadget in this paper is backed by standalone zero-dependency Python 3 verification suites alongside two companion zero-Mathlib pure Lean 4.37.1 modules:
+
+verify_ strike3_ reread_ space_ spectrum.py (1,195 checks): verifies the two-pass verifier across 10,690 candidate mistake lists (recovering the unique canonical L^*), the online O(T^2) zero-tape simulator (252/252 and 16/16 runs), complete-configuration Floyd cycle detection across init/predict/update, 33,847 literal 3-work-tape painted-unary steps with E_o=0, exact 2p and 3p frontier DP and binomial checks, exact 2R^2+5R+1 dynamic 3-digit counter spans (53,169,593,2209), 384 physical two-slot block-swap archive walks, all three counterexamples of Proposition 2.8(1), and MAJ_5 non-affinity across all 51 restrictions of size <= 2.
+
+verify_ strike4_ windowed_ reread_ ph_ sat.py (4,632 checks): exercises the encapsulated unit-move parked-head window tape across 78 runs (matching the exact LN_B(N_B-1)/2 replay identity), dual exists for all intersect for all exists verification on non-unique hindsight rolling-reference observers (190 witnesses/input, 10 distinct valid witnesses), 60 sequential-scan telescoping split pairs including the tight ceiling segment check (T=10,B=3 -> [3,3,4]), 661 exact-Fraction finite-(h,D) contradiction certificates (including the exact tie Delta B_1=0 at k=4,e=1/4,c=5/2), Batcher bitonic sorting-network trace validation, and a concrete arbitrary-space 3-CNF SAT solver (S_phys /W in 8.0 x,5.9 x,21.0 x).
+
+verify_ compiler_ time_ date_ and_ stack_ sat.py (1,811 checks): tests the zero-slowdown two-pass watch-stack verifier on 2- and 3-stack controllers (including nonempty-pop, EMPTY-pop, and push-slot forgeries), the binarized Dyck-tree <= 9q centroid partitioner with full fragment plus CONCAT/PAIR join validation, live adaptive multi-stack Cross_D Materialized Source-Block Replay for p in 2,3 and D in 1,2,3 (verifying <= 2^D replays/block, live saved pre-checkpoint words, and rejection of truncated partitions, overflowed top arrays, and shifted checkpoints), and exact-Fraction certificates for psi, phi,2 cos (pi /7), sqrt(2),2-e.
+
+verify_ planar_ cvp_ multihead_ and_ stack_ book.py (Suite 4, 1,674 checks) and verify_ two_ doors_ audit.py (107 checks): verify 1,000 random 2-stack schedules and k x k snake grids against Euler's genus-0 formula V-E+F=2C, the m=8 K_3,3 minor, constructive q=4,8 Margulis-Gabber-Galil minors (<= 8 matchings, m <= 32n log_2 n+33n, lambda_2 <= 5 sqrt(2)), 1,684 live zero-copy Q_8 catalytic calls on p=3 K_3,3 across b in 4,8,16,32, 1-lane crossing rank collapse and monotone cell-disjoint rescue over F_2^8, and the two-stretch Row+Column direct-edge versus Top-Left/Bottom-Right relay split and Disjoint-Bin-Pair check.
+
+Companion Pure Lean 4.37.1 mechanization (Modules 16 and 19): Two standalone zero-Mathlib modules in pure Lean 4.37.1 core (zero external imports, zero sorry, standard axioms only) formalize the core functional and combinatorial kernels of this paper:
+
+RereadSpaceSpectrum.lean (Module 16, six parametric theorems): contiguous_frontier_exact, first_blank_conservation_exact, zero_tape_watch_cell_exact ([propext] only), online_zero_tape_sim_exact, canonical_mistake_list_unique, and multi_frontier_stars_and_bars_exact (duplicate-free enumerations and trajectory bridge for C(E+2p,2p) and 2^p C(E+3p,3p)).
+
+StackBookPhaseTransition.lean (Module 19): thm_lifo_noncrossing (1-page outerplanarity), thm_two_stack_bipartite_pages (2-page planar book partition), thm_p3_m8_k33_minor (m=8 K_3,3 minor), thm_radix2_three_stack_stable (stable 4nk-contact 3-stack radix-2 sorting), thm_gg_matching_contact_bound and thm_gg_contact_ceiling (<= 8 matchings and m <= 32n log_2 n+33n), thm_depth_D_exact_two_pow_D_replays (F(D+1)=2^D and 2^D q run-cut bound), and thm_depth_D_sat_ph_bounds (c(c+e) >= 2, c >= 2-e, and continuous three-regime 2-stack matching).
+
+Explicit mechanization scope: Both Lean 4 modules formalize functional, geometric, and combinatorial kernel invariants on fixed-horizon total maps rather than bit-level Turing-machine resource semantics, read-only Tape 0 adapters, halting rules, J-edit overlays, Floyd cycle guards, or asymptotic complexity-class inclusions, which are established by the proofs in Sections 2-5.
+
+Honest Scope Limits and Open Problems
+
+Honest scope limits.
+
+Every lower bound and simulation in this paper is unconditional within its stated computational model and implies no unrestricted separation such as P!= NP, P!= PSPACE, or L!= P:
+
+Strict fixed-exponent exclusions and the e=1 wall: All SAT, Sigma_k SAT, and TQBF lower bounds in Sections 3 and 4 are strict fixed-exponent contradictions (ruling out any fixed rational (c,e, tau) strictly inside the excluded region), not pointwise Omega (n^c^*) time bounds. Every checkpoint-splitting contradiction vanishes at e=1 (E_o= Theta (n/ log n)), matching the linear-space threshold of Theorem 2.5(3).
+
+Fixed-observer versus scaling-observer converses: Theorem 2.5(1) equates P-Reread with DTISP (poly,O(S)) when the observer's peak workspace scales as O(S). For fixed O(log n)-space observers at S >> log n, Proposition 2.7(3) achieves tightness when block revisits satisfy R_blk =O(S/ log n), while the general converse for arbitrary R_blk >> S/ log n remains open.
+
+One-round Cross_D boundary and the p=2 sqrt(log log N) gap: Theorem 4.6 establishes 1-round exclusions for Cross_D (c,e) at D >= 2 (Remark 4.7). Theorem 5.3 achieves O(log N sqrt(log log N)) space on explicit-table 2-stack schedules at m=b= log N, leaving a sqrt(log log N) gap to exact L.
+
+Open problems.
+
+Multi-round alternation trading for Cross_D (D >= 2). Can the 1-round bounds c(c+e)<2 (SAT) and c<2-e (Sigma_k SAT) of Theorem 4.6 be lifted to multi-round alternation trading (pushing plain SAT above sqrt(2) and giving unbounded Sigma_k SAT exponents in k) without materializing O((T/q)B)-bit source arrays or incurring superpolynomial catalytic time overhead?
+
+Closing the 1D reread-surprise SAT gap and windowed DTISP tradeoff. Can plain SAT with arbitrary physical space S_phys = Theta (T) and e= tau =0 be pushed past the Supergolden ratio psi ~ 1.465571 toward phi ~ 1.618034 or 2 cos (pi /7) ~ 1.801938 on literal 1D multitape machines (overcoming the 1D sequential-scan cost on W_chk), and can Proposition 3.2's deterministic time O(T^2/L) be improved to o(T^2/L) in space O(L+E_o log T)?
+
+Breaking O(log N sqrt(log log N)) for p=2 and O(log N log log N) for p=3 explicit-table schedules. Does every explicit-table 2-stack schedule with m=b= log N evaluate in deterministic space o(log N sqrt(log log N)) (going beyond direct groupings and planar separators), and can any algorithm bypass the tw = Omega (m/ log m) expander cliff at p=3 for arbitrary explicit tables?
+
+Fixed-logspace-observer SC converse. Does every language L in SC^c, that is, DTISP (poly,O(log^c n)), admit a polynomial-time solver incurring O(log^c-1 n) reread surprises against an O(log n)-space observer even when block revisits satisfy R_blk >> log^c-1 n?
+
+Code and Reproducibility
+
+All finite controls, adversarial forgery tests, exact-rational contradiction certificates, and graph-minor embeddings are backed by standalone zero-dependency Python 3 scripts (verify_ strike3_ reread_ space_ spectrum.py, verify_ strike4_ windowed_ reread_ ph_ sat.py, verify_ compiler_ time_ date_ and_ stack_ sat.py, verify_ planar_ cvp_ multihead_ and_ stack_ book.py, and verify_ two_ doors_ audit.py) together with the two standalone zero-Mathlib Lean 4.37.1 companion modules RereadSpaceSpectrum.lean (Module 16) and StackBookPhaseTransition.lean (Module 19). A versioned public archive of the reviewed sources at github.com/monadic/complexity is pending final staging.
+
+Acknowledgments and AI-Assistance Disclosure
+
+This work was conducted in collaboration with multiple large language model systems (Antigravity/Gemini, Codex, and Claude) used for proof exploration, independent adversarial refereeing, counterexample discovery (including the three local-splitting counterexamples, the dynamic-counter span 2R^2+5R+1, the two-slot archive repair, the Batcher bitonic reduction, the backwards capacity tie, and the 1-lane monotone rescue), drafting, and generating executable Python and Lean 4 verification artifacts. The mathematical definitions, theorem statements, proofs, and computational revisions in this technical review copy await final independent human author review and attestation prior to public release.

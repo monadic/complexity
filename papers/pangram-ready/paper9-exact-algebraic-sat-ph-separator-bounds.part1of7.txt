@@ -1,0 +1,65 @@
+We establish exact algebraic superlinear time lower bounds for SAT and the Polynomial Hierarchy (Sigma_k SAT) on deterministic non-oblivious d-dimensional single-work-tape Turing machines across all dimensions d >= 1 and all three standard input conventions (combined tape, offline two-way input, and random-access input), with arbitrary physical space S_phys <= T and unlimited tape rereads.
+
+By closing the deterministic chunk-outcome problem over clipped axis-aligned boxes under a dual heavy-cut Hennie decomposition, every d-dimensional single-work-tape machine embeds into a self-reducible gamma-separator class SEP-TIME_gamma (T) at gamma = d/(d+1). Analyzing the resulting alternation-trading system with exact input-length accounting max (u, gamma sigma) and strict split-shrinkage invariants yields closed-form algebraic lower-bound laws in alpha_k:= (1-(1- gamma)^k)/ gamma: a degree-6 law gamma c^2(c^2- alpha_k)(c-(1- gamma) alpha_k)^2 = (1- gamma) alpha_k^3 for every d >= 2, and a degree-10 law 2c^3(c^2- alpha_k)u^5 = alpha_k^3(4cu^3+(u^2+2 alpha_k)^2) (u:=2c- alpha_k) for d=1. Continuous-domain zero-epsilon monotone-invariant ceilings (bounding the two-variable (t,u) alternation-trading proof calculus, not true machine running times) pinch all 18 proof-calculus suprema for (d,k) in 1,...,6 x 1,2,3 to within 10^-6, while explicit finite exact-rational literal proofs certify lower bounds including SAT not in DTIME_1 - D (O(n^1.33359)) (root 1.3335949139... > 4/3), SAT not in DTIME_2 - D (O(n^1.20528)) (root 1.2052809636... > 6/5), and refutations of the rational candidates 4/3, 47/39, and 39/34.
+
+For uniform bounded-degree planar and gamma-separator circuits, we separate oracle-free depth-1 Seed-BFS verification (giving c < (1+ sqrt(17))/4 = 1.2807764... for plain SAT on planar circuits, while depth->= 2 universal duals fail on an explicit leaking region) from explicit-region or division-oracle circuits, which attain the full recursive spectrum. Finally, O_d(t^1+1/d) RAM simulation on d-dimensional tapes and Theta (t^1/ gamma) wire-subdivided hereditary gamma-separator embeddings show that our Sigma_k SAT ladder hits the exact simulation ceiling 1/ gamma = 1+1/d.
+
+Keywords: satisfiability lower bounds, polynomial hierarchy, alternation trading, multidimensional Turing machines, planar circuits, graph separators, monotone invariants.
+
+Introduction and Main Results
+
+Time-space lower bounds for SAT and Sigma_k SAT have followed a steady arc since Fortnow: Fortnow and van Melkebeek, Fortnow, Lipton, van Melkebeek, and Viglas, Williams, and Buss and Williams proved that deterministic random-access machines using sublinear space n^o(1) cannot solve SAT in time O(n^c) for any c < 2 cos (pi /7) = 1.8019377..., and proved that 2 cos (pi /7) is the exact limit of the small-space alternation-trading proof system. All of those results rely on a sublinear space bound S_phys (n) <= n^e (e < 1), because guessing n^x bits of machine snapshots cuts the remaining runtime directly to n^d-x without enlarging the local input length.
+
+Once physical space is unrestricted (S_phys <= T) and the machine may revisit tape cells arbitrarily often, global snapshot guessing no longer shrinks execution time. On a single combined d-dimensional tape (where the input string sits on the work tape), crossing-sequence arguments give Omega (n^1+1/d) lower bounds even for palindrome recognition, but those bounds collapse as soon as the input sits on a separate offline or random-access tape. For machines with a separate random-access read-only input tape and one d-dimensional read/write work tape, Maass and Schorr introduced block-crossing speedups at d=1, and van Melkebeek and Raz proved fixed-polynomial SAT lower bounds for nondeterministic machines matching the single-round exponent sqrt((d+2)/(d+1)) (sqrt(3/2) ~ 1.2247 at d=1 and sqrt(4/3) ~ 1.1547 at d=2).
+
+In this paper we determine the exact algebraic exponents achievable by full multi-round alternation trading when spatial locality replaces a sublinear space bound. Allowing arbitrary physical space S_phys <= T, unlimited tape rereads, non-oblivious head motion, and all three standard input conventions (combined d-dimensional tape, Model A; offline two-way input tape, Model B1; and random-access read-only input, Model B2), we prove four main results.
+
+Fix any dimension d >= 1 and put gamma:= d/(d+1). Let c^*(gamma,k) denote the alternation-trading threshold of Definition 3.1 (whose exact algebraic values for 1 <= d <= 6 and 1 <= k <= 3 appear in Table 4). For every k >= 1 and every fixed constant c < c^*(d/(d+1), k),
+
+under Models A, B1, and B2, with arbitrary physical space S_phys <= T and arbitrary non-oblivious head trajectories. In particular, writing c_alg for the exact algebraic supremum of the proof calculus (truncated to 10 decimal places, never rounded up) and quoting explicit finite literal-proof floors certified in exact rational arithmetic:
+
+For plain SAT (k=1): c_alg (1/2,1) = 1.3335949139... > 4/3 at d=1 (certified floor 1.33359, and 4/3 in 63 rules), c_alg (2/3,1) = 1.2052809636... > 6/5 at d=2 (certified floor 1.20528, and 47/39 in 31 rules), and c_alg (3/4,1) = 1.1467988817... at d=3 (certified floor 1.14679).
+
+For Sigma_2 SAT: c_alg (1/2,2) = 1.6840596151... at d=1 (floor 1.68405), c_alg (2/3,2) = 1.4069711866... at d=2 (floor 1.40697), and c_alg (3/4,2) = 1.2888521549... at d=3 (floor 1.28885).
+
+For Sigma_3 SAT: c_alg (1/2,3) = 1.8451811112... at d=1 (floor 1.84518), c_alg (2/3,3) = 1.4694710529... at d=2 (floor 1.46947), and c_alg (3/4,3) = 1.3223305284... at d=3 (floor 1.32233).
+
+As k -> infinity, c^*(d/(d+1),k) -> 1 + 1/d exponentially fast: (1-(d+1)^-k)(1+1/d) <= c^*(d/(d+1),k) <= 1 + 1/d.
+
+The exponents in Theorem 1.1 are governed by a clean two-regime algebraic law. Unlike the small-space case gamma =0, where the optimal value function has infinitely many pieces, at gamma >= 1/2 the fixed point of the alternation-trading Bellman operator collapses to finitely many exact rational pieces: four pieces for every d >= 2 and seven pieces for d=1.
+
+Fix gamma in (0,1), set delta:=1- gamma and alpha_k:= (1- delta^k)/ gamma, and let c^*(gamma,k) be the supremum of exponents c refuted by the two-variable (t,u) alternation-trading proof calculus (S1)-(S3) of Section 3. All upper ceilings below bound the proof calculus (S1)-(S3), not the true optimal running time of SAT or Sigma_k SAT on the underlying machines.
+
+Universal bounds: For every gamma in (0,1) and k >= 1, alpha_k <= c^*(gamma,k) <= 1/ gamma, and at k=1, c^*(gamma,1) >= lambda (gamma):= (delta + sqrt(delta^2+4))/2 >= sqrt(2- gamma).
+
+Degree-6 law (d >= 2): For gamma in [2/3,1) (above the four-piece phase boundary gamma ~ 0.614 - 0.634) and every k >= 1 where the gamma-capped branch (gamma v_1 > z_1) holds at c=c_4(gamma,k), we have c^*(gamma,k) >= c_4(gamma,k), where c_4(gamma,k) in (alpha_k,1/ gamma) is the unique root of
+
+For all 15 pairs (gamma,k) in 2/3,3/4,4/5,5/6,6/7 x 1,2,3, continuous-domain zero-epsilon four-piece monotone-invariant certificates prove c^*(gamma,k) <= c_hi with c_hi - c_4(gamma,k) < 10^-6, while explicit finite literal proofs certify c^*(gamma,k) >= c_lo with c_4(gamma,k) - c_lo < 10^-5.
+
+Degree-10 law (d=1, gamma =1/2): Put alpha_k = 2 - 2^1-k and u:= 2c - alpha_k. Whenever the six CHAIN feasibility inequalities of Theorem 3.10 hold (verified for k=1,2,3 and tested through k=8), c^*(1/2,k) >= c_7(1/2,k), where c_7(1/2,k) in (alpha_k,2) is the unique root of
+
+For k=1,2,3, continuous-domain zero-epsilon seven-piece certificates pinch c^*(1/2,k) to within 10^-6 of c_7(1/2,k). At k=1, (2) expands to 64c^10-160c^9+96c^8+80c^7-140c^6+78c^5-68c^4+82c^3-64c^2+28c-9=0.
+
+Refutation of rational convergents: Within (S1)-(S3) at k=1, the low-denominator continued-fraction convergents 4/3 (gamma =1/2), 47/39 (gamma =2/3), and 39/34 (gamma =3/4) are all false: 4/3 and 47/39 are strictly exceeded by explicit 63-rule and 31-rule contradictions, while 39/34 is strictly excluded from above by a four-piece zero-epsilon certificate with Psi_1(1,0) = 1.0007009... > 1.
+
+Next, we separate two regimes for bounded-degree Boolean circuits admitting hereditary O(n^gamma) balanced separators (including planar, bounded-genus, and minor-free circuits at gamma =1/2, following Lipton and Tarjan). When a circuit family comes with no separator oracle, a prover can still present a depth-1 boundary witness verified by breadth-first search from boundary-incident seeds. However, recursive alternation trading requires universal duals at depth >= 2, and we show via an explicit leaking-region counterexample that oracle-free seed verification breaks down at depth 2.
+
+Fix gamma in (0,1) and let lambda (gamma):= ((1- gamma)+ sqrt((1- gamma)^2+4))/2.
+
+Oracle-free uniform circuits (depth-1 Seed-BFS): Every polylog (T)-uniform bounded-degree size-T Boolean circuit family admitting hereditary O(n^gamma) balanced separators (in particular, every uniform planar, bounded-genus, or minor-free circuit family, with zero separator oracle) supports sound top-level existential witness splits verified by base deterministic RAM breadth-first search. Iterating top-level merges against base verification excludes SAT from time O(n^c) for every fixed c < lambda (gamma). For oracle-free uniform planar circuits (gamma =1/2), this gives c < (1+ sqrt(17))/4 = 1.2807764....
+
+Depth->= 2 universal-vacuity obstruction: In the oracle-free Seed-BFS witness format, setting d = v_out on a false instance creates a single interior region of size T-1 >> s_1 that passes the depth-1 global syntax check yet cannot be soundly refuted by any depth-2 witness of size O (s_1/s_2^1- gamma), rendering depth->= 2 universal duals vacuously accepting.
+
+Explicit-region and division-oracle circuits: Every bounded-degree gamma-separator circuit family with syntactically volume-bounded sub-regions (such as d-dimensional mesh circuits) or a polylog (T)-uniform recursive s-division oracle lies in the full recursive class SEP-TIME_gamma (T), achieving every lower bound of Theorem 1.2 (including c < 1.3335949... > 4/3 for SAT at gamma =1/2 and Sigma_k SAT -> 1/ gamma).
+
+Finally, why does the Sigma_k SAT ladder saturate at 1/ gamma = 1+1/d instead of growing linearly with k as in sublinear-space tradeoffs? The ceiling is not an artifact of alternation trading; it matches the exact deterministic cost of embedding arbitrary RAMs and general circuits into spatially local architectures.
+
+For every fixed dimension d >= 1 and time bound t(n) >= n, DTIME_RAM (t) subset of DTIME_d - D (O_d(t^1+1/d)), achieved by storing a sparse-address balanced binary search tree in an O((t log t)^1/d)-side hypercube while dragging an O(d log t)-bit coordinate and register pebble.
+
+Every t-gate bounded-degree Boolean circuit embeds into a planar circuit of size O(t^2) (via three-XOR planar crossovers) and, for every gamma in (0,1), into a bounded-degree circuit of size Theta (t^1/ gamma) having hereditary O(n^gamma) balanced separators (via wire subdivision into chains of L = ceil(t^1/ gamma - 1) buffer gates).
+
+Consequently, for any epsilon > 0, proving Sigma_k SAT not in DTIME_d - D (O(n^1+1/d+ epsilon)) (or the same exclusion for TQBF) would separate PH (respectively PSPACE) from DTIME_RAM (O(n)). Conversely, Theorem 1.1 achieves 1+1/d- epsilon for every epsilon > 0 at finite level k = floor(log (1/(gamma epsilon))/ log (1/(1- gamma))) + 1.
+
+Related Work and Organization
+
+Classical crossing-sequence lower bounds on combined single-tape machines go back to Hennie and Maass, while Maass and Schorr introduced block-crossing alternation speedups for offline one-dimensional work tapes. Alternating time hierarchies for random-access machines rest on Cook and Zak. Time-space lower bounds for SAT and PH were developed by Fortnow, Fortnow and van Melkebeek, Fortnow, Lipton, van Melkebeek, and Viglas, van Melkebeek and Raz (who established sqrt((d+2)/(d+1)) single-round bounds for nondeterministic d-dimensional work-tape machines with random-access input), Williams, and Buss and Williams (who proved 2 cos (pi /7) is the exact small-space SAT limit via linear programming and monotone invariants). Our Sigma_k SAT bit-oracle reduction uses Batcher's bitonic sorting network, and our planar circuit decomposition builds on Lipton-Tarjan hereditary separators.

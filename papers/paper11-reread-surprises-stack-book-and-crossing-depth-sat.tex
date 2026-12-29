@@ -1,0 +1,882 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
+
+\allowdisplaybreaks
+\sloppy
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\DTIME}{\mathrm{DTIME}}
+\newcommand{\NTIME}{\mathrm{NTIME}}
+\newcommand{\coNTIME}{\mathrm{coNTIME}}
+\newcommand{\DSPACE}{\mathrm{DSPACE}}
+\newcommand{\DTISP}{\mathrm{DTISP}}
+\newcommand{\SC}{\mathrm{SC}}
+\newcommand{\PH}{\mathrm{PH}}
+\newcommand{\PSPACE}{\mathrm{PSPACE}}
+\newcommand{\SAT}{\mathrm{SAT}}
+\newcommand{\TQBF}{\mathrm{TQBF}}
+\newcommand{\CVP}{\mathrm{CVP}}
+\newcommand{\TreeEval}{\mathrm{TreeEval}}
+\newcommand{\PReread}{\mathrm{P\text{-}Reread}}
+\newcommand{\TReread}{\mathrm{TIME\text{-}Reread}}
+\newcommand{\AuxPDA}{\mathrm{AuxPDA}}
+\newcommand{\CrossD}{\mathrm{Cross}_D}
+\newcommand{\BUF}{\mathrm{BUF}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\polylog}{\operatorname{polylog}}
+\newcommand{\tw}{\operatorname{tw}}
+\newcommand{\pos}{\mathrm{pos}}
+\newcommand{\cur}{\mathrm{cur}}
+\newcommand{\blank}{\sqcup}
+\newcommand{\Replay}{\mathsf{Replay}}
+\newcommand{\Verify}{\mathsf{Verify}}
+\newcommand{\Reach}{\mathrm{Reach}}
+\newcommand{\Surv}{\mathsf{Surv}}
+\newcommand{\Materialize}{\mathsf{Materialize}}
+
+\title{\textbf{Reread Surprises, Stack-Book Phase Transitions,\\and Unlimited-Contact Bounded-Crossing-Depth\\Lower Bounds for Satisfiability}}
+
+\author{Technical review copy\\
+\small Author review and independent replication pending}
+
+\date{December 2026}
+
+\begin{document}
+\emergencystretch=2em
+\maketitle
+
+\begin{abstract}
+We study how predictive reread surprises on a deterministic Turing machine's work tapes, and the closely related geometry of multi-stack contact schedules, govern deterministic space simulation and superlinear time lower bounds for satisfiability and the Polynomial Hierarchy.
+
+First, discounting all first visits to fresh blank tape cells as free, we establish a simultaneous time--space characterization of old-arrival (reread) surprises $E_o$ against causal $s$-space observers with peak observer space charged. An online $O(T^2)$-time zero-tape simulator places polynomial-time low-reread computation in Steve's Class $\SC$ and yields the exact scaling-observer equality $\PReread(O(S),0,0)$ $=$ $\PReread(O(S),O(S/\log n),O(S/\log n))$ $=$ $\DTISP(\poly,O(S))$ for all $S\ge\log n$, complemented by a non-constructible Floyd-guarded two-pass verifier, exact $\mathrm{L}$ calibration, $2p$-versus-$3p$ multi-tape frontier bounds with a $2R^2+5R+1$ dynamic-counter obstruction, a uniform two-slot archive compiler ($E_o\le p_0 T_0/b$ for a $p_0$-work-tape machine), and a disjoint branching-program slice decomposition of width $2^{O(s+\log n)}$ (alongside three explicit counterexamples refuting unqualified local frontier splitting).
+
+Second, combining a parked-head windowed $\DTISP$ simulator, a dual $\exists\forall\cap\forall\exists$ hindsight zero-tape verifier, a Batcher bitonic sorting-network $\Sigma_k\SAT$ reduction of size $O(U\log^4 U)$, and a unified backwards capacity recursion $B_h = r(1-e) + yq^{-h} + m\sum_{i=1}^h(yq^{-i}-e)$, we prove unconditional strict fixed-exponent lower bounds for $\SAT$ ($c\ge\psi\approx 1.465571$ at $e=\tau=0$) and $\Sigma_k\SAT$ ($c\ge\frac{(k-1)+\sqrt{(k-1)^2+8}}{2}$) under arbitrary physical tape space $S_{\mathrm{phys}}\le pT+p$. A direct zero-slowdown watch-stack verifier yields the same exponents for $p$-stack controllers with $mB=O(n^e)$ and arbitrary stack height.
+
+Third, lifting to unlimited stack contacts ($m=T$) under bounded directed crossing-chain depth $D\ge 1$, binarized Dyck-tree centroid decomposition handles $D=1$ ($1$-stack $\AuxPDA$s: $\SAT$ up to $\varphi\approx 1.618034$ and $2\cos(\pi/7)\approx 1.801938$, $\Sigma_k\SAT$ up to $\frac{k+\sqrt{k^2+4}}{2}$), while good-arc run cuts and a new Materialized Source-Block Replay verifier (at most $2^D$ replays per block, linear time $\tilde{O}_{p,D}(T/q)$, independent of $p$) exclude $c(c+e)<2$ for plain $\SAT$ ($c<\sqrt{2}$ at $e=0$) and $c<2-e$ for $\Sigma_k\SAT$ ($k\ge 2$) for all $p\ge 2$ stacks with $e_D B = O(n^e)$ crossing exceptions.
+
+Fourth, for explicit-table $m$-contact $p$-stack schedules with $b$-bit labels, we prove an exact $p=1$ versus $p=2$ versus $p\ge 3$ geometric phase transition: $p=1$ is outerplanar ($\tw\le 2$, exact $\mathrm{L}$ for all $m=\poly(\log N)$); $p=2$ forms a $2$-page planar book ($\tw=\Theta(\sqrt{m})$) obeying a continuous three-regime $(m,b)$ law giving $O(\log N\sqrt{\log\log N})$ at $m=b=\log N$ (matching the $\Theta(b+\sqrt{mb\log b})$ direct-grouping grid barrier, strengthened via $1$-lane monotone routing and a two-stretch Disjoint-Bin-Pair bound); arbitrary $p$ admits exact $\mathrm{L}$ for solvable-group transitions via $1$-bit invertible navigation; and $p=3$ hits an immediate $m=8$ $K_{3,3}$ minor and an explicit radix-$2$ Margulis--Gabber--Galil expander embedding ($m\le 32n\log_2 n+33n$) proving $\tw(G_{\mathrm{sched}})=\Omega(m/\log m)$.
+\end{abstract}
+
+\noindent\textbf{Keywords:} reread surprises, catalytic space, Steve's Class, satisfiability lower bounds, polynomial hierarchy, crossing depth, book embeddings, expanders.
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+A central question in deterministic time--space complexity is which structural features of a long memory trajectory actually force large deterministic space. Classical simulation results by Hopcroft, Paul, and Valiant~\cite{HPV1977} compress time $T$ into space $O(T/\log T)$ via black pebbling, while recent catalytic breakthroughs by Buhrman, Cleve, Kouck\'y, Loff, and Speelman~\cite{BCKLS2014}, Cook and Mertz~\cite{CookMertz2024}, and Williams~\cite{Williams2025} evaluate trees of height $h$ and width $b$ in space $O(b+h\log b)$ and simulate $1$-dimensional multitape $\DTIME(T)$ in space $O(\sqrt{T\log T})$. On the lower-bound side, Fortnow and van Melkebeek~\cite{FvM2000}, Fortnow, Lipton, van Melkebeek, and Viglas~\cite{FLMV2005}, van Melkebeek and Raz~\cite{vMR2005}, Williams~\cite{Williams2008}, and Buss and Williams~\cite{BussWilliams2015} establish superlinear time lower bounds for $\SAT$ and $\Sigma_k\SAT$ on deterministic machines whose physical tape space is sublinear ($S_{\mathrm{phys}}\le n^e$, $e<1$).
+
+Both lines of inquiry meet around an operational information measure on deterministic computations: \emph{predictive reread surprises}. Consider a deterministic $p$-work-tape Turing machine $M$ running in time $T$ with completely unrestricted physical tape space $S_{\mathrm{phys}}\le pT+p$. Whenever a work head moves onto a previously unvisited blank cell, the symbol $\blank$ is completely determined by the running visited interval $[L_i(t),R_i(t)]$; we therefore count every first-blank visit ($E_f$) as free. Only \emph{old arrivals} (rereads of cells inside $[L_i(t),R_i(t)]$) can surprise a causal $s$-space observer $O$ predicting each returning symbol before seeing it (equivalent up to a logarithmic factor to causal log-loss on returning letters). How much deterministic space, simultaneous time--space (such as Steve's Class $\SC$~\cite{Cook1979}), and $\SAT$/$\PH$ lower-bound power is controlled by the reread-surprise count $E_o$?
+
+A tightly coupled formulation arises when the work memory consists of $p$ explicit stacks executing $m$ push/pop contacts on $b$-bit words, or an explicitly tabulated $m$-contact $p$-stack program on an input of length $N$ with $b=O(\log N)$-bit labels. Applying Cook--Mertz tree evaluation~\cite{CookMertz2024} directly to an arbitrary $m$-contact schedule uses space $O(b+m\log b)$, placing $m=O(\log N/\log\log N)$ contacts in deterministic logspace $\mathrm{L}$ (corresponding to $\DTIME(w^2/\log w)\subseteq\DSPACE(w)$ at $w=\log_2 N$). Crossing the logarithmic threshold from $m=\Theta(\log N/\log\log N)$ to $m=\Theta(\log N)$ corresponds to the quadratic-time-to-linear-space test $\DTIME(w^2)\subseteq\DSPACE(w)$, whereas deciding whether any explicit language in $\mathrm{P}$ forces even $E_o\ge 1$ against every polynomial-time solver and $O(\log n)$-space observer (with $J=0$ template edits) is equivalent to $\mathrm{L}\neq\mathrm{P}$.
+
+This paper resolves the reread-surprise space spectrum, proves unconditional superlinear $\SAT$ and $\Sigma_k\SAT$ lower bounds under both bounded reread surprises and unlimited-contact bounded crossing depth, and determines the exact geometric phase transition of $p$-stack contact schedules as $p$ increases from $1$ to $2$ to $3$.
+
+\subsection{Main Results}\label{sec:main-results}
+
+\begin{theorem}[The Reread-Surprise $\leftrightarrow$ $\DTISP$/$\DSPACE$/$\SC$ Spectrum]\label{thm:main-spectrum}
+Let $M$ be a halting deterministic $p$-work-tape Turing machine running in time $T(x)$ on $x\in\{0,1\}^n$ with arbitrary physical space $S_{\mathrm{phys}}\le pT+p$, paired with a deterministic causal observer $O$ of \emph{peak} workspace $s(x)$ (charging initialization, temporary work, persistent state, and cursors), $E_o(x)$ old-arrival prediction mistakes (all first-blank visits free), and $J(x)$ rolling-template edits.
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item \emph{Zero-tape simulation and $\SC$ containment:} An online zero-tape simulator decides $L(M)$ simultaneously in space $S_{\mathrm{sim}}(x)=O_{M,O}(s(x)+(E_o(x)+1)\log(T(x)+2)+(J(x)+1)\log(n+2))$ and time $O_{M,O}(T(x)^2)$ times the polynomial per-step observer overhead (at most $pT(T-1)/2$ inner transitions), placing $\PReread(s,k,J)\subseteq\DTISP(\poly(n),O(s+(k+J+1)\log n))$ and in particular $\PReread(\polylog,\polylog,0)\subseteq\SC$. For arbitrarily slow $s$-space observers, a workspace-doubling two-pass verifier with Floyd cycle detection on complete per-call configurations achieves $S_{\mathrm{sim}}(x)$ with zero space-constructibility assumptions.
+  \item \emph{Exact scaling-observer spectrum and $\mathrm{L}$ calibration:} For every $S(n)\ge\log n$ and polynomial-per-call observers with input access and peak space charged,
+  \[
+    \PReread\bigl(O(S),0,0\bigr) = \PReread\bigl(O(S),O(S/\log n),O(S/\log n)\bigr) = \DTISP\bigl(\poly,O(S)\bigr),
+  \]
+  and $\mathrm{L}=\PReread(O(\log n),O(1),O(1))=\PReread(O(1),0,0)$ via a $3$-work-tape painted-unary compiler.
+  \item \emph{Multi-tape frontier bounds, dynamic-counter obstruction, and two-slot archive tightness:} Across a one-way cut removing input, template, cursors, and clock from both parties, exact distinguishable frontier counts are $\binom{E_f+2p}{2p}$ (shift-invariant) and $N(p,E_f)=\sum_{j=0}^{\min(p,E_f)}\binom{p}{j}\binom{E_f-j+3p}{3p}\le 2^p\binom{E_f+3p}{3p}$ (coordinate-aware). While static $p$-digit storage uses span $\Theta(p 2^{k/p})$, dynamic counting obeys $T=O(B(E_f+1)^2)$ and a literal $3$-digit painted-unary counter uses exact span $2R^2+5R+1$. Conversely, a uniform two-slot block-swap archive compiler for any $p_0$-work-tape machine achieves $E_o(x)\le\min\{R_{\mathrm{blk}}(x),\sum_{i=1}^{p_0}\lfloor m_i/b\rfloor\}\le p_0 T_0(x)/b$ on every input simultaneously.
+  \item \emph{Disjoint slice branching programs and counterexamples to unqualified local splitting:} For $J=0$, every $L\in\PReread(s,k,0)$ partitions disjointly into at most $(p|\Gamma|T+1)^k$ slices, each decided by a layered deterministic branching program of length $O_{M,O}(T^2 t_O)$ and width $2^{O(s+\log n)}$ independent of $k$. Meanwhile, three explicit two-input counterexamples refute unqualified local frontier splitting and same-time-write divergence under general observers.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Superlinear $\SAT$ and $\Sigma_k\SAT$ Bounds for Reread Surprises and Watch-Stacks]\label{thm:main-reread-sat}
+Fix $p\ge 1$, $c\ge 1$, $0\le e<1$, and $\tau\ge 0$.
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item \emph{Windowed $\DTISP$ and dual hindsight simulation:} Causal reread-bounded machines admit a parked-head windowed simulation in $\DTISP(O((T^2/L)(t_O+\log(2T))),O(pL+s+E_o\log(2T)+J\log(n+T)+p\log(2T)+\log(n+2)))$ for every constructible $1\le L\le T$, and even non-unique hindsight rolling-reference observers admit simultaneous $\exists^{O(W_O)}\forall^{O(\log T)}$ and $\forall^{O(W_O)}\exists^{O(\log T)}$ zero-tape $\DTISP$ verification.
+  \item \emph{Unified backwards capacity recursion and $\SAT$/$\PH$ exclusions:} Pairing the dual verifier with a Batcher bitonic sorting-network $\Sigma_k\SAT$ reduction of size $O(U\log^4 U)$ bits and the backwards capacity recursion
+  \[
+    B_h \;=\; r(1-e) \;+\; yq^{-h} \;+\; m\sum_{i=1}^h\bigl(yq^{-i}-e\bigr) \qquad (y>e,\; yq^{-h}>e)
+  \]
+  excludes $\SAT$ and $\Sigma_k\SAT$ from $\TReread(n^c,n^e,n^\tau)$ (solver time $O(n^c)$, per-call observer time $\tilde{O}(n^\tau)$, combined peak observer space plus full witness record $s+|W|=\tilde{O}(n^e)$, arbitrary physical space $S_{\mathrm{phys}}\le pT+p$, free first blanks) whenever $c+\tau < B_h$ for some integer $h\ge 0$. In particular, at $e=\tau=0$:
+  \begin{itemize}[leftmargin=1.4em,itemsep=1pt]
+    \item plain $\SAT$ excludes every fixed $c < \psi = 1.46557123\ldots$ (the real root of $c^3-c^2-1=0$; at $h=1$, $c^2(c+\tau+e)\ge 2$ forces $c>1$ whenever $e+\tau<1$);
+    \item $\Sigma_k\SAT$ ($k\ge 2$) excludes every fixed $c < \frac{(k-1)+\sqrt{(k-1)^2+8}}{2}$ ($\Sigma_2$: $2$; $\Sigma_3$: $1+\sqrt{3}\approx 2.7321$; $\Sigma_4$: $3.5616$; unbounded as $k\to\infty$).
+  \end{itemize}
+  \item \emph{Zero-slowdown watch-stack lower bounds:} Every deterministic $p$-stack controller of runtime $T$, private space $s$, $B$-bit words, arbitrary stack height, and $m$ contacts admits a two-pass zero-stack dual verifier in time $\tilde{O}(T+mB)$ and space $O(s+B+\log(T+2))$, eliminating unary-marker slowdown ($\tau=0$) and yielding the exact exclusions of Part~(2) whenever $s,B,mB=O(n^e)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Unlimited-Contact Multi-Stack Depth-$D$ $\SAT$ and $\PH$ Lower Bounds]\label{thm:main-cross}
+Fix $p\ge 1$, $D\ge 1$, and $0\le e<1$. Consider deterministic $p$-stack controllers running in bit-charged time $T=O(n^c)$ with private space $s=O(n^e)$, $B$-bit words ($B=O(n^e)$), arbitrary stack height, and \emph{unlimited} push/pop contacts $m=T$.
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item \emph{Depth-$1$ ($1$-stack $\AuxPDA$):} Every $1$-stack trace admits a binarized Dyck-tree $\le 1$-hole centroid partition into at most $9q$ fragments and at most $9q$ join nodes (\texttt{CONCAT} and \texttt{PAIR}), excluding plain $\SAT$ for every fixed $c<\varphi=\frac{1+\sqrt{5}}{2}\approx 1.618034$ (sequential coupled, $c(c+e-1)<1$) and $c<2\cos(\pi/7)\approx 1.801938$ at $e=0$ (under Williams's unbalanced alternation-trading DP~\cite{Williams2008}), and excluding $\Sigma_k\SAT$ ($k\ge 2$) for every fixed $c<\frac{k+\sqrt{k^2+4}}{2}$ at $e=0$.
+  \item \emph{Arbitrary $p\ge 2$ stacks at fixed crossing depth $D\ge 1$ with $e_D B=O(n^e)$ exceptions ($\CrossD(c,e)$):} Suppose deleting at most $e_D$ exceptional matched arcs ($e_D B=O(n^e)$) leaves no directed crossing chain $(a_1,c_1)\to\dots\to(a_{D+1},c_{D+1})$ (where $(a,c)\to(u,v)$ iff $a<u<c<v$). Via good-arc run cuts and a Materialized Source-Block Replay verifier performing at most $2^D$ block replays in linear time $\tilde{O}_{p,D}(T/q)$ (independent of $p$),
+  \[
+    \CrossD(c,e) \;\subseteq\; \Sigma_2\mathrm{TIME}\!\left(\tilde{O}_{p,D}\bigl(n^{(c+e)/2}\bigr)\right) \;\cap\; \Pi_2\mathrm{TIME}\!\left(\tilde{O}_{p,D}\bigl(n^{(c+e)/2}\bigr)\right).
+  \]
+  Consequently, no $\CrossD(c,e)$ machine solves plain $\SAT$ whenever $c(c+e)<2$ ($c<\sqrt{2}\approx 1.414214$ at $e=0$, strictly $c>1$ for all $e<1$), nor $\Sigma_k\SAT$ ($k\ge 2$) whenever $c<2-e$ ($c<2$ at $e=0$).
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[The Exact $p=1$ vs.\ $p=2$ vs.\ $p\ge 3$ Stack-Book Phase Transition]\label{thm:main-book}
+Let $G_{\mathrm{sched}}=(\{1,\dots,m\},E_{\mathrm{spine}}\cup E_{\mathrm{match}})$ be the degree-$\le 4$ schedule DAG of an explicitly given $m$-contact $p$-stack program with $b$-bit labels on an input of length $N$.
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item \emph{$p=1$ and bounded treewidth ($\tw=O(1)$):} Every $1$-stack schedule is outerplanar ($\tw\le 2$). For every bounded-degree ($\Delta=O(1)$) $m$-vertex DAG of treewidth $\tw$ and fixed $k\ge 1$, recursive separator catalytic evaluation uses deterministic space
+  \[
+    O_k\bigl(\tw\cdot b \;+\; \tw\cdot m^{1/k}\log(\tw\cdot b m)\bigr).
+  \]
+  Hence for $p=1$ or any bounded-degree $\tw=O(1)$ schedule (and via tree-decomposition-guided fan-out reduction for constant-treewidth bounded-fan-in DAGs~\cite{ElberfeldJakobyTantau2010}) with $b=O(\log N)$, all $m=\poly(\log N)$ contacts with arbitrary explicit tables evaluate in exact deterministic $\mathrm{L}$.
+  \item \emph{$p=2$ canonical $2$-page planar book ($\tw=\Theta(\sqrt{m})$):} Every $2$-stack schedule is planar ($\tw=O(\sqrt{m})$, tight on the $k\times k$ snake grid with $m=(2k-2)k$ and crossing depth $\Theta(m)$) and evaluates in deterministic space
+  \[
+    O\!\left(b^{4/5}m^{2/5}L^{1/5}\right) \;\;(b\le m^{1/3}L),\qquad
+    O\!\left(\sqrt{bmL}\right) \;\;(m^{1/3}L < b < mL),\qquad
+    O(b) \;\;(b\ge mL),
+  \]
+  where $L=\log(bm)$. At $m=b=\Theta(\log N)$, this gives $O(\log N\sqrt{\log\log N})$ space, shaving $\sqrt{\log\log N}$ off $O(\log N\log\log N)$ and matching the $\Theta(b+\sqrt{mb\log b})$ direct-grouping $2$-page grid barrier (which we sharpen via $1$-lane monotone cell-disjoint routing and extend to two-stretch traces via a Disjoint-Bin-Pair bound).
+  \item \emph{Arbitrary $p$ with algebraic transitions:} Because both spine edges and matched push--pop edges are $1$-to-$1$ invertible in $O(\log m)$ clean space ($1$-bit navigation per level, independent of $p$), constant-length per-lane solvable-group $G$-word-product transitions (including non-abelian $Q_8$ and $S_4$) evaluate in $O_G(b+m)$ space (exact $\mathrm{L}$ at $m=b=O(\log N)$) and linear-width $\mathrm{TC}^0$ transitions in $O(b+m\log\log b)$ space.
+  \item \emph{Sharp $p=3$ expander cliff:} At $p=3$ stacks, an explicit $8$-contact schedule already contains a $K_{3,3}$ minor, and for every $q=2^r$ ($n=q^2$), an explicit $3$-stack LSB-first double-reversal radix-$2$ schedule of length $m\le 32n\log_2 n + 33n$ realizes the $8$-regular Margulis--Gabber--Galil expander $H_q$ as a minor via pairwise vertex-disjoint connected item branch sets, proving $\tw(G_{\mathrm{sched}})=\Omega(m/\log m)$.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Related Work}\label{sec:related}
+
+Deterministic space simulation of time-bounded Turing machines and circuits builds on Hopcroft, Paul, and Valiant~\cite{HPV1977}, Lipton and Tarjan~\cite{LiptonTarjan1979}, Reingold~\cite{Reingold2008}, Elberfeld, Jakoby, and Tantau~\cite{ElberfeldJakobyTantau2010}, Buhrman, Cleve, Kouck\'y, Loff, and Speelman~\cite{BCKLS2014}, Cook and Mertz~\cite{CookMertz2024}, Williams~\cite{Williams2025}, Shalunov~\cite{Shalunov2026}, and the companion study on oracle-free bounded-genus circuit evaluation~\cite{Paper10}. Algebraic register reuse over solvable groups originates in Ben-Or and Cleve~\cite{BenOrCleve1992} and Barrington~\cite{Barrington1989}. Steve's Class $\SC$ was introduced by Cook~\cite{Cook1979}. Alternation-trading lower bounds for $\SAT$ and $\Sigma_k\SAT$ build on Cook~\cite{Cook1973}, \v{Z}\'ak~\cite{Zak1983}, Fortnow and van Melkebeek~\cite{FvM2000}, Fortnow, Lipton, van Melkebeek, and Viglas~\cite{FLMV2005}, van Melkebeek and Raz~\cite{vMR2005}, Williams~\cite{Williams2008}, and Buss and Williams~\cite{BussWilliams2015}; our local $\Sigma_k\SAT$ reduction uses Batcher's bitonic sorting network~\cite{Batcher1968} rather than Pippenger--Fischer oblivious tape simulation~\cite{PippengerFischer1979}. Our $p=3$ treewidth barrier uses the explicit expanders of Margulis~\cite{Margulis1973} and Gabber and Galil~\cite{GabberGalil1981}.
+
+\section{The Reread-Surprise Space and \texorpdfstring{$\DTISP$}{DTISP} Spectrum}\label{sec:spectrum}
+
+\subsection{Formal Model and Contiguous-Frontier Geometry}\label{sec:model}
+
+Let $M$ be a deterministic $p$-work-tape Turing machine ($p\ge 1$ fixed) with a two-way read-only input tape (Tape~$0$) holding $x\in\{0,1\}^n$ at cells $0,\dots,n-1$ flanked by endmarkers $\vdash$ at $-1$ and $\dashv$ at $n$ (head starting at $\pos_0(0)=0$), and $p$ bi-infinite read--write work tapes (Tapes~$1,\dots,p$) over a finite alphabet $\Gamma\ni\blank$ initially filled with $\blank$ (every head starting at $\pos_i(0)=0$). At step $t\ge 0$,
+\[
+  \delta\bigl(q(t),x[\pos_0(t)],\cur_1(t),\dots,\cur_p(t)\bigr)
+  \;=\; \bigl(q',w_1,\dots,w_p,d_0,d_1,\dots,d_p\bigr)
+\]
+writes $w_i\in\Gamma$ at $(i,\pos_i(t))$ and shifts each head by $d_i\in\{-1,0,+1\}$. If $q'\in\{q_{\mathrm{acc}},q_{\mathrm{rej}}\}$, the machine halts immediately at time $T=t+1$ with no further symbol reads.
+
+\begin{lemma}[Contiguous-Frontier Invariant]\label{lem:frontier}
+Let $V_i(t):=\{\pos_i(0),\dots,\pos_i(t)\}$ be the cells visited on work tape $i$ during transitions $0,\dots,t$. For every $t\ge 0$ and $i\in\{1,\dots,p\}$, $V_i(t)$ is a single contiguous integer interval $[L_i(t),R_i(t)]$ containing $0$ and $\pos_i(t)$. Serializing post-move arrivals at step $t$ in order $i=1,\dots,p$, every arrival falls into exactly one of three disjoint cases:
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item \emph{Stay ($d_i(t)=0$):} $\pos_i(t+1)=\pos_i(t)$, so $\cur_i(t+1)=w_i(t)$ deterministically.
+  \item \emph{First blank / fresh arrival ($d_i(t)\neq 0$ and $\pos_i(t+1)\notin[L_i(t),R_i(t)]$):} unit head speed forces $\pos_i(t+1)\in\{L_i(t)-1,R_i(t)+1\}$, so $\cur_i(t+1)=\blank$ deterministically and $[L_i,R_i]$ expands by $1$.
+  \item \emph{Old arrival / reread ($d_i(t)\neq 0$ and $c:=\pos_i(t+1)\in[L_i(t),R_i(t)]$):} since $d_i(t)\neq 0$, $c\neq\pos_i(t)$; hence cell $(i,c)$ was last written at some strictly earlier step $u^*=\max\{u\in\{0,\dots,t-1\}:\pos_i(u)=c\}$, with exact content $w_i(u^*)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Base $t=0$ gives $V_i(0)=\{0\}=[0,0]$. Inductively, $|\pos_i(t+1)-\pos_i(t)|=|d_i(t)|\le 1$ with $\pos_i(t)\in[L_i(t),R_i(t)]$, so $\pos_i(t+1)\in[L_i(t)-1,R_i(t)+1]$; if outside $[L_i(t),R_i(t)]$ it lies at $L_i(t)-1$ or $R_i(t)+1$, has never been written, and holds $\blank$. If $d_i(t)\neq 0$ and $c=\pos_i(t+1)\in[L_i(t),R_i(t)]$, then $c\in V_i(t)\setminus\{\pos_i(t)\}$, so $u^*<t$ is well defined and $w_i(u^*)$ is the last write to $(i,c)$.
+\end{proof}
+
+\begin{definition}[Peak-Space Causal Observer Interface]\label{def:observer}
+A deterministic causal observer $O$ with \emph{peak} workspace $s(x)$ (explicitly charging initialization, all temporary work during every call, persistent state between calls, and cursor storage; with a fixed number of bounded read-only input heads and an optional $n$-bit rolling template $W^{(0)}$ modified by at most $J(x)$ single-cell edits charged explicitly, and no free search through prior transcripts) receives the causal step context $(q(t),\pos_0(t),w_1(t),\dots,w_p(t),d_0(t),\dots,d_p(t))$ and updates its state on every \emph{moving} work-head arrival ($d_i(t)\neq 0$, both fresh and old). At each old arrival $(t,i)$, $O$ outputs a prediction $\hat{a}_{t,i}\in\Gamma$ before seeing the true symbol $a_{t,i}\in\Gamma$, then updates on $a_{t,i}$. First-blank arrivals are completely free ($O$ still receives $\blank$). Let $E_o(x)$ denote the count of old-arrival mistakes $\hat{a}_{t,i}\neq a_{t,i}$, and let $\PReread(s,k,J)$ denote the class of languages decided in polynomial time by such pairs $(M,O)$ with peak workspace at most $s$, at most $k$ old-arrival mistakes, and at most $J$ template edits.
+\end{definition}
+
+\begin{remark}[Why Peak Observer Space Must Be Charged]\label{rem:peak-space}
+Charging only persistent bits retained between calls would allow an $O(\log n)$-persistent observer to keep the serial arrival counter and rerun any polynomial-time solver from scratch on $x$ inside temporary workspace, trivially collapsing $\mathrm{P}=\mathrm{L}$ with $E_o=0$. Charging peak workspace across every call prevents this artifact.
+\end{remark}
+
+\subsection{Zero-Tape Online Simulation and Floyd-Guarded Verification}\label{sec:zero-tape}
+
+\begin{proposition}[Online $O(T^2)$ Zero-Tape Simulator and Two-Pass Verifier]\label{prop:zero-tape}
+Let $(M,O)$ be a halting pair deciding $L$ in time $T(x)$ with peak observer space $s(x)$, $E_o(x)$ old-arrival mistakes, and $J(x)$ rolling-template edits. Put $d:=\lceil\log_2(n+2)\rceil$, $v:=\lceil\log_2(T(x)+2)\rceil$, and
+\[
+  S_{\mathrm{sim}}(x) \;:=\; O_{M,O}\bigl(s(x) + (E_o(x)+1)v + (J(x)+1)d\bigr).
+\]
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item \emph{(General slow observers, zero constructibility):} A deterministic two-pass zero-tape simulator decides $L$ in space $S_{\mathrm{sim}}(x)$ without any space-constructibility assumption on $(s,E_o,J,T)$, halting cleanly even if $O$ loops on forged symbol feeds.
+  \item \emph{(Simultaneous $\DTISP$ online simulator):} If each honest call to $O$ runs in time at most $t_O(x)$ and indexed reads to $W^{(0)}$ take time $t_{W^{(0)}}(n)$, then an online zero-tape simulator decides $L$ without candidate enumeration simultaneously in space $S_{\mathrm{sim}}(x)$ and time
+  \[
+    O_{M,O}\!\Bigl(T(x)^2\bigl(t_O(x)\bigl(J(x)d + t_{W^{(0)}}(n) + n\bigr) + s(x) + pv\bigr) + T(x)S_{\mathrm{sim}}(x)\Bigr),
+  \]
+  executing at most $pT(x)(T(x)-1)/2$ inner replayed transitions (plus $T(x)$ outer transitions). In particular, for polynomial-per-call $O$ and logspace-indexable $W^{(0)}$,
+  \[
+    \PReread(s,k,J) \;\subseteq\; \DTISP\!\bigl(\poly(n),\,O(s+(k+J+1)\log n)\bigr),
+  \]
+  and $\PReread(\polylog,\polylog,0)\subseteq\SC$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+We first define the blind-replay primitive $\Replay(x,\mathcal{L},t_{\mathrm{stop}})$. Given a strictly lexicographically sorted canonical mistake list $\mathcal{L}=((\tau_1,i_1,a_1),\dots,(\tau_r,i_r,a_r))$ with $0\le\tau_j<t_{\mathrm{stop}}$, $1\le i_j\le p$, and $a_j\in\Gamma$, $\Replay$ stores zero tape arrays: only the frontier $(q,\pos_0,(\pos_i,L_i,R_i,\cur_i)_{i=1}^p)$, $O$'s $s$-bit workspace, the $J$-entry rolling-template overlay ($O(Jd)$ bits, scanned in reverse before falling back to $W^{(0)}[\mathrm{addr}]$), step counter $t$, monotonic pointer $\mathrm{ptr}$ into $\mathcal{L}$, and optionally one watched coordinate $(\mathrm{wt},\mathrm{wc},\mathrm{last\_write})$. At step $t$: apply $\delta$ using $x[\pos_0]$ and $(\cur_1,\dots,\cur_p)$; if watching $(\mathrm{wt},\mathrm{wc})$ and $\pos_{\mathrm{wt}}(t)=\mathrm{wc}$, set $\mathrm{last\_write}\leftarrow w_{\mathrm{wt}}(t)$. Update $\pos_0$ and $q$, halting immediately on $\{q_{\mathrm{acc}},q_{\mathrm{rej}}\}$. Then serialize $i=1,\dots,p$: on Stay ($d_i=0$), set $\cur_i\leftarrow w_i$; on First Blank ($\pos_i\notin[L_i,R_i]$), expand $[L_i,R_i]$, set $\cur_i\leftarrow\blank$, and update $O$ with $\blank$; on Old Arrival ($d_i\neq 0,\pos_i\in[L_i,R_i]$), query $O$ for $\hat{a}$, take $a\leftarrow a_{\mathrm{ptr}}$ (requiring $a_{\mathrm{ptr}}\neq\hat{a}$) and advance $\mathrm{ptr}$ if $(\tau_{\mathrm{ptr}},i_{\mathrm{ptr}})=(t,i)$, else take $a\leftarrow\hat{a}$, set $\cur_i\leftarrow a$, and update $O$ with $a$.
+
+\emph{Proof of (2) (Online Zero-Tape Simulator):} Initialize $\mathcal{L}\leftarrow()$ and run outer steps $t=0,1,\dots$. Stays and First Blanks update the outer state directly. On an Old Arrival $(t,i)$ landing at $c=\pos_i(t+1)\in[L_i(t),R_i(t)]$: (i)~query outer $O$ for $\hat{a}$; (ii)~run one non-recursive inner pass $\Replay(x,\mathcal{L},t)$ over $u\in\{0,\dots,t-1\}$ watching $(i,c)$ to obtain $\mathrm{last\_write}$; (iii)~if $\mathrm{last\_write}\neq\hat{a}$, append $(t,i,\mathrm{last\_write})$ to $\mathcal{L}$; (iv)~set $\cur_i\leftarrow\mathrm{last\_write}$ and update outer $O$. By strong induction on $t$: even if an earlier tape $i'<i$ at step $t$ just appended $(t,i',w')$ to $\mathcal{L}$, the inner pass strictly stops before $t$ ($u<t$) and ignores timestamp $t$, so by induction it reproduces every write $w_i(u)$ at $\pos_i(u)$ for $u<t$. By Lemma~\ref{lem:frontier}(3), $c\in V_i(t)\setminus\{\pos_i(t)\}$, so $\mathrm{last\_write}=w_i(u^*)$ is exact, keeping $\mathcal{L}$ strictly sorted and exact. Only one outer state, one reused inner state, and $\mathcal{L}$ are stored (space $S_{\mathrm{sim}}(x)$). At most $p$ inner passes of length $t$ run at step $t$, giving at most $\sum_{t=0}^{T-1}pt=pT(T-1)/2$ inner transitions; charging $O(t_O(Jd+t_{W^{(0)}}+n)+s+pv)$ per transition (accounting for overlay scan, $W^{(0)}$ fallback, input-head multiplexing, work-head rewind, and monotonic $\mathcal{L}$ pointer) plus $O(TS_{\mathrm{sim}})$ for inner-workspace resets yields the stated time bound. Because $O$ only ever sees honest symbols, bogus-input loops never arise.
+
+\emph{Proof of (1) (Two-Pass Floyd-Guarded Verifier):} Define $\Verify(x,\mathcal{L},B)$ to check strict sorting of $\mathcal{L}$, run outer $\Replay(x,\mathcal{L},B)$, verify $\mathrm{last\_write}=\mathrm{claimed}$ via an inner watch pass at every old arrival, and verify exact consumption $\mathrm{ptr}=|\mathcal{L}|$ upon halting within $B$ steps. Guard every call to $O$ (\texttt{init}, \texttt{predict}, and \texttt{update}) with Floyd's tortoise-and-hare cycle detector running two copies of $O$'s \emph{complete} per-call configuration (workspace, finite control, read-only input/transcript heads, and any mid-call scratch edits: space $O(s_{\mathrm{try}}+d+\log B+J_{\mathrm{try}}d)$ bits), immediately rejecting $\mathcal{L}$ on any repeated configuration or workspace/edit overflow. By the same strong induction as Part~(2), no forged list passes $\Verify$, and the unique canonical list $\mathcal{L}^*$ passes once $(2^j,r,s_{\mathrm{try}},J_{\mathrm{try}})\ge(T(x),E_o(x),s(x),J(x))$. Doubling the total workspace budget $W=d,2d,4d,\dots$ and enumerating $(j,r,s_{\mathrm{try}},J_{\mathrm{try}})$ with $j\ge 1, r\ge 0, s_{\mathrm{try}}\ge 1, J_{\mathrm{try}}\ge 0$ satisfying $s_{\mathrm{try}}+(r+p)j+J_{\mathrm{try}}d\le W$ (note $j\ge 1$ strictly bounds $r\le W$) halts at the first sufficient budget $W = O_{M,O}(s(x)+(E_o(x)+1)v+(J(x)+1)d)$ with zero constructibility assumptions.
+\end{proof}
+
+\begin{theorem}[Scaling-Observer $\DTISP$ Spectrum, $\mathrm{L}$ Calibration, and Linear-Space Lower Bounds]\label{thm:scaling}
+\leavevmode\par
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item \emph{(Exact scaling-observer spectrum):} For every $S(n)\ge\log n$, polynomial-per-call observers with read-only access to $x$, and peak observer space charged,
+  \[
+    \PReread\bigl(O(S),0,0\bigr) = \PReread\bigl(O(S),O(S/\log n),O(S/\log n)\bigr) = \DTISP\bigl(\poly,O(S)\bigr).
+  \]
+  In particular, taking $S=\log^c n$ characterizes $\SC^c=\DTISP(\poly,O(\log^c n))$ exactly.
+  \item \emph{(Exact $\mathrm{L}$ calibration via painted-unary):} One has $\mathrm{L}=\PReread(O(\log n),O(1),O(1))=\PReread(O(1),0,0)$ via a $3$-work-tape painted-unary compiler.
+  \item \emph{(Unconditional linear-space lower bounds):} There exists an explicit language $L_n\in\DSPACE(n)$ (with no known polynomial-time solver) such that every halting pair $(M,O)$ deciding $L_n$ satisfies $s(x)+(E_o(x)+1)\log(T_M(x)+2)+(J(x)+1)\log(n+2)=\Omega(n)$ infinitely often. Moreover, by direct normalized-code diagonalization, a second language in $\DSPACE(n)$ forces this bound at every sufficiently large length on the specific input $h^*z0$ carrying the pair's own self-delimiting normalized simulator code $h^*$ (with $T_M(h^*z0)\ge n$ forced automatically). On these hard inputs, whenever $s(x)=o(n)$ and $T_M(x)=2^{o(n)}$ one obtains $E_o(x)+J(x)=\Omega(n/\log(T_M(x)+n))$, which sharpens to $E_o(x)+J(x)=\Omega(n/\log n)$ for every polynomial-time solver.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{(1)} The inclusion $\PReread(O(S),O(S/\log n),O(S/\log n))\subseteq\DTISP(\poly,O(S))$ follows immediately from Proposition~\ref{prop:zero-tape}(2). Conversely, if $L\in\DTISP(\poly,O(S))$ is decided by a polynomial-time $O(S)$-space solver $M_0$, then an observer $O$ of peak space $O(S)$ keeps only an $O(\log n)$-bit serial arrival counter between calls and on each old arrival $(t,i)$ reruns $M_0(x)$ from scratch in temporary $O(S)$ workspace up to the requested arrival, outputting the exact true symbol with $E_o=J=0$ (and because $S\ge\log n$, the peak space remains $O(S)$).
+
+\emph{(2)} $\PReread(O(\log n),O(1),O(1))\subseteq\mathrm{L}$ holds by Proposition~\ref{prop:zero-tape}(2). For the reverse inclusion $\mathrm{L}\subseteq\PReread(O(1),0,0)$, normalize any $O(\log n)$-space decider $M_0$ to one work tape over $\Gamma_0$ using $S_0(n)\le c\log_2 n$ cells. Set radix $b:=|\Gamma_0|+1$ with $\mathrm{code}:\Gamma_0\to\{1,\dots,b-1\}$ ($0$ marking empty stack), and encode $M_0$'s tape as current symbol $a_{\mathrm{cur}}\in\Gamma_0$ in finite control plus two base-$b$ stack integers $C_L,C_R\in[0,b^{S_0(n)})=\poly(n)$ and a scratch integer $C_S$. Store $(C_L,C_R,C_S)$ on three work tapes over $\{\blank,\texttt{1}\}$ maintaining the \emph{painted-unary invariant}: every visited cell in $[L_i,R_i]$ holds $\texttt{1}$ before the head leaves it, and counter $i$ represents $v_i=R_i-\pos_i\ge 0$. Operation \texttt{inc} writes $\texttt{1}$ and moves left ($v_i\leftarrow v_i+1$); operation \texttt{try\_dec} writes $\texttt{1}$ and moves right, where reading old $\texttt{1}$ decrements $v_i$ and reading fresh $\blank$ (free!) signals $v_i=0$ and shifts $R_i\leftarrow\pos_i$. Every base-$b$ push ($C\leftarrow bC+d$) and pop ($\mathrm{divmod}(C,b)$) takes $O(C_L+C_R)=\poly(n)$ counter operations, so the compiled machine runs in $\poly(n)$ time and every old work arrival reads $\texttt{1}$, giving $E_o=0$ against the $O(1)$-space constant-$\texttt{1}$ observer.
+
+\emph{(3)} For the infinitely-often bound, apply Proposition~\ref{prop:zero-tape}(1) to any language $L_n\in\DSPACE(n)\setminus\DSPACE(o(n))$ given by the Deterministic Space Hierarchy Theorem; retaining both $+J(x)\log(n+2)$ and $+\log(T_M(x)+2)$ is sharp because an exponential-time $T=2^{\Theta(n)}$ painted-unary simulation achieves $E_o=J=0$ with $\log T=\Theta(n)$. For the every-large-length bound, parse inputs via a self-delimiting normalized one-work-tape machine code $h$ as $hzb$ (padding $z$, final bit $b\in\{0,1\}$), simulate $h$ on $hz0$ with an $n$-cell cap, define $F(hz0)$ to complement the halting verdict ($0$ on overflow or cycle), and output $F(hz0)\oplus b$. Any fixed $(M,O)$ whose zero-tape simulator has normalized code $h^*$ must exceed the $n$-cell cap specifically on $h^*z0$ at every sufficiently large length (halting within $n$ cells on $h^*z0$ would contradict $F(h^*z0)\oplus 0$), and the dependence on the final bit $b\in\{0,1\}$ forces a sequential input head to read all $n$ cells of $h^*z0$, giving $T_M(h^*z0)\ge n$ automatically.
+\end{proof}
+
+\begin{remark}[Directional Precision for Fixed Logarithmic Observers]\label{rem:directional}
+When $S(n)\gg\log n$, the inclusion $\PReread(O(\log n),O(S/\log n),0)\subseteq\DTISP(\poly,O(S))$ is strictly one-sided: ruling out an $O(S/\log n)$ combined mistake-and-edit bound against a fixed $O(\log n)$-space observer does not by itself separate $L$ from $\DTISP(\poly,O(S))$ (or from $\SC$) unless one quantifies over $O(S)$-space observers (respectively every polylogarithmic observer level). At $S=\Theta(\log n)$, however, Theorem~\ref{thm:scaling}(2) makes forcing even $E_o\ge 1$ against every polynomial-time solver and $O(\log n)$-space observer (with $J=0$, or combined $E_o+J$) equivalent to $\mathrm{L}\neq\mathrm{P}$.
+\end{remark}
+
+\subsection{Multi-Tape Frontier Bounds, Dynamic Counters, and Two-Slot Archives}\label{sec:frontiers}
+
+Because every tape cell can be visited for the first time at most once, the exact number of \emph{observed} fresh-arrival tags prior to halting satisfies
+\[
+  E_f^{\mathrm{obs}}(x) \;=\; \sum_{i=1}^p\bigl(R_i^{\mathrm{obs}}-L_i^{\mathrm{obs}}\bigr) \;=\; S_{\mathrm{phys}}^{\mathrm{obs}}(x) - p \;\le\; p(T(x)-1)
+\]
+(counting unread halting head moves only if geometric span is used, and distinguishing observed fresh-arrival tags from fresh prediction errors, which can be zero).
+
+\begin{proposition}[$2p$ vs.\ $3p$ Frontier Bounds, Dynamic Counting Obstruction, and Uniform Two-Slot Archive]\label{prop:frontiers}
+\leavevmode\par
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item \emph{($2p$ vs.\ $3p$ multi-tape one-way retention bounds):} Consider the two-phase one-way echo task $\mathrm{ECHO}_k$: Phase~$1$ reads $u\in\{0,1\}^k$ once from a one-way input tape; at the Phase-$1\to 2$ cut, remove access by \emph{both} $M$ and $O$ to the original input, template, uncharged cursors, and prior clock, placing all residual observer bits inside $s$; Phase~$2$ runs in at most $T$ steps with $E_o^{(2)}(u)$ reread surprises and outputs $u$. Let $E_f:=\max_u E_f^{\mathrm{obs}}(u)$ at the cut and $E_o^{(2)}:=\max_u E_o^{(2)}(u)$.
+  \begin{enumerate}[leftmargin=1.4em,itemsep=1pt]
+    \item \emph{(Shift-invariant observer):} Distinguishable cut frontiers number exactly $\binom{E_f+2p}{2p}\le(\frac{eE_f}{2p}+e)^{2p}$ (and even with unlimited Phase-$1$ preprocessing, truncating cut distances at horizon $T$ leaves at most $(T+1)^{2p}$ distinguishable vectors), forcing
+    \[
+      k \;\le\; s + \log_2\binom{E_f+2p}{2p} + E_o^{(2)}\log_2(p|\Gamma|T+1) + \log_2\bigl(|Q||\Gamma|^p\bigr).
+    \]
+    \item \emph{(Coordinate-aware observer, without global clock):} Exact coordinate-aware cut configurations number
+    \[
+      N(p,E_f) \;=\; \sum_{j=0}^{\min(p,E_f)}\binom{p}{j}\binom{E_f-j+3p}{3p} \;\le\; 2^p\binom{E_f+3p}{3p},
+    \]
+    requiring polynomial cut span or total time for the polynomial-time $\mathrm{ECHO}_k$ lower bound (since unlimited Phase~$1$ could set $R=2^k+\mathrm{val}(u)$).
+  \end{enumerate}
+  \item \emph{(Static digit storage vs.\ dynamic counting obstruction):} Static radix-$\lceil 2^{k/p}\rceil$ digit storage across $p$ painted-unary tapes uses span $\Theta(p 2^{k/p})$. In contrast, a literal $3$-digit painted-unary counter counting up and down on $k=3d$ bits ($R=2^d$) reaches exact right endpoints $(2R^2-1,2R-1,1)$ and left endpoints $(-R,-R,1-R)$ for exact total span $2R^2+5R+1$ ($53,169,593,2209$ at $R=4,8,16,32$). More generally, for any halting $M$ and shift-invariant zero-mistake observer with at most $B$ reachable tuples $(\text{control},\text{current letters},\text{input pos},\text{observer state})$, every run satisfies $T=O(B(E_f+1)^2)$, ruling out $O(p2^{k/p})$ dynamic counting span for fixed $p>2$ and polynomial $B$.
+  \item \emph{(Uniform two-slot block-swap archive compiler):} For any fixed rational $\alpha>0$ and all sufficiently large $n$ so that $b:=\lfloor\alpha\log_{|\Gamma_0|}n\rfloor\ge 1$ ($W=|\Gamma_0|^b\le n^\alpha$), every $T_0(n)$-time, $S(n)$-space $p_0$-work-tape TM $M_0$ over $\Gamma_0\ni\blank$ compiles into a fixed-$|Q|$ TM $M$ running in time $O((T_0+R_{\mathrm{blk}})\poly(n))$ with an $O(1)$-space observer such that on \emph{every input simultaneously},
+  \[
+    E_o(x) \;\le\; \min\!\left\{R_{\mathrm{blk}}(x),\; \sum_{i=1}^{p_0}\left\lfloor\frac{m_i(x)}{b}\right\rfloor\right\} \;\le\; \frac{p_0 T_0(x)}{b},
+  \]
+  where $R_{\mathrm{blk}}(x)$ is the number of crossings into previously visited $b$-cell blocks and $m_i(x)$ counts moves of work head~$i$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{(1)} At the cut, a shift-invariant observer sees only the relative distances $a_i:=\pos_i-L_i\ge 0$ and $b_i:=R_i-\pos_i\ge 0$ ($i=1,\dots,p$), satisfying $\sum_{i=1}^p(a_i+b_i)=\sum_{i=1}^p(R_i-L_i)=E_f^{\mathrm{obs}}\le E_f$. By stars-and-bars, the number of nonnegative integer solutions to $\sum_{i=1}^p(a_i+b_i)\le E_f$ is $\binom{E_f+2p}{2p}$. Because the Phase-$2$ run is uniquely determined by the cut control state, $p$ current symbols, $s$-bit observer state, cut distances, and canonical Phase-$2$ mistake list of length at most $E_o^{(2)}$ (each entry in $[p]\times\Gamma\times[T]$ plus a sentinel), pigeonhole over $u\in\{0,1\}^k$ gives~(1a); replacing $(a_i,b_i)$ by $(\min(a_i,T),\min(b_i,T))$ handles unlimited Phase-$1$ preprocessing. For a coordinate-aware observer without the global clock, each tape $i$ of span $m_i=R_i-L_i\ge 0$ satisfies $L_i\le 0\le R_i$ and $L_i\le\pos_i\le R_i$, giving $(m_i+1)^2$ valid triples $(L_i,\pos_i,R_i)$. Summing over $\sum_{i=1}^p m_i\le E_f$ via the generating function
+\[
+  \frac{1}{1-z}\left(\sum_{m\ge 0}(m+1)^2 z^m\right)^p
+  \;=\; \frac{(1+z)^p}{(1-z)^{3p+1}}
+  \;=\; \sum_{j=0}^p\binom{p}{j}z^j \sum_{r\ge 0}\binom{r+3p}{3p}z^r
+\]
+yields the exact coefficient $N(p,E_f)=\sum_{j=0}^{\min(p,E_f)}\binom{p}{j}\binom{E_f-j+3p}{3p}\le 2^p\binom{E_f+3p}{3p}$, proving~(1b).
+
+\emph{(2)} In a $3$-digit radix-$R$ painted-unary counter with borrow/carry tests, each wrap of the low digit consumes a fresh right-hand zero test on Tape~$1$ ($R^2$ carries plus $R^2-1$ borrows give right endpoint $2R^2-1$ and left endpoint $-R$), while Tape~$2$ spans $[-R,2R-1]$ and Tape~$3$ spans $[1-R,1]$, giving exact total cell span $(2R^2-1-(-R)+1) + (2R-1-(-R)+1) + (1-(1-R)+1) = (2R^2+R) + 3R + (R+1) = 2R^2+5R+1$.
+For the general dynamic obstruction, consider any maximal run between consecutive fresh arrivals ($E_f+1$ such segments). With $E_o=0$ and a shift-invariant observer, the next transition depends solely on the current $B$-valued tuple $(\text{control},\text{current letters},\text{input pos},\text{observer state})$. By pigeonhole, within $B+1$ steps a tuple repeats; let $\Delta$ be the resulting period ($\Delta\le B$). Because $M$ halts, the net work-head displacement over the period cannot be all-zero (otherwise $M$ loops forever without hitting a fresh blank). Hence some work head moves by at least $1$ cell per period, and since total physical span across all tapes is at most $E_f+p$, the periodic loop can repeat at most $E_f+p$ times before hitting a fresh blank. Summing over $E_f+1$ segments gives $T\le (E_f+1)(B + B(E_f+p)) = O(B(E_f+1)^2)$.
+
+\emph{(3)} Fix a base-$|\Gamma_0|$ bijection $\mathrm{id}:\Gamma_0^b\to\{0,\dots,W-1\}$ with $\mathrm{id}(\blank^b)=0$. At startup, scan Tape~$0$ once into a painted-unary counter ($E_o=0$) and compute $(b,W=|\Gamma_0|^b\le n^\alpha)$ on dedicated painted-unary register tapes ($E_o=0$). Give each work tape of $M_0$ an archive tape partitioned into $W$-cell slots $\mathrm{Slot}_\ell=[\ell W,(\ell+1)W-1]$ maintaining the \emph{one-hot archive invariant}: every active cached slot holds all $\texttt{0}$s, while every inactive previously visited slot $\mathrm{Slot}_\ell$ holds a single $\texttt{1}$ at offset $v_\ell=\mathrm{id}(B_\ell)$ and $W-1$ $\texttt{0}$s. An $O(1)$-space observer predicts $\texttt{0}$ on archive tapes and $\texttt{1}$ on painted-unary helper tapes. Note why a single cached slot fails to guarantee $\lfloor m_i/b\rfloor$ uniformly: with $b=2$, two heads repeating $0,1,2,1,0$ for four round trips incur $7+7=14$ revisits under either alignment shift, and on one tape the two inputs $(1,0)^8$ and $(1,2)^8$ incur $[0,15]$ versus $[14,0]$ revisits under the two shifts. Instead, cache \emph{two adjacent active blocks} per tape in painted-unary registers (starting with one block, expanding to two for free on the first crossing, keeping both cached archive slots all-$\texttt{0}$). Internal crossings between the two cached slots cost $0$ surprises. On leaving the cached pair, walk across $\texttt{0}$s to the far slot, pack its value $v$ in painted-unary, walk to offset $v$ and write $\texttt{1}$ without rereading $v$ ($0$ surprises), walk back across the retained all-$\texttt{0}$ slot, and sweep the entering slot overwriting every cell with $\texttt{0}$ (all fresh $\blank$ if unvisited, costing $0$ surprises; or reading a single $\texttt{1}$ at $v'$ if visited, costing at most $1$ surprise and restoring the all-$\texttt{0}$ invariant). Immediately after loading, the simulated head sits at the entry boundary between the two cached slots, so exiting the new pair in either direction requires at least $b$ head moves, proving $E_o(x)\le\min\{R_{\mathrm{blk}}(x),\sum_{i=1}^{p_0}\lfloor m_i(x)/b\rfloor\}\le p_0 T_0(x)/b$ on every input simultaneously. (For unknown-length one-way $\mathrm{ECHO}_k$ without a second input scan, use growing block $j\ge 1$ of width $1+\lfloor\log_2 j\rfloor$ in power-of-$2$ slots, storing bit length and archive length in painted counters, giving $O(k/\log k)$ blocks and at most $2$ mark arrivals per block.)
+\end{proof}
+
+\subsection{Counterexamples to Unqualified Local Splitting and Disjoint Slice Branching Programs}\label{sec:slices}
+
+A tempting local intuition is that whenever two inputs $x,x'$ share the same machine--observer frontier state $\Phi(x,t)=\Phi(x',t)$ and diverge at step $t$, they must split on an old-arrival mistake caused by a differing write at the same earlier step. Under Definition~\ref{def:observer}, that unqualified claim fails in three distinct ways.
+
+\begin{proposition}[Three Counterexamples to Unqualified Local Splitting and Repaired Local Law]\label{prop:counterexamples}
+\leavevmode\par
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item \emph{(Three explicit counterexamples on two-bit inputs $x=00, x'=10$):} Let $M$ advance Tape~$0$ once to the common second bit $0$ using fixed step-index control.
+  \begin{enumerate}[leftmargin=1.4em,itemsep=1pt]
+    \item \emph{First-bit-lookup observer:} $M$ writes $x[0]$ at work cell $0$, moves right (yielding identical blind machine states), and returns left. An observer reading $x[0]$ independently predicts both returns with $E_o=0$, yet the cached letters differ ($0$ versus $1$).
+    \item \emph{Blind predictor with no differing same-time write:} With constant prediction $0$, let $M$ write the identical symbol stream $\texttt{0100}$ on both inputs while executing work moves $(0,+1,0,-1)$ on $00$ versus $(+1,0,0,-1)$ on $10$. Just before the final move, heads, extrema, current letters, and control agree identically; the returning symbols at cell $0$ differ ($1$ versus $0$) because the last writes to cell $0$ occurred at \emph{different} times ($u=1$ versus $u'=0$), with no same-time write differing anywhere.
+    \item \emph{Unanimous error without splitting:} $M$ writes constant $\texttt{1}$, moves right, and returns left under constant prediction $0$. Both worlds incur the identical mistake and no pair splits.
+  \end{enumerate}
+  \item \emph{(Repaired local frontier law):} Include all mutable observer data in $\Phi(x,t)$ and serialize arrivals $i=1,\dots,p$. If $x,x'$ satisfy $\Phi(x,t)=\Phi(x',t)$, $x[\pos_0(t)]=x'[\pos_0(t)]$, and agree on all observer input answers through the first differing old arrival (or $O$ has no independent input access), then either neither world errs and $\Phi(x,t+1)=\Phi(x',t+1)$, or at least one world errs at the first differing old arrival $(t,i)$ landing on some cell $c$ whose last writes in the two worlds differ at strictly earlier, possibly distinct, steps $u,u'<t$ ($w_i(x,u)\neq w_i(x',u')$).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Part~(1) holds by direct trace inspection of the three $2$-bit machines. For Part~(2), since $\Phi(x,t)=\Phi(x',t)$ and $x[\pos_0(t)]=x'[\pos_0(t)]$, step $t$'s transition $\delta$ produces identical $(q',w,d_0,d_1,\dots,d_p)$. Proceeding along $i=1,\dots,p$: Stays and First Blanks yield identical symbols ($w_i$ or $\blank$) and identical observer updates. At the first old arrival $(t,i)$ where $a_{t,i}(x)\neq a_{t,i}(x')$, both worlds query $O$ in the same state with identical input answers, producing the same prediction $\hat{a}$; hence $\hat{a}\neq a_{t,i}(x)$ or $\hat{a}\neq a_{t,i}(x')$. By Lemma~\ref{lem:frontier}(3), $a_{t,i}(x)=w_i(x,u)$ and $a_{t,i}(x')=w_i(x',u')$ for the last visits $u,u'<t$ to $c$.
+\end{proof}
+
+\begin{proposition}[Disjoint Slice Branching Programs and Conditional $\CVP$/$\TreeEval$ Consequences]\label{prop:slices}
+\leavevmode\par
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item For $J=0$, every language $L\in\PReread(s,k,0)$ on $\{0,1\}^n$ admits a canonical disjoint partition $L\cap\{0,1\}^n = \bigsqcup_{|\mathcal{L}|\le k(n)}(L\cap\mathcal{X}_{\mathcal{L}})$ into at most $(p|\Gamma|T+1)^{k(n)}$ slices such that each $\mathcal{X}_{\mathcal{L}}$ and $L\cap\mathcal{X}_{\mathcal{L}}$ is decided by a layered deterministic branching program $\mathcal{B}_{\mathcal{L}}$ of length $O_{M,O}(T^2 t_O)$ and width $2^{O(s(n)+\log n)}$ independent of $k(n)$ (with local edge transitions computable in $O(s+\log n)$ space on supplied state encodings).
+  \item \emph{(Conditional $\CVP$ and $\TreeEval$ corollaries):} Write $E_{\max}(N):=\max_{|x|=N} E_o(x)$. For any fixed pair $(M,O)$ with $J=0$ and any $S(N)=\Omega(\log N)$, whenever $L$ lies outside $\DTISP(\poly,O(S))$ one has $\limsup_N E_{\max}(N)\log N / S(N) = \infty$ against polynomial-per-call $O(S)$-space observers (in particular, if $\CVP\notin\mathrm{L}$ or $\CVP\notin\SC$, then every polynomial-time solver incurs unbounded $E_o$ against $O(\log N)$-space observers or every polylogarithmic observer level; note the direct indexed-gate binary $\CVP$ encoding of~\cite{Shalunov2026} uses $O(n\log^2 n)$ bits). Likewise, since $\TreeEval$ lies in $\DSPACE(O(\log N\log\log N))$~\cite{CookMertz2024}, $\TreeEval\notin\mathrm{L}$ forces every polynomial-time solver to satisfy $\limsup_N E_{\max}(N)=\infty$ against $O(\log N)$-space observers, while $\TreeEval\notin\DSPACE(o(\log N\log\log N))$ forces $\limsup_N E_{\max}(N)/\log\log N > 0$ against $o(\log N\log\log N)$-space observers.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{(1)} Hardwire each canonical list $\mathcal{L}$ ($|\mathcal{L}|\le k$) into the layer schedule of the two-pass verifier $\Verify(x,\mathcal{L},T)$ from Proposition~\ref{prop:zero-tape}, rejecting malformed or unused entries, matching predictions, and failed watch checks, and verifying each old symbol before updating $O$. Storing two frontiers, complete observer workspace and bounded cursors, pending transition fields, and clocks takes $O(s(n)+\log n)$ bits independent of $k(n)$, giving width $2^{O(s(n)+\log n)}$ and length $O_{M,O}(T^2 t_O)$. (Note that an asymptotic $2^{O(s+\log n)}$ bound is unavoidable even at $s=0$: $\mathrm{MAJ}_5$ is computed by a finite-control solver with no moving work head and a singleton observer, yet remains non-affine on all $51$ restrictions fixing at most $2$ bits, so no width-$2$ layered branching program with sinks computes it.) Part~(2) follows directly from Proposition~\ref{prop:zero-tape}(1)--(2) and Theorem~\ref{thm:scaling}(1).
+\end{proof}
+
+\section{Superlinear \texorpdfstring{$\SAT$}{SAT} and \texorpdfstring{$\Sigma_k\SAT$}{Sigma\_k SAT} Reread-Surprise and Watch-Stack Lower Bounds}\label{sec:reread-sat}
+
+Classical time--space lower bounds for $\SAT$ and $\Sigma_k\SAT$~\cite{FvM2000,FLMV2005,Williams2008} break down once physical work space is linear or superlinear ($S_{\mathrm{phys}}=\Theta(T)$). Here we prove unconditional strict fixed-exponent lower bounds allowing arbitrary physical space $S_{\mathrm{phys}}\le pT+p$ and free first-blank visits, charging simultaneously solver time $O(N^c)$, per-call observer time $\tilde{O}(N^\tau)$, and combined peak observer space plus full witness/reference record $s+|W|=\tilde{O}(N^e)$ ($0\le e<1$). We write $\TReread(N^c,N^e,N^\tau)$ for this class.
+
+\subsection{Parked-Head Windowed \texorpdfstring{$\DTISP$}{DTISP} Simulation}\label{sec:windowed}
+
+\begin{lemma}[Parked-Head Window Tracking]\label{lem:parked}
+Fix a tape center $c_i\in\Z$ and window radius $L\ge 1$. On a single $1$-dimensional work tape $\mathtt{win}_i$ of width $2L+3$ over $\Gamma\cup\{\#_L,\#_R\}$ holding $[\#_L,\mathrm{cell}_1,\dots,\mathrm{cell}_{2L+1},\#_R]$ (where interior cell $k$ represents coordinate $c_i-L-1+k$, so center cell $L+1$ represents $c_i$) paired with a nonnegative binary excursion counter $\mathrm{depth}_i$ ($O(\log T)$ bits), one can maintain across every replay step $u\ge 0$ the invariant:
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item $\mathrm{depth}_i=0 \iff \pos_i(u)\in[c_i-L,c_i+L]$, with $\mathtt{win}_i$'s head at interior cell $L+1+(\pos_i(u)-c_i)$;
+  \item $\mathrm{depth}_i>0$ with head on $\#_L \iff \pos_i(u)=(c_i-L)-\mathrm{depth}_i < c_i-L$;
+  \item $\mathrm{depth}_i>0$ with head on $\#_R \iff \pos_i(u)=(c_i+L)+\mathrm{depth}_i > c_i+L$.
+\end{enumerate}
+Initialization from $\pos_i(0)=0$ takes $O(L+\log T)$ literal $1$D tape steps, and each step $u\to u+1$ performs at most $1$ literal move on $\mathtt{win}_i$ plus $O(\log T)$ counter steps, with zero random access and zero scans of the window.
+\end{lemma}
+
+\begin{proof}
+At $u=0$, clear interior cells to $\blank$, write $\#_L,\#_R$, and position the head from $\Delta:=-c_i$: park on $\#_L$ with $\mathrm{depth}_i=c_i-L$ if $\Delta<-L$, on $\#_R$ with $\mathrm{depth}_i=-c_i-L$ if $\Delta>L$, or at cell $L+1-c_i$ with $\mathrm{depth}_i=0$ otherwise. At step $u$, overwrite the current cell of $\mathtt{win}_i$ with $w_i(u)$ iff $\mathrm{depth}_i=0$. On head move $d_i(u)\in\{-1,0,+1\}$: if $\mathrm{depth}_i=0$, shift $\mathtt{win}_i$'s head by $d_i(u)$ and set $\mathrm{depth}_i\leftarrow 1$ whenever it lands on $\#_L$ or $\#_R$; if $\mathrm{depth}_i>0$ on $\#_L$, increment $\mathrm{depth}_i$ on $d_i=-1$ and decrement on $d_i=+1$, shifting right onto cell $1$ ($c_i-L$) when $\mathrm{depth}_i$ reaches $0$; symmetrically on $\#_R$. By unit head speed $|d_i(u)|\le 1$, every exit and re-entry crosses $c_i\pm L$ one cell at a time, preserving the invariant for all $u\ge 0$.
+\end{proof}
+
+\begin{proposition}[Deterministic Parked-Head Windowed Online Zero-Tape Simulator]\label{prop:windowed}
+Let $(M,O)$ be a halting $p$-work-tape $1$D causal reread pair with runtime $T$, peak observer space $s$, literal per-call time $t_O$, $E_o$ old-arrival surprises (advancing $O$ on every moving arrival including fresh blanks), and $J$ rolling-template edits. For every window width $1\le L\le T$ constructible within the stated time and space bounds (counting any initialization or input-head shuttle explicitly),
+\begin{align*}
+  L(M) \;\in\; \DTISP\Bigl(&O_{M,O}\!\left(\frac{T^2}{L}\bigl(t_O+\log(2T)\bigr)\right),\\
+  &O_{M,O}\bigl(pL + s + E_o\log(2T) + J\log(n+T) + p\log(2T) + \log(n+2)\bigr)\Bigr).
+\end{align*}
+\end{proposition}
+
+\begin{proof}
+Partition $[0,T)$ into $N_B:=\lceil T/L\rceil$ blocks $[t_b,\min(T,t_b+L))$ with $t_b=bL$. Maintain $p$ parked-head tapes $\mathtt{win}_1,\dots,\mathtt{win}_p$, saved centers $(c_1,\dots,c_p)$ initialized to $(0,\dots,0)$, and the growing chronological mistake list $\mathcal{L}$.
+
+\emph{Phase A (Window rebuild over $[0,t_b)$):} For $b\ge 1$, rewind Tape~$0$ to $0$ (at most $\min(n,t_b)\le T$ steps), reset $\mathtt{win}_i$ around $c_i=\pos_i(t_b)$ via Lemma~\ref{lem:parked}, clear only the dirty visited frontier $[L_O,R_O]$ of $O$'s workspace and overlay ($O(\min(s,pTt_O))$ steps, avoiding an $O((T/L)s)$ penalty when $s>Tt_O$), rewind the monotonic pointer into $\mathcal{L}$ ($O(E_o\log T)$), and execute a single blind replay over $u=0,\dots,t_b-1$. By induction on $b$, $\mathcal{L}$ equals the exact mistake prefix on $[0,t_b)$, so at $u=t_b$ every $\mathtt{win}_i$ holds the exact true symbols on $[c_i-L,c_i+L]$ with $\mathrm{depth}_i=0$ and head on center cell $L+1$, while Tape~$0$'s head stands at $\pos_0(t_b)$.
+
+\emph{Phase B (Lockstep block execution over $[t_b,t_b+L)$):} Execute up to $L$ steps of $M$ directly on $\mathtt{win}_1,\dots,\mathtt{win}_p$. Starting at center $L+1$, every pre-move cell obeys $|\pos_i(t)-c_i|\le L-1$ and every post-move arrival obeys $|\pos_i(t+1)-c_i|\le L$, remaining strictly inside interior cells $1,\dots,2L+1$. Every old arrival reads its true symbol directly from $\mathtt{win}_i$ (zero inner replays), queries $O$, appends $(t,i,a)$ to $\mathcal{L}$ iff $a\neq\hat{a}$, and updates $O$ on every moving arrival. On exiting the block without halting, store $c_i\leftarrow\pos_i(t_b+L)$.
+
+Exact total replay steps equal $\sum_{b=1}^{N_B-1}bL = LN_B(N_B-1)/2 \le T^2/(2L)+T/2$ ($0$ at $L=T$), each costing $O(p(t_O+\log(2T)))$ literal $1$D moves; adding window resets, Tape-$0$ rewinds, dirty-frontier resets, and $\mathcal{L}$-pointer rewinds yields total time $O_{M,O}((T^2/L)(t_O+\log(2T)))$ and space $O_{M,O}(pL+s+E_o\log(2T)+J\log(n+T)+p\log(2T)+\log(n+2))$ (retaining $p\log(2T)$ for superpolynomial $T$).
+\end{proof}
+
+\subsection{Dual Hindsight Verification and Bitonic Sorting-Network Reduction}\label{sec:dual-bitonic}
+
+\begin{proposition}[Dual $\exists\forall\cap\forall\exists$ Zero-Tape Simulator for Hindsight Observers]\label{prop:dual-hindsight}
+Let $M$ be a halting deterministic $p$-work-tape $1$D TM running in time $T(n)$ with arbitrary physical space $S_{\mathrm{phys}}\le pT+p$, paired with any observer $O$ (causal or non-unique hindsight rolling-reference) using peak workspace $s(n)$, per-call step cap $t_O(n)$, and full witness record $W=(\mathcal{L},\mathrm{Edits},\mathrm{Ref})$ of bit-length $W_O = O((E_o+J)\log(n+T)+r_{\mathrm{ref}})$ (storing every auxiliary reference, edit, synchronization, and timing datum inside $W$, advancing $O$ on every moving arrival including fresh blanks, with constructible bounds $(T,s,t_O,W_O)$). Then $L(M)$ satisfies simultaneously on literal $1$D multitape alternating Turing machines:
+\[
+  L(M) \;\in\; \exists^{O(W_O)}\forall^{O(\log T)}\DTISP\bigl(O(T(t_O+\log T)+W_O),\; O(s+W_O+\log(nT))\bigr)
+\]
+and
+\[
+  L(M) \;\in\; \forall^{O(W_O)}\exists^{O(\log T)}\DTISP\bigl(O(T(t_O+\log T)+W_O),\; O(s+W_O+\log(nT))\bigr).
+\]
+\end{proposition}
+
+\begin{proof}
+Fix a nonempty watch domain $\mathcal{J}:=([0,T)\times\{1,\dots,p\})\cup\{\bot\}$ (the dummy $\bot$ handles empty histories). Given $(x,W,j)$ with $W$ fixed before $j$, define the deterministic verifier $V(x,W,j)$ outputting $(\mathsf{SyntaxFail},\mathsf{WatchFail},\mathsf{SimAccept})$:
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item \emph{Pass~$0$ (Syntax and budget check, $O(W_O)$ time):} Scan $W$ sequentially to verify $(\mathcal{L},\mathrm{Edits},\mathrm{Ref})$ respects all length bounds, $\mathcal{L}$ is strictly sorted in $(\tau,i)$, and $\mathrm{Edits}$ is sorted in timestamp. Any violation sets $\mathsf{SyntaxFail}=\mathrm{True}$.
+  \item \emph{Pass~$1$ (Identical blind replay across all $j$, $O(T(t_O+\log T))$ time):} Run $\Replay(x,W,T)$ storing zero tape arrays, enforcing marked peak-workspace boundaries of width $s$ and a total deterministic replay step counter capping the run even on forged witnesses (rejecting out-of-bounds work or time via $\mathsf{SyntaxFail}=\mathrm{True}$). Also set $\mathsf{SyntaxFail}=\mathrm{True}$ if any listed $(\tau,i)\in\mathcal{L}$ hits a Stay or First Blank, if $a=\hat{a}$, if $M$ fails to halt within $T$ steps, or if entries remain unconsumed at halt. If $j=(t^*,i^*)$ occurs as an old arrival, latch $c^*=\pos_{i^*}(t^*+1)$ and $\mathrm{claimed}$. Set $\mathsf{SimAccept}:=[q_{\mathrm{halt}}=q_{\mathrm{acc}}]$.
+  \item \emph{Pass~$2$ (Watch-cell check, $O(t^*(t_O+\log T)+W_O)$ time):} If $\neg\mathsf{SyntaxFail}$ and $j=(t^*,i^*)$ latched an old arrival, rewind Tape~$0$ and $W$ and run $\Replay(x,W,t^*)$ over $u=0,\dots,t^*-1$ updating one register $\mathrm{last\_write}\leftarrow w_{i^*}(u)$ whenever $\pos_{i^*}(u)=c^*$. Set $\mathsf{WatchFail}:=[\mathrm{last\_write}\neq\mathrm{claimed}]$ (and $\mathrm{False}$ otherwise).
+\end{enumerate}
+Put $\mathsf{Valid}(x,W):=\neg\mathsf{SyntaxFail}(x,W)\land\forall j\in\mathcal{J}\,\neg\mathsf{WatchFail}(x,W,j)$. Strong induction on $t=0,\dots,T(x)-1$ shows that \emph{every} valid $W$ drives Pass~$1$ through the exact unique trace and verdict of $M(x)$ (even when multiple distinct valid witnesses $W_1\neq W_2$ exist with distinct $\mathrm{Ref}_1\neq\mathrm{Ref}_2$ or $\mathcal{L}_1\neq\mathcal{L}_2$): because $M$ is deterministic, Pass~$2$ on challenge $(t,i)$ replays the exact true writes $w_i(u)$ for $u<t$, forcing $\mathrm{claimed}=w_i(u^*)$ by Lemma~\ref{lem:frontier}(3) without ever invoking uniqueness of $W$ or of $O$'s state. Since an honest witness $W^*(x)$ always exists for both accepting and rejecting inputs,
+\begin{align*}
+  M(x)=1 &\;\iff\; \exists W\forall j:\bigl(\neg\mathsf{SyntaxFail}\land\neg\mathsf{WatchFail}\land\mathsf{SimAccept}\bigr) \\
+  &\;\iff\; \forall W\exists j:\bigl(\mathsf{SyntaxFail}\lor\mathsf{WatchFail}\lor\mathsf{SimAccept}\bigr).
+\end{align*}
+Both directions follow immediately from trace uniqueness and instantiation at $W=W^*(x)$.
+\end{proof}
+
+\begin{lemma}[Batcher Bitonic Sorting-Network $\Sigma_k\SAT$ Reduction]\label{lem:bitonic}
+Fix $k\ge 1$ and a fast constructible power clock $U=n^D$ (recording original scale $n$ in a delimited header). For every $A\in\Sigma_k\mathrm{TIME}(U)$ (or $\Pi_k\mathrm{TIME}(U)$) with normalized padded binary choices ($U$ bits per block), there is a mapping $x\mapsto\Phi_x$ to a $\Sigma_k\SAT$ formula of bit-length $N=O(U\log^4 U)$ ($3$-CNF for odd $k$, $3$-DNF for even $k$; for a leading universal language, compile its complement and flip the final decision without adding a quantifier block) such that $x\in A\iff\Phi_x\in\Sigma_k\SAT$ (for $\Pi_k$, $x\in A\iff\Phi_x\notin\Sigma_k\SAT$), and on a literal $1$D multitape TM:
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item given binary index $m\in[0,N)$, bit $\Phi_x[m]$ is computed deterministically in $O(\log U)$ scratch and $\polylog(U)$ time plus at most one round trip over $x$ (normalized exponent $1/D$);
+  \item printing the entire formula $\Phi_x$ sequentially takes $\tilde{O}(U)$ time (with one forward scan of $x$).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Encode $O(U)$ step records (each $O(\log U)$ bits: tape positions, time, control, read/write symbols, moves) plus initialization records for $x$ and the $k$ choice blocks at their initial coordinates (read-only tapes write back their read symbol). Check adjacent steps, initial heads, and local transitions via $O(U\log U)$ gates. For each tape, pad records with tagged dummies to a power of two and sort by $(\mathrm{address},\mathrm{time})$ (initialization first) using Batcher's bitonic sorting network~\cite{Batcher1968}: $O(\log^2 U)$ comparator layers, each composed of a ripple comparator and parallel conditional swaps of $O(\log U)$ bits, where the endpoints in layer $(\mathrm{span},\mathrm{stride})$ are $\mathrm{idx}$ and $\mathrm{idx}\oplus\mathrm{stride}$ with comparison direction selected by one bit of $\mathrm{idx}$. Enforce $\blank$ on every uninitialized first visit and equality between each read and the immediately preceding write at every repeated address; chronological induction makes the sorted consistency checks equivalent to valid tape execution. Tseitin biconditionals over fixed-width rectangular binary variable slots yield $O(U\log^3 U)$ gates and $N=O(U\log^4 U)$ bits. At an existential last block, existentially quantify auxiliary variables and require an accepting history ($3$-CNF); at a universal last block, universally quantify auxiliary variables and negate the $3$-CNF for a valid rejecting history to obtain a $3$-DNF (duplicating literals to width $3$ if needed). Placing $x$'s literal signs in a contiguous increasing input-initialization region yields $O(\log U)$-scratch bit lookup in $\polylog(U)$ time plus at most one round trip over $x$, and $\tilde{O}(U)$ sequential printing.
+\end{proof}
+
+\subsection{Backwards Capacity Recursion and the \texorpdfstring{$\SAT$/$\Sigma_k\SAT$}{SAT/Sigma\_k SAT} Ladder}\label{sec:capacity}
+
+Assume $\Sigma_k\SAT\in\TReread(N^c,N^e,N^\tau)$ ($k\ge 1, c\ge 1, 0\le e<1, \tau\ge 0$). For any $A\in\Sigma_k\mathrm{TIME}(n^D)\cup\Pi_k\mathrm{TIME}(n^D)$, running Proposition~\ref{prop:dual-hindsight}'s verifier $V$ on $\Phi_x$ via Lemma~\ref{lem:bitonic}(1) costs time $\tilde{O}(n^{Dt_0})$ with $t_0:=c+\tau+1/D$ and work space $S_V=\tilde{O}(n^{De})$ on read-only input $y=(x,W,j)$ of length $\tilde{O}(n+n^{De})$, in both $\exists W\forall j$ and $\forall W\exists j$ forms. At every inner quantifier elimination, printing $\Phi$ sequentially via Lemma~\ref{lem:bitonic}(2) and running the deterministic solver directly (without $O$) yields the elimination rule
+\begin{equation}\label{eq:elim-rule}
+  \Sigma_k\mathrm{TIME}(U) \;\cup\; \Pi_k\mathrm{TIME}(U) \;\subseteq\; \DTIME\bigl(\tilde{O}(U^c)\bigr).
+\end{equation}
+
+Clamp $V$'s transition function $\delta_V$ on fixed-width configurations of size $S_{\mathrm{cfg}}=\Theta(S_V+\log n)=\tilde{O}(n^{De})$ so that halting configurations self-loop in canonical $C_{\mathrm{acc}},C_{\mathrm{rej}}$ and any overflow or malformed encoding routes to an absorbing sink $C_{\mathrm{ovf}}\neq C_{\mathrm{acc}}$. Define $\Reach_V(y,u,v,T):=[\delta_V^T(u)=v]$. For any block count $B=\lceil n^{Dz}\rceil\ge 1$, the exact telescoping segment lengths
+\[
+  T_j \;:=\; \left\lfloor\frac{jT}{B}\right\rfloor - \left\lfloor\frac{(j-1)T}{B}\right\rfloor \;\le\; \left\lceil\frac{T}{B}\right\rceil \qquad (j=1,\dots,B)
+\]
+satisfy $\sum_{j=1}^B T_j = T$ identically (the ceiling is tight, e.g.\ $T=10,B=3$ produces lengths $3,3,4=\lceil 10/3\rceil$). Totality and determinism of $\delta_V$ give three exact $1$-split characterizations over a fixed-width checkpoint string $W_{\mathrm{chk}}=(C_1,\dots,C_B)$ of length $\tilde{O}(n^{D(z+e)})$ ($C_0:=u$):
+\begin{align*}
+  \Reach_V(y,u,v,T) &\iff \exists W_{\mathrm{chk}}\,(C_B=v)\,\forall j\in[B]:\Reach_V(y,C_{j-1},C_j,T_j) &&\text{(Positive)},\\
+  \Reach_V(y,u,v,T) &\iff \forall W_{\mathrm{chk}}\,(C_B\neq v)\,\exists j\in[B]:\neg\Reach_V(y,C_{j-1},C_j,T_j) &&\text{(Negative)},\\
+  \neg\Reach_V(y,u,v,T) &\iff \exists W_{\mathrm{chk}}\,(C_B\neq v)\,\forall j\in[B]:\Reach_V(y,C_{j-1},C_j,T_j) &&\text{(Neg.-Neg.)}.
+\end{align*}
+On a literal $1$D multitape ATM, inside $\forall j$ (or $\exists j$), a single sequential left-to-right scan of $W_{\mathrm{chk}}$ in time $\tilde{O}(n^{D(z+e)})$ checks fixed-width syntax and the endpoint condition, copying only the single pair $(C_{j-1},C_j)$ of size $\tilde{O}(n^{De})$ onto a reusable work tape $\mathtt{Pair}$; hence inner subproblems always keep input length $\tilde{O}(n+n^{De})$, independent of $B$ and recursion depth.
+
+\begin{lemma}[Polarity-Alternating $m$-Split Expansion]\label{lem:alt-split}
+For any $m\ge 1$ and $z>0$ ($B=\lceil n^{Dz}\rceil$), alternating Negative and Negated-Negative $1$-splits after a Positive $1$-split yields an exact $(m+1)$-block $\Sigma_{m+1}$-predicate $\exists_1 W_1\,\forall_2(j_1,W_2)\cdots Q_{m+1} j_m\,\Phi_{\mathrm{leaf}}$ for $\Reach_V(y,u,v,n^{Dt})$ (and with $C_B\neq v$ on $W_1$, for $\neg\Reach_V$) running in literal $1$D ATM time $\tilde{O}(n^{D\max(z+e,\,t-mz)})$, where each block $s+1$ validates $W_{s+1}$ immediately before entering block $s+2$ (rejecting on malformed existential $W_{s+1}$, vacuously accepting on malformed universal $W_{s+1}$). The terminal block $m+1$ is $\exists_{m+1}j_m$ on $\neg\Reach_V$ for even $m$, and $\forall_{m+1}j_m$ on $\Reach_V$ for odd $m$. Symmetrically, starting inside $\exists_1 W\,\forall_2 j\,\Reach_V$ with a Negative split merging into $\forall_2$, $m_{\mathrm{top}}=k-2$ alternating splits fill blocks $2,\dots,k$ (staying in $\Sigma_k$) with terminal block $\forall_k$ on $\Reach_V$ for even $k$ and $\exists_k$ on $\neg\Reach_V$ for odd $k$.
+\end{lemma}
+
+\begin{proof}
+At odd split $s$ inside $\forall_{s+1}j_s$ with leaf $\Reach_V$, applying the Negative $1$-split merges $\forall W_{s+1}$ into $\forall_{s+1}$, appending only $\exists_{s+2}j_{s+1}$ on $\neg\Reach_V$. At even split $s$ inside $\exists_{s+1}j_s$ with leaf $\neg\Reach_V$, applying the Negated-Negative $1$-split merges $\exists W_{s+1}$ into $\exists_{s+1}$, appending only $\forall_{s+2}j_{s+1}$ on $\Reach_V$. Strict chronological validation at each block prevents an invalid outer existential $W_s$ from hiding behind an invalid inner universal $W_{s+1}$. Each sequential scan costs $\tilde{O}(n^{D(z+e)})$ and $m$ telescoping splits reduce step count to $O(n^{D(t-mz)})$.
+\end{proof}
+
+\begin{theorem}[Unified Backwards Capacity Recursion and $\SAT$/$\Sigma_k\SAT$ Exclusions]\label{thm:capacity}
+Fix $k\ge 1$, $c\ge 1$, $0\le e<1$, and $\tau\ge 0$. Suppose $\Sigma_k\SAT\in\TReread(n^c,n^e,n^\tau)$ on literal $1$D multitape TMs (arbitrary $S_{\mathrm{phys}}\le pT+p$, free first blanks). For any valid tuple $(q,m,r,y)$ below and any integer $h\ge 0$ satisfying $y>e$ and $yq^{-h}>e$, define the backwards capacity and marginal gain
+\begin{equation}\label{eq:Bh}
+\begin{aligned}
+  B_h &\;:=\; r(1-e) + yq^{-h} + m\sum_{i=1}^h\bigl(yq^{-i}-e\bigr), \\
+  \Delta B_h &\;:=\; B_h - B_{h-1} \;=\; (m+1-q)yq^{-h} - me.
+\end{aligned}
+\end{equation}
+Then $c+\tau \ge B_h$ (strict fixed-exponent exclusion: no fixed $(c,e,\tau)$ with $c+\tau < B_h$ can occur). Specifically:
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item \emph{Plain $\SAT$ ($k=1$), uncoupled $(q=c^2,m=1,r=0,y=1)$ ($h\ge 1$):} At $h=1$, $c^2(c+\tau+e)\ge 2$ (strictly $c>1$ whenever $e+\tau<1$; $c\ge 2^{1/3}\approx 1.259921$ at $e=\tau=0$). As $h\to\infty$ at $e=0$, $(c^2-1)(c+\tau)\ge 1$, giving $c\ge\rho=1.32471795\ldots$ (the Plastic number) at $\tau=0$.
+  \item \emph{Plain $\SAT$ ($k=1$), coupled $(q=c,m=1,r=0,y=1/c)$ ($h\ge 1$):} As $h\to\infty$ at $e=0$, $c(c-1)(c+\tau)\ge 1$; at $\tau=0$, $c^3-c^2-1\ge 0$, giving $c\ge\psi=1.46557123\ldots$ (the Supergolden ratio).
+  \item \emph{$\Sigma_k\SAT$ ($k\ge 2$), polarity-alternating uncoupled $(q=c,m=k-1,r=k-2,y=1)$ ($h\ge 0$):} At $h=0$ ($k\ge 3$, zero eliminations), $c+\tau\ge (k-1)-(k-2)e$; as $h\to\infty$ at $e=0$, $(c-1)(c+\tau)\ge (k-2)c+1$, giving $c\ge\mu_{k-1}=\frac{(k-1)+\sqrt{(k-1)^2+4}}{2}$ at $\tau=0$.
+  \item \emph{$\Sigma_k\SAT$ ($k\ge 2$), polarity-alternating coupled $(q=c,m=k,r=k-2,y=1)$ ($h\ge 0$):} As $h\to\infty$ at $e=0$, $(c-1)(c+\tau)\ge (k-2)c+2$; at $\tau=0$,
+  \[
+    c \;\ge\; \frac{(k-1)+\sqrt{(k-1)^2+8}}{2}
+  \]
+  (giving $2$ for $\Sigma_2\SAT$, $1+\sqrt{3}\approx 2.732051$ for $\Sigma_3\SAT$, $\frac{3+\sqrt{17}}{2}\approx 3.561553$ for $\Sigma_4\SAT$, and unbounded exponents as $k\to\infty$).
+  \item \emph{Optimal depth and tie boundary:} Adding a layer improves the exclusion iff $\Delta B_h>0$ (which automatically implies leaf feasibility $yq^{-h}>e$). At the critical equality $\Delta B_1=0$, depths $h=0$ and $h=1$ tie (for example at $k=4,e=1/4,c=5/2$, where $\Delta B_1=(5-5/2)(2/5)-4(1/4)=0$ and $B_0=B_1=5/2$), so beyond the critical threshold $h=0$ is optimal, possibly tied.
+  \item \emph{All-polynomial $\TQBF$ exclusion:} By the linear-size embedding $\Sigma_k\SAT\subseteq\TQBF$, for every fixed $e\in[0,1)$ and $\tau\ge 0$, no polynomial-time machine of any degree $n^c$ in $\TReread(n^c,n^e,n^\tau)$ decides $\TQBF$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Consider the abstract price recursion $F_0(t)=t$ and $F_\ell(t)=q\min_{z>0}\max(z+e,\,F_{\ell-1}(t-mz))$ for $\ell\ge 1$. Tracing backwards from a target output bound $F_h(t_{\mathrm{in}})\le y$, level $\ell$ ($i=h-\ell+1\in\{1,\dots,h\}$) sets $z_\ell+e = F_{\ell-1}(t_{\ell-1}) = yq^{-i}$ (strictly positive since $yq^{-i}\ge yq^{-h}>e$), which consumes $m z_\ell = m(yq^{-i}-e)$ of step-count exponent while leaving leaf exponent $t_0=F_0(t_0)=yq^{-h}>e$. Adding $r$ top-level splits of size $z_{\mathrm{top}}=1-e>0$ (balancing $z_{\mathrm{top}}+e=1$ against $t_{\mathrm{in}}=t_{\mathrm{top}}-r(1-e)$) gives exact maximum starting exponent $B_h = r(1-e) + yq^{-h} + m\sum_{i=1}^h(yq^{-i}-e)$, with $\Delta B_h = y(q^{-h}-q^{-(h-1)}) + m(yq^{-h}-e) = (m+1-q)yq^{-h}-me$.
+
+If $c+\tau < B_h$ strictly for some feasible $h$, shrink the target $1$ slightly to $1-\delta$, round every split $z_\ell,z_{\mathrm{top}}$ to rationals preserving strict inequalities ($z_\ell>0, t_0>e$), and pick an explicit integer scale $D$ large enough that $1/D$ lies below every margin (with $Dz_\ell>1, Dt_0>1$, padding shorter runs with absorbing self-loops so only a finite-depth simulator is used). We realize each tuple $(q,m,r,y)$ by induction on $\ell=0,\dots,h$:
+\begin{itemize}[leftmargin=1.6em,itemsep=1pt]
+  \item \emph{Coupled cases (2) and (4):} Maintain deterministic $1$D TMs $M_\ell^+,M_\ell^-$ running in time $\tilde{O}(n^{D\cdot F_\ell(t_\ell)})$ such that $\Reach_V\iff\exists W_{\mathrm{chk}}(M_\ell^+=1)\iff\forall W_{\mathrm{chk}}(M_\ell^-=0)$. At base $\ell=0$, direct deterministic simulation of $V$ (verifying encodings once) takes $\tilde{O}(n^{Dt_0})$ time ($M_0^+:=[\delta_V^{T_0}(u)=v]$, $M_0^-:=[\delta_V^{T_0}(u)\neq v]$). At step $\ell-1\to\ell$ ($\ell\ge 1$), apply Lemma~\ref{lem:alt-split} with $m=k$ ($m=1$ for $k=1$) alternating splits and substitute $M_{\ell-1}^-$ at terminal block $k+1$, matching parity identically (even $k$: $\exists_{k+1}j_k$ on $\neg\Reach_V\equiv\exists W'(M_{\ell-1}^-=1)$ merges $\exists W'$; odd $k$: $\forall_{k+1}j_k$ on $\Reach_V\equiv\forall W'(M_{\ell-1}^-=0)$ merges $\forall W'$). Eliminating blocks $2,\dots,k+1$ in one shot via~\eqref{eq:elim-rule} (factor $q=c$) produces deterministic $M_\ell^+$ and $M_\ell^-$ in time $\tilde{O}(n^{D\cdot c(z_\ell+e)})$. At the top level for $A\in\Sigma_k\mathrm{TIME}(n^D)$: for $k=1$ ($r=0$), substituting $\forall W'(M_h^-=0)$ merges into $\forall j$ and one final application of~\eqref{eq:elim-rule} requires $c\cdot F_h(t_{\mathrm{top}})<1$ (i.e.\ $y=1/c$, placing $A\in\NTIME(n^{D(1-\delta/2)})$); for $k\ge 2$, $r=k-2$ top-level alternating splits via Lemma~\ref{lem:alt-split} end at block $k$ with matching parity (merging $M_h^-$ with zero outer eliminations, i.e.\ $y=1$, placing $A\in\Sigma_k\mathrm{TIME}(n^{D(1-\delta/2)})$).
+  \item \emph{Uncoupled cases (1) and (3):} Maintain a deterministic simulation deciding $\Reach_V$ in $\DTIME(\tilde{O}(n^{D\cdot F_\ell}))$ at all $\ell\ge 0$ (and for $k=1$, only at positive depths $\ell\ge 1$, also in $\coNTIME(\tilde{O}(n^{D\cdot F_\ell/c}))$ before the second elimination of $\forall W_{\mathrm{chk}}$; note this auxiliary divided-exponent claim is neither needed nor asserted at base $\ell=0$). At $k=1$, each Negative $1$-split eliminates $\exists j$ then $\forall W_{\mathrm{chk}}$ ($q=c^2, m=1, y=1$ for $h\ge 1$ since the top-level $\forall W_{\mathrm{chk}}$ merges into $\forall j$); at $k\ge 2$, $m=k-1$ alternating splits form a $\Sigma_k$-ATM eliminated once ($q=c, r=k-2, y=1$).
+\end{itemize}
+In every case, $A\in\Sigma_k\mathrm{TIME}(n^{D(1-\delta/2)})$ contradicts the Alternating Time Hierarchy Theorem~\cite{Cook1973,Zak1983} (for $k\ge 2$, equally reachable via direct self-referential printer diagonalization). Taking $h\to\infty$ at $e=0$ evaluates $\sum_{i=1}^\infty q^{-i}=1/(q-1)$ and yields the closed-form roots in Parts~(1)--(4); Parts~(5)--(6) follow directly. Table~\ref{tab:reread-exponents} collects the resulting thresholds for plain $\SAT$ and $\Sigma_2\SAT$ through $\Sigma_8\SAT$ alongside the classical small-space benchmarks.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Problem & Uncoupled ($e=\tau=0$) & Coupled ($e=\tau=0$) & $e=0.25$ Coupled & Classical $S_{\mathrm{phys}}\le n^{o(1)}$ \\
+\midrule
+Plain $\SAT$ & $1.324718$ ($\rho$) & $1.465571$ ($\psi$) & $1.2454$ ($h^*=4$) & $1.618034$ / $1.801938$ \\
+$\Sigma_2\SAT$ & $1.618034$ ($\varphi$) & $2.000000$ & $1.5468$ & $2.414214$ \\
+$\Sigma_3\SAT$ & $2.414214$ & $2.732051$ ($1+\sqrt{3}$) & $2.0000$ & $3.302776$ \\
+$\Sigma_4\SAT$ & $3.302776$ & $3.561553$ & $2.5000$ & $4.236068$ \\
+$\Sigma_5\SAT$ & $4.236068$ & $4.449490$ & $3.2500$ & $5.192582$ \\
+$\Sigma_6\SAT$ & $5.192582$ & $5.372281$ & $4.0000$ & $6.162278$ \\
+$\Sigma_7\SAT$ & $6.162278$ & $6.316625$ & $4.7500$ & $7.140055$ \\
+$\Sigma_8\SAT$ & $7.140055$ & $7.274917$ & $5.5000$ & $8.123106$ \\
+\bottomrule
+\end{tabular}
+\caption{Strict fixed-exponent exclusions from Theorem~\ref{thm:capacity} (arbitrary physical space $S_{\mathrm{phys}}\le pT+p$, free first blanks) and Theorem~\ref{thm:watch-stack} ($\tau=0$ watch-stacks), contrasted with classical small-space bounds~\cite{FvM2000,FLMV2005,Williams2008}. All non-integer decimal entries are rounded to the displayed precision.}
+\label{tab:reread-exponents}
+\end{table}
+
+\subsection{Direct Zero-Slowdown Watch-Stack Simulation}\label{sec:watch-stack}
+
+Compiling a $p$-stack controller into a reread-bounded Turing machine via unary markers incurs a per-step slowdown; we remove this overhead completely ($\tau=0$) by verifying LIFO stack heights directly.
+
+\begin{lemma}[Zero-Slowdown Dual Watch-Stack Verification]\label{lem:watch-stack}
+Let $M$ be a deterministic $p$-stack controller ($p\ge 1$ fixed) running in time $T$ with private work space $s$, $B$-bit stack words ($B\ge 1$), arbitrary stack height (up to $T$), and at most $m$ push/pop contacts. Put $m':=\max(1,m)$ (using a dummy watch when $m=0$). Then
+\begin{align*}
+  M(x)=1 &\;\iff\; \exists W\in\{0,1\}^{O(mB)}\,\forall j\in[m']\,\bigl(C_j(x,W)\land b_{\mathrm{ans}}(W)\bigr) \\
+  &\;\iff\; \forall W\in\{0,1\}^{O(mB)}\,\exists j\in[m']\,\bigl(\neg C_j(x,W)\lor b_{\mathrm{ans}}(W)\bigr),
+\end{align*}
+where each deterministic verifier $C_j(x,W)$ allocates zero stack tapes and runs in time $O(T+mB)$ using redundant binary height counters (or $\tilde{O}(T+mB)$ using standard binary counters) and space $O(s+B+\log(T+2))$.
+\end{lemma}
+
+\begin{proof}
+Let $W=(W_{\mathrm{pop}},b_{\mathrm{ans}})$ where $W_{\mathrm{pop}}\in(\{0,1\}^B\cup\{\bot_{\mathrm{EMPTY}},\bot_{\mathrm{PUSH}}\})^m$ records the claimed outcome of each contact $i\in[m]$ ($\bot_{\mathrm{PUSH}}$ for pushes and unused trailing slots) and $b_{\mathrm{ans}}\in\{0,1\}$ is the claimed verdict. Given $(x,W,j)$, $C_j$ maintains $p$ height counters $h_1,\dots,h_p\in\{0,\dots,m\}$ ($O(p\log(m+2))$ bits) and one $B$-bit register $\mathrm{last\_val}$:
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item \emph{Pass~$1$ (Syntax and watch capture):} Simulate $M$'s private controller sequentially through time $T$, scanning $W_{\mathrm{pop}}[i]$ once left-to-right on contact $i$. On $\mathtt{PUSH}(k,\mathrm{val})$, verify $W_{\mathrm{pop}}[i]=\bot_{\mathrm{PUSH}}$ (else reject), ignore $\mathrm{val}$, and set $h_k\leftarrow h_k+1$. On $\mathtt{POP}(k)$, if $h_k=0$ verify $W_{\mathrm{pop}}[i]=\bot_{\mathrm{EMPTY}}$ and feed $\mathtt{EMPTY}$ to $M$; if $h_k>0$ verify $W_{\mathrm{pop}}[i]\in\{0,1\}^B$, set $h_k\leftarrow h_k-1$, and feed $W_{\mathrm{pop}}[i]$ to $M$. Verify total steps $\le T$, contacts $\le m$, all trailing slots equal $\bot_{\mathrm{PUSH}}$, and clean halting with verdict $b_{\mathrm{ans}}$. If contact $j$ occurs as a nonempty $\mathtt{POP}(k^*)$ at pre-pop height $h^*\ge 1$, latch $(k^*,h^*,W_{\mathrm{pop}}[j])$.
+  \item \emph{Pass~$2$ (LIFO height consistency):} If contact $j$ latched a nonempty $\mathtt{POP}(k^*)$ from height $h^*\ge 1$, replay $M$ with $W_{\mathrm{pop}}$ from $t=0$ up to contact $j-1$, setting $\mathrm{last\_val}\leftarrow\mathrm{val}$ on every $\mathtt{PUSH}(k^*,\mathrm{val})$ that raises $h_{k^*}$ from $h^*-1$ to $h^*$. Accept iff $\mathrm{last\_val}=W_{\mathrm{pop}}[j]$.
+\end{enumerate}
+On the honest transcript $W^*=(W^*_{\mathrm{pop}},M(x))$, LIFO semantics guarantee that the most recent push raising $h_{k^*}$ from $h^*-1$ to $h^*$ prior to contact $j$ supplies the popped word, so $C_j(x,W^*)=1$ for all $j$. Conversely, if $C_j(x,W)=1$ for all $j\in[m']$ yet $W_{\mathrm{pop}}\neq W^*_{\mathrm{pop}}$, let $j_0$ be the smallest index with $W_{\mathrm{pop}}[j_0]\neq W^*_{\mathrm{pop}}[j_0]$. Determinism of $M$ ensures that Pass~$1$ and Pass~$2$ on challenge $j_0$ match true $M(x)$ through contact $j_0-1$, so $C_{j_0}(x,W)$ detects the mismatch (whether nonempty pop, empty pop, push dummy, or trailing slot) and rejects, a contradiction. Hence $W_{\mathrm{pop}}=W^*_{\mathrm{pop}}$ uniquely and $b_{\mathrm{ans}}=M(x)$, giving both $\exists\forall$ and $\forall\exists$ forms in time $\tilde{O}(T+mB)$ and space $O(s+B+\log(T+2))$.
+\end{proof}
+
+\begin{theorem}[Zero-Slowdown Watch-Stack $\SAT$ and $\Sigma_k\SAT$ Lower Bounds]\label{thm:watch-stack}
+Fix $p\ge 1$ and $0\le e<1$. Whenever a fixed exponent $c\ge 1$ satisfies $c < B_h(q,m,r,y;e)$ in~\eqref{eq:Bh} for some feasible $h\ge 0$ with $\tau=0$, no deterministic $p$-stack controller running in time $O(n^c)$ with $s,B,mB=O(n^e)$ and arbitrary stack height solves the corresponding problem. In particular:
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item Plain $\SAT$ excludes every fixed $c<\psi=1.46557123\ldots$ at $e=0$, and excludes $c^3+ec^2<2$ (strictly $c>1$, tightened by optimal $h^*$ to $1.2454,1.1386,1.0612,1.0231$ at $e=1/4,1/2,3/4,9/10$, rounded to four decimals) for every $0\le e<1$.
+  \item $\Sigma_k\SAT$ ($k\ge 2$) excludes every fixed $c<\frac{(k-1)+\sqrt{(k-1)^2+8}}{2}$ at $e=0$ and strictly $c>1$ for every $0\le e<1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Since $mB=O(n^e)\le O(n^c)=O(T)$, Lemma~\ref{lem:watch-stack} supplies both $\exists\forall$ and $\forall\exists$ verifiers running in time $\tilde{O}(T)$ ($\tau=0$) and space $O(s+B+\log(T+2))=\tilde{O}(n^e)$ with witness length $O(mB)=O(n^e)$. Substituting directly into Theorem~\ref{thm:capacity} at $\tau=0$ yields Parts~(1) and~(2).
+\end{proof}
+
+\section{Unlimited-Contact Depth-\texorpdfstring{$D$}{D} \texorpdfstring{$\SAT$}{SAT} and \texorpdfstring{$\PH$}{PH} Lower Bounds}\label{sec:crossing-depth}
+
+When stack contacts are unrestricted ($m=T=O(n^c)$), guessing the pop transcript $W_{\mathrm{pop}}$ takes $\Theta(TB)\gg n^e$ bits and breaks Lemma~\ref{lem:watch-stack}. We now remove the $mB=O(n^e)$ contact cap completely, first at crossing depth $D=1$ ($1$-stack $\AuxPDA$s) and then for arbitrary $p\ge 2$ stacks at any fixed directed crossing-chain depth $D\ge 1$ with $e_D B=O(n^e)$ exceptions.
+
+\subsection{Depth-\texorpdfstring{$1$}{1}: \texorpdfstring{$1$}{1}-Stack \texorpdfstring{$\AuxPDA$}{AuxPDA}s with Unlimited Contacts}\label{sec:auxpda}
+
+\begin{lemma}[Binarized Balanced Dyck-Tree $\le 1$-Hole Centroid Partition]\label{lem:dyck-centroid}
+Let $M$ be a deterministic $1$-stack controller running in bit-charged time $T$ with private space $s$, $B$-bit stack words, arbitrary stack height, and unlimited contacts $m=T$. Pad $M$'s trace with at most $T$ trailing dummy pops so the stack empties at time $T'\le 2T$. For any $1\le q\le T'$, set $L:=\max(2,\lceil T'/q\rceil)$. Then $[0,T']$ partitions into at most $9q$ fragments $F_1,\dots,F_r$ joined by a binary join tree of at most $9q$ internal join nodes (of types \texttt{CONCAT} and \texttt{PAIR}) such that:
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item every fragment $F_i$ has weight (step count) at most $L$ and has at most one hole: either a $0$-hole surface interval $I=[a,b]$ ($h(a)=h(b)=\min_{t\in I}h(t)$) or a $1$-hole context $I\setminus J=[a,u]\cup[v,b]$ where both $I=[a,b]$ and $J=[u,v]$ are surface intervals;
+  \item each fragment boundary consists of at most $4$ surface configurations $(C_a,C_u,C_v,C_b)$ (private state, stack height $h(\cdot)$, base word, and timestamp: $O(s+B+\log T)$ bits);
+  \item given its boundary, every fragment $F_i$ is verified deterministically in time $O(L)$ using a fresh local stack (rejecting any underflow below $h(a)$, jumping across the balanced hole $[u,v]$ from $C_u$ to $C_v$, and enforcing empty local stack and exact $C_b$ at $b$), and every \texttt{CONCAT} or \texttt{PAIR} join node checks $O(1)$ portal equalities (or a single matched push--pop pair) in $O(s+B+\log T)$ time.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Represent the balanced Dyck trace $[0,T']$ as a rooted tree where every matched push--pop pair $(a,b-1)$ is an internal \texttt{PAIR} node of own-weight $2$ enclosing its interior $[a+1,b-1]$, every non-stack step is a weight-$1$ leaf, and any sequence of sibling surface intervals is binarized into \texttt{CONCAT} nodes of own-weight $0$ (total weight $T'$, maximum branching $2$). Recursively split any fragment $F$ of weight $W>L$:
+\begin{itemize}[leftmargin=1.6em,itemsep=1pt]
+  \item \emph{Case~$1$ ($0$-hole subtree $F=\mathcal{T}(v)$):} Walk down heavier children from $v$ to the centroid $x$ (first node whose children all have weight $\le W/2$). Splitting at $x$ yields the upper $1$-hole piece $\mathcal{T}(v)\setminus\mathcal{T}(x)$ (weight $<W/2$, omitted if $x=v$), at most $2$ child $0$-hole subtrees (each weight $\le W/2$), and $x$'s join node: at most $3$ fragments, each weight $\le W/2$.
+  \item \emph{Case~$2$ ($1$-hole context $F=\mathcal{T}(v)\setminus\mathcal{T}(u)$):} Along the spine $v=w_0,\dots,w_k=u$, pick the unique $w_m$ whose cumulative above-weight is $\le W/2$ while including $w_m$ and its off-spine sibling subtree $S_m$ exceeds $W/2$. Splitting at $w_m$ yields upper $1$-hole $\mathcal{T}(v)\setminus\mathcal{T}(w_m)$ (weight $\le W/2$), lower $1$-hole $\mathcal{T}(w_{m+1})\setminus\mathcal{T}(u)$ (weight $\le W/2$), and $S_m$ (if $\mathrm{wt}(S_m)>W/2$, split $S_m$ via Case~$1$ into $\le 3$ pieces of weight $\le W/2$): at most $5$ fragments, all weight $\le W/2$.
+\end{itemize}
+We claim the fragment count satisfies $M(W)\le 9W/L-4$ for all $W>L$ (with $M(W)=1$ for $W\le L$). When $W>L$ splits into $r\le 5$ pieces $w_1,\dots,w_r$ with $\sum w_i\le W$, each $w_i\le W/2$, and $k$ of them exceeding $L$: if $k=0$, $r\le 5=9(1)-4 < 9W/L-4$; if $k=1$, $L<w_1\le W/2\implies W-w_1\ge W/2 > L$, so $M\le (9w_1/L-4)+(r-1)\le 9(W-L)/L < 9W/L-4$; if $k\ge 2$, $M\le \sum_{i=1}^k(9w_i/L-4)+(r-k)\le 9W/L+5-5k\le 9W/L-5 < 9W/L-4$. Hence $M(T')\le 9T'/L\le 9q$, and the same induction bounds internal join nodes by $J(W)\le 9W/L-2\le 9q$ (setting $L\ge 2$ avoids any weight-$2$ \texttt{PAIR} corner case).
+
+Soundness follows by structural induction on the join tree: every verified $0$-hole fragment never dips below $h(a)$ and leaves zero unmatched pushes at $b$; every verified subtree filling a $1$-hole $[u,v]$ preserves all stack words below $h(u)$ unchanged; every \texttt{CONCAT} node checks $C_b^{\mathrm{left}}=C_a^{\mathrm{right}}$; and every \texttt{PAIR} node checks that the push at $a$ and pop at $b-1$ match in height and word value. Thus no adversary can forge a hole dipping below $h(u)$ or drop an unmatched push.
+\end{proof}
+
+\begin{theorem}[Depth-$1$ $1$-Stack $\AuxPDA$ Exclusions with Unlimited Contacts]\label{thm:auxpda}
+Fix $0\le e<1$. Let $M$ be a deterministic $1$-stack $\AuxPDA$ running in bit-charged time $T=O(n^c)$ with $s,B=O(n^e)$, arbitrary stack height, and unlimited contacts $m=T$.
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item \emph{Plain $\SAT$ (sequential coupled):} No such $\AuxPDA$ solves $\SAT$ whenever $c(c+e-1)<1$, excluding every fixed $c<\varphi=\frac{1+\sqrt{5}}{2}=1.61803398\ldots$ at $e=0$ and strictly $c>1$ for all $0\le e<1$.
+  \item \emph{Plain $\SAT$ (Williams unbalanced trading, $e=0$):} On standard random-access ATMs, plugging Lemma~\ref{lem:dyck-centroid} into Williams's unbalanced alternation-trading DP~\cite{Williams2008,BussWilliams2015} ($a_0=1, a_1=c-1, a_2=ca_1-1, ca_2<a_1\iff c^3-c^2-2c+1<0$) excludes every fixed $c<2\cos(\pi/7)=1.80193773\ldots$ at $e=0$.
+  \item \emph{$\Sigma_k\SAT$ ($k\ge 2$):} Applying~\eqref{eq:Bh} with $r=k-1$ (gaining one full outer split because no top-level watch wrapper is needed), $m=k, q=c, y=1$ excludes every fixed $c<\frac{k+\sqrt{k^2+4}}{2}$ at $e=0$ ($\Sigma_2$: $1+\sqrt{2}\approx 2.4142$; $\Sigma_3$: $3.3028$; $\Sigma_4$: $4.2361$; unbounded as $k\to\infty$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Lemma~\ref{lem:dyck-centroid} splits any $\le 1$-hole fragment of time $n^t$ and space $n^e$ into $O(n^z)$ $\le 1$-hole fragments and join nodes of time $O(n^{t-z})$ using $O(n^{z+e})$ witness bits, with no outer mistake-list wrapper. This realizes the exact speedup and split alternation-trading rules of~\cite{FLMV2005,vMR2005,Williams2008,BussWilliams2015}. For Part~(1), iterating merged universal splits on $\NTIME(n^a)\subseteq\AuxPDA(n^{ac},n^{ae})$ obeys $t_0=a$ and $t_i=(c+e)t_{i-1}-x$, reaching $t_m\le x$ in finite rounds whenever $x>(c+e-1)a$; choosing $x\in((c+e-1)a,a/c)$ yields $\NTIME(n^a)\subseteq\coNTIME(n^{cx})$ and symmetrically $\coNTIME(n^a)\subseteq\NTIME(n^{cx})$, whence $\NTIME(n^a)\subseteq\NTIME(n^{cx})\subsetneq\NTIME(n^a)$ whenever $c(c+e-1)<1$, contradicting~\cite{Cook1973,Zak1983}. Part~(2) follows directly by substituting Lemma~\ref{lem:dyck-centroid} into Williams's recurrence~\cite{Williams2008}.
+
+For Part~(3), we realize the Negated-Negative $1$-split of Theorem~\ref{thm:capacity} for the negated fragment predicate $\neg\mathrm{ValidFrag}(C_a,C_u,C_v,C_b)$ (covering unbalanced or underflowing runs). Whenever a claimed $\le 1$-hole fragment fails, determinism of $M$ yields a positive balanced $\le 1$-hole Dyck witness of weight at most $2L$ in one of four exhaustive cases: (i)~a first local stack underflow step $t^*\in(a,u]$ (a balanced $0$-hole Dyck run on $[a,t^*-1]$ followed by one underflowing $\mathtt{POP}$); (ii)~no underflow on $[a,u]$ but mismatched exit $(C'_u,h'_u)\neq(C_u,h_u)$ (padding $[a,u]$ with $h'_u-h_a$ trailing dummy pops into a balanced $0$-hole Dyck run); (iii)~matching $(C_u,h_u)$ and jumping to $(C_v,h_v)$ followed by a first local underflow $t^*\in(v,b]$ (a balanced $1$-hole Dyck run on $[a,u]\cup[v,t^*-1]$ plus one underflowing $\mathtt{POP}$); or (iv)~no underflow on $[v,b]$ but mismatched exit $(C'_b,h'_b)\neq(C_b,h_b)$ (padding $[a,u]\cup[v,b]$ with $h'_b-h_a$ trailing dummy pops into a balanced $1$-hole Dyck run). Applying Lemma~\ref{lem:dyck-centroid} to this positive witness plugs directly into Theorem~\ref{thm:capacity}'s capacity formula~\eqref{eq:Bh} with $r=k-1$.
+\end{proof}
+
+\subsection{Multi-Stack (\texorpdfstring{$p\ge 2$}{p >= 2}) Fixed Crossing Depth \texorpdfstring{$D\ge 1$}{D >= 1} with Unlimited Contacts}\label{sec:cross-d}
+
+On the actual execution trace of a deterministic $p$-stack controller ($p\ge 1$ fixed), draw a matched arc $(a,c)$ from each push at time $a$ to its LIFO-matched pop at time $c>a$ (ignoring unmatched pushes and empty pops). Direct a crossing between two matched arcs across all $p$ stacks combined by
+\[
+  (a,c) \;\longrightarrow\; (u,v) \qquad\text{iff}\qquad a < u < c < v.
+\]
+The \emph{rank} of an arc in a sub-collection of arcs is the maximum number of arcs in a directed crossing chain ending at that arc (starting at rank $1$); hence arcs of a single rank never cross. Notice that the crossing relation depends only on timestamps across all $p$ stacks combined: for example, pushing $h$ words on Stack~$1$, pushing $h$ words on Stack~$2$, and draining Stack~$1$ then Stack~$2$ produces $h^2$ pairwise crossings yet has maximum rank $2$, whereas alternating arcs $(2i-1,2i+2)$ form a directed chain of rank $h$.
+
+\begin{definition}[Bounded-Crossing-Depth Multi-Stack Class $\CrossD(c,e)$]\label{def:cross-d}
+Fix $p\ge 1$, $D\ge 1$, $c\ge 1$, and $0\le e<1$. A language $L$ belongs to $\CrossD(c,e)$ if it is decided by a deterministic $p$-stack controller running in bit-charged time $T=O(n^c)$ (or contact-clock time $O(n^c)$ with $B=O(\polylog n)$; for word-contact clock with $B=n^b$, replace $c$ by $c+b$ in replay time), private space $s=O(n^e)$, $B$-bit stack words ($B=O(n^e)$), arbitrary stack height, and unlimited contacts $m=T$, such that on every input $x\in\{0,1\}^n$ there exists a set $E$ of at most $e_D$ exceptional (``bad'') matched arcs satisfying $e_D\cdot B=O(n^e)$ whose deletion leaves all remaining (``good'') matched arcs with maximum rank at most $D$.
+\end{definition}
+
+\begin{lemma}[Good-Arc Run Cuts, Interblock Segments, and Suffix Checkpoints]\label{lem:run-cuts}
+Fix any execution trace of a $p$-stack controller of length $T$ with exceptional arc set $E$ ($|E|\le e_D$) leaving all good arcs of rank at most $D$, and fix $1\le q\le T$. There exists a partition of $[0,T)$ into $K\le 2^D q$ consecutive blocks $I_1,\dots,I_K$ ($I_t=[l_t,h_t)$ of length $\le L:=\lceil T/q\rceil$) satisfying:
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item \emph{(Unique unpaid source per rank, independent of $p$):} For each block $t$ and each rank $r\in\{1,\dots,D\}$, all external good rank-$r$ pops in $I_t$ (matched to pushes in strictly earlier blocks) come from at most one earlier source block $u<t$.
+  \item \emph{(At most $2pK$ segments and $\le e_D$ paid letters):} On each stack $\sigma\in[p]$, external pops in $I_t$ served from one earlier block $u<t$ form one contiguous \emph{segment} consuming consecutive surviving bottom-based ordinals of $I_u$ in strictly decreasing order, with at most $2pK$ nonempty interblock segments across all blocks and stacks. Paying for all letters strictly after each segment's last good arc (or the entire segment if none is good) pays for at most $e_D$ bad arcs ($\le e_D B$ bits).
+  \item \emph{(Suffix checkpoints and $\le D e_D$ saved pre-checkpoint top words):} For each block $I_t=[l_t,h_t)$ and each rank $r\in\{1,\dots,D\}$ having an outgoing good rank-$r$ push in $I_t$, there exists a suffix start $s_{t,r}\in[l_t,h_t)$ such that:
+  \begin{enumerate}[leftmargin=1.4em,itemsep=1pt]
+    \item every local pop in $[s_{t,r},h_t)$ consuming a word pushed in $[l_t,s_{t,r})$ is a bad internal arc of $I_t$, so the peak depths $c_{t,r,\sigma}$ of prefix $[l_t,s_{t,r})$ popped during $[s_{t,r},h_t)$ satisfy $\sum_{t=1}^K\sum_{r=1}^D\sum_{\sigma=1}^p c_{t,r,\sigma}\le D e_D$ ($\le D e_D B$ bits total);
+    \item every good external pop in $[s_{t,r},h_t)$ has rank strictly below $r$; and
+    \item every unpaid letter needed from an incoming segment during a full block or suffix replay of ceiling $r$ is pushed at or after $s_{u',r'}$ in its source block $u'$ for some rank $r'<r$, even when that letter's own arc is bad.
+  \end{enumerate}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Start with the uniform partition of $[0,T)$ into at most $q$ blocks of length at most $L=\lceil T/q\rceil$. Refine across $D$ rounds $r=1,\dots,D$: in round $r$, freeze the current $k$ blocks, list all external good rank-$r$ pops in time order within each block, and insert a cut immediately before the first pop of every new run of equal source blocks except the first run. Because good rank-$r$ arcs across all $p$ stacks are pairwise non-crossing, their endpoints obey a single LIFO stack discipline: upon entering any block, surviving good rank-$r$ pushes from each earlier block form one contiguous group, and every run except possibly the last in a block permanently exhausts its source group. Since at most $k$ groups are born across all $k$ blocks, round $r$ adds at most $k$ cuts, giving $K\le 2^D q$. Moreover, earlier rounds remain stable: if a round-$r$ cut sits right before an external good rank-$r$ pop $c$ matched to $a$, then any good push $u$ before the cut in the same old block whose matched pop $v$ lies after the cut satisfies $a<u<c<v$ (disjoint endpoints preclude $v=c$), so $(a,c)\to(u,v)$ forces $\mathrm{rank}(u,v)>r$. Hence no formerly internal good arc of rank $\le r$ becomes external, and all outgoing good pushes of rank $\le r$ from a split source lie in its last child, preserving~(1).
+
+For~(2), after removing internal matched pairs of each block, LIFO order on stack $\sigma$ groups every block's surviving pushes into contiguous stack intervals; hence external pops in $I_t$ routed to one earlier block $u<t$ consume consecutive bottom-based survivor ordinals of $I_u$ in strictly decreasing order. Every segment in $I_t$ except possibly the last permanently exhausts its source interval on stack $\sigma$ ($\le K$ exhaustions plus $\le K$ last segments per stack $\implies \le 2pK$ total). Paying strictly after each segment's last good arc pays only for bad arcs in $E$, costing at most $e_D$ words.
+
+For~(3), let $t_0\in[l_t,h_t)$ be the first outgoing good rank-$r$ push in $I_t$ (writing $p(u)$ for the matched pop of a good push $u$), and iterate $t_{j+1}:=\min\{u\in[l_t,t_j): t_j<p(u)<h_t\}$ over good arcs until the set is empty, setting $s_{t,r}:=t_j$. By construction, $p(t_0)\ge h_t$ gives $(t_1,p(t_1))\to(t_0,p(t_0))$, and for $j\ge 1$ minimality of $t_j$ forces $p(t_{j+1})<t_{j-1}<p(t_j)$, so $(t_{j+1},p(t_{j+1}))\to(t_j,p(t_j))$; ranks strictly decrease at each step and the process terminates in $<r$ steps. By the stopping condition, no good local pop in $[s_{t,r},h_t)$ reads a word pushed in $[l_t,s_{t,r})$, so every such pop is a bad internal arc of $I_t$; since blocks are disjoint, each bad internal arc contributes to at most $D$ checkpoints $(t,1),\dots,(t,D)$, proving~(3a). Any good external pop in $[s_{t,r},h_t)$ crosses either $(t_0,p(t_0))$ (if after $t_0$) or some $(t_j,p(t_j))$ (if between $t_j$ and $t_{j-1}$) from the left, forcing rank strictly $<r$ and proving~(3b). Finally, in any incoming segment of a full run or suffix of ceiling $r$, the exterior pops executed form a suffix of that segment; if any unpaid letter is popped, the segment's last good arc (say of rank $r'$) is also popped, so $r'<r$ by~(3b), its push lies at or after $s_{u',r'}$, and every earlier unpaid pop in the segment consumes a strictly higher bottom-based survivor ordinal of $I_{u'}$, which among pushes surviving to $h_{u'}$ was pushed even later, hence also inside $[s_{u',r'},h_{u'})$, proving~(3c).
+\end{proof}
+
+\begin{lemma}[Materialized Source-Block Replay Verifier]\label{lem:materialize}
+For every $0\le e<1$, fixed $p,D\ge 1$, and split parameter $q=n^z$ ($0<z<c$), every $L\in\CrossD(c,e)$ satisfies
+\[
+  L \;\in\; \Sigma_2\mathrm{TIME}\!\left(\tilde{O}_{p,D}\bigl(n^{\max(z+e,\,c-z)}\bigr)\right)
+  \;\cap\; \Pi_2\mathrm{TIME}\!\left(\tilde{O}_{p,D}\bigl(n^{\max(z+e,\,c-z)}\bigr)\right).
+\]
+Choosing $z=(c-e)/2$ gives $\CrossD(c,e)\subseteq\Sigma_2\mathrm{TIME}(\tilde{O}_{p,D}(n^{(c+e)/2}))\cap\Pi_2\mathrm{TIME}(\tilde{O}_{p,D}(n^{(c+e)/2}))$.
+\end{lemma}
+
+\begin{proof}
+Fix a candidate witness $W$ listing: for each of the $K\le 2^D q$ blocks $I_t=[l_t,h_t)$, its endpoints, entry/exit private states ($O(s)$ bits), $p$ exterior-pop and survivor counts ($O(p\log T)$ bits), up to $D$ checkpoint headers $(s_{t,r},\mathrm{state}_{t,r},H_{t,r},E_{t,r},c_{t,r})$ and at most $D$ unpaid direct source pointers (one per rank $r\in\{1,\dots,D\}$); one paid-tail length per interblock segment ($O(pK\log T)$ bits); the raw $B$-bit paid tail words ($\le e_D B$ bits); the raw $B$-bit saved pre-checkpoint top words ($\le D e_D B$ bits); and the claimed halting verdict $b_{\mathrm{ans}}$. By Lemma~\ref{lem:run-cuts}, $|W|=O_{p,D}(q(s+\log T)+e_D B)=\tilde{O}_{p,D}(n^{z+e})$.
+
+Given $(x,W)$ and a universally chosen block index $t\in\{1,\dots,K\}$, the deterministic multitape verifier first checks that $I_1,\dots,I_K$ partition $[0,T)$ contiguously with every $h_t-l_t\le L:=\lceil T/q\rceil$, and computes all at most $2pK$ routing segments in $O(pK\log T)=\tilde{O}_{p,D}(q)$ time via an interval stack (pushing and splitting contiguous \texttt{(src, lo, hi)} survivor intervals without iterating individual pops).
+
+Next define the recursive procedure $\Materialize(u,r)$ for block $u$ and ceiling $r\in\{1,\dots,D+1\}$ (replaying suffix $[s_{u,r},h_u)$, or full $[l_u,h_u)$ when $r=D+1$):
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item \emph{Exact $2^D$ replay tree (independent of $p$):} For each rank $r'\in\{1,\dots,r-1\}$ appearing as an unpaid direct source $(u',r')$ of block $u$ (with $u'<u$ enforced by causal routing), recursively call $\Materialize(u',r')$ once to obtain its materialized survivor array $\Surv[u',r']$ (all words pushed in $[s_{u',r'},h_{u'})$ surviving to $h_{u'}$, indexed by bottom-based survivor ordinal $a$, together with boolean mask $\mathrm{pushed\_in\_suffix}[a]$; size at most $L$ words). Since node $(u,r)$ calls at most one child per distinct rank $r'\in\{1,\dots,r-1\}$, the worst-case replay tree size satisfies $F(1)=1$ and $F(r)\le 1+\sum_{r'=1}^{r-1}F(r')=2^{r-1}$, giving
+  \[
+    N_{\mathrm{replay}}(D) \;\le\; F(D+1) \;=\; 2^D \;=\; O_D(1)
+  \]
+  block replays total (avoiding both any factor of $p$ and any $(T/q)^D$ blowup).
+  \item \emph{Single forward pass with sequential multitape access:} Simulate $[s_{u,r},h_u)$ forward once with an explicit local stack of height $\le L$, tracking suffix exterior attempts $q_\sigma$ and suffix-local height $h'_\sigma$, so combined block height is $(H_{u,r,\sigma}-q_\sigma)_++h'_\sigma$ (do not require $a>H_{u,r,\sigma}$, since the suffix may pop and replace pre-checkpoint words). Mark $\mathrm{pushed\_in\_suffix}[a]=\mathrm{True}$ when a suffix push writes combined height $a$ (unmarking if later popped). On the $z$-th exterior pop on stack $\sigma$: if $z\le H_{u,r,\sigma}$, pop from $W$'s saved pre-checkpoint array (reject immediately if $z>c_{u,r,\sigma}$); if $z>H_{u,r,\sigma}$, look up full-block exterior ordinal $a_{\mathrm{ext}}:=E_{u,r,\sigma}+z-H_{u,r,\sigma}$ in the segment table: if $a_{\mathrm{ext}}$ exceeds the pre-block stack height computed by the interval stack, feed $\mathtt{EMPTY}$ to $M$; otherwise the lookup returns source block $u'$ and bottom-based survivor ordinal $a_{\mathrm{src}}$ of $I_{u'}$. If the slot is paid, read its $B$-bit word sequentially from the segment's paid tail in $W$; if unpaid and routed to $(u',r')$, require $\mathrm{pushed\_in\_suffix}[a_{\mathrm{src}}]=\mathrm{True}$ (else reject) and read $\Surv[u',r'][a_{\mathrm{src}}]$. By Lemma~\ref{lem:run-cuts}(1)--(2), block $u$ has at most $pD=O_{p,D}(1)$ unpaid segments (and chronologically ordered paid words across the $p$ stacks), and consecutive unpaid pops within each segment consume source ordinals $a_{\mathrm{src}}$ in strictly decreasing order, so $O_{p,D}(1)$ monotone sequential tape heads suffice on a strict multitape TM.
+  \item \emph{Root full-block validation at $(t,D+1)$:} Check entry-state chaining with block $t-1$ (and initial/halting boundary conditions at $t=1,K$), exact exit state and exterior/survivor counts, exact agreement of every outgoing paid word sent by $I_t$ with $I_t$'s materialized final stacks (verified sequentially via mergesort by $(\sigma,\mathrm{bottom\_ord})$ in $\tilde{O}_{p,D}(|W|+L)$ time), and exact agreement of every guessed checkpoint $(s_{t,r},\mathrm{state}_{t,r},H_{t,r},E_{t,r},\text{top }c_{t,r}\text{ prefix words})$ encountered during the full pass (including $s_{t,r}=h_t$, guarding $|\mathrm{top}_\sigma|\le H_{t,r,\sigma}$).
+\end{enumerate}
+Total deterministic verifier time is $\tilde{O}_{p,D}(|W|+2^D L)=\tilde{O}_{p,D}(n^{\max(z+e,\,c-z)})$. Completeness on the honest witness $W^*$ follows directly from Lemma~\ref{lem:run-cuts}. For soundness, note that every recursive call strictly decreases both $u$ and $r$, precluding cycles; double induction (outer chronological induction on $t=1,\dots,K$ and inner induction on rank $r=1,\dots,D$) proves that once all blocks $<t$ pass (certifying their outgoing paid words and checkpoints), every paid, pre-checkpoint, and unpaid read in $(t,D+1)$'s replay tree returns the exact true stack word of $M(x)$, even for fully adaptive non-oblivious controllers. Uniqueness of the true execution trace yields both $\exists W\forall t$ and $\forall W\exists t$.
+\end{proof}
+
+\begin{theorem}[Unlimited-Contact Multi-Stack Depth-$D$ $\SAT$ and $\Sigma_k\SAT$ Exclusions]\label{thm:cross-d}
+Fix $p\ge 1$, $D\ge 1$, and $0\le e<1$.
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item \emph{Plain $\SAT$:} If $c(c+e)<2$ (equivalently $c<\frac{-e+\sqrt{e^2+8}}{2}$), then $\SAT\notin\CrossD(c,e)$. In particular, at $e=0$ this excludes every fixed $c<\sqrt{2}=1.41421356\ldots$, and for every $0\le e<1$ it excludes strictly superlinear exponents $c>1$ ($1.2947,1.1861,1.0881,1.0341$ at $e=1/4,1/2,3/4,9/10$, rounded to four decimals).
+  \item \emph{$\Sigma_k\SAT$ ($k\ge 2$):} If $c<2-e$, then $\Sigma_k\SAT\notin\CrossD(c,e)$ (excluding every fixed $c<2$ at $e=0$ and strictly $c>1$ for every $0\le e<1$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Suppose $\SAT\in\CrossD(c,e)$ with $c(c+e)<2$. For a large integer scale $D_{\mathrm{sc}}$, applying Lemma~\ref{lem:materialize} to the $\CrossD(c,e)$ solver on $\Phi_x$ of length $N=\tilde{O}(n^{D_{\mathrm{sc}}})$ and composing with Lemma~\ref{lem:bitonic}(1) places $\Sigma_1\mathrm{TIME}(n^{D_{\mathrm{sc}}})\subseteq\Pi_2\mathrm{TIME}(\tilde{O}(n^{D_{\mathrm{sc}}(c+e+1/D_{\mathrm{sc}})/2}))$ (with no outer mistake-list wrapper). Eliminating the single inner existential quantifier via~\eqref{eq:elim-rule} (paying only one factor of $c$, not $c^2$) gives $\Sigma_1\mathrm{TIME}(n^{D_{\mathrm{sc}}})\subseteq\Pi_1\mathrm{TIME}(\tilde{O}(n^{D_{\mathrm{sc}}\cdot c(c+e+1/D_{\mathrm{sc}})/2}))$, contradicting the Nondeterministic Time Hierarchy Theorem~\cite{Cook1973,Zak1983} once $D_{\mathrm{sc}}$ places $1/D_{\mathrm{sc}}$ below the margin $2/c-(c+e)>0$. For $\Sigma_k\SAT\in\CrossD(c,e)$ ($k\ge 2$) with $c<2-e$, the identical composition gives $\Sigma_2\mathrm{TIME}(n^{D_{\mathrm{sc}}})\subseteq\Pi_2\mathrm{TIME}(\tilde{O}(n^{D_{\mathrm{sc}}(c+e+1/D_{\mathrm{sc}})/2}))$, contradicting the $\Sigma_2$ Time Hierarchy directly with zero eliminations once $(c+e+1/D_{\mathrm{sc}})/2<1$.
+\end{proof}
+
+\begin{remark}[One-Round Scope Boundary for $\CrossD$ ($D\ge 2$)]\label{rem:cross-one-round}
+Unlike $1$-stack $\AuxPDA$s (Theorem~\ref{thm:auxpda}), where every $\le 1$-hole fragment is itself a standalone space-$O(n^e)$ subproblem, Lemma~\ref{lem:materialize} explicitly materializes up to $2^D$ survivor arrays of size $O((T/q)B)$ words inside the verifier. Lifting Theorem~\ref{thm:cross-d} to multi-round alternation trading without superpolynomial time overhead remains open and is highlighted in Section~\ref{sec:scope}.
+\end{remark}
+
+\section{The Exact \texorpdfstring{$p=1$}{p=1} vs.\ \texorpdfstring{$p=2$}{p=2} vs.\ \texorpdfstring{$p\ge 3$}{p>=3} Stack-Book Phase Transition}\label{sec:stack-book}
+
+Consider an explicitly tabulated $m$-contact $p$-stack program on an input of total encoded length $N$ with $b$-bit labels ($b=O(\log N)$): a prescribed sequence of $m$ push, pop, or idle instructions on $p$ initially empty stacks, where each contact $t\in\{1,\dots,m\}$ supplies an explicit finite transition table mapping the preceding label (and the popped word or empty flag on a pop) to the next label and (on a push) an emitted $b$-bit word. Its dependency graph is the schedule DAG $G_{\mathrm{sched}}=(\{1,\dots,m\},E_{\mathrm{spine}}\cup E_{\mathrm{match}})$ consisting of chronological spine edges $(t-1,t)$ and LIFO matched push--pop edges $(u,t)$ across all $p$ stacks; every vertex has in-degree at most $2$, out-degree at most $2$, and total degree $\Delta\le 4$.
+
+Directly unfolding $G_{\mathrm{sched}}$ and applying Cook--Mertz tree evaluation~\cite{CookMertz2024} uses deterministic space $O(b+m\log b)$, placing $m=O(\log N/\log\log N)$ contacts in $\mathrm{L}$. Conversely, uniformly evaluating arbitrary explicit-table $p$-stack programs at $m=\Theta(\log N)$ and $b=\Theta(\log N)$ in deterministic $\mathrm{L}$ is operationally tied to the quadratic-time-to-linear-space test $\DTIME(w^2)\subseteq\DSPACE(w)$ (via enumerating candidate $O(\log N)$-bit operation words and regenerating polynomial-size local controller tables in logspace). We now classify the exact geometric and algebraic phase transition of $G_{\mathrm{sched}}$ across $p=1$, $p=2$, and $p\ge 3$.
+
+\subsection{\texorpdfstring{$p=1$}{p=1} Outerplanar (\texorpdfstring{$\tw\le 2$}{tw <= 2}) and Bounded Treewidth in Exact \texorpdfstring{$\mathrm{L}$}{L}}\label{sec:p1-tw}
+
+\begin{theorem}[$p=1$ Stack and Bounded Treewidth in Exact $\mathrm{L}$]\label{thm:p1-tw}
+\leavevmode\par
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item Every $1$-stack LIFO schedule graph $G_{\mathrm{sched}}$ admits a $1$-page book embedding (outerplanar graph, $\tw(G_{\mathrm{sched}})\le 2$, $\Delta\le 4$).
+  \item For every bounded-degree ($\Delta=O(1)$) $m$-vertex DAG $G$ of treewidth $\tw$ with $b$-bit explicit transition tables, and every fixed integer $k\ge 1$, the output label of $G$ is computable in deterministic space
+  \[
+    S_{\tw,k}(m,b) \;=\; O_k\bigl(\tw\cdot b \;+\; \tw\cdot m^{1/k}\log(\tw\cdot b m)\bigr).
+  \]
+  Consequently, for $p=1$ stack or any bounded-degree schedule with $\tw(G_{\mathrm{sched}})=O(1)$ and $b=O(\log N)$, every $m=O((\log N)^c)$ (for fixed $c$) evaluates in exact deterministic $\mathrm{L}$ (taking $k>c$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{(1)} Place vertices $1,\dots,m$ in order along a horizontal spine; LIFO nesting forbids crossing matched arcs $u_1<u_2<t_1<t_2$, so drawing all arcs of the single stack as semicircles in the upper half-plane yields a $1$-page outerplanar embedding (hence $\tw\le 2$).
+
+\emph{(2)} Apply $k$-scale recursive balanced $(\tw+1)$-vertex separator decompositions at piece sizes $m_j=m^{(k-j)/k}$ ($j=1,\dots,k$). At each scale $j$, a region $R$ of size at most $m_{j-1}$ decomposes via two-phase separator splitting (Phase~$1$ splits pieces $>m_j$; Phase~$2$ splits boundary-heavy leaves using $\Delta=O(1)$) into regions of size at most $m_j$ with total boundary $|\partial_j(R)|=O(\tw\cdot m_{j-1}/m_j)=O(\tw\cdot m^{1/k})$ and per-vertex directed incoming boundary $|D_j(v)|=O(\tw)$. Because balanced $(\tw+1)$-separators are found canonically by lexicographic search over $(\tw+1)$-tuples using Reingold's logspace undirected connectivity~\cite{Reingold2008}, recomputing the separator hierarchy on the fly takes $O(\tw\log^2 m)$ clean space across $O(\log m)$ recursive levels. At each scale $j$, run Cook--Mertz catalytic evaluation~\cite{CookMertz2024} over the $|\partial_j(R)|=O(\tw\cdot m^{1/k})$ boundary vertices with bank width $O(\tw\cdot b)$ bits (holding the $O(\tw)$ incoming $b$-bit words of $D_j(v)$): each level pushes both the interpolation index ($O(\log(\tw\cdot b))$ bits) and the active boundary vertex identifier ($O(\log|\partial_j(R)|)=O(\log(\tw\cdot m))$ bits, since $D_j(v)$ is not $1$-bit invertible). Summing across the $k$ fixed scales (reusing the $O(\tw\cdot b)$ catalytic banks and leaf workspace, and noting $O(\tw\log^2 m)$ is absorbed into $O_k(\tw\cdot m^{1/k}\log(\tw\cdot bm))$) gives $O_k(\tw\cdot b + \tw\cdot m^{1/k}\log(\tw\cdot bm))$. At $\tw=O(1)$, $b=O(\log N)$, and $m=O((\log N)^c)$, taking $k>c$ gives $m^{1/k}\log(bm)=o(\log N)$ and total space $O(\log N)$.
+\end{proof}
+
+\begin{remark}[Unbounded Fan-Out and Tree-Decomposition-Guided $\BUF$-Trees]\label{rem:buf-tree}
+In Theorem~\ref{thm:p1-tw}(2), every $p$-stack schedule automatically obeys $\Delta\le 4$. For general bounded-fan-in DAGs of unbounded fan-out, replacing a high-fan-out vertex by an \emph{arbitrary-order} linear $\BUF$ chain does \emph{not} preserve treewidth: on the outerplanar fan DAG $F_m=\{v\}\bowtie P_m$ ($\tw=2$, fan-in $\le 2$), attaching a linear chain $u_1\to\dots\to u_m$ to $(w_{\pi(1)},\dots,w_{\pi(m)})$ already produces a $K_4$ minor ($\tw=3$) on $F_4$ for $\pi=(1,3,2,4)$ and a cubic expander of treewidth $\Theta(m)$ for random $\pi\in S_m$. However, whenever a width-$\tw$ tree decomposition $(T,\{B_t\})$ is supplied (or computed in deterministic $\mathrm{L}$ for constant $\tw=O(1)$ via Elberfeld, Jakoby, and Tantau~\cite{ElberfeldJakobyTantau2010}), routing a binary $\BUF$ tree along the bag subtree $T_v$ of each high-fan-out vertex $v$ yields an equivalent DAG $G'$ of size $O(m)$, degree $\Delta\le 4$, and treewidth $\tw(G')\le\tw+1$ (transition bags along edges of $T_v$ hold at most one extra $\BUF$ copy alongside the $\le\tw+1$ original vertices), extending the exact-$\mathrm{L}$ corollary of Theorem~\ref{thm:p1-tw}(2) to all constant-treewidth bounded-fan-in DAGs.
+\end{remark}
+
+\subsection{\texorpdfstring{$p=2$}{p=2} Planar Book (\texorpdfstring{$\tw=\Theta(\sqrt{m})$}{tw = Theta(sqrt(m))}) and the Matching Grid Barrier}\label{sec:p2-planar}
+
+\begin{theorem}[$p=2$ Canonical $2$-Page Planar Book and Three-Regime $(m,b)$ Law]\label{thm:p2-book}
+Every $2$-stack schedule graph $G_{\mathrm{sched}}$ is planar with $\Delta\le 4$ and $\tw(G_{\mathrm{sched}})=O(\sqrt{m})$ (tight via the $k\times k$ alternating snake grid with $m=(2k-2)k$ contacts and crossing depth $D=\Theta(m)$). Writing $L:=\log(bm)$, every explicit-table $2$-stack schedule evaluates deterministically in space
+\begin{equation}\label{eq:3regime}
+  S_{2\text{-stack}}(m,b) \;=\;
+  \begin{cases}
+    O\!\left(b^{4/5}m^{2/5}L^{1/5}\right) & \text{if } b \le m^{1/3}L,\\[2pt]
+    O\!\left(\sqrt{bmL}\right) & \text{if } m^{1/3}L < b < mL,\\[2pt]
+    O(b) & \text{if } b \ge mL.
+  \end{cases}
+\end{equation}
+In particular, at $m=b=\Theta(\log N)$ this achieves $O(\log N\sqrt{\log\log N})$ space, shaving $\sqrt{\log\log N}$ off $O(\log N\log\log N)$ even at maximal crossing depth $D=\Theta(\log N)$.
+\end{theorem}
+
+\begin{proof}
+Place $1,\dots,m$ along the horizontal axis $y=0$, draw Stack~$1$'s non-crossing LIFO arcs as semicircles in the upper half-plane $y>0$, and draw Stack~$2$'s non-crossing LIFO arcs as semicircles in the lower half-plane $y<0$ (deduplicating any adjacent $(u,u+1)$ arc keeps $\Delta\le 4$). This yields a crossing-free $2$-page planar embedding, whence $\tw(G_{\mathrm{sched}})=O(\sqrt{m})$ by Lipton--Tarjan~\cite{LiptonTarjan1979}. Tightness is witnessed by the $k\times k$ alternating snake grid: alternating row sweeps push $k$ items onto Stack~$1$ (odd rows) or Stack~$2$ (even rows) across rows $0,\dots,k-2$ while popping $k$ items from the opposite stack across rows $1,\dots,k-1$, realizing the $k\times k$ grid ($\tw=k$) in exact $m=(2k-2)k$ contacts with crossing depth $\Theta(m)$.
+
+Applying the oracle-free $O(\log^3 m)$-space canonical planar $s$-division, directed incoming boundaries $D(v)$ ($|\partial|=O(m/\sqrt{s})$, $|D(v)|=O(\sqrt{s})$), and single-region recursive separator leaf evaluation ($O(b\sqrt{s}+\log^3 m)$ reusable clean scratch) of~\cite{Paper10} yields two complementary catalytic modes over $b$-bit vertex labels:
+\begin{itemize}[leftmargin=1.6em,itemsep=1pt]
+  \item \emph{Mode~$1$ ($1$-vertex-per-node $3$-bank Cook--Mertz, no epoch batching and no $Y$-loop):} Treat each boundary vertex $v\in\partial$ as a single $b$-bit node ($|\partial|=O(m/\sqrt{s})$ nodes total), holding the $O(\sqrt{s})$ incoming $b$-bit words of $D(v)$ in $3$ global banks of width $O(b\sqrt{s})$ via linear extraction and pushing $O(\log(bm))$ bits per active boundary node. Total space is $O(b\sqrt{s}+(m/\sqrt{s})\log(bm))$. Choosing $s=\max(1,(m\log(bm))/b)$ gives $O(\sqrt{bmL})$ when $m^{1/3}L<b<mL$ and $O(b)$ (clamped at $s=1$) when $b\ge mL$.
+  \item \emph{Mode~$2$ ($\sqrt{s}$-vertex-epoch $4$-bank $\F_{2^{2w}}$ batching):} Group $\sqrt{s}$ consecutive boundary vertices in topological order into $E=O(m/s)$ epochs of width $B=\Theta(b\sqrt{s})$ bits. Using a single $b$-bit word-equality predicate per vertex in each $u$-vertex round ($u=\lceil\sqrt{\sqrt{s}L/b}\rceil\ge 1$), the round-check polynomial has $u$ factors (not $ub$), so field width remains $w=O(\log(bm))$ and each active epoch pushes $O(ub+\log(bm))$ bits. Balancing $O(b\sqrt{s}+(m/s)\sqrt{b\sqrt{s}\,L})$ at $s=(m^4 L^2 / b^2)^{1/5}$ yields $O(b^{4/5}m^{2/5}L^{1/5})$, valid whenever $u\ge 1\iff b\le m^{1/3}L$, matching Mode~$1$ continuously at $b=m^{1/3}L$ and recovering $O(m^{2/5}(\log m)^{1/5})$ at $b=O(1)$~\cite{Paper10}.
+\end{itemize}
+\end{proof}
+
+The middle regime $O(\sqrt{bm\log(bm)})$ of~\eqref{eq:3regime} (giving $O(\log N\sqrt{\log\log N})$ at $m=b=\log N$) matches the independent $\Theta(b+\sqrt{mb\log b})$ direct-grouping lower bound on the $K\times K$ $2$-page planar snake grid ($m=\Theta(K^2)$), where grouping contacts into acyclic blocks of width $W$ and depth $H$ incurs tree-evaluation charge $\Theta(W+H\log b)$ while grid cuts force $H\cdot W=\Omega(mb)$ even when $99\%$ of tables are public linear relays over $\F_{2^d}$. We sharpen this $2$-page relay barrier in two structural directions.
+
+\begin{proposition}[Constructive $1$-Lane Monotone Rescue and Two-Stretch Barrier Split]\label{prop:monotone-rescue}
+Consider a $K\times K$ split-cell $2$-page snake grid ($m=\Theta(K^2)$, $b$-bit words) carrying linear public relays over $\F_{2^d}$.
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item \emph{($1$-lane monotone cell-disjoint routing rescue):} Dropping from $2$ chronological field lanes to $1$ collapses naive crossing-bridge routing inside split cells (where one vertical route and one horizontal bridge share the internal wire $(i,j)_0\to(i,j)_1$, dropping $2\times 2$ rank to $1$). Nevertheless, for any sorted source columns $u_1<\dots<u_q$ and sorted target columns $v_1<\dots<v_q$, pairing monotonically ($u_k\mapsto v_k$) and routing in two phases across $2q$ bridge rows yields $q$ pairwise cell-disjoint routes with zero split-cell collisions, rescuing full minor rank with $1$ chronological lane and sharpening field width from $d=\lfloor(b-1)/3\rfloor$ to $d=\lfloor(b-1)/2\rfloor$.
+  \item \emph{(Sharp split at $2$ disjoint stretches per private table):} Allowing each private table up to $2$ disjoint visit stretches breaks chronological no-reversal ordering: on direct-edge promise tables, a deterministic \emph{Row-Pass + Column-Pass} evaluator achieves $S=O(b)$ space with $H=2K$ stretches, zero reversals, and $0\%$ public tables. On public-relay tables, however, whenever $b\ge C_0\sqrt{m}$ for a sufficiently large constant $C_0$, Row-Pass + Column-Pass violates the relay cut bound $S\cdot h_{A,B}\ge d\cdot r^*(A,B)-m\log_2 3-b-2$ on the Top-Left ($r,c<K/3$) versus Bottom-Right ($r,c\ge 2K/3$) cut ($h_{A,B}=3$ constant versus $1$-lane minor rank $\ge\lfloor K/6\rfloor$). More generally, in the probe model under the all-$3^m$-partitions relay cut inequality, if $p\ge\epsilon m$ private tables each appear in at most $2$ stretches, every stretch touches at most $(\frac{2}{3}-\delta)p$ private tables, and $b\ge C_{\epsilon,\delta}\sqrt{m}$ for a sufficiently large constant $C_{\epsilon,\delta}$ (automatically satisfied in the target regime $m=b=\Theta(\log N)$ where $b\sqrt{m}=\Theta((\log N)^{3/2})\gg m\log_2 3$), then $S=\Omega_{\epsilon,\delta}(b\sqrt{m})$ for \emph{any} number of stretches $H$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{(1)} Partition the $q$ monotone pairs $(u_k,v_k)$ into rightward shifts ($v_k>u_k$), stationary pairs ($v_k=u_k$), and leftward shifts ($v_k<u_k$). In Phase~$1$, route every rightward pair $u_k\to v_k$ on its own dedicated even bridge row in \emph{decreasing} order of $k$: when routing $k$, every $j>k$ has already shifted to column $v_j>v_k$ and every $j<k$ still sits at column $u_j<u_k$, so the horizontal segment $(u_k,v_k]$ is completely unoccupied. In Phase~$2$, route every leftward pair $u_k\to v_k$ in \emph{increasing} order of $k$: every $j<k$ already sits at $v_j<v_k$ and every $j>k$ sits at $\ge u_j>u_k$, so $[v_k,u_k)$ is completely unoccupied. All $q$ routes are pairwise cell-disjoint across at most $2(q_R+q_L)\le 2q$ bridge rows, needing only $1$ chronological field lane (1 parity bit + $d$ field bits + $\ell=b-1-d\ge d$ token bits $\implies d=\lfloor(b-1)/2\rfloor$).
+
+\emph{(2)} On direct-edge promise tables, Pass~$1$ sweeps rows $0,\dots,K-1$ (evaluating chronological spine steps) and Pass~$2$ sweeps columns $0,\dots,K-1$ (evaluating matched vertical steps) in $S=O(b)$ space with $2$ stretches per table and zero reversals. On public-relay tables, setting $A=\{r<K/3,c<K/3\}$ and $B=\{r\ge 2K/3,c\ge 2K/3\}$ (rest public) produces erased trace $A^+B^+A^+B^+$ ($h_{A,B}=3$), while the middle $K/3$ public rows carry $\lfloor K/6\rfloor$ cell-disjoint $1$-lane routes from $A$ to $B$ by Part~(1), giving $r^*(A,B)\ge\lfloor K/6\rfloor=\Omega(K)$; for $b\ge C_0\sqrt{m}$, $d\cdot r^*(A,B)$ dominates $m\log_2 3+b+2$, refuting $S=O(b)$. For the general Disjoint-Bin-Pair lower bound, greedily merge consecutive stretches into $g\le 24/\delta+1$ super-stretches $I_1,\dots,I_g$ each touching at most $(\frac{2}{3}-\delta)p$ private tables, and classify each private table into a pair bin $C_{a,b}$ ($a<b$) if its stretches touch two distinct super-stretches $\{a,b\}$ or into a singleton bin $C_{a,a}$ if all of its $\le 2$ stretches fall inside a single super-stretch $a$ (at most $\binom{g}{2}+g=O(1/\delta^2)$ bins total). For any disjoint index sets $\{a,b\}\cap\{a',b'\}=\emptyset$ (including singletons $\{a\}\cap\{a',b'\}=\emptyset$), placing $A=C_{a,b}$ and $B=C_{a',b'}$ (rest public) forces $h_{A,B}\le 3$ (at most $3$ alternations between two disjoint pairs of intervals), so the relay bound forces $\min(|C_{a,b}|,|C_{a',b'}|)\le 20Kw'$ where $w':=(3S+m\log_2 3+b+2)/d$. Call a bin $C_{a,b}$ \emph{heavy} if $|C_{a,b}|>20Kw'$. Heavy bins must be pairwise intersecting, so they form either a star centered at one super-stretch $a^*$ (covering all heavy singletons and pairs through $a^*$, hence at most $(\frac{2}{3}-\delta)p$ tables) or a triangle of distinct pairs $\{a,b\},\{b,c\},\{a,c\}$ (whose union has size $\le\frac{1}{2}(|I_a|+|I_b|+|I_c|)\le(1-\frac{3}{2}\delta)p$). Either way, at least $\frac{3}{2}\delta\epsilon m$ private tables lie in the at most $\binom{g}{2}+g=O(1/\delta^2)$ non-heavy bins, forcing $20Kw'=\Omega(\delta^3\epsilon m)=\Omega(\delta^3\epsilon K^2)$. Since $b\ge C_{\epsilon,\delta}\sqrt{m}$ ensures $(m\log_2 3+b+2)/d$ is strictly below half the right-hand side, this forces $S=\Omega_{\epsilon,\delta}(bK)=\Omega_{\epsilon,\delta}(b\sqrt{m})$.
+\end{proof}
+
+\subsection{Arbitrary \texorpdfstring{$p$}{p}: \texorpdfstring{$1$}{1}-Bit Invertible Navigation, Solvable Groups, and \texorpdfstring{$\mathrm{TC}^0$}{TC0}}\label{sec:solvable}
+
+\begin{theorem}[Arbitrary-$p$ Algebraic Evaluation via $1$-Bit Invertible Navigation]\label{thm:solvable}
+Let $G_{\mathrm{sched}}$ be any prescribed $m$-contact $p$-stack schedule (arbitrary $p$, arbitrary crossing depth $D$, arbitrary treewidth) with $b$-bit labels.
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item If every contact transition is a constant-length per-lane word-product gate over a fixed solvable group $G$ (for example non-abelian $Q_8$ or $S_4$), then the output label is computable in deterministic space $O_G(b+m)$ (exact deterministic $\mathrm{L}$ whenever $m,b=O(\log N)$).
+  \item If every contact transition is computable by a linear-width $\mathrm{TC}^0$ circuit, then the output label is computable in deterministic space $O(b+m\log\log b)$ (placing $m=O(\log N/\log\log\log N)$ in $\mathrm{L}$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+In every prescribed $p$-stack schedule $G_{\mathrm{sched}}$, both incoming edge types at every contact $t$ are exact $1$-to-$1$ invertible bijections recomputable on the fly in $O(\log m)$ reusable clean space:
+\begin{itemize}[leftmargin=1.6em,itemsep=1pt]
+  \item \emph{Type~$0$ (chronological spine):} descent $t\mapsto t-1$, ascent $u\mapsto u+1$;
+  \item \emph{Type~$1$ (matched push--pop):} descent from a nonempty pop $t\mapsto\mathrm{match}(t)$ (backward scan on the same stack with a nesting counter), ascent from a matched push $u\mapsto\mathrm{match}(u)$ (forward scan with a nesting counter).
+\end{itemize}
+Therefore a recursive DAG cursor needs only \emph{one navigation bit per recursion level} (indicating Type~$0$ versus Type~$1$), completely independent of $p$, instead of storing an $O(\log m)$-bit vertex identifier per level. For solvable group $G$ of derived length $d(G)=O_G(1)$, standard Ben-Or--Cleve / Barrington commutator-series catalytic composition~\cite{BenOrCleve1992,Barrington1989} evaluates each $G$-word-product contact in-place over $O_G(b)$ catalytic group registers using $O_G(1)$ control bits per level; adding the $1$ navigation bit per level across depth $m$ yields total deterministic space $O_G(b+m)$. Similarly, evaluating linear-width $\mathrm{TC}^0$ transitions by catalytic threshold/majority composition pushes $O(\log\log b)$ bits per level plus $1$ navigation bit, giving $O(b+m\log\log b)$.
+\end{proof}
+
+\subsection{The Sharp \texorpdfstring{$p=3$}{p=3} Expander Cliff (\texorpdfstring{$K_{3,3}$}{K3,3} at \texorpdfstring{$m=8$}{m=8} and \texorpdfstring{$\tw=\Omega(m/\log m)$}{tw = Omega(m/log m)})}\label{sec:p3-cliff}
+
+\begin{theorem}[Sharp $p=3$ Non-Planarity and Constructive Expander Treewidth Barrier]\label{thm:p3-cliff}
+\leavevmode\par
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item \emph{(Immediate $m=8$ non-planarity):} The explicit $8$-contact $3$-stack LIFO schedule
+  \[
+    \bigl(\mathrm{push}_1,\;\mathrm{push}_0,\;\mathrm{push}_2,\;\mathrm{push}_1,\;\mathrm{pop}_0,\;\mathrm{pop}_2,\;\mathrm{pop}_1,\;\mathrm{pop}_1\bigr)
+  \]
+  (with matched arcs $(0,7)_{S_1},(1,4)_{S_0},(2,5)_{S_2},(3,6)_{S_1}$) contains an exact $K_{3,3}$ minor.
+  \item \emph{(Constructive expander treewidth $\tw=\Omega(m/\log m)$):} For every $q=2^r$ ($r\ge 1$, $n=q^2=2^{2r}$), there is an explicit $3$-stack LIFO schedule of length $m\le 32n\log_2 n + 33n$ whose schedule graph $G_{\mathrm{sched}}$ contains the $8$-regular Margulis--Gabber--Galil expander $H_q$ on $\Z_q^2$ as a graph minor. Consequently,
+  \[
+    \tw(G_{\mathrm{sched}}) \;\ge\; \tw(H_q) \;=\; \Omega(n) \;=\; \Omega\!\left(\frac{m}{\log m}\right).
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{(1)} Partition $\{0,\dots,7\}$ into six pairwise disjoint connected branch sets $A_1=\{0,1\}$ (spine edge $(0,1)$), $A_2=\{3\}$, $A_3=\{5\}$ and $B_1=\{2\}$, $B_2=\{4\}$, $B_3=\{6,7\}$ (spine edge $(6,7)$). All nine edges of $K_{3,3}$ appear in $G_{\mathrm{sched}}$: $A_1\text{--}B_1$ via spine $(1,2)$; $A_1\text{--}B_2$ via matched arc $(1,4)_{S_0}$; $A_1\text{--}B_3$ via matched arc $(0,7)_{S_1}$; $A_2\text{--}B_1$ via spine $(2,3)$; $A_2\text{--}B_2$ via spine $(3,4)$; $A_2\text{--}B_3$ via matched arc $(3,6)_{S_1}$; $A_3\text{--}B_1$ via matched arc $(2,5)_{S_2}$; $A_3\text{--}B_2$ via spine $(4,5)$; and $A_3\text{--}B_3$ via spine $(5,6)$.
+
+\emph{(2)} Place $n=q^2=2^{2r}$ labeled items (one per vertex $v\in\Z_{2^r}^2$) initially on Stack~$0$ via $n$ pushes. Every subsequent operation moves an item by popping it from one stack and immediately pushing it onto another stack at the very next contact. Thus every contact in the entire schedule belongs to a unique item $v\in\Z_{2^r}^2$, and all contacts of item $v$ form a connected path (branch set) $B_v$ alternating matched push--pop arcs with spine edges ($\mathtt{pop}\to\text{immediate }\mathtt{push}$), pairwise vertex-disjoint across all $v\in\Z_{2^r}^2$.
+
+Given any target permutation $\pi\in S_n$, one \emph{LSB-first double-reversal radix-$2$ pass} on $3$ stacks rearranges Stack~$0$ into $\pi$ in exact $4n\log_2 n$ contacts: for each bit $j=0,\dots,2r-1$ of the target rank, pop all $n$ items from Stack~$0$, pushing items with bit $j=0$ onto Stack~$1$ and bit $j=1$ onto Stack~$2$ ($2n$ contacts); then pour Stack~$2$ back onto Stack~$0$ followed by Stack~$1$ back onto Stack~$0$ ($2n$ contacts). Because each item undergoes two LIFO reversals per bit, relative order within each bucket is preserved stably, sorting all $n$ items into $\pi$ after $2r=\log_2 n$ bit passes.
+
+Consider the four Margulis--Gabber--Galil bijections~\cite{Margulis1973,GabberGalil1981} on $\Z_{2^r}^2$:
+\begin{align*}
+  \sigma_1(x,y) &= (x+2y,y), & \sigma_2(x,y) &= (x+2y+1,y), \\
+  \sigma_3(x,y) &= (x,y+2x), & \sigma_4(x,y) &= (x,y+2x+1) \pmod{2^r}.
+\end{align*}
+Each $\sigma_i$ translates one coordinate by a fixed residue modulo $2^r$ while keeping the other coordinate fixed; therefore every orbit has length dividing $2^r$. In particular, every nontrivial cycle has \emph{even} (power-of-$2$) length and $2$-edge-colors into at most $2$ disjoint matchings, decomposing all four bijections into at most $8$ matchings total (spanning all edges of the $8$-regular expander $H_q$). For each matching $M$, run one radix-$2$ permutation ($4n\log_2 n$ contacts) placing every matched pair $\{u,v\}\in M$ at adjacent positions $(2i,2i+1)$ on Stack~$0$, followed by a $4n$-contact pop-to-Stack~$1$ and restore-to-Stack~$0$ sweep: as $u$ and $v$ are popped consecutively, the spine edge from $u$'s immediate push onto Stack~$1$ to $v$'s pop from Stack~$0$ connects branch sets $B_u$ and $B_v$. Total contact count is at most
+\[
+  m \;\le\; n + 8\bigl(4n\log_2 n + 4n\bigr) \;=\; 32n\log_2 n + 33n.
+\]
+Hence $H_q$ is a minor of $G_{\mathrm{sched}}$. By Gabber--Galil~\cite{GabberGalil1981}, the second eigenvalue satisfies $\lambda_2(H_q)\le 5\sqrt{2}<8$, giving edge expansion $h(H_q)\ge(8-5\sqrt{2})/2 > 0.464$ and therefore $\tw(G_{\mathrm{sched}})\ge\tw(H_q)=\Omega(n)=\Omega(m/\log m)$. Table~\ref{tab:stack-book} summarizes the complete phase transition across $p=1$, $p=2$, and $p\ge 3$.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+$p$ & Book / Graph Geometry & Worst $\tw$ & Explicit Tables ($m=b=\log N$) & Solvable-$G$ \\
+\midrule
+$1$ & $1$-page book (outerplanar) & $\le 2$ & Exact $\mathrm{L}$ (all $m=\poly(\log N)$) & Exact $\mathrm{L}$ \\
+$2$ & $2$-page book (planar, snake) & $\Theta(\sqrt{m})$ & $O(\log N\sqrt{\log\log N})$ (matches barrier) & Exact $\mathrm{L}$ \\
+$\ge 3$ & Non-planar ($K_{3,3}$, $H_q$ minor) & $\Omega(m/\log m)$ & $O(\log N\log\log N)$ (expander cliff) & Exact $\mathrm{L}$ \\
+\bottomrule
+\end{tabular}
+\caption{Exact $p=1$ vs.\ $p=2$ vs.\ $p\ge 3$ stack-book phase transition (Theorems~\ref{thm:p1-tw}--\ref{thm:p3-cliff}).}
+\label{tab:stack-book}
+\end{table}
+
+\section{Mechanized Verification, Scope Limits, and Open Problems}\label{sec:verification}
+
+\subsection{Executable Verification Suites and Lean~4.37.1 Mechanization}\label{sec:mech}
+
+Every finite simulation, adversarial forgery control, exact-rational contradiction certificate, and graph-minor gadget in this paper is backed by standalone zero-dependency Python~3 verification suites alongside two companion zero-Mathlib pure Lean~4.37.1 modules:
+\begingroup\raggedright
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item \texttt{verify\_\allowbreak{}strike3\_\allowbreak{}reread\_\allowbreak{}space\_\allowbreak{}spectrum.py} ($1{,}195$ checks): verifies the two-pass verifier across $10{,}690$ candidate mistake lists (recovering the unique canonical $\mathcal{L}^*$), the online $O(T^2)$ zero-tape simulator ($252/252$ and $16/16$ runs), complete-configuration Floyd cycle detection across \texttt{init}/\texttt{predict}/\texttt{update}, $33{,}847$ literal $3$-work-tape painted-unary steps with $E_o=0$, exact $2p$ and $3p$ frontier DP and binomial checks, exact $2R^2+5R+1$ dynamic $3$-digit counter spans ($53,169,593,2209$), $384$ physical two-slot block-swap archive walks, all three counterexamples of Proposition~\ref{prop:counterexamples}(1), and $\mathrm{MAJ}_5$ non-affinity across all $51$ restrictions of size $\le 2$.
+  \item \texttt{verify\_\allowbreak{}strike4\_\allowbreak{}windowed\_\allowbreak{}reread\_\allowbreak{}ph\_\allowbreak{}sat.py} ($4{,}632$ checks): exercises the encapsulated unit-move parked-head window tape across $78$ runs (matching the exact $LN_B(N_B-1)/2$ replay identity), dual $\exists\forall\cap\forall\exists$ verification on non-unique hindsight rolling-reference observers ($190$ witnesses/input, $10$ distinct valid witnesses), $60$ sequential-scan telescoping split pairs including the tight ceiling segment check ($T=10,B=3\mapsto[3,3,4]$), $661$ exact-\texttt{Fraction} finite-$(h,D)$ contradiction certificates (including the exact tie $\Delta B_1=0$ at $k=4,e=1/4,c=5/2$), Batcher bitonic sorting-network trace validation, and a concrete arbitrary-space $3$-CNF $\SAT$ solver ($S_{\mathrm{phys}}/W\in\{8.0\times,5.9\times,21.0\times\}$).
+  \item \texttt{verify\_\allowbreak{}compiler\_\allowbreak{}time\_\allowbreak{}date\_\allowbreak{}and\_\allowbreak{}stack\_\allowbreak{}sat.py} ($1{,}811$ checks): tests the zero-slowdown two-pass watch-stack verifier on $2$- and $3$-stack controllers (including nonempty-pop, \texttt{EMPTY}-pop, and push-slot forgeries), the binarized Dyck-tree $\le 9q$ centroid partitioner with full fragment plus \texttt{CONCAT}/\texttt{PAIR} join validation, live adaptive multi-stack $\CrossD$ Materialized Source-Block Replay for $p\in\{2,3\}$ and $D\in\{1,2,3\}$ (verifying $\le 2^D$ replays/block, live saved pre-checkpoint words, and rejection of truncated partitions, overflowed top arrays, and shifted checkpoints), and exact-\texttt{Fraction} certificates for $\psi,\varphi,2\cos(\pi/7),\sqrt{2},2-e$.
+  \item \texttt{verify\_\allowbreak{}planar\_\allowbreak{}cvp\_\allowbreak{}multihead\_\allowbreak{}and\_\allowbreak{}stack\_\allowbreak{}book.py} (Suite~4, $1{,}674$ checks) and \texttt{verify\_\allowbreak{}two\_\allowbreak{}doors\_\allowbreak{}audit.py} ($107$ checks): verify $1{,}000$ random $2$-stack schedules and $k\times k$ snake grids against Euler's genus-$0$ formula $V-E+F=2C$, the $m=8$ $K_{3,3}$ minor, constructive $q=4,8$ Margulis--Gabber--Galil minors ($\le 8$ matchings, $m\le 32n\log_2 n+33n$, $\lambda_2\le 5\sqrt{2}$), $1{,}684$ live zero-copy $Q_8$ catalytic calls on $p=3$ $K_{3,3}$ across $b\in\{4,8,16,32\}$, $1$-lane crossing rank collapse and monotone cell-disjoint rescue over $\F_{2^8}$, and the two-stretch Row+Column direct-edge versus Top-Left/Bottom-Right relay split and Disjoint-Bin-Pair check.
+  \item \emph{Companion Pure Lean~4.37.1 mechanization (Modules~16 and~19):} Two standalone zero-Mathlib modules in pure Lean~4.37.1 core (zero external imports, zero \texttt{sorry}, standard axioms only) formalize the core functional and combinatorial kernels of this paper:
+  \begin{itemize}[leftmargin=1.4em,itemsep=1pt]
+    \item \texttt{RereadSpaceSpectrum.lean} (Module~16, six parametric theorems): \texttt{contiguous\_frontier\_exact}, \texttt{first\_blank\_conservation\_exact}, \texttt{zero\_tape\_watch\_cell\_exact} (\texttt{[propext]} only), \texttt{online\_zero\_tape\_sim\_exact}, \texttt{canonical\_mistake\_list\_unique}, and \texttt{multi\_frontier\_stars\_and\_bars\_exact} (duplicate-free enumerations and trajectory bridge for $\binom{E+2p}{2p}$ and $2^p\binom{E+3p}{3p}$).
+    \item \texttt{StackBookPhaseTransition.lean} (Module~19): \texttt{thm\_lifo\_noncrossing} ($1$-page outerplanarity), \texttt{thm\_two\_stack\_bipartite\_pages} ($2$-page planar book partition), \texttt{thm\_p3\_m8\_k33\_minor} ($m=8$ $K_{3,3}$ minor), \texttt{thm\_radix2\_three\_stack\_stable} (stable $4nk$-contact $3$-stack radix-$2$ sorting), \texttt{thm\_gg\_matching\_contact\_bound} and \texttt{thm\_gg\_contact\_ceiling} ($\le 8$ matchings and $m\le 32n\log_2 n+33n$), \texttt{thm\_depth\_D\_exact\_two\_pow\_D\_replays} ($F(D+1)=2^D$ and $2^D q$ run-cut bound), and \texttt{thm\_depth\_D\_sat\_ph\_bounds} ($c(c+e)\ge 2$, $c\ge 2-e$, and continuous three-regime $2$-stack matching).
+  \end{itemize}
+\end{itemize}
+\par\endgroup
+\emph{Explicit mechanization scope:} Both Lean~4 modules formalize functional, geometric, and combinatorial kernel invariants on fixed-horizon total maps rather than bit-level Turing-machine resource semantics, read-only Tape~$0$ adapters, halting rules, $J$-edit overlays, Floyd cycle guards, or asymptotic complexity-class inclusions, which are established by the proofs in Sections~\ref{sec:spectrum}--\ref{sec:stack-book}.
+
+\subsection{Honest Scope Limits and Open Problems}\label{sec:scope}
+
+\paragraph{Honest scope limits.}
+Every lower bound and simulation in this paper is unconditional within its stated computational model and implies no unrestricted separation such as $\mathrm{P}\neq\mathrm{NP}$, $\mathrm{P}\neq\mathrm{PSPACE}$, or $\mathrm{L}\neq\mathrm{P}$:
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt]
+  \item \emph{Strict fixed-exponent exclusions and the $e=1$ wall:} All $\SAT$, $\Sigma_k\SAT$, and $\TQBF$ lower bounds in Sections~\ref{sec:reread-sat} and~\ref{sec:crossing-depth} are strict fixed-exponent contradictions (ruling out any fixed rational $(c,e,\tau)$ strictly inside the excluded region), not pointwise $\Omega(n^{c^*})$ time bounds. Every checkpoint-splitting contradiction vanishes at $e=1$ ($E_o=\Theta(n/\log n)$), matching the linear-space threshold of Theorem~\ref{thm:scaling}(3).
+  \item \emph{Fixed-observer versus scaling-observer converses:} Theorem~\ref{thm:scaling}(1) equates $\PReread$ with $\DTISP(\poly,O(S))$ when the observer's peak workspace scales as $O(S)$. For fixed $O(\log n)$-space observers at $S\gg\log n$, Proposition~\ref{prop:frontiers}(3) achieves tightness when block revisits satisfy $R_{\mathrm{blk}}=O(S/\log n)$, while the general converse for arbitrary $R_{\mathrm{blk}}\gg S/\log n$ remains open.
+  \item \emph{One-round $\CrossD$ boundary and the $p=2$ $\sqrt{\log\log N}$ gap:} Theorem~\ref{thm:cross-d} establishes $1$-round exclusions for $\CrossD(c,e)$ at $D\ge 2$ (Remark~\ref{rem:cross-one-round}). Theorem~\ref{thm:p2-book} achieves $O(\log N\sqrt{\log\log N})$ space on explicit-table $2$-stack schedules at $m=b=\log N$, leaving a $\sqrt{\log\log N}$ gap to exact $\mathrm{L}$.
+\end{itemize}
+
+\paragraph{Open problems.}
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Multi-round alternation trading for $\CrossD$ ($D\ge 2$).} Can the $1$-round bounds $c(c+e)<2$ ($\SAT$) and $c<2-e$ ($\Sigma_k\SAT$) of Theorem~\ref{thm:cross-d} be lifted to multi-round alternation trading (pushing plain $\SAT$ above $\sqrt{2}$ and giving unbounded $\Sigma_k\SAT$ exponents in $k$) without materializing $O((T/q)B)$-bit source arrays or incurring superpolynomial catalytic time overhead?
+  \item \textbf{Closing the $1$D reread-surprise $\SAT$ gap and windowed $\DTISP$ tradeoff.} Can plain $\SAT$ with arbitrary physical space $S_{\mathrm{phys}}=\Theta(T)$ and $e=\tau=0$ be pushed past the Supergolden ratio $\psi\approx 1.465571$ toward $\varphi\approx 1.618034$ or $2\cos(\pi/7)\approx 1.801938$ on literal $1$D multitape machines (overcoming the $1$D sequential-scan cost on $W_{\mathrm{chk}}$), and can Proposition~\ref{prop:windowed}'s deterministic time $O(T^2/L)$ be improved to $o(T^2/L)$ in space $O(L+E_o\log T)$?
+  \item \textbf{Breaking $O(\log N\sqrt{\log\log N})$ for $p=2$ and $O(\log N\log\log N)$ for $p=3$ explicit-table schedules.} Does every explicit-table $2$-stack schedule with $m=b=\log N$ evaluate in deterministic space $o(\log N\sqrt{\log\log N})$ (going beyond direct groupings and planar separators), and can any algorithm bypass the $\tw=\Omega(m/\log m)$ expander cliff at $p=3$ for arbitrary explicit tables?
+  \item \textbf{Fixed-logspace-observer $\SC$ converse.} Does every language $L\in\SC^c$, that is, $\DTISP(\poly,O(\log^c n))$, admit a polynomial-time solver incurring $O(\log^{c-1} n)$ reread surprises against an $O(\log n)$-space observer even when block revisits satisfy $R_{\mathrm{blk}}\gg\log^{c-1} n$?
+\end{enumerate}
+
+\section*{Code and Reproducibility}
+\begingroup\raggedright All finite controls, adversarial forgery tests, exact-rational contradiction certificates, and graph-minor embeddings are backed by standalone zero-dependency Python~3 scripts (\texttt{verify\_\allowbreak{}strike3\_\allowbreak{}reread\_\allowbreak{}space\_\allowbreak{}spectrum.py}, \texttt{verify\_\allowbreak{}strike4\_\allowbreak{}windowed\_\allowbreak{}reread\_\allowbreak{}ph\_\allowbreak{}sat.py}, \texttt{verify\_\allowbreak{}compiler\_\allowbreak{}time\_\allowbreak{}date\_\allowbreak{}and\_\allowbreak{}stack\_\allowbreak{}sat.py}, \texttt{verify\_\allowbreak{}planar\_\allowbreak{}cvp\_\allowbreak{}multihead\_\allowbreak{}and\_\allowbreak{}stack\_\allowbreak{}book.py}, and \texttt{verify\_\allowbreak{}two\_\allowbreak{}doors\_\allowbreak{}audit.py}) together with the two standalone zero-Mathlib Lean~4.37.1 companion modules \texttt{RereadSpaceSpectrum.lean} (Module~16) and \texttt{StackBookPhaseTransition.lean} (Module~19). A versioned public archive of the reviewed sources at \texttt{github.com/monadic/complexity} is pending final staging.\par\endgroup
+
+\section*{Acknowledgments and AI-Assistance Disclosure}
+This work was conducted in collaboration with multiple large language model systems (Antigravity/Gemini, Codex, and Claude) used for proof exploration, independent adversarial refereeing, counterexample discovery (including the three local-splitting counterexamples, the dynamic-counter span $2R^2+5R+1$, the two-slot archive repair, the Batcher bitonic reduction, the backwards capacity tie, and the $1$-lane monotone rescue), drafting, and generating executable Python and Lean~4 verification artifacts. The mathematical definitions, theorem statements, proofs, and computational revisions in this technical review copy await final independent human author review and attestation prior to public release.
+
+\begin{thebibliography}{23}\raggedright
+\bibitem{Barrington1989}
+D.~A.~Barrington, \emph{Bounded-width polynomial-size branching programs recognize exactly those languages in $\mathrm{NC}^1$}, J.\ Comput.\ Syst.\ Sci.\ \textbf{38}(1) (1989), 150--164.
+\bibitem{Batcher1968}
+K.~E.~Batcher, \emph{Sorting networks and their applications}, Proc.\ AFIPS Spring Joint Computer Conference (1968), 307--314.
+\bibitem{BenOrCleve1992}
+M.~Ben-Or and R.~Cleve, \emph{Computing algebraic formulas using a constant number of registers}, SIAM J.\ Comput.\ \textbf{21}(1) (1992), 54--58.
+\bibitem{BCKLS2014}
+H.~Buhrman, R.~Cleve, M.~Kouck\'y, B.~Loff, and F.~Speelman, \emph{Computing with a full memory: Catalytic space}, Proc.\ 46th STOC (2014), 857--866.
+\bibitem{BussWilliams2015}
+S.~Buss and R.~Williams, \emph{Limits on alternation-trading proofs for time-space lower bounds}, Comput.\ Complex.\ \textbf{24}(3) (2015), 533--600.
+\bibitem{Cook1973}
+S.~A.~Cook, \emph{A hierarchy for nondeterministic time complexity}, J.\ Comput.\ Syst.\ Sci.\ \textbf{7}(4) (1973), 343--353.
+\bibitem{Cook1979}
+S.~A.~Cook, \emph{Deterministic CFL's are accepted simultaneously in polynomial time and log squared space}, Proc.\ 11th STOC (1979), 338--345.
+\bibitem{CookMertz2024}
+J.~Cook and I.~Mertz, \emph{Tree evaluation is in space $O(\log n \cdot \log\log n)$}, Proc.\ 56th STOC (2024), 1268--1278.
+\bibitem{ElberfeldJakobyTantau2010}
+M.~Elberfeld, A.~Jakoby, and T.~Tantau, \emph{Logspace versions of the theorems of Bodlaender and Courcelle}, Proc.\ 51st IEEE FOCS (2010), 143--152.
+\bibitem{FLMV2005}
+L.~Fortnow, R.~Lipton, D.~van Melkebeek, and A.~Viglas, \emph{Time-space lower bounds for satisfiability}, J.\ ACM \textbf{52}(6) (2005), 835--865.
+\bibitem{FvM2000}
+L.~Fortnow and D.~van Melkebeek, \emph{Time-space tradeoffs for nondeterministic computation}, Proc.\ 15th IEEE CCC (2000), 2--13.
+\bibitem{GabberGalil1981}
+O.~Gabber and Z.~Galil, \emph{Explicit constructions of linear-sized superconcentrators}, J.\ Comput.\ Syst.\ Sci.\ \textbf{22}(3) (1981), 407--420.
+\bibitem{HPV1977}
+J.~Hopcroft, W.~Paul, and L.~Valiant, \emph{On time versus space}, J.\ ACM \textbf{24}(2) (1977), 332--337.
+\bibitem{LiptonTarjan1979}
+R.~J.~Lipton and R.~E.~Tarjan, \emph{A separator theorem for planar graphs}, SIAM J.\ Appl.\ Math.\ \textbf{36}(2) (1979), 177--189.
+\bibitem{Margulis1973}
+G.~A.~Margulis, \emph{Explicit constructions of concentrators}, Probl.\ Peredachi Inf.\ \textbf{9}(4) (1973), 71--80.
+\bibitem{PippengerFischer1979}
+N.~Pippenger and M.~J.~Fischer, \emph{Relations among complexity measures}, J.\ ACM \textbf{26}(2) (1979), 361--381.
+\bibitem{Reingold2008}
+O.~Reingold, \emph{Undirected connectivity in log-space}, J.\ ACM \textbf{55}(4) (2008), Art.~17.
+\bibitem{Shalunov2026}
+Y.~Shalunov, \emph{Improved bounds on the space complexity of circuit evaluation}, Proc.\ 41st CCC (2026), LIPIcs vol.~383, 3:1--3:13.
+\bibitem{vMR2005}
+D.~van Melkebeek and R.~Raz, \emph{A time lower bound for satisfiability}, Theor.\ Comput.\ Sci.\ \textbf{348}(2--3) (2005), 311--320.
+\bibitem{Williams2008}
+R.~Williams, \emph{Time-space tradeoffs for counting NP solutions modulo integers}, Comput.\ Complex.\ \textbf{17}(2) (2008), 179--219.
+\bibitem{Williams2025}
+R.~Williams, \emph{Simulating time with square-root space}, Proc.\ 57th STOC (2025), arXiv:2502.17779.
+\bibitem{Zak1983}
+S.~\v{Z}\'ak, \emph{A Turing machine time hierarchy}, Theor.\ Comput.\ Sci.\ \textbf{26}(3) (1983), 327--333.
+\bibitem{Paper10}
+Companion technical review copy, \emph{Oracle-Free Sub-Square-Root Space Evaluation of Bounded-Genus Circuits and Dimension-Free $T^{2/3}$ Space Simulation of Multidimensional Turing Machines and RAMs}, December 2026.
+\end{thebibliography}
+
+\end{document}

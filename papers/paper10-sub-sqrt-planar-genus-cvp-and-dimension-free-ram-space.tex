@@ -1,0 +1,715 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
+
+\allowdisplaybreaks
+\sloppy
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{problem}[theorem]{Open Problem}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\DTIME}{\mathrm{DTIME}}
+\newcommand{\DSPACE}{\mathrm{DSPACE}}
+\newcommand{\FL}{\mathrm{FL}}
+\newcommand{\CVP}{\mathrm{CVP}}
+\newcommand{\AND}{\mathrm{AND}}
+\newcommand{\OR}{\mathrm{OR}}
+\newcommand{\NAND}{\mathrm{NAND}}
+\newcommand{\XOR}{\mathrm{XOR}}
+\newcommand{\NOT}{\mathrm{NOT}}
+\newcommand{\BUF}{\mathrm{BUF}}
+\newcommand{\CONST}{\mathrm{CONST}}
+\newcommand{\Anc}{\mathrm{Anc}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\polylog}{\mathrm{polylog}}
+\newcommand{\dist}{\mathrm{dist}}
+\newcommand{\depth}{\mathrm{depth}}
+\newcommand{\rot}{\mathrm{rot}}
+\newcommand{\parp}{\mathrm{par}}
+\newcommand{\rep}{\mathrm{rep}}
+\newcommand{\sz}{\mathrm{sz}}
+\newcommand{\base}{\mathrm{base}}
+\newcommand{\Side}{\mathrm{Side}}
+\newcommand{\band}{\mathrm{band}}
+\newcommand{\interior}{\operatorname{int}}
+
+\title{\textbf{Oracle-Free Sub-Square-Root Space Evaluation\\of Bounded-Genus Circuits and Dimension-Free\\ $T^{2/3}$ Space Simulation of Multidimensional\\Turing Machines and RAMs}}
+
+% TODO before arXiv upload: finalize author names, affiliations, and contact email.
+\author{Technical review copy\\
+\small Author review and independent replication pending}
+
+\date{December 2026}
+
+\begin{document}
+\emergencystretch=2em
+\maketitle
+
+\begin{abstract}
+We establish two families of deterministic space-efficient simulations using characteristic-$2$ catalytic polynomial interpolation.
+
+First, any $T$-vertex bounded-fan-in DAG admitting an $O(B)$-space hereditary $\gamma$-separator and $s$-division oracle ($\gamma\in(0,1)$, incoming boundaries $O_\gamma(s^\gamma)$) evaluates in space $O_\gamma(T^{\frac{2\gamma}{2+\gamma}}(\log T)^{\frac{\gamma}{2+\gamma}})$ via four-bank $\F_{2^{2w}}$ epoch-batching over directed incoming boundaries $D(v)$ (resolving a five-vertex counterexample to undirected boundaries), breaking $T^{1/2}$ whenever $\gamma < 2/3$. Without uniformity oracles, embeddings, or fan-out bounds, every explicitly given $T$-gate fan-in-$2$ Boolean circuit of fixed Euler genus at most $\tilde{g}$ evaluates in space $O_{\tilde{g}}(T^{2/5}(\log T)^{1/5})$, beating Lipton--Tarjan $O(\sqrt{T})$ and Shalunov's $O(\sqrt{T\log T})$ by $T^{1/10}$. For planar circuits we give a logspace embedding, cyclic-arc fan-out reduction, and $O(\log^3 T)$ Lipton--Tarjan oracle; for all fixed Euler genera we give an embedding-free route via $2\tilde{g}$ root-path planarization, an in-boundary $s$-division, and a connected-component leaf encoding $(\mathrm{path},\min(R))$ preventing a $\Theta(T)$ potential blowup on disconnected leaves. Bounded-degree $K_h$-minor-free circuits run in space $O_{h,\Delta}(T^{2/5}(\log T)^{7/5})$, while an apex-grid splitting counterexample isolates unbounded fan-out as open.
+
+Second, single-writable-head $d$-dimensional single-tape Turing machines run in space $O(T^{2/5}(\log T)^{1/5})$ for pure single-tape $1$D machines and $O_d(T^{\frac{2d}{3d+2}}(\log T)^{\frac{3d}{3d+2}})$ for all $d\ge 1$ with fixed read-only input heads, whereas a second writable head simulates $2$-tape $1$D machines in $2T$ steps and breaks spatial-tile replay. Three-bank sparse time epochs with a tail-iterative clean backward last-write scanner simulate non-oblivious $p$-tape/$h$-head $d$-dimensional Turing machines and Bit-RAMs in space $O_{k,d}(T^{2/3}(\log T)^{1/3})$ ($k=ph$, improving Williams's $O((T\log T)^{\frac{d}{d+1}})$ for all $d\ge 2$) and logarithmic Word-RAMs in space $O(T^{2/3}\log T)$ (sharpening by $\log T$ the $O(T^{2/3}\log^2 T)$ bound of the December~2026 RAM space note without claiming priority on $T^{2/3}$). Under compulsory read-modify-write normalization of conditional stores, oblivious $p$-tape/$h$-head $d$-dimensional Turing machines and Bit-RAMs run in space $O_k(\sqrt{T\log T})$ for all $d\ge 1$, and oblivious Word-RAMs in space $O(\sqrt{T}\log T)$.
+\end{abstract}
+
+\noindent\textbf{Keywords:} catalytic computation, planar circuit evaluation, bounded-genus graphs, graph minors, $s$-division, multidimensional Turing machines, random-access machines, time-space simulation.
+
+\section{Introduction}\label{sec:intro}
+
+Deterministic time-versus-space simulation has undergone a major shift since the introduction of catalytic space by Buhrman, Cleve, Kouck\'y, Loff, and Speelman~\cite{BCKLS2014}. For nearly five decades, the best deterministic space simulation of general multitape $\DTIME(T)$ was the $O(T/\log T)$ pebbling bound of Hopcroft, Paul, and Valiant~\cite{HPV1977}, while for planar graphs and planar circuits the separator theorem of Lipton and Tarjan~\cite{LiptonTarjan1979,LiptonTarjan1980} gave deterministic space $O(\sqrt{T})$. Cook and Mertz~\cite{CookMertz2024} showed how to evaluate height-$h$, width-$b$ trees in space $O(b + h\log b)$ by reusing dirty registers via finite-field polynomial interpolation. Building on this framework, Williams~\cite{Williams2025} proved $\DTIME(T)\subseteq\DSPACE(O(\sqrt{T\log T}))$ for one-dimensional multitape Turing machines (Theorem~1.1) and $\DTIME_{p\text{-tape},\,d\mathrm{D}}(T)\subseteq\DSPACE(O((T\log T)^{\frac{d}{d+1}}))$ for $d$-dimensional multitape Turing machines (Theorem~1.5).
+
+Subsequent work sharpened these bounds across circuits and parallel models. Shalunov~\cite{Shalunov2026} gave a direct reduction from bounded-fan-in circuit evaluation to tree evaluation, placing size-$T$ circuits in $\DSPACE(O(\sqrt{T\log T}))$ (Theorem~2). Sibgatullin and Williams~\cite{SibgatullinWilliams2026} extended the simulation to unbounded-fan-in circuits in $O(\sqrt{T\log T})$ space and $d$-dimensional cellular automata in $O((T\log T)^{\frac{d}{d+1}})$ space. For one-dimensional single-writable-tape Turing machines with a fixed number of read-only heads, an OpenAI formalization~\cite{OpenAILean137} established space $T^{2/5}\polylog(T)$. Most recently, a December~2026 note~\cite{AnthropicCryptoNote000162} proved that time-$T$ logarithmic-word random-access machines can be simulated in space $O(T^{2/3}\log^2 T)$ (Theorem~1.1).
+
+Two natural questions arise from these results:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{Sub-square-root space for geometric circuits without oracles:} Can the $O(\sqrt{T})$ Lipton--Tarjan bound and $O(\sqrt{T\log T})$ general-circuit bound be broken unconditionally for explicitly given planar, bounded-genus, and minor-free Boolean circuits without any uniformity oracle, pre-given embedding, or fan-out restriction?
+  \item \emph{Breaking dimension growth for multidimensional Turing machines and RAMs:} For $d\ge 2$, Williams's multidimensional bound $(T\log T)^{\frac{d}{d+1}}$ degrades rapidly toward $T^1$ as $d$ grows. What happens for single-writable-head versus multi-head and multi-tape $d$-dimensional machines, and for Bit-RAMs and Word-RAMs, both non-oblivious and oblivious?
+\end{enumerate}
+
+\subsection{Main Results}\label{sec:main-results}
+
+Throughout this paper, a Boolean circuit $G=(V,E)$ is given explicitly on a read-only input tape as a list of $T=|V|$ gates and their incoming wires, with no pre-given surface embedding and no external uniformity oracle. Simulation time is unrestricted; all bounds refer to deterministic space in bits.
+
+\begin{theorem}[Catalytic Separator-to-Space Law]\label{thm:sep-to-space}
+Let $G=(V,E)$ be a $T$-vertex bounded-fan-in DAG (in-degree at most $\Delta_{\mathrm{in}}=O(1)$, arbitrary fan-out) of $1$-bit gates. Suppose that for bank parameter $B$ and region size $s=\Theta(B^{1/\gamma})$ ($\gamma\in(0,1)$), $G$ admits an $O(B)$-space-computable $s$-division into boundary $\partial\subseteq V$ and pairwise non-adjacent interior regions $R_1,\dots,R_K$ (with $v_{\mathrm{out}}\in\partial$, $|R_j|\le s$, $|\partial|=O_\gamma(T/s^{1-\gamma})$, and incoming region boundaries $|\partial_{\mathrm{in}}(R_j)|=O_\gamma(s^\gamma)$, where $\partial_{\mathrm{in}}(R_j):=\{u\in\partial:\exists w\in R_j,\,(u,w)\in E\}$; in particular this holds whenever $\deg(G)\le\Delta=O(1)$ and $|\partial(R_j)|=O_\gamma(s^\gamma)$), a global topological boundary order, and an $O(B)$-space hereditary balanced-separator oracle inside regions of size at most $s$ (requiring only incoming-edge $\mathtt{preds}(w)$ queries). Then $G$ can be evaluated deterministically in space
+\[
+  O_\gamma\!\left(T^{\frac{2\gamma}{2+\gamma}}(\log T)^{\frac{\gamma}{2+\gamma}}\right).
+\]
+In particular, the exponent $\beta(\gamma):=\frac{2\gamma}{2+\gamma}$ satisfies $\beta(\gamma)<\frac{1}{2}$ strictly for every $\gamma\in(0,2/3)$ and $\beta(\gamma)<\gamma$ for every $\gamma\in(0,1)$. Moreover, for any oblivious single-tape $2$-dimensional Turing machine whose head trajectory is computable in $O(B)$ space, an explicit square-tile $s$-division ($\gamma=2/3$) yields total deterministic space $O(T^{1/2}(\log T)^{1/4})$, including the $O(B)$-space trajectory oracle.
+\end{theorem}
+
+\begin{theorem}[Oracle-Free Bounded-Genus and Minor-Free Circuit Evaluation]\label{thm:genus-cvp}
+Let $G=(V,E)$ be an explicitly given $T$-gate Boolean circuit of arbitrary depth, with no pre-given embedding and no uniformity oracle.
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{(Bounded Euler genus, arbitrary fan-out):} If $G$ has fan-in at most $2$, arbitrary fan-out up to $T$, and underlying undirected graph of fixed Euler genus at most $\tilde{g}$ (covering both orientable genus $g$ via $\tilde{g}\le 2g$ and non-orientable surfaces), then the output of $G$ is computable deterministically in space
+  \[
+    O_{\tilde{g}}\!\left(T^{2/5}(\log T)^{1/5}\right).
+  \]
+  \item \emph{(Excluded $K_h$ minor, bounded degree):} If $G$ has maximum total degree at most $\Delta$ and its underlying undirected graph excludes $K_h$ as a minor, then the output of $G$ is computable deterministically in space
+  \[
+    O_{h,\Delta}\!\left(T^{2/5}(\log T)^{7/5}\right).
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Single-Head $d$-D Ladder and Dimension-Free $T^{2/3}$ Simulation]\label{thm:ddim-ram}
+Fix machine parameters $p,h,d\ge 1$ and write $k:=ph$ for the total number of simultaneously scanned work symbols. For any supplied time cap $T\ge n$ (or via uniform time and width doubling with a separate halted bit, retrying on arithmetic overflow):
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{(Single writable head on one $d$-dimensional tape):} Every non-oblivious deterministic pure single-tape $1$-dimensional Turing machine (input on the work tape, no separate moving input head) running in time $T$ is simulated deterministically in space $O(T^{2/5}(\log T)^{1/5})$. For every $d\ge 1$, every non-oblivious deterministic single-writable-head single-tape $d$-dimensional Turing machine equipped with a fixed number of read-only input heads running in time $T$ is simulated deterministically in space
+  \[
+    O_d\!\left(T^{\frac{2d}{3d+2}}(\log T)^{\frac{3d}{3d+2}}\right)
+  \]
+  (specifically $O(T^{2/5}(\log n)^{2/5}(\log T)^{1/5})$, which is $O(T^{2/5}(\log T)^{3/5})$, at $d=1$, and $O_d(T^{\frac{2d}{3d+2}}(\log T)^{\frac{3d}{3d+2}})$ for $d\ge 2$ with or without read-only input heads).
+  \item \emph{(Multi-tape and multi-head $d$-dimensional Turing machines):} Every non-oblivious deterministic $p$-tape ($h$-head per tape) $d$-dimensional Turing machine running in time $T$ is simulated deterministically in space
+  \[
+    O_{k,d}\!\left(T^{2/3}(\log T)^{1/3}\right),
+  \]
+  which strictly improves Williams's $O((T\log T)^{\frac{d}{d+1}})$ bound for every $d\ge 2$.
+  \item \emph{(Non-oblivious Bit-RAMs and logarithmic Word-RAMs):} Under the uniform machine conventions of Section~\ref{sec:sparse-epoch}, every non-oblivious $T$-time Bit-RAM (polynomially many addressable $1$-bit cells, fixed number of $O(\log T)$-bit live registers, constant bit read/write bandwidth, logspace-simulable local primitives, and locally computable initial memory) is simulated deterministically in space $O(T^{2/3}(\log T)^{1/3})$, and every $T$-time logarithmic Word-RAM ($O(\log T)$-bit words) is simulated deterministically in space $O(T^{2/3}\log T)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Oblivious Multidimensional TMs, Bit-RAMs, and Word-RAMs]\label{thm:oblivious-ddim}
+Fix $p,h,d\ge 1$ ($k:=ph$). Let $M$ be any $T$-time deterministic $p$-tape ($h$-head per tape) $d$-dimensional Turing machine, Bit-RAM, or logarithmic Word-RAM (under the uniform conventions of Section~\ref{sec:sparse-epoch}) whose port, tape, and address schedule is computable in $O(\log T)$ space from the step counter alone (allowing data-dependent conditional stores and conditional loads). Then $M$ is simulated deterministically in space
+\[
+  O_k\!\left(\sqrt{T\log T}\right) \quad (\text{$d$-D TM or Bit-RAM}), \qquad
+  O\!\left(\sqrt{T}\log T\right) \quad (\text{logarithmic Word-RAM}),
+\]
+uniformly across all dimensions $d\ge 1$.
+\end{theorem}
+
+\subsection{Related Work, Priority Attribution, and Organization}\label{sec:related}
+
+\paragraph{Geometric circuits.}
+Classical black pebbling over recursive Lipton--Tarjan separators~\cite{LiptonTarjan1979,LiptonTarjan1980} evaluates planar circuits in $O(\sqrt{T})$ space, while bounded-genus and $K_h$-minor-free separator theorems were proved by Gilbert, Hutchinson, and Tarjan~\cite{GHT1984} and Alon, Seymour, and Thomas~\cite{AlonSeymourThomas1990} (with average-degree bounds due to Kostochka~\cite{Kostochka1982} and Thomason~\cite{Thomason1984}). For general circuits, Shalunov~\cite{Shalunov2026} (Theorem~2) and Sibgatullin and Williams~\cite{SibgatullinWilliams2026} achieved $O(\sqrt{T\log T})$ space via catalytic tree evaluation~\cite{CookMertz2024}. Theorem~\ref{thm:genus-cvp}(1) breaks the $O(\sqrt{T})$ barrier by $T^{1/10}$ for all explicit bounded-genus fan-in-$2$ circuits. For the planar case ($\tilde{g}=0$), we present two complementary oracle-free routes: one combining logspace planar embedding~\cite{AllenderMahajan2004,Reingold2008,DLNTW2009} and a planar fan-out reduction with a canonical Lipton--Tarjan oracle, and a second embedding-free route using tree--cotree root-path planarization~\cite{Eppstein2003,MoharThomassen2001} and the planar three-path separator lemma~\cite{Thorup2004,ChekuriJain2026} that extends directly to every fixed Euler genus without logspace bounded-genus embedding~\cite{ElberfeldKawarabayashi2014}.
+
+\paragraph{Multidimensional Turing machines and RAMs.}
+For $d=1$ single-writable-tape machines with fixed read-only heads, the $T^{2/5}\polylog(T)$ bound was previously formalized in~\cite{OpenAILean137}; Theorem~\ref{thm:ddim-ram}(1) extends the catalytic spatial-tile method to all $d\ge 2$ (yielding $O(T^{1/2}(\log T)^{3/4})$ at $d=2$, saving $T^{1/6}/(\log T)^{1/12}$ over Williams~\cite{Williams2025} Theorem~1.5 for single writable tape, and $O(T^{6/11}(\log T)^{9/11})$ at $d=3$). We make no priority claim on the $T^{2/3}$ space exponent for random-access machines, which appeared earlier in the December~2026 note~\cite{AnthropicCryptoNote000162} (Theorem~1.1, proving $O(T^{2/3}\log^2 T)$ bits for logarithmic-word RAMs). On the overlapping logarithmic Word-RAM model, Theorem~\ref{thm:ddim-ram}(3) removes a full $\log T$ factor to $O(T^{2/3}\log T)$; for fixed bit-bandwidth Bit-RAMs and multi-tape/multi-head $d$-dimensional Turing machines, Theorem~\ref{thm:ddim-ram}(2)--(3) achieves $O_{k,d}(T^{2/3}(\log T)^{1/3})$, improving Williams~\cite{Williams2025} Theorem~1.5 by $(\log T)^{1/3}$ at $d=2$, by $T^{1/12}(\log T)^{5/12}$ at $d=3$, and from $T^1$ down to $T^{2/3}$ as $d\to\infty$. At $d=1$, Theorem~\ref{thm:ddim-ram}(2) does not improve Williams's $O(\sqrt{T\log T})$ multitape bound. For oblivious $O(1)$-state $d$-dimensional Turing machines, $O(\sqrt{T\log T})$ also follows from circuit simulation~\cite{Shalunov2026}, whereas Theorem~\ref{thm:oblivious-ddim} handles oblivious Bit-RAMs and Word-RAMs with $O(\log T)$-bit CPU registers directly and resolves a conditional-store last-writer trap via compulsory read-modify-write normalization.
+
+\paragraph{Organization.}
+Section~\ref{sec:epoch-batching} develops the $s$-division lemma, the directed incoming boundary $D(v)$, single-region leaf evaluation, and the four-bank $\F_{2^{2w}}$ proof of Theorem~\ref{thm:sep-to-space}. Section~\ref{sec:genus-cvp} proves Theorem~\ref{thm:genus-cvp} via both the planar Lipton--Tarjan route and the embedding-free bounded-genus and minor-free constructions, together with the checkerboard leaf-component repair and the apex-grid splitting counterexample. Section~\ref{sec:ddim-ram} proves Theorems~\ref{thm:ddim-ram} and~\ref{thm:oblivious-ddim}, documents the multi-head spatial-tiling obstruction, and notes a single-bank compression. Section~\ref{sec:verification} summarizes executable verification, companion Lean~4 mechanization, scope limits, and open problems.
+
+\section{Catalytic Four-Bank Epoch-Batching and Directed Incoming Boundaries}\label{sec:epoch-batching}
+
+We begin by establishing the general separator-to-space reduction (Theorem~\ref{thm:sep-to-space}), which serves as the catalytic evaluation engine behind all geometric circuit results in Section~\ref{sec:genus-cvp}.
+
+\subsection{Bounded-Degree \texorpdfstring{$s$}{s}-Divisions and Directed Incoming Boundaries}\label{sec:sdiv-directed}
+
+\begin{lemma}[Bounded-Degree $s$-Division for Arbitrary $\gamma\in(0,1)$]\label{lem:sdiv-gamma}
+Let $G=(V,E)$ be a $T$-vertex graph of maximum degree $\Delta=O(1)$ such that every $n$-vertex induced subgraph admits an unweighted balanced vertex separator of size at most $c n^\gamma$ ($\gamma\in(0,1)$, splitting the remainder into two non-adjacent sides of size at most $\frac{2}{3}n$). Set $c':=c/(1-(2/3)^\gamma)$ and $b_S:=c'((\Delta+1)s)^\gamma$. For every $1\le s\le T$, there exist a boundary set $\partial\subseteq V$ and pairwise non-adjacent interior regions $R_1,\dots,R_K$ partitioning $V\setminus\partial$ such that
+\[
+  |R_j|\le s, \qquad |\partial(R_j)|\le 12 b_S = O_{\gamma,\Delta}(s^\gamma) \quad (\forall j), \qquad |\partial| = O_{\gamma,\Delta}\!\left(\frac{T}{s^{1-\gamma}}\right),
+\]
+where $\partial(R_j):=\{u\in\partial : \exists w\in R_j,\,(u,w)\in E\text{ or }(w,u)\in E\}$ denotes the undirected neighborhood of $R_j$ in $\partial$.
+\end{lemma}
+
+\begin{proof}
+We run two phases.
+
+\emph{Phase~1 (size splitting).} Let $\alpha_\gamma:=(1/3)^\gamma+(2/3)^\gamma$. Strict concavity of $x\mapsto x^\gamma$ on $(0,1)$ gives $\alpha_\gamma > 1$. Choose $s_0(\gamma,c)$ large enough that for all $n\ge s_0$, both $c n^\gamma\le \frac{1}{12}n$ and $c^\gamma n^{\gamma^2}\le\frac{\alpha_\gamma-1}{2}n^\gamma$ (valid since $\gamma^2<\gamma$). If $s<s_0$, taking $\partial:=V$ satisfies $|\partial|=T=O_{\gamma,c}(T/s^{1-\gamma})$. If $T\le s$, taking $\partial:=\emptyset$ and $R_1:=V$ is immediate. For $T>s\ge s_0$, recursively split every piece of size $n>s$ by a balanced separator $S$ of size $|S|\le c n^\gamma$ into two non-adjacent pieces of sizes $n_1,n_2\le\frac{2}{3}n$ with $n_1+n_2=n-|S|\ge\frac{11}{12}n$, adding $S$ to $\partial_{\mathrm{init}}$. Every Phase-$1$ leaf has size at least $\frac{1}{3}s-\frac{1}{12}s=\frac{1}{4}s$. Using $(a-b)^\gamma\ge a^\gamma - b^\gamma$ for $a\ge b\ge 0$,
+\[
+  n_1^\gamma + n_2^\gamma \;\ge\; (2/3)^\gamma n^\gamma + \bigl(\tfrac{1}{3}n - |S|\bigr)^\gamma \;\ge\; \alpha_\gamma n^\gamma - c^\gamma n^{\gamma^2} \;\ge\; \left(1 + \frac{\alpha_\gamma-1}{2}\right)n^\gamma.
+\]
+Put $D:=2c/(\alpha_\gamma-1)$ and $C:=4^{1-\gamma}D$. We claim by induction that the number $B(n,s)$ of separator vertices added inside a piece of size $n\ge s/4$ satisfies $B(n,s)\le C n/s^{1-\gamma} - D n^\gamma$. For $s/4\le n\le s$, $B(n,s)=0$ while $C n/s^{1-\gamma}-D n^\gamma = D n^\gamma\bigl((4n/s)^{1-\gamma}-1\bigr)\ge 0$. For $n>s$, the induction hypothesis on children of sizes $n_1,n_2\ge s/4$ gives
+\begin{align*}
+  B(n,s) &\;\le\; c n^\gamma + C\frac{n_1+n_2}{s^{1-\gamma}} - D(n_1^\gamma+n_2^\gamma) \\
+         &\;\le\; C\frac{n}{s^{1-\gamma}} - D n^\gamma + \left(c - \frac{\alpha_\gamma-1}{2}D\right)n^\gamma \;=\; C\frac{n}{s^{1-\gamma}} - D n^\gamma.
+\end{align*}
+Thus $|\partial_{\mathrm{init}}|\le C T/s^{1-\gamma}$. Taking the connected components of $G-\partial_{\mathrm{init}}$ as initial regions yields $\sum_j |\partial(R_j)|\le \Delta|\partial_{\mathrm{init}}|$ because $\deg(G)\le\Delta$.
+
+\emph{Phase~2 (boundary splitting).} By the standard geometric-sum weighted separator reduction of Lipton and Tarjan~\cite{LiptonTarjan1979}, hereditary unweighted $c m^\gamma$ separators yield vertex-weighted balanced separators of size at most $c' m^\gamma$ ($c'=c/(1-(2/3)^\gamma)$). For any region $R$ with $|R|\le s$, every $u\in\partial(R)$ has a neighbor in $R$, so $|\partial(R)|\le\Delta s$ and the induced subgraph $H_R:=G[R\cup\partial(R)]$ has at most $(\Delta+1)s$ vertices. Define the threshold-gap potential
+\[
+  \Phi \;:=\; \sum_j \max\bigl(0,\; |\partial(R_j)| - 6 b_S\bigr).
+\]
+While any region $R$ has $k:=|\partial(R)|>12 b_S$, compute a weighted balanced separator $S$ of $H_R$ with unit weight on $\partial(R)$ and weight~$0$ on $R$. Then $|S|\le b_S$ and $H_R\setminus S = A\sqcup B$ with zero edges between $A$ and $B$, partitioning $\partial(R)\setminus S$ disjointly into $P_A=\partial(R)\cap A$ and $P_B=\partial(R)\cap B$ satisfying $|P_A|,|P_B|\le\frac{2}{3}k$ and $|P_A|+|P_B|\le k$. Moving $S\cap R$ into $\partial$ replaces $R$ by $R_1:=R\cap A$ and $R_2:=R\cap B$ (affecting no other region, as distinct regions are non-adjacent), whose new boundary sizes satisfy $k_1\le |P_A|+b_S\le\frac{2}{3}k+b_S$, $k_2\le |P_B|+b_S\le\frac{2}{3}k+b_S$, and $k_1+k_2\le k+2 b_S$. Checking the three possible cases for $k_1,k_2$:
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item If both $k_1,k_2 > 6 b_S$, then $\Delta\Phi = (k_1+k_2-k)-6 b_S \le 2 b_S - 6 b_S = -4 b_S \le -3 b_S$.
+  \item If exactly one exceeds $6 b_S$, say $k_1 > 6 b_S \ge k_2$, then $\Delta\Phi = k_1 - k \le -\frac{1}{3}k + b_S < -4 b_S + b_S = -3 b_S$ because $k > 12 b_S$.
+  \item If both $k_1,k_2\le 6 b_S$, then $\Delta\Phi = -(k-6 b_S) < -6 b_S \le -3 b_S$.
+\end{enumerate}
+Every split adds at most $b_S$ vertices to $\partial$ and lowers $\Phi$ by at least $3 b_S$. Hence Phase~2 adds at most $\Phi_{\mathrm{init}}/3 \le \frac{\Delta}{3}|\partial_{\mathrm{init}}| = O_{\gamma,\Delta}(T/s^{1-\gamma})$ boundary vertices and terminates with $|\partial(R_j)|\le 12 b_S$ for all $j$.
+\end{proof}
+
+When $G$ is a directed circuit DAG, evaluating a boundary vertex $v\in\partial$ cannot rely on the undirected boundary of its interior ancestors, as the following five-vertex counterexample shows.
+
+\begin{example}[Five-Vertex Counterexample to Undirected Boundaries]\label{ex:five-vertex}
+Let $G$ have boundary vertices $\partial=\{0,1,3,4\}$ in topological order, a single interior vertex $R=\{2\}$, and directed edges
+\[
+  0\to 2,\qquad 1\to 3,\qquad 2\to 3,\qquad 2\to 4,\qquad 3\to 4.
+\]
+To evaluate $v=3$, the set of interior ancestors of $3$ is $\Anc_R(3)=\{2\}$, whose undirected neighborhood in $\partial$ is $\{0,3,4\}$. This set wrongly includes the target $3$ itself and the strictly later vertex $4$ (via the outgoing edge $2\to 4$), while omitting the direct boundary-to-boundary input $1$ (edge $1\to 3$). The true boundary dependency set of $v=3$ is $\{0,1\}$.
+\end{example}
+
+\begin{definition}[Directed Incoming Boundary $D(v)$]\label{def:directed-boundary}
+Given a DAG $G=(V,E)$ and a boundary set $\partial\subseteq V$ (with $v_{\mathrm{out}}\in\partial$), define for each $v\in\partial$ its \emph{directed incoming boundary} $D(v)\subseteq\partial$ to be the set of all boundary vertices $u\in\partial$ that admit a positive-length directed path $u\rightsquigarrow v$ in $G$ whose internal vertices all lie in $V\setminus\partial$. In particular, every direct boundary-to-boundary edge $(u,v)\in E$ contributes $u\in D(v)$, and because $G$ is acyclic every $u\in D(v)$ precedes $v$ in any topological order of $G$.
+\end{definition}
+
+\begin{lemma}[Directed Boundary Size, Topological Order, and Single-Region Leaf Evaluation]\label{lem:top-order-leaf}
+Under the hypotheses of Theorem~\ref{thm:sep-to-space} (with in-degree at most $\Delta_{\mathrm{in}}=O(1)$ and $|\partial_{\mathrm{in}}(R_j)|\le b_{\mathrm{in}}=O_\gamma(s^\gamma)$ for all $j$), suppose membership in $\partial$, local region queries, and recursive balanced separators inside regions of size at most $s$ are computable in space $S_{\mathrm{ora}}\le O(B)$ using only incoming-edge $\mathtt{preds}(w)$ queries.
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item For every $v\in\partial$, $|D(v)|\le \Delta_{\mathrm{in}} + \Delta_{\mathrm{in}} b_{\mathrm{in}} = O_\gamma(s^\gamma)$ (in particular $|D(v)|\le\Delta+12\Delta b_S$ under Lemma~\ref{lem:sdiv-gamma}). Membership $u\in D(v)$ is decidable in $S_{\mathrm{ora}} + O(\log^2 T)$ deterministic space, and rank/selection within $D(v)$ requires only rescanning $\partial$ with no persistent vertex-ID table.
+  \item A canonical global topological order on $V$ (and hence on $\partial$) is computable in $O(\log^2 T)$ space by sorting vertices by $(\depth(v), v)$, where $\depth(v):=\max\{k : \exists\, w\in V,\, w\to^k v\}$ is the maximum directed path length into $v$ (or alternatively by strict-ancestor count $(|\Anc(v)|, v)$).
+  \item Given Boolean values on $D(v)$, the gate value of $v\in\partial$ can be computed in $S_{\mathrm{ora}} + O_\gamma(s^\gamma + \log^2 T)$ globally reused clean scratch without ever computing a separator of a multi-region union of size exceeding $s$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Any path $u\rightsquigarrow v$ witnessing $u\in D(v)$ enters $v$ through one of its at most $\Delta_{\mathrm{in}}$ in-neighbors $p\in\mathtt{preds}(v)$. If $p\in\partial$, the path is the single edge $p\to v$ and $u=p$. If $p\in R_p$ for some interior region $R_p$, then all internal vertices of the path stay inside the connected component of $p$ in $V\setminus\partial$, which lies inside $R_p$ because distinct regions are non-adjacent; hence $u\in\partial_{\mathrm{in}}(R_p)$. Summing over at most $\Delta_{\mathrm{in}}$ in-neighbors gives $|D(v)|\le\Delta_{\mathrm{in}} + \Delta_{\mathrm{in}} b_{\mathrm{in}}$. Testing $u\in D(v)$ reduces to checking $u\in\mathtt{preds}(v)$ or running Savitch's~\cite{Savitch1970} length-bounded midpoint directed reachability from $u$ to $v$ (walking backward via $\mathtt{preds}(\cdot)$) with all intermediate vertices restricted to $V\setminus\partial$, using $O(\log^2 T)$ bits on top of a single active membership query to $\partial$.
+
+(2) For each $v\in V$, $\depth(v)$ is the largest $k\in\{0,\dots,T-1\}$ for which some vertex $w\in V$ reaches $(v,k)$ from $(w,0)$ in the layered DAG $G\times\{0,\dots,T-1\}$ (with edges $(x,i)\to(y,i+1)$ for $x\in\mathtt{preds}(y)$). Savitch reachability decides this in $O(\log^2 T)$ space using only $\mathtt{preds}(\cdot)$. Every directed edge $(x,y)\in E$ satisfies $\depth(x)<\depth(y)$, so sorting by $(\depth(v),v)$ is strictly topological (equivalently, counting strict ancestors $|\Anc(v)|$ via backward Savitch reachability also strictly increases along every directed edge).
+
+(3) To evaluate $v\in\partial$ from values on $D(v)$, read the value of each in-neighbor $p\in\partial$ directly from $D(v)$, and evaluate each interior in-neighbor $p\in R_p$ strictly inside its own single region $R_p$ of size $|R_p|\le s$, supplying arbitrary placeholder bits (say~$0$) for external boundary vertices $u\in\partial_{\mathrm{in}}(R_p)\setminus D(v)$ (no such $u$ can have a directed interior path to $p$, since otherwise appending $p\to v$ would place $u\in D(v)$). To evaluate a target vertex $x$ inside a current subpiece $U\subseteq R_p$ ($|U|=m\le s$) given values on its boundary: if $m=1$, evaluate the single gate directly. Otherwise query the separator oracle on $U$ for a balanced separator $S$ ($|S|\le c m^\gamma$) splitting $U\setminus S = U_0\sqcup U_1$ ($|U_0|,|U_1|\le\frac{2}{3}m$). Enumerate $S$ in the global topological order of part~(2), allocating a $1$-bit array $\mathtt{val}_S\in\{0,1\}^{|S|}$. To fill $\mathtt{val}_S[z]$ for $z\in S$, evaluate each predecessor $y\in U$ of $z$: if $y\in S$, then $y$ precedes $z$ topologically so $\mathtt{val}_S[y]$ is already filled; if $y\in U_a$ ($a\in\{0,1\}$), recursively evaluate $y$ inside $U_a$, supplying already-filled entries of $\mathtt{val}_S$ for earlier separator vertices and placeholder $0$s for later separator vertices (no later separator vertex can reach $y$ in $G$, as $y\to z$ would form a cycle). Once $\mathtt{val}_S$ is complete, read $\mathtt{val}_S[x]$ if $x\in S$, or recursively evaluate $x$ inside its unique side $U_a$. Because $|U_a|\le\frac{2}{3}m$ at each level, the live separator arrays along any recursion path total at most $\sum_{j\ge 0} c((2/3)^j s)^\gamma = O_\gamma(s^\gamma)$ bits plus $O(\log^2 T)$ path and index bits, reused and zeroed after returning $v$'s bit.
+\end{proof}
+
+\subsection{Four-Bank \texorpdfstring{$\F_{2^{2w}}$}{GF(2\^{}(2w))} Catalytic Epoch-Batching: Proof of Theorem~\ref{thm:sep-to-space}}\label{sec:four-bank-proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sep-to-space}]
+Choose bank width $B$ and region size $s:=\Theta(B^{1/\gamma})$ with a sufficiently small constant (or enlarge $B$ by a constant factor) so that $|D(v)|\le B$ for every $v\in\partial$ by Lemma~\ref{lem:top-order-leaf}(1). Order $\partial=(v_1,\dots,v_{|\partial|})$ in canonical topological order (Lemma~\ref{lem:top-order-leaf}(2)) and partition $\partial$ into $E:=\lceil|\partial|/B\rceil = O_\gamma(1 + T/(B s^{1-\gamma}))$ consecutive epochs $H_0,\dots,H_{E-1}\in\{0,1\}^B$ (zero-padding the final epoch). Split each epoch into $R:=\lceil B/u\rceil$ rounds of $u$ vertices each, writing $H_{e,r}\in\{0,1\}^B$ for the prefix of $H_e$ containing the first $r u$ bits (zero-padded in later coordinates), with $H_{e,0}=0^B$ and $H_{e,R}=H_e$.
+
+\emph{Field packing and four-bank layout.} Set $w:=\lceil\log_2((u+2)B)\rceil + 2 = O(\log T)$, $q:=2^w$, and $m:=\lceil B/w\rceil$, and work over the quadratic extension $\F_{q^2}=\F_{2^{2w}}$ (an irreducible degree-$2w$ polynomial over $\F_2$ is found once by exhaustive trial division in $O(w)$ bits). Embed each $w$-bit chunk of a $B$-bit vector additively into the subfield $\F_q\subset\F_{q^2}$ via a fixed $\F_2$-linear basis (zero-padding any partial last chunk). Maintain four global dirty banks $\mathtt{Bank}[0..3]\in(\F_{q^2}^m)^4$ occupying $8 m w = O(B)$ bits. Note that $m\le B$ and $q\ge 4(u+2)B$, which enforces the strict degree bound
+\begin{equation}\label{eq:four-bank-deg}
+  (u+1)\, m\, (q-1) \;<\; q^2 - 1.
+\end{equation}
+For any Boolean predicate $\psi:\{0,1\}^B\to\{0,1\}$, extend $\psi$ to $\F_{q^2}^m$ by Lagrange interpolation over $\F_q^m$:
+\[
+  \widetilde{\psi}(Z) \;:=\; \sum_{X\in\{0,1\}^B} \psi(X)\prod_{c=0}^{m-1} L_{X_c}(Z_c), \qquad L_a(z) \;:=\; \prod_{\substack{b\in\F_q\\ b\neq a}}\frac{z-b}{a-b},
+\]
+extending off-codebook inputs (unused padding bits) by $0$. For every affine line $Z(\lambda)=X^*+\lambda D$, $\widetilde{\psi}(Z(\lambda))$ has $\lambda$-degree at most $m(q-1)$. Because $|\F_{q^2}^\times|=q^2-1$ is odd and $\F_{q^2}$ has characteristic~$2$, summing any polynomial $P(\lambda)$ of degree strictly less than $q^2-1$ over all $\lambda\in\F_{q^2}^\times$ vanishes on every positive power $\lambda^j$ ($1\le j<q^2-1$) and leaves $(q^2-1)\cdot P(0) = P(0)$.
+
+\emph{Inductive contract and bit-level $\mathtt{LinearExtract}$.} Define recursively $\mathtt{EvalEpoch}(e,\allowbreak r,\allowbreak\mathtt{dst})$ ($0\le e<E$, $0\le r\le R$, $\mathtt{dst}\in\{0,1,2,3\}$) whose contract, universally over arbitrary initial dirt in all four banks, is to add $H_{e,r}\in\F_q^m$ into $\mathtt{Bank}[\mathtt{dst}]$ while restoring the other three banks identically. Write $\mathtt{EvalEpoch}(e,\mathtt{dst}):=\mathtt{EvalEpoch}(e,R,\mathtt{dst})$.
+
+Given a set $Z\subseteq \partial\cap H_{<e}$ of $|Z|\le B$ earlier-epoch boundary vertices (enumerated on the fly by Lemma~\ref{lem:top-order-leaf}(1)) and two distinct auxiliary banks $(\mathtt{r\_bk},\mathtt{t\_bk})$ disjoint from the outer destination and history bank, the helper $\mathtt{LinearExtract}(Z,\mathtt{r\_bk},\mathtt{t\_bk})$ XOR-adds the Boolean vector of values on $Z$ into $\mathtt{Bank}[\mathtt{r\_bk}]$ while restoring all other banks identically: for each $z\in Z$ (at rank $\ell\in[B]$ in $Z$, located in earlier epoch $e'<e$ at bit position $p\in[B]$, corresponding to bit $p\bmod w$ of coordinate $c=\lfloor p/w\rfloor$), let $\pi_{p,\ell}:\F_{q^2}^m\to\F_{q^2}^m$ be the $\F_2$-linear map that extracts bit $p\bmod w$ from the $\F_q$-basis expansion of coordinate $c$ (in a fixed $\F_2$-basis of $\F_{q^2}$ extending $\F_q$) and places it into bit $\ell\bmod w$ of coordinate $\lfloor\ell/w\rfloor$. Perform four steps:
+\[
+  \mathtt{r\_bk} \mathrel{\oplus}= \pi_{p,\ell}(\mathtt{t\_bk}), \quad
+  \mathtt{EvalEpoch}(e',\mathtt{t\_bk}), \quad
+  \mathtt{r\_bk} \mathrel{\oplus}= \pi_{p,\ell}(\mathtt{t\_bk}), \quad
+  \mathtt{EvalEpoch}(e',\mathtt{t\_bk}).
+\]
+The two $\pi_{p,\ell}(\mathtt{t\_bk})$ projections cancel the unknown dirt in $\mathtt{t\_bk}$ and leave $\pi_{p,\ell}(H_{e'})$ XORed into $\mathtt{r\_bk}$, while the second $\mathtt{EvalEpoch}(e',\mathtt{t\_bk})$ restores $\mathtt{t\_bk}$ bit-for-bit in characteristic~$2$. Running $\mathtt{LinearExtract}(Z,\mathtt{r\_bk},\mathtt{t\_bk})$ a second time cancels the load and restores $\mathtt{r\_bk}$ identically.
+
+\emph{Inductive round recursion $\mathtt{EvalEpoch}(e,r,\mathtt{dst})$.}
+For $r=0$, $H_{e,0}=0^B$, so the procedure returns immediately. For $r\ge 1$, set $\mathtt{h\_bk}:=(\mathtt{dst}+1)\bmod 4$, $\mathtt{r\_bk}:=(\mathtt{dst}+2)\bmod 4$, and $\mathtt{t\_bk}:=(\mathtt{dst}+3)\bmod 4$. Let $v_{r,0},\dots,v_{r,u-1}$ be the $u$ vertices of round $r$ in epoch $e$ (padding any trailing dummy slots past $|\partial|$ with constant-$0$ gates), let $Z_i:=D(v_{r,i})\cap H_{<e}$ ($|Z_i|\le B$), and let $\mathrm{pad}_r(Y)\in\F_q^m$ denote the constant packed vector placing $Y=(y_0,\dots,y_{u-1})\in\{0,1\}^u$ in the bit positions of round $r$ and $0$ elsewhere. Execute:
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item Loop over $\lambda\in\F_{q^2}^\times$ ($2w$ stack bits): multiply every coordinate of $\mathtt{Bank}[\mathtt{h\_bk}]$ by $\lambda$, and call $\mathtt{EvalEpoch}(e,r-1,\mathtt{h\_bk})$ so that $\mathtt{Bank}[\mathtt{h\_bk}] = H_{e,r-1} + \lambda D_H$ (retaining no copy of $\mathtt{h\_bk}$ on the stack).
+  \item Loop over all candidate round vectors $Y=(y_0,\dots,y_{u-1})\in\{0,1\}^u$ ($u$ stack bits), initializing a clean scalar $\mathrm{prod}\gets 1\in\F_{q^2}$. For each $i=0,\dots,u-1$:
+  \begin{enumerate}[leftmargin=1.4em,itemsep=1pt]
+    \item Initialize a clean scalar $\mathrm{val}_i\gets 0\in\F_{q^2}$ and loop over $\mu\in\F_{q^2}^\times$ ($2w$ stack bits): multiply $\mathtt{Bank}[\mathtt{r\_bk}]$ by $\mu$ and invoke $\mathtt{LinearExtract}(Z_i,\mathtt{r\_bk},\mathtt{t\_bk})$, placing $X_{Z_i}^* + \mu D_R$ in $\mathtt{Bank}[\mathtt{r\_bk}]$ while restoring $\mathtt{dst}$, $\mathtt{h\_bk}$, and $\mathtt{t\_bk}$ identically.
+    \item With no recursive calls inside, allocate reusable $O(B)$ clean scratch to evaluate the Lagrange extension $\widetilde{P}_{r,i}(\mathtt{Bank}[\mathtt{h\_bk}],\mathtt{Bank}[\mathtt{r\_bk}],Y_{<i},y_i)$ of the Boolean predicate $P_{r,i}(H,X_Z,Y_{<i},y_i):=\1[\mathrm{LeafEval}(v_{r,i};H,X_Z,Y_{<i})=y_i]$ (using Lemma~\ref{lem:top-order-leaf}(3) on each candidate $(H,X_Z)\in\{0,1\}^B\times\{0,1\}^{|Z_i|}$ and computing Lagrange weights on the fly), add the result into $\mathrm{val}_i$, and release the scratch.
+    \item Invoke $\mathtt{LinearExtract}(Z_i,\mathtt{r\_bk},\mathtt{t\_bk})$ a second time and multiply $\mathtt{Bank}[\mathtt{r\_bk}]$ by $\mu^{-1}$, restoring $\mathtt{Bank}[\mathtt{r\_bk}]$ identically.
+  \end{enumerate}
+  Because $\deg_\mu(\widetilde{P}_{r,i})\le m(q-1)<q^2-1$, after the $\mu$-loop $\mathrm{val}_i$ equals $\widetilde{P}_{r,i}(H_{e,r-1}+\lambda D_H, X_{Z_i}^*, Y_{<i}, y_i)$ identically, independent of the dirt $D_R$ in $\mathtt{r\_bk}$ and of $\lambda$-degree at most $m(q-1)$. Update $\mathrm{prod}\gets\mathrm{prod}\cdot\mathrm{val}_i$.
+  \item Add $\mathrm{prod}\cdot\mathrm{pad}_r(Y)$ into $\mathtt{Bank}[\mathtt{dst}]$ (still inside the $Y$-loop).
+  \item After exiting the $Y$-loop, call $\mathtt{EvalEpoch}(e,r-1,\mathtt{h\_bk})$ again and multiply $\mathtt{Bank}[\mathtt{h\_bk}]$ by $\lambda^{-1}$, restoring $\mathtt{h\_bk}$ identically.
+  \item After exiting the $\lambda$-loop, invoke $\mathtt{EvalEpoch}(e,r-1,\mathtt{dst})$ once.
+\end{enumerate}
+For each $Y$, $\mathrm{prod}(\lambda)$ has $\lambda$-degree at most $u\cdot m(q-1) < q^2-1$ by~\eqref{eq:four-bank-deg}. Summing over $\lambda\in\F_{q^2}^\times$ therefore extracts $\mathrm{prod}(0)=\prod_{i=0}^{u-1} P_{r,i}(H_{e,r-1},X_{Z_i}^*,Y_{<i},y_i)$. By induction on the first index $i$ where $Y$ differs from the true values $Y^*$, $\mathrm{prod}(0)=1$ for $Y=Y^*$ and $0$ for all $Y\neq Y^*$. Thus step~3 adds $\mathrm{pad}_r(Y^*)$ into $\mathtt{Bank}[\mathtt{dst}]$, and step~5 adds $H_{e,r-1}$. Because the chunk embedding $\{0,1\}^w\hookrightarrow\F_q$ is $\F_2$-linear and $H_{e,r-1}$ and $\mathrm{pad}_r(Y^*)$ occupy disjoint bit slots, their sum in $\F_{q^2}^m$ is exactly $H_{e,r}$, while all other three banks return bit-for-bit restored. To read the circuit output, evaluate the epoch containing $v_{\mathrm{out}}\in\partial$ on an initially zeroed destination bank and read the bit at $v_{\mathrm{out}}$'s offset.
+
+\emph{Stack and space accounting.} Along any call path from the root call:
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt]
+  \item Horizontal calls $\mathtt{EvalEpoch}(e,r)\to\mathtt{EvalEpoch}(e,r-1)$ (steps~1, 4, and~5) occur \emph{outside} the $Y$-loop, pushing only $O(\log T)$ bits ($e,r,\mathtt{dst},\lambda$, phase). There are at most $R=\lceil B/u\rceil$ such horizontal steps per active epoch.
+  \item Vertical calls inside the $Y$-loop occur strictly through $\mathtt{LinearExtract}(Z_i,\mathtt{r\_bk},\mathtt{t\_bk})$, pushing $O(u+\log T)$ bits ($Y,i,\mu$, rank/offset, scalar accumulators $\mathrm{prod},\mathrm{val}_i$) and invoking $\mathtt{EvalEpoch}(e',\mathtt{t\_bk})$ on a \emph{strictly earlier} epoch $e'<e$. Hence at most $E$ frames along any recursion path hold a candidate $Y$.
+\end{itemize}
+Combining the four banks ($O(B)$), the globally reused $O(B)$ clean leaf/oracle scratch (never retained across recursive calls), and the stack gives total deterministic space
+\begin{align*}
+  S(T;B,u) &\;=\; O_\gamma\!\left(B \;+\; E\left(\frac{B}{u}\log T + u + \log T\right)\right) \\
+           &\;=\; O_\gamma\!\left(B \;+\; \left(1 + \frac{T}{B s^{1-\gamma}}\right)\left(\frac{B}{u}\log T + u + \log T\right)\right).
+\end{align*}
+Choosing $u:=\lceil\sqrt{B\log T}\rceil$ balances $\frac{B}{u}\log T$ and $u$ at $O(\sqrt{B\log T})$. Since $s=\Theta(B^{1/\gamma})$ gives $B s^{1-\gamma}=\Theta(B^{1/\gamma})$, the bound simplifies to $O_\gamma\!\bigl(B + \frac{T\sqrt{\log T}}{B^{1/\gamma - 1/2}}\bigr)$. Balancing the two terms sets $B^{\frac{2+\gamma}{2\gamma}} = T(\log T)^{1/2}$, hence
+\[
+  B \;\asymp\; T^{\frac{2\gamma}{2+\gamma}}(\log T)^{\frac{\gamma}{2+\gamma}}.
+\]
+At this $B$, $\beta(\gamma)=\frac{2\gamma}{2+\gamma} < \frac{1}{2}\iff 4\gamma < 2+\gamma \iff \gamma < 2/3$, and $\beta(\gamma)<\gamma\iff 2<2+\gamma$ for all $\gamma>0$.
+
+\emph{Oblivious $2$-dimensional single-tape Turing machines ($\gamma=2/3$).} Let $M$ be an oblivious $T$-time single-tape $2$D TM whose head position $x(\tau)\in\Z^2$ is computable in $O(B)$ space. Partition $\Z^2$ into $L\times L$ square tiles shifted by $c=(c_1,c_2)\in[L]^2$ with $L:=\lfloor B^{1/2}\rfloor$ ($s:=L^3$). By averaging over $c\in[L]^2$ (enumerable in $O(\log T)$ bits on top of the $O(B)$ oracle), there exists a shift $c^*$ incurring at most $T/L$ spatial tile crossings. Assign each step $\tau\in[T]$ to its tile $Q=\mathrm{tile}_{c^*}(x(\tau))$ and scan $Q$'s chronological step list, placing a time cut immediately after finishing any step where either local step hits reach $L^3$ or incident spatial crossings (counting both endpoints in their respective tiles, overshooting by at most~$1$) reach $L^2$. Because each tile-hit cut consumes $L^3$ steps ($\le T/L^3$ cuts) and each crossing cut consumes at least $L^2$ of the at most $2T/L$ crossing incidences ($\le 2T/L^3$ cuts), there are at most $3T/L^3$ time cuts across all tiles. Place in $\partial$ the output vertex together with the head of every interpiece edge (spatial crossing or time cut). Each time cut carries at most $L^2$ vertical cell-persistence edges (charged once even if skipping intermediate pieces) plus $1$ same-tile control edge, so
+\[
+  |\partial| \;\le\; 1 + \frac{T}{L} + \frac{3T}{L^3}(L^2+1) \;=\; O\!\left(\frac{T}{L}\right) \;=\; O\!\left(\frac{T}{s^{1/3}}\right).
+\]
+For any piece $R_j$, its incident boundary vertices consist of at most $L^2$ incoming and $L^2$ outgoing persistence edges across its two time cuts, at most $2$ same-tile control edges, at most $L^2+1$ spatial-crossing incidences, and possibly $v_{\mathrm{out}}$, giving $|\partial(R_j)|\le 3L^2+4 = O(B)$. Scanning one tile at a time in $O(\log T)$ bits plus the $O(B)$ trajectory oracle answers division queries, and chronological replay of each piece on an $L\times L$ array evaluates leaves in $O(L^2)=O(B)$ clean scratch. Applying the four-bank simulation at $\gamma=2/3$ yields $O(T^{1/2}(\log T)^{1/4})$ total space, including the $O(B)$ trajectory oracle.
+\end{proof}
+
+\section{Oracle-Free Planar, Bounded-Genus, and Minor-Free Circuits}\label{sec:genus-cvp}
+
+We now remove all external uniformity oracles, pre-given surface embeddings, and bounded-fan-out assumptions to prove Theorem~\ref{thm:genus-cvp}. We present two independent routes for planar circuits: first an explicit logspace embedding and Lipton--Tarjan oracle route (Section~\ref{sec:planar-lt}), and second an embedding-free route that extends directly to every fixed Euler genus $\tilde{g}$ without modifying the circuit (Section~\ref{sec:bounded-genus}), followed by bounded-degree $K_h$-minor-free circuits and the apex-grid counterexample (Section~\ref{sec:minor-free}).
+
+\subsection{Planar Route~I: Logspace Fan-Out Reduction and Canonical Lipton--Tarjan Oracle}\label{sec:planar-lt}
+
+\begin{lemma}[Logspace Planar Fan-Out-$\le 2$ Reduction]\label{lem:planar-fanout}
+Given any explicitly represented $T$-gate planar Boolean circuit $G=(V,E)$ of fan-in at most~$2$ and arbitrary fan-out (with no embedding given), one can compute on the fly in deterministic logspace ($\FL$, $O(\log T)$ space) an equivalent embedded simple planar Boolean circuit $G'=(V',E')$ with clockwise rotation system $\rot_{G'}$, $|V'|\le 3T$, fan-in at most~$2$, fan-out at most~$2$, and maximum total degree $\Delta\le 4$.
+\end{lemma}
+
+\begin{proof}
+First, simplify parallel edges in $\FL$: whenever a fan-in-$2$ gate $v$ receives both inputs from the same gate $u$, replace $v$ by the equivalent unary gate $g'(x):=g(x,x)$ (specifically $\AND/\OR\mapsto\BUF$, $\NAND\mapsto\NOT$, and $\XOR(u,u)\mapsto\CONST_0(x)$) retaining a single edge $(u,v)$. The underlying undirected graph of $G$ is now simple and planar with $|E|=\sum_{v\in V} d^-(v)\le 2T$. By Allender and Mahajan~\cite{AllenderMahajan2004} together with Reingold's $\mathrm{SL}=\mathrm{L}$ theorem~\cite{Reingold2008} (see also Datta, Limaye, Nimbhorkar, Thierauf, and Wagner~\cite{DLNTW2009}), a valid genus-$0$ combinatorial planar embedding (clockwise rotation list $\rot_G(v)$ around every vertex $v$) is computable in $\FL$.
+
+Now consider any gate $v\in V$ with fan-in $d^-(v)\le 2$ and fan-out $d^+(v)\ge 3$. Inside the cyclic clockwise order $\rot_G(v)$, the at most two incoming edges of $v$ partition the outgoing edges of $v$ into at most two contiguous cyclic arcs $A_0, A_1$ (for instance, an interleaved sequence $\mathrm{in}_1,\mathrm{out}_1,\mathrm{out}_2,\mathrm{in}_2,\mathrm{out}_3,\mathrm{out}_4$ yields $A_0=(\mathrm{out}_1,\mathrm{out}_2)$ and $A_1=(\mathrm{out}_3,\mathrm{out}_4)$). Inside a small topological disk around $v$, retain one gate vertex $v_G$ carrying $v$'s gate function and receiving its incoming edges. For each arc $A_a$ ($a\in\{0,1\}$) of length $k:=|A_a|\ge 2$, attach a clockwise planar chain of $k-1$ unary $\BUF$ copy vertices $c_0,\dots,c_{k-2}$ along the rim of the disk with directed edges $v_G\to c_0$ and $c_i\to c_{i+1}$ ($0\le i\le k-3$); each $c_i$ ($i<k-2$) emits the external outgoing wire $A_a[i]$ radially outward, while $c_{k-2}$ emits $A_a[k-2]$ and $A_a[k-1]$. Around each $c_i$, setting the clockwise rotation order to $[\mathrm{ext}(A_a[i]),\, c_{i+1},\, \mathrm{prev}]$ (and $[\mathrm{ext}(A_a[k-2]),\, \mathrm{ext}(A_a[k-1]),\, \mathrm{prev}]$ at $c_{k-2}$) preserves the exact cyclic order of all external wires leaving $v$'s disk with zero crossings. Every vertex of $G'$ has fan-in at most~$2$, fan-out at most~$2$, and total degree at most~$4$. Each vertex $v$ spawns at most $d^+(v)$ copy vertices, so $|V'|\le T + \sum_{v\in V} d^+(v)\le 3T$. All local lists of $G'$ and $\rot_{G'}$ depend only on $\rot_G(v)$ and are computable in $\FL$.
+\end{proof}
+
+\begin{lemma}[Canonical $O(\log^3 T)$-Space Lipton--Tarjan $s$-Division Oracle]\label{lem:lt-oracle}
+Let $G'=(V',E')$ be a simple embedded planar graph on $N\le 3T$ vertices with clockwise rotation system $\rot_{G'}$ and maximum degree $\Delta\le 4$. Let $H=G'[U]$ be an induced subgraph on $m=|U|$ vertices accessed via a membership oracle $\mathtt{InU}$ of space $S_{\mathrm{prev}}$, equipped with binary vertex weights $w:U\to\{0,1\}$ of total weight $W=\sum_{u\in U} w(u)$. Then there is a deterministic procedure returning an $O(\log T)$-bit descriptor $\sigma$ of a balanced separator $S\subseteq U$ ($|S|\le 6\sqrt{m}$, $U\setminus S = A\sqcup B$ with zero edges between $A$ and $B$ and $w(A),w(B)\le\frac{2}{3}W$) such that, given $\sigma$, membership in $S,A,B$ is decided in $S_{\mathrm{prev}}+O(\log^2 T)$ space. Iterating Phase~1 and Phase~2 of Lemma~\ref{lem:sdiv-gamma} across recursion depth $O(\log T)$ decides membership in $\partial$ and in any final region in total deterministic space $O(\log^3 T)$.
+\end{lemma}
+
+\begin{proof}
+Identify each connected component $C$ of $H$ by its canonical representative $\rep(C):=\min V(C)$ via Reingold's logspace connectivity algorithm~\cite{Reingold2008}. If $W=0$, return $S:=\emptyset$; if $1\le W\le 2$, set $S:=\{v^*\}$ for the least vertex of weight~$1$ ($\mathtt{TRIVIAL}$). If every component $C$ has $w(C)\le\frac{2}{3}W$, set $S:=\emptyset$: if some component satisfies $w(C)\in[\frac{1}{3}W,\frac{2}{3}W]$, isolate it ($\mathtt{DISCONN\_SINGLE}$, descriptor $\rep(C)$); otherwise accumulate components in increasing $\rep(C)$ order until first reaching $\frac{1}{3}W$ ($\mathtt{DISCONN\_PREFIX}$, descriptor threshold $\tau$).
+
+Otherwise there is a unique heavy component $C^*$ with $w(C^*)>\frac{2}{3}W$ and $w(H\setminus C^*)<\frac{1}{3}W$. Root $C^*$ at $r:=\min V(C^*)$. Exact BFS distances $\ell(v):=\dist_{C^*}(r,v)$ are computable in $S_{\mathrm{prev}}+O(\log^2 T)$ space via Savitch midpoint recursion, defining canonical parents $\parp(v):=\min\{u\in N_{C^*}(v):\ell(u)=\ell(v)-1\}$ and spanning tree $T_{\mathrm{BFS}}$ with level sets $L(d):=\{v\in C^*:\ell(v)=d\}$. Let $l_1$ be the least level with $\sum_{d\le l_1} w(L(d))\ge\frac{1}{2}W$, and set $t:=\lceil\sqrt{m/2}\rceil$. Choose $l_0\in[l_1-t+1,l_1]$ minimizing $|L(l_0)|$ (taking $l_0=-1$ with $L(-1)=\emptyset$ if $l_1<t-1$), and choose $l_2\in[l_1+1,l_1+t]$ minimizing $|L(l_2)|$ (taking $l_2=\ell_{\max}+1$ if $l_1+t>\ell_{\max}$). Because the two $t$-level windows $[l_1-t+1,l_1]$ and $[l_1+1,l_1+t]$ are disjoint and together contain at most $m$ vertices, pigeonhole gives $|L(l_0)|+|L(l_2)|\le m/t\le\sqrt{2m}$. Moreover, when $l_0\ge 0$ the middle band $V_{\mathrm{mid}}:=\{v\in C^*:l_0<\ell(v)<l_2\}$ spans $l_2-l_0-1\le 2t-2<\sqrt{2m}$ levels (since $t<\sqrt{m/2}+1$); when $l_0=-1$ we have $l_1\le t-2$ and $l_2\le 2t-2$, so $V_{\mathrm{mid}}=\{0\le\ell<l_2\}$ has maximum level at most $2t-3$.
+
+\emph{Subcase~A ($\mathtt{SLAB\_ONLY}$): $w(V_{\mathrm{mid}})\le\frac{2}{3}W$.} Removing $S:=L(l_0)\cup L(l_2)$ ($|S|\le\sqrt{2m}<6\sqrt{m}$) disconnects $H\setminus S$ into four mutually non-adjacent pieces: $H\setminus C^*$ ($<\frac{1}{3}W$), $V_{\mathrm{top}}:=\{\ell<l_0\}$ ($<\frac{1}{2}W$), $V_{\mathrm{mid}}$ ($\le\frac{2}{3}W$), and $V_{\mathrm{bot}}:=\{\ell>l_2\}$ ($\le\frac{1}{2}W$). Packing the heaviest piece (if $\ge\frac{1}{3}W$) against the remaining three, or accumulating pieces until crossing $\frac{1}{3}W$, yields $(A,B)$ with $w(A),w(B)\le\frac{2}{3}W$ specified by the $O(\log T)$-bit descriptor $(\mathtt{SLAB\_ONLY},\rep(C^*),r,l_0,l_2,\mathrm{mask}_A)$.
+
+\emph{Subcase~B ($\mathtt{FUND\_CYCLE}$): $w(V_{\mathrm{mid}})>\frac{2}{3}W$.} Delete all vertices at levels $\ge l_2$, \emph{and delete all non-tree edges inside $\{\ell\le l_0\}$ first}, keeping only the BFS subtree $T_{\le l_0}$, all edges between $L(l_0)$ and $L(l_0+1)$, and all edges inside $V_{\mathrm{mid}}$. Because $T_{\le l_0}$ is a plane tree (zero internal cycles and a single outer boundary face), contracting $T_{\le l_0}$ into a super-vertex $r^*$ avoids cycle-pinching and multiple disconnected boundary faces at $r^*$, yielding a valid planar multigraph $M$ (allowing parallel edges between $r^*$ and $L(l_0+1)$) with spanning tree $T_M$ of radius $R\le 2t-2<\sqrt{2m}$ when $l_0\ge 0$ (and $R\le 2t-3$ from $r^*=r$ when $l_0=-1$, where no contraction occurs). Crucially, $r^*$ may still be a graph-theoretic cut-vertex separating multiple components of $V_{\mathrm{mid}}$, which our triangulation and side test handle without issue. The clockwise rotation order $\rot_M(r^*)$ of edges leaving $r^*$ into $L(l_0+1)$ is precisely the clockwise Euler tour of the plane tree $T_{\le l_0}$, traversable both forward ($\mathtt{next\_cw}$) and backward ($\mathtt{prev\_cw}$, needed for face walks without storing $\rot_M(r^*)$) using two $O(\log T)$-bit pointers $(\mathrm{cu},\mathrm{prev\_nb})$ and reusable $O(\log^2 T)$ calls to $\mathtt{IsTreeEdge}$.
+
+Form the canonical corner-fan topological triangulation $M^+$ of $M$: for every face $f=[(v_0,e_0),\dots,(v_{k-1},e_{k-1})]$ of $M$ of length $k\ge 4$, find its lexicographically least dart $c_0=(v_0,e_0)$ by walking $f$ in $S_{\mathrm{prev}}+O(\log^2 T)$ space, and fan dummy diagonals from corner $c_0$ to corners $c_2,\dots,c_{k-2}$ (allowing parallel diagonals and self-loops when $v_0$ repeats along $f$). By the Lipton--Tarjan dual-tree lemma~\cite{LiptonTarjan1979}, the dual spanning tree $T^*$ on $E(M^+)\setminus E(T_M)$ (maximum degree at most~$3$) contains a non-tree edge $e^*\in E(M^+)\setminus E(T_M)$ whose fundamental cycle $C_{e^*}$ leaves both strict sides $\Side_0(C_{e^*}),\Side_1(C_{e^*})$ of weight at most $\frac{2}{3}W$; moreover $|V(C_{e^*})\setminus\{r^*\}|\le 2R\le 2(2t-2)<2\sqrt{2m}$ when $l_0\ge 0$, and $|V(C_{e^*})|\le 2R+1\le 4t-5<2\sqrt{2m}$ when $l_0=-1$.
+
+To decide $\Side_0(C_e)$ versus $\Side_1(C_e)$ for any $x\in V_{\mathrm{mid}}\setminus V(C_e)$ without storing the dual graph or running connectivity search, observe that $C_e\cap T_M$ is a single tree path $P_{T_M}(u,v)$ with lowest common ancestor $a\in V(C_e)$. Deleting $V(C_e)$ from the spanning tree $T_M$ splits $T_M\setminus V(C_e)$ into subtrees, each attached to $V(C_e)$ by a unique tree dart $(w,y)$. Walking upward in $T_M$ from $x$ toward $r^*$ either hits $V(C_e)$ for the first time at some $w\in V(C_e)$ via child $y$, yielding attachment dart $(w,y)$, or reaches $r^*$ without hitting $V(C_e)$ (which implies $a\neq r^*$ and $x$ lies in the subtree above $a$, attached via $(a,\parp(a))$). Orienting $C_e$ consistently, $x$ lies on $\Side_0(C_e)$ if and only if this unique attachment dart sits strictly clockwise between the outgoing cycle dart $d_{\mathrm{out}}(w)$ and the incoming cycle dart $d_{\mathrm{in}}(w)$ in $\rot_{M^+}(w)$ (computed locally in $S_{\mathrm{prev}}+O(\log^2 T)$ space). Lexicographic search over all $O(T)$ candidate non-tree edges $e\in E(M^+)\setminus E(T_M)$ locates the canonical $e^*$, yielding $S:=L(l_0)\cup L(l_2)\cup(V(C_{e^*})\setminus\{r^*\})$ when $l_0\ge 0$ (and $S:=L(l_2)\cup V(C_{e^*})$ when $l_0=-1$). In both cases, for every $m\ge 1$,
+\[
+  |S| \;<\; \sqrt{2m} + 2\sqrt{2m} \;=\; 3\sqrt{2m} \;<\; 6\sqrt{m},
+\]
+and packing the three pieces $(\Side_0,\Side_1,(H\setminus C^*)\cup V_{\mathrm{top}}\cup V_{\mathrm{bot}})$ gives $(A,B)$ with $w(A),w(B)\le\frac{2}{3}W$.
+
+Finally, Phase~1 splits pieces of size $>s$ to at most $\frac{2}{3}$ of their size (depth $d_1\le\lceil\log_{3/2}(N/s)\rceil=O(\log T)$). Phase~2 splits each Phase-$1$ leaf $R$ with $k=|\partial(R)|>12 b_S$ ($b_S=6\sqrt{5s}$) on $H_R=G'[R\cup\partial(R)]$: each child has $k_i\le\frac{2}{3}k+b_S<\frac{3}{4}k$, giving depth $d_2\le\lceil\log_{4/3}(4s)\rceil=O(\log T)$, and membership in $H_{R'}$ requires at most $\Delta+1\le 5$ sequential calls to $\mathtt{InR'}$. Stacking one $O(\log^2 T)$ workspace across $d_1+d_2=O(\log T)$ levels yields total deterministic space $O(\log^3 T)$.
+\end{proof}
+
+Combining Lemmas~\ref{lem:planar-fanout} and~\ref{lem:lt-oracle} with Theorem~\ref{thm:sep-to-space} at $\gamma=1/2$ (explicitly placing $v_{\mathrm{out}}$ into $\partial$ after Phase~$2$, which adds at most~$1$ to $|\partial(R)|$ and at most~$2$ to $|D(v)|$) immediately proves Theorem~\ref{thm:genus-cvp}(1) for planar circuits ($\tilde{g}=0$). Note that the same planar bound can also be obtained without computing a planar embedding by combining Lemma~\ref{lem:planar-fanout} (or Lemma~\ref{lem:in-boundary-sdiv} below) with the planar three-path separator lemma~\cite{Thorup2004,ChekuriJain2026}.
+
+\subsection{Embedding-Free Bounded-Genus Circuits with Arbitrary Fan-Out}\label{sec:bounded-genus}
+
+We now generalize from planar circuits to all circuits of fixed Euler genus $\tilde{g}$ (orientable or non-orientable) without computing any surface embedding and without modifying the circuit to bound fan-out.
+
+\begin{lemma}[Tree--Cotree Root-Path Planarization]\label{lem:genus-planarize}
+Let $C$ be a connected graph of Euler genus $\tilde{g}$ ($\tilde{g}\le 2g$ if $C$ has orientable genus at most $g$), and let $T$ be any spanning tree of $C$ rooted at $\rho$. There exists a set $X\subseteq E(C)\setminus E(T)$ of at most $\tilde{g}$ edges such that, letting $L$ be the union of $X$ and the at most $2\tilde{g}$ tree paths in $T$ from $\rho$ to the endpoints of $X$, the graph $C - V(L)$ is planar.
+\end{lemma}
+
+\begin{proof}
+If $\tilde{g}=0$, take $X=\emptyset$. Otherwise fix a minimum-Euler-genus embedding of $C$ in a closed surface $\Sigma$ of Euler characteristic $\chi(\Sigma)=2-\tilde{g}$; because $C$ is connected, every face is an open $2$-disc~\cite{Youngs1963,MoharThomassen2001}. Let $F$ be the set of faces. Since $T$ is a spanning tree, $\Sigma\setminus T$ is connected and equals the union of the open faces and the open edges of $E(C)\setminus E(T)$. Hence the dual graph on $F$ with edge set $E(C)\setminus E(T)$ is connected; let $C^*$ be a spanning tree of this dual graph ($|C^*|=|F|-1$), and set $X:=E(C)\setminus(E(T)\cup C^*)$ (the tree--cotree decomposition of Eppstein~\cite{Eppstein2003}). By Euler's formula,
+\[
+  |X| \;=\; |E(C)| - (|V(C)|-1) - (|F|-1) \;=\; 2 - \chi(\Sigma) \;=\; \tilde{g}.
+\]
+Put $K:=T\cup X$. Then $\Sigma\setminus K$ is the union of the open faces and open edges of $C^*$, which is connected because $C^*$ spans $F$. Since $L\subseteq K$ and $K$ has empty interior, $\Sigma\setminus K$ is dense in $\Sigma\setminus L$, so $\Sigma\setminus L$ is connected. Moreover, $L$ is connected (every root path passes through $\rho$) and consists of a subtree $T_L\subseteq T$ together with the $\tilde{g}$ edges of $X$, so $|E(T_L)|=|V(T_L)|-1$ even when root paths overlap, giving $\chi(L)=1-\tilde{g}$. Take a closed regular neighborhood $N$ of $L$ in $\Sigma$ thin enough to be disjoint from the compact set $C-V(L)$. Even on a non-orientable surface (where $N$ may contain M\"obius bands), $N$ deformation retracts onto $L$, so $\chi(N)=1-\tilde{g}$ and $\partial N$ consists of $b\ge 1$ disjoint simple closed curves ($\chi(\partial N)=0$). Set $M:=\Sigma\setminus\interior(N)$. Then $M$ is a compact connected surface with $b\ge 1$ boundary circles and Euler characteristic
+\[
+  \chi(M) \;=\; \chi(\Sigma) - \chi(N) \;=\; (2-\tilde{g}) - (1-\tilde{g}) \;=\; 1.
+\]
+By the classification of compact surfaces with boundary, $\chi(M)$ equals either $2-2h-b$ (orientable) or $2-k-b$ with $k\ge 1$ (non-orientable); for $b\ge 1$, the value~$1$ occurs uniquely for the closed disc $D^2$ ($h=0, b=1$). Since $C-V(L)$ is embedded in $M\cong D^2$, it is planar.
+\end{proof}
+
+\begin{lemma}[Embedding-Free Bounded-Genus Weighted Separator Oracle]\label{lem:genus-oracle}
+Let $H$ be an $m$-vertex induced subgraph of a $T$-vertex graph of Euler genus at most $\tilde{g}$, accessed via a membership test of space $S_{\mathrm{prev}}$, with weights $w:V(H)\to\{0,1\}$ of total weight $W$. There is a deterministic embedding-free oracle (using no degree bound) that finds a canonical separator $S\subseteq V(H)$ of size $|S|\le(10+4\tilde{g})\lceil\sqrt{m}\rceil$ leaving every component of $H-S$ of weight at most $W/2$, specified by a descriptor of $\ell=O((\tilde{g}+1)\log T)$ bits (or $O(\tilde{g}\log T)$ bits if the planar component is recomputed from the tuple $x$) whose membership is decidable in $S_{\mathrm{prev}}+O(\log^2 T)$ space.
+\end{lemma}
+
+\begin{proof}
+Set $D:=\lceil\sqrt{m}\rceil$. If no connected component of $H$ has weight exceeding $W/2$, return $S=\emptyset$. Otherwise let $C$ be the unique heavy component, $\rho:=\min V(C)$, and $T_{\mathrm{BFS}}$ the canonical BFS tree rooted at $\rho$ (parent ties broken by least vertex ID), with weighted median level $j$ (least level with $2\,w(\text{levels}\le j)\ge w(C)$). Choose the least minimum-size level $a\in[j-D,j-1]$ (or $a=-1$ if $j<D$) and the least minimum-size level $b\in[j+1,j+D]$ (levels beyond $\ell_{\max}$ are empty). By pigeonhole, $|L(a)|+|L(b)|\le 2D$, and the middle band $\band:=\{v\in C:a<\ell(v)<b\}$ contains at most $2D-1$ levels.
+
+Search lexicographically over tuples $x=(x_1,\dots,x_{2\tilde{g}})$ of vertices in $\band$ (allowing blank entries; $O(\tilde{g}\log T)$ bits). Let $Z(x)$ be the union over $i$ of the ancestors of $x_i$ in $T_{\mathrm{BFS}}$ lying inside $\band$ (so $|Z(x)|\le 2\tilde{g}(2D-1)$), and set $H':=H[\band\setminus Z(x)]$. Run the embedding-free planar three-path oracle on $H'$: find its heavy component (if any), excise two light BFS levels of width $D':=\lceil\sqrt{|V(H')|}\rceil\le D$, and search lexicographically over triples $(p_1,p_2,p_3)$ of band vertices in $H'$ whose three truncated BFS root paths $S'$ (total size $|S'|\le 2D'+3(2D'-1)<8D'$) leave every component of $H'-S'$ of weight at most $w(H')/2$. Accept the first tuple $x$ for which such an $S'$ exists, and output $S:=L(a)\cup L(b)\cup Z(x)\cup S'$.
+
+\emph{Existence, size, balance, and space.} Applying Lemma~\ref{lem:genus-planarize} to $C$ and $T_{\mathrm{BFS}}$ yields at most $2\tilde{g}$ root paths $Z_{\mathrm{full}}$ such that $C-Z_{\mathrm{full}}$ is planar. For each endpoint $y$ of $X$: if $\ell(y)\le a$, its root path misses $\band$; if $a<\ell(y)<b$, set $x_i:=y$; if $\ell(y)\ge b$, its root path enters $\band$ at its unique ancestor $y'$ at level $b-1$, so taking $x_i:=y'$ captures $Z_{\mathrm{full}}\cap\band$ identically. Thus $H[\band\setminus Z(x)]$ is an induced subgraph of the planar graph $C-Z_{\mathrm{full}}$, on which the weighted planar three-path lemma~\cite{Thorup2004,ChekuriJain2026} guarantees a valid triple $(p_1,p_2,p_3)$ with $|S'|<8D$. Because every accepted descriptor passes direct reachability and weight checks, correctness does not depend on verifying planarity of $H'$. Total separator size is $|S|\le 2D + 2\tilde{g}(2D-1) + 8D \le (10+4\tilde{g})D$ (giving $(10+8g)D$ for orientable genus~$g$). Every component of $H-S$ lies outside $C$ (weight $<W/2$), below $a$ (weight $\le w(C)/2$), above $b$ (weight $\le w(C)/2$), or in $H'-S'$ (weight $\le w(H')/2\le W/2$). Components are grouped into two sides $(A,B)$ of weight at most $\frac{2}{3}W$ by isolating a component of weight at least $W/3$ if one exists, or else accumulating components in least-vertex order until reaching $W/3$. Levels, parents, ancestors, and component weights use Savitch midpoint recursion in $O(\log^2 T)$ space on top of the active membership query. Note that storing the triple $(p_1,p_2,p_3)$ yields descriptor length $\ell=O((\tilde{g}+1)\log T)$ (nonvanishing at $\tilde{g}=0$), while recomputing $S'$ from $x$ keeps total space across recursion depth $O(\log T)$ at $O(\tilde{g}\log^2 T + \log^3 T)$.
+\end{proof}
+
+To handle arbitrary fan-out without transforming the circuit (which would require a surface embedding or could destroy excluded minors), we replace undirected region boundaries $\partial(R)$ by \emph{in-boundaries} $\partial_{\mathrm{in}}(R):=\{u\in\partial:\exists w\in R,\,(u,w)\in E\}$.
+
+\begin{lemma}[Fan-In-$2$ In-Boundary $s$-Division with Arbitrary Fan-Out]\label{lem:in-boundary-sdiv}
+Let $\mathcal{C}$ be a minor-closed graph class in which every $n$-vertex simple graph has at most $\varepsilon n$ edges and admits vertex-weighted balanced separators of size at most $c'\sqrt{n}$ (with two non-adjacent sides of weight at most $2/3$). Let $G=(V,E)$ be a $T$-vertex DAG of in-degree at most~$2$ and arbitrary out-degree whose underlying undirected graph lies in $\mathcal{C}$. For every $1\le s\le T$, put $b_S:=c'\sqrt{3s}$. Then there exist $\partial\subseteq V$ and pairwise non-adjacent interior regions $R_1,\dots,R_K$ partitioning $V\setminus\partial$ such that
+\[
+  |R_j|\le s, \qquad |\partial_{\mathrm{in}}(R_j)|\le 12 b_S, \qquad |\partial|=O_{\mathcal{C}}\!\left(\frac{T}{\sqrt{s}}\right), \qquad |D(v)|\le 2 + 24 b_S \quad (\forall v\in\partial).
+\]
+\end{lemma}
+
+\begin{proof}
+\emph{Phase~1} of Lemma~\ref{lem:sdiv-gamma} uses no degree bound and produces $\partial_{\mathrm{init}}$ of size at most $C T/\sqrt{s}$ such that every connected component of $G-\partial_{\mathrm{init}}$ has at most $s$ vertices. Take these \emph{connected components} as the initial regions.
+
+\emph{Initial potential via bipartite minor contraction.} Because every interior vertex has in-degree at most~$2$, $|\partial_{\mathrm{in}}(R)|\le 2|R|$ for every region $R$. Call an initial region $R$ \emph{big} if $|\partial_{\mathrm{in}}(R)|>6 b_S$; then $|R|>3 b_S$, so at most $T/(3 b_S)$ big regions exist in all. Contract each connected big region $R$ to a single vertex, delete all other interior vertices, and delete all edges inside $\partial_{\mathrm{init}}$. The result is a simple bipartite minor of $G$ in $\mathcal{C}$ on at most $|\partial_{\mathrm{init}}| + T/(3 b_S)$ vertices, containing one edge for each pair $(u,R)$ with $u\in\partial_{\mathrm{in}}(R)$ and $R$ big. By edge density in $\mathcal{C}$,
+\[
+  \Phi_{\mathrm{init}} \;:=\; \sum_{R}\max\bigl(0,\;|\partial_{\mathrm{in}}(R)|-6 b_S\bigr)
+  \;\le\; \sum_{R\text{ big}} |\partial_{\mathrm{in}}(R)|
+  \;\le\; \varepsilon\left(|\partial_{\mathrm{init}}| + \frac{T}{3 b_S}\right)
+  \;=\; O_{\mathcal{C}}\!\left(\frac{T}{\sqrt{s}}\right).
+\]
+(For Euler genus $\le\tilde{g}$, $\varepsilon = 3 + 3\tilde{g}$ suffices; for $K_h$-minor-free graphs, $\varepsilon=O(h\sqrt{\log h})$ by~\cite{Kostochka1982,Thomason1984} and $c'=O(h^{3/2})$ by~\cite{AlonSeymourThomas1990}.)
+
+\emph{Phase~2.} While any region $R$ has $k:=|\partial_{\mathrm{in}}(R)|>12 b_S$, form the induced subgraph $H_R:=G[R\cup\partial_{\mathrm{in}}(R)]$. Because $|\partial_{\mathrm{in}}(R)|\le 2|R|\le 2s$, we have $|V(H_R)|\le 3s$ independently of the maximum fan-out. Assign weight~$1$ to $\partial_{\mathrm{in}}(R)$ and weight~$0$ to $R$, and take a balanced separator $S$ ($|S|\le c'\sqrt{3s}=b_S$) with sides $A,B$. Moving $S\cap R$ to $\partial$ splits $R$ into $R_1:=R\cap A$ and $R_2:=R\cap B$. Every $u\in\partial_{\mathrm{in}}(R_1)$ is either in $S$ or an old element of $\partial_{\mathrm{in}}(R)\setminus S$ with a neighbor in $R_1\subseteq A$, hence in $A$. Therefore $k_1\le|\partial_{\mathrm{in}}(R)\cap A|+b_S\le\frac{2}{3}k+b_S$, similarly $k_2\le\frac{2}{3}k+b_S$, and $k_1+k_2\le k+2b_S$, while no other region changes. The three-case potential analysis of Lemma~\ref{lem:sdiv-gamma} applies verbatim: every split adds at most $b_S$ boundary vertices and reduces $\Phi$ by at least $3 b_S$, so Phase~2 adds at most $\Phi_{\mathrm{init}}/3 = O_{\mathcal{C}}(T/\sqrt{s})$ boundary vertices and finishes with $|\partial_{\mathrm{in}}(R)|\le 12 b_S$ everywhere.
+
+\emph{Bounding $|D(v)|$.} Any path witnessing $u\in D(v)$ enters $v$ via one of its at most two in-neighbors $p$. If $p\in\partial$, then $u=p$. Otherwise all internal vertices lie in the region $R_p$ containing $p$, so $u\in\partial_{\mathrm{in}}(R_p)$. Thus $D(v)$ is covered by the at most two in-neighbors of $v$ together with $\partial_{\mathrm{in}}$ of at most two regions, giving $|D(v)|\le 2+24 b_S$.
+\end{proof}
+
+Crucially, the bipartite minor contraction in Lemma~\ref{lem:in-boundary-sdiv} requires every Phase-$1$ initial region to be \emph{connected}. Encoding regions solely by binary side-bit paths from Phase~$1$ fails because Phase-$1$ leaves of size at most $s$ can be disconnected:
+
+\begin{example}[Planar Checkerboard-Face Counterexample to Disconnected Phase-$1$ Leaves]\label{ex:checkerboard}
+Let $\partial_{\mathrm{init}}$ be a planar $q\times q$ grid ($q^2$ boundary vertices, $(q-1)^2$ faces), and inside each face place $r$ isolated fan-in-$2$ interior cherries fed by two boundary vertices of that face, with $s:=(q-1)^2$ and $T=q^2+r(q-1)^2$. Every connected component of $G-\partial_{\mathrm{init}}$ has size~$1$ and in-boundary size~$2$, giving $\Phi_{\mathrm{connected}}=0$. Under the raw side-bit leaf encoding of Phase~$1$ (grouping disconnected components in vertex-ID order up to size $s$), each disconnected Phase-$1$ leaf merges cherries across $\Theta(s/r)$ distinct faces, accumulating $\Theta(s)$ distinct in-boundary vertices per leaf and blowing up the initial potential to $\Phi_{\mathrm{disconnected}}=\Theta(T)\gg T/\sqrt{s}$. Concretely, with $r=12$ and exact ID-ordered $2/3$ grouping, $\Phi_{\mathrm{disconnected}}=422 \approx 2.91\,T/\sqrt{s}$ at $q=12$ and grows to $\Phi_{\mathrm{disconnected}}=4{,}018 \approx 13.35\,T/\sqrt{s}$ at $q=24$, while $\Phi_{\mathrm{connected}}=0$ at every scale.
+\end{example}
+
+\begin{proposition}[Connected-Component Leaf Encoding and Proof of Theorem~\ref{thm:genus-cvp}(1)]\label{prop:min-vertex-fix}
+Encoding every Phase-$1$ initial region as the pair $(\mathtt{Phase1\_leaf\_path},\,\min(R))$, where $\min(R)\in V$ is the canonical minimum vertex of a connected component $R$ of the Phase-$1$ leaf $L$ (membership tested by one $O(\log^2 T)$-space Savitch undirected reachability query inside $L$), restores the connectedness hypothesis of Lemma~\ref{lem:in-boundary-sdiv} within total oracle space $O(\tilde{g}\log^2 T + \log^3 T)$. Together with Lemmas~\ref{lem:genus-oracle} and~\ref{lem:in-boundary-sdiv} and Theorem~\ref{thm:sep-to-space}, this proves Theorem~\ref{thm:genus-cvp}(1).
+\end{proposition}
+
+\begin{proof}
+Because every Phase-$1$ leaf $L$ has size at most $s$, its connected components $R$ are pairwise non-adjacent connected subsets of $V\setminus\partial_{\mathrm{init}}$, uniquely named by $(\mathtt{Phase1\_leaf\_path},\min(R))$ using $O(\log T)$ extra bits beyond the $O(\log T)$ Phase-$1$ path bits. Inside $L$, deciding $v\in R$ checks $v\in L$ and runs Savitch reachability from $\min(R)$ to $v$ inside $L$ in $O(\log^2 T)$ space on top of the Phase-$1$ membership oracle. Phase~$2$ then runs the embedding-free oracle of Lemma~\ref{lem:genus-oracle} on $H_R=G[R\cup\partial_{\mathrm{in}}(R)]$ (an induced subgraph of $G$, hence of Euler genus at most $\tilde{g}$), where deciding $u\in\partial_{\mathrm{in}}(R')$ checks $u\in\partial$ and tests whether any $w\in R'$ lists $u$ among its at most two predecessors $\mathtt{preds}(w)$ (never scanning out-neighbors of $u$). Explicitly place $v_{\mathrm{out}}$ into $\partial$ after Phase~$2$; because $v_{\mathrm{out}}$ is a single vertex, adding it to $\partial$ increases $|\partial_{\mathrm{in}}(R)|$ by at most~$1$ for any region $R$, so each $v\in\partial$ has at most two incident regions contributing at most $2(12 b_S + 1)$ vertices and $|D(v)|\le 4+24 b_S=O_{\tilde{g}}(\sqrt{s})$. Both the canonical topological order on $\partial$ (Lemma~\ref{lem:top-order-leaf}(2)) and the single-region leaf recursion (Lemma~\ref{lem:top-order-leaf}(3)) inspect only incoming edges $\mathtt{preds}(w)$ and induced subgraphs of $G$, so every oracle and leaf query uses total space $O(\tilde{g}\log^2 T + \log^3 T) = O_{\tilde{g}}(\log^3 T)\ll B$. Applying the four-bank evaluation of Theorem~\ref{thm:sep-to-space} at $\gamma=1/2$ yields deterministic space $O_{\tilde{g}}(T^{2/5}(\log T)^{1/5})$.
+\end{proof}
+
+\subsection{Bounded-Degree \texorpdfstring{$K_h$}{Kh}-Minor-Free Circuits and the Apex-Grid Obstruction}\label{sec:minor-free}
+
+For graphs excluding a fixed clique minor $K_h$, no $O_h(\log T)$-bit separator descriptor analogous to Lemma~\ref{lem:genus-oracle} is known. Instead, we combine explicit vertex lists on small subgraphs with coarse separators lifted from a spanning-tree cluster quotient on large bounded-degree subgraphs.
+
+\begin{lemma}[Spanning-Tree Cluster Partition and Coarse Separator Lift]\label{lem:tree-clusters}
+Let $H$ be a connected $n$-vertex graph of maximum degree $\Delta$, let $T_{\mathrm{sp}}$ be a rooted spanning tree of $H$, and let $\rho\ge 1$ be an integer.
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item $V(H)$ partitions into $N'\le 5n/\rho + 1$ connected clusters, each of size at most $(\Delta+1)\rho$. Given access to $T_{\mathrm{sp}}$ and subtree sizes $\sz(v)$, the canonical cluster name of any vertex $v\in V(H)$ is computable in $O(\log n)$ additional space.
+  \item If $H$ belongs to a minor-closed class admitting weighted balanced separators of size at most $c'\sqrt{m}$ (leaving every component of weight at most half the total), then there exists a union $S$ of at most $c'\sqrt{N'}$ clusters such that every component of $H-S$ has at most $n/2$ vertices and $|S|\le c'\sqrt{N'}\,(\Delta+1)\rho$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) If $n=1$ or $n<\rho$, take a single cluster ($N'=1$). Otherwise $n\ge 2$ and connectedness forces $\Delta\ge 1$. Call $v\in V(H)$ \emph{big} if $\sz(v)\ge\rho$. The big vertices form a rooted subtree $T_{\mathrm{big}}\subseteq T_{\mathrm{sp}}$ containing the root. For each $v\in T_{\mathrm{big}}$, define $\base(v)$ to be $\{v\}$ together with the subtrees of all non-big children of $v$; then $\base(v)$ is connected, $|\base(v)|\le 1+\Delta(\rho-1)\le\Delta\rho$ (using $\Delta\ge 1$), and the sets $\{\base(v):v\in T_{\mathrm{big}}\}$ partition $V(H)$.
+
+Every leaf of $T_{\mathrm{big}}$ has a subtree of size at least $\rho$ disjoint from the subtrees of other leaves, so $T_{\mathrm{big}}$ has at most $n/\rho$ leaves, strictly fewer branching vertices (two or more big children), and therefore fewer than $2n/\rho$ maximal chains of big vertices with exactly one big child. Make $\base(v)$ its own cluster for every leaf and branching vertex of $T_{\mathrm{big}}$. Along each maximal chain, scan downward from its top, accumulating $\base(\cdot)$ sizes into a current cluster and closing the cluster immediately upon reaching size at least $\rho$. Each closed cluster has size less than $\rho + \Delta\rho = (\Delta+1)\rho$ and contributes at least $\rho$ vertices, so there are at most $n/\rho$ closed clusters globally plus at most one unfinished cluster per chain ($<2n/\rho$). In total, $N'\le n/\rho + n/\rho + n/\rho + 2n/\rho = 5n/\rho$. To compute the cluster name of any $v\in V(H)$ in $O(\log n)$ extra bits: walk up $T_{\mathrm{sp}}$ to the first big ancestor $x$, then walk up $T_{\mathrm{big}}$ to the top of $x$'s chain (if $x$ is a chain vertex), and walk back down tracking $|\base(u)|=\sz(u)-\sz(\mathrm{bigchild}(u))$ to locate the unique cluster containing $x$.
+
+(2) Contracting each connected cluster of $H$ to a single vertex produces a minor $Q$ of $H$ on $N'$ vertices; weight each vertex of $Q$ by its cluster size and apply the weighted separator hypothesis to obtain $\mathcal{S}\subseteq V(Q)$ with $|\mathcal{S}|\le c'\sqrt{N'}$ leaving every component of $Q-\mathcal{S}$ of weight at most $n/2$. Letting $S:=\bigcup_{C\in\mathcal{S}} C$, every component of $H-S$ contracts into a single component of $Q-\mathcal{S}$ and therefore has at most $n/2$ vertices, while $|S|\le c'\sqrt{N'}\,(\Delta+1)\rho$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:genus-cvp}(2)]
+By Alon, Seymour, and Thomas~\cite{AlonSeymourThomas1990}, $K_h$-minor-free graphs admit vertex-weighted balanced separators of size at most $c'\sqrt{m}$ with $c':=h^{3/2}$ leaving every component of weight at most half the total. Given bank width $B$, choose $N_0:=\Theta(B^2/(h^3\log^4 T))$ and $s:=\Theta(B^2/(h^3\Delta^3\log^4 T))$ with sufficiently small absolute constants (the $\Delta^3$ denominator ensures $|D(v)|\le\Delta + 12\Delta b_S\le B$ uniformly for all $T$, not only asymptotically for large $T$, since $b_S = c'\sqrt{(\Delta+1)s} = O(\sqrt{h^3\Delta s}) = O(B/(\Delta\log^2 T))$).
+
+Define the separator oracle on the heavy component $C$ ($n=|C|$) of a current induced subgraph $H$:
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt]
+  \item If $n\le N_0$, let the descriptor be an explicit sorted list of at most $c'\sqrt{n}$ vertices ($O(c'\sqrt{n}\log T)$ bits).
+  \item If $n>N_0$ (which occurs only in Phase~$1$, with unit weights), set $\rho:=\lceil n/N_0\rceil$, take the canonical BFS spanning tree $T_{\mathrm{BFS}}$ of $C$ (subtree sizes $\sz(v)$ computed in $O(\log^2 T)$ space by Savitch reachability), and let the descriptor be an explicit sorted list of at most $c'\sqrt{5N_0+1}$ cluster names from Lemma~\ref{lem:tree-clusters}(1) ($O(c'\sqrt{N_0}\log T)$ bits), yielding a separator of size $O_{h,\Delta}(n/\sqrt{N_0})$ by Lemma~\ref{lem:tree-clusters}(2).
+\end{itemize}
+In both regimes, select the lexicographically first descriptor passing the direct balance check, and group components into two sides of weight at most $2/3$ as in Lemma~\ref{lem:genus-oracle}.
+
+\emph{Descriptor budget and boundary size.} Along any single recursion path from the root to a leaf-evaluation subproblem: Phase~$1$ has at most $\log_{3/2} T$ coarse levels (each descriptor $O(c'\sqrt{N_0}\log T)$ bits, summing to $O(h^{3/2}\sqrt{N_0}\log^2 T)$ bits), followed by fine Phase~$1$ levels with geometrically decreasing explicit lists ($O(c'\sqrt{N_0}\log T)$ total), followed by $O(\log T)$ Phase~$2$ levels on subgraphs of size at most $(\Delta+1)s$ ($O(c'\sqrt{\Delta s}\log^2 T)$ total), followed by leaf-recursion explicit lists summing geometrically to $O(c'\sqrt{s}\log T)$. By the choice of $N_0$ and $s$, all active descriptors plus $O(\log^3 T)$ Savitch workspaces fit simultaneously in at most $B/2$ bits, meeting the $O(B)$-space oracle contract of Theorem~\ref{thm:sep-to-space}. Each coarse Phase~$1$ level places an $O_{h,\Delta}(1/\sqrt{N_0})$ fraction of its vertices into $\partial$, contributing $O_{h,\Delta}(T\log T/\sqrt{N_0})=O_{h,\Delta}(T\log^3 T/B)$ boundary vertices; the fine Phase~$1$ splits contribute $O_{h,\Delta}(T/\sqrt{s})=O_{h,\Delta}(T\log^2 T/B)$, so $|\partial_{\mathrm{init}}|=O_{h,\Delta}(T\log^3 T/B)$. By the Phase~$2$ potential analysis of Lemma~\ref{lem:sdiv-gamma}, Phase~$2$ adds at most $\Phi_{\mathrm{init}}/3\le\frac{\Delta}{3}|\partial_{\mathrm{init}}|=O_{h,\Delta}(T\log^3 T/B)$ boundary vertices. Explicitly placing $v_{\mathrm{out}}$ into $\partial$ after Phase~$2$ adds at most~$1$ to $|\partial(R)|$ and at most~$\Delta$ to $|D(v)|$ (absorbed into $B$). Thus $|\partial|=O_{h,\Delta}(T\log^3 T/B)$ and $E=\lceil|\partial|/B\rceil=O_{h,\Delta}(1 + T\log^3 T/B^2)$. With $u=\lceil\sqrt{B\log T}\rceil$, the four-bank simulation of Theorem~\ref{thm:sep-to-space} uses space
+\[
+  O_{h,\Delta}\!\left(B + \frac{T\log^3 T}{B^2}\sqrt{B\log T}\right) \;=\; O_{h,\Delta}\!\left(B + \frac{T(\log T)^{7/2}}{B^{3/2}}\right),
+\]
+which optimizes at $B = T^{2/5}(\log T)^{7/5}$ to $\DSPACE(O_{h,\Delta}(T^{2/5}(\log T)^{7/5}))$.
+\end{proof}
+
+Why does Theorem~\ref{thm:genus-cvp}(2) assume bounded degree $\Delta$, unlike Theorem~\ref{thm:genus-cvp}(1)? First, Lemma~\ref{lem:tree-clusters}(1) fails on unbounded-degree graphs such as a star $K_{1,n}$ (which has no partition into $O(n/\rho)$ connected clusters of size $O(\rho)$). Second, unlike planar circuits (Lemma~\ref{lem:planar-fanout}), naive fan-out reduction by splitting high-degree vertices into paths can destroy excluded minors:
+
+\begin{proposition}[Apex-Grid Vertex-Splitting Counterexample]\label{prop:apex-grid}
+For every integer $h\ge 3$, let $G_h$ be the $K_6$-minor-free apex graph formed by an $h\times h$ grid together with one universal apex vertex $a$ adjacent to all $h^2$ grid vertices. Splitting $a$ into a path $p_1,\dots,p_{h^2}$ where $p_t$ connects to the $t$-th grid vertex in column-major order produces a graph $G_h'$ of maximum degree~$5$ that contains $K_h$ as a minor.
+\end{proposition}
+
+\begin{proof}
+For each $j\in\{1,\dots,h\}$, define the $j$-th branch set $B_j$ to be the union of row~$j$ of the grid and the $j$-th contiguous block $\{p_{(j-1)h+1},\dots,p_{jh}\}$ of the path, whose external edges attach precisely to column~$j$ of the grid. The $h$ sets $B_1,\dots,B_h$ are pairwise vertex-disjoint. Each $B_j$ is connected because row~$j$ and column~$j$ meet at grid vertex $(j,j)$, which is adjacent to $p_{(j-1)h+j}\in B_j$. For any distinct $j,j'\in\{1,\dots,h\}$, the path vertex $p_{(j-1)h+j'}\in B_j$ is adjacent to grid vertex $(j',j)\in B_{j'}$, giving all $\binom{h}{2}$ edges of a $K_h$ minor.
+\end{proof}
+
+\section{Multidimensional Turing Machines and Random-Access Machines}\label{sec:ddim-ram}
+
+We turn now to time-versus-space simulations of $d$-dimensional Turing machines and random-access machines. We first establish the single-writable-head $d$-dimensional ladder and its spacetime separator characterization (Section~\ref{sec:single-head-ddim}), prove an exact structural obstruction preventing spatial tiling from extending to multiple writable heads (Section~\ref{sec:multihead-obstruction}), introduce the dimension-free three-bank sparse time-epoch simulator with clean last-write scanning (Section~\ref{sec:sparse-epoch}), and finally resolve oblivious machines with conditional stores via compulsory read-modify-write normalization (Section~\ref{sec:oblivious-rmw}).
+
+\subsection{Single-Writable-Head \texorpdfstring{$d$}{d}-Dimensional Ladder and Spacetime Separators}\label{sec:single-head-ddim}
+
+\begin{proof}[Proof of Theorem~\ref{thm:ddim-ram}(1)]
+Fix a dimension $d\ge 1$ and a trial time bound $T\ge\max(n,2)$ (when $T$ is not supplied, double the trial cap from $\max(n,2)$, imposing a local speculative visit timeout with a canonical absorbing failure symbol and returning a decision only upon a genuine halt; this avoids any space-constructibility assumption on $T$).
+
+\emph{$d$-dimensional shift averaging.} Partition $\Z^d$ into side-$L$ hypercube tiles ($L^d$ cells each) shifted by $c=(c_1,\dots,c_d)\in\{0,\dots,L-1\}^d$, indexing tiles relative to the tile containing the initial head position. Because each unit axis step $\pm e_r$ alters only one coordinate $r(\tau)$ by $\pm 1$, step $\tau$ crosses a tile boundary for at most one choice of $c_{r(\tau)}\in\{0,\dots,L-1\}$. Averaging over uniform $c\in[L]^d$ gives $\E_c[\text{crossings}]\le T/L$, so some shift $c^*\in[L]^d$ (enumerated in $d\lceil\log_2 L\rceil=O(d\log T)$ clean bits) yields at most $J\le\lfloor T/L\rfloor + 1$ tile visits, all staying inside $[-\lfloor T/L\rfloor, +\lfloor T/L\rfloor]^d$.
+
+\emph{Tile-epoch transcripts and three-bank catalytic recursion.} Each tile visit's exit record specifies an exit face in $[2d]\cup\{\mathtt{HALT}\}$, $d-1$ tangential coordinates in $[L]^{d-1}$, control state in $Q$, and, when a fixed number of separate moving read-only input heads are present, their $\Theta(\log n)$-bit coordinates on the read-only input tape. For a pure single-tape $1$D machine (input on the work tape, no separate moving input head), $d-1=0$ gives constant exit width $w_{\mathrm{exit}}=O(1)$, so $V=\Theta(L)$, $E=O(1+T/L^2)$, and balancing $L$ against $E\sqrt{L\log T}$ gives $O(T^{2/5}(\log T)^{1/5})$. When $d=1$ with a fixed number of moving read-only input heads, $w_{\mathrm{exit}}=\Theta(\log n)$, yielding $V=\lfloor L/w_{\mathrm{exit}}\rfloor=\Theta(L/\log n)$, $E=O(1+T\log n/L^2)$, and per-epoch stack $O(\sqrt{V\log n\log T})=O(\sqrt{L\log T})$, which balances $L$ against $(T\log n/L^2)\sqrt{L\log T}$ at $L\asymp (T\log n\sqrt{\log T})^{2/5}$ to $O(T^{2/5}(\log n)^{2/5}(\log T)^{1/5})=O(T^{2/5}(\log T)^{3/5})$ (matching the $T^{2/5}\polylog(T)$ formalization~\cite{OpenAILean137} and the $d=1$ specialization of $T^{\frac{2d}{3d+2}}(\log T)^{\frac{3d}{3d+2}}$). For $d\ge 2$ (with or without fixed read-only input heads, since $n\le T$ and $L=T^{\Omega(1)}$), the exit width is $w_{\mathrm{exit}}(d)=(d-1)\lceil\log_2 L\rceil + O(\log d) + O(\log n) = \Theta(d\log T)$ (or $\Theta(d\log L)$ without read-only heads). Pack $V:=\lfloor L^d/w_{\mathrm{exit}}(d)\rfloor = \Theta(L^d/(d\log T))$ visits into an epoch history word $H_e$ of $O(L^d)$ bits, headed by the opening tile index, opening local coordinates (since the first visit may begin inside a tile), and opening control state (a unary function of $H_{e-1}$), truncating and padding the final epoch at visit cap $J$ with canonical non-writing $\mathtt{HALT}$ records. The number of epochs is $E=\lceil J/V\rceil = O(1 + d T\log T / L^{d+1})$.
+
+Maintain three global $\Theta(L^d)$-bit dirty banks over $\F_{q^2}$ ($q=2^w$, $w=\log_2(u L^d)+O(1)=O(\log T)$), splitting each epoch into $\lceil V/u\rceil$ rounds of $u$ visits. Two mutually recursive catalytic procedures, $\mathtt{EvalHistory}(e,r,\mathtt{dst})$ (adding $H_{e,r}$) and $\mathtt{EvalTile}(e,a,\mathtt{dst})$ (adding the $L^d$-cell contents $A_a^{(e)}$ of tile $a$ after epoch $e$), preserve the remaining two banks identically. For a candidate round exit tuple $Y$ of $u$ visits, the update per output coordinate evaluates
+\[
+  \sum_{Y}\; G(H,Y)\,\prod_{j=1}^{u}\left(\sum_{a}\; P_{j,a}\bigl(H, Y, A_a^{(e-1)}\bigr)\right),
+\]
+where $P_{j,a}$ verifies that visit $j$'s selected tile address equals $a$, rejects malformed encodings, copies the tile contents $A_a^{(e-1)}$ into $O(L^d)$ globally reused clean scratch, replays all earlier visits $j'<j$ to tile $a$ in $(H,Y_{<j})$ under the local timeout, and checks exit~$j$ (on true child values, the earliest incorrect exit zeroes the product). Interpolate the prior history $H$ outside the $Y$-loop ($2w=O(\log T)$ stack bits per round), and for each factor inside the $Y$-loop sum over explicit tile addresses $a$ ($O(d\log T)$ bits) and independently interpolate $A_a^{(e-1)}$ in the third bank, restoring both borrowed banks. Although $\mathtt{EvalTile}(e,a)$ invokes $\mathtt{EvalHistory}(e)$ at the same epoch, every expensive suspension inside the $Y$-loop strictly decreases the epoch index from $e$ to $e-1$. Thus each epoch contributes $O((V/u)\log T + u\cdot w_{\mathrm{exit}}(d) + d\log T)$ stack bits. Balancing $(V/u)\log T = u\cdot w_{\mathrm{exit}}(d)$ sets $u=\Theta(\sqrt{V\log T/w_{\mathrm{exit}}(d)})$ and gives per-epoch stack $O(\sqrt{V w_{\mathrm{exit}}(d)\log T}) = O(\sqrt{L^d\log T})$ (cancelling $\sqrt{d}$). Summing over $E$ epochs yields total deterministic space
+\[
+  S_d(T) \;=\; O\!\left(L^d \;+\; \frac{d T (\log T)^{3/2}}{L^{\frac{d}{2}+1}}\right)
+  \;\xrightarrow{\;L = (d T(\log T)^{3/2})^{\frac{2}{3d+2}}\;}\;
+  O_d\!\left(T^{\frac{2d}{3d+2}}(\log T)^{\frac{3d}{3d+2}}\right). \qedhere
+\]
+\end{proof}
+
+Notice that for $d=2$, Theorem~\ref{thm:ddim-ram}(1) gives $O(T^{1/2}(\log T)^{3/4})$, improving Williams's $2$D bound $O((T\log T)^{2/3})$ by $T^{1/6}/(\log T)^{1/12}$ on single writable tapes while matching exponent $1/2$; for $d=3$ it yields $O(T^{6/11}(\log T)^{9/11})$ versus $O(T^{3/4}(\log T)^{3/4})$; and as $d\to\infty$, the exponent approaches $2/3$. The same exponent arises directly from Theorem~\ref{thm:sep-to-space} via the following elementary spacetime separator bound (substituting $\gamma=\frac{d}{d+1}$ into $\beta(\gamma)=\frac{2\gamma}{2+\gamma}$ gives $\frac{2d}{3d+2}$ identically):
+
+\begin{proposition}[Elementary $O_d(n^{\frac{d}{d+1}})$ Spacetime Separator for Single-Tape $d$-D TMs]\label{prop:ddim-sep}
+For every $d\ge 1$ and every $n$-vertex induced subgraph $V$ of the $(d+1)$-dimensional cell-level spacetime DAG of a single $d$-dimensional tape TM (control edges $\tau\to\tau+1$ and vertical cell-persistence edges $\mathrm{last}(x,\tau)\to\tau$), there exists a balanced vertex separator $S\subseteq V$ partitioning $V\setminus S = A\sqcup B$ (zero edges between $A$ and $B$, $|A|,|B|\le\frac{2}{3}n$) of size
+\[
+  |S| \;\le\; (3^d + 1)\,n^{\frac{d}{d+1}} + O_d\!\left(n^{\frac{d-1}{d+1}}\right).
+\]
+\end{proposition}
+
+\begin{proof}
+Set $L:=\lfloor n^{\frac{1}{d+1}}\rfloor$ and weight each spatial cell $x\in\Z^d$ by $w(x):=|V\cap(\{x\}\times\Z)|$ ($\sum_x w(x)=n$). Observe that a purely spatial boundary in $\Z^d$ cuts zero vertical persistence edges and only control edges.
+
+\emph{Case~1: no $L^d$ cube has weight at least $n/3$.} Averaging a shifted side-$L$ grid over $c\in[L]^d$ yields a shift $c^*$ cutting at most $n/L$ control edges. Greedily uniting shifted cubes into $A$ until $w(A)\in[n/3,2n/3]$ produces a balanced separator of size at most $n/L \le n^{\frac{d}{d+1}} + O_d(n^{\frac{d-1}{d+1}})$.
+
+\emph{Case~2: some $L^d$ cube $Q$ has weight at least $n/3$.} Consider the $L$ concentric cubes $Q_r$ ($r=0,\dots,L-1$) of side length $L+2r\le 3L$ centered on $Q$. By pigeonhole, some shell $Q_{r^*}$ has at most $n/L$ boundary control crossings. If $w(Q_{r^*})\le\frac{2}{3}n$, then $(Q_{r^*}, V\setminus Q_{r^*})$ is already balanced with separator size at most $n/L$. Otherwise put $w:=w(Q_{r^*})>\frac{2}{3}n$, split $V\cap Q_{r^*}$ chronologically into its first $\lceil w/2\rceil$ steps ($A_1$) and remaining $\lfloor w/2\rfloor$ steps ($A_2$), and set $A:=A_1$ and $B:=A_2\cup(V\setminus Q_{r^*})$. For all $n\ge 3$, $|A|=\lceil w/2\rceil\le\lceil n/2\rceil\le\frac{2}{3}n$ and $|B|=n-\lceil w/2\rceil=\lfloor n-w/2\rfloor\le\lfloor\frac{2}{3}n\rfloor\le\frac{2}{3}n$ with zero $+1$ slack. The separator consists of at most $n/L$ boundary crossings of $Q_{r^*}$, at most $(3L)^d$ vertical persistence edges crossing the time cut inside $Q_{r^*}$, and $1$ internal control edge, totaling at most $n/\lfloor n^{\frac{1}{d+1}}\rfloor + (3 n^{\frac{1}{d+1}})^d + 1 = (3^d+1)n^{\frac{d}{d+1}} + O_d(n^{\frac{d-1}{d+1}})$.
+\end{proof}
+
+\subsection{The Multi-Head Spatial-Tiling Obstruction}\label{sec:multihead-obstruction}
+
+Before turning to multiple writable heads and multiple tapes, we record an exact structural reason why the spatial tile-epoch proof of Theorem~\ref{thm:ddim-ram}(1) cannot simply be extended to $h\ge 2$ writable heads.
+
+\begin{proposition}[Multi-Head Equivalence and Cross-Tile Coupling Obstruction]\label{prop:multihead-obstruction}
+\leavevmode\par
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{(Exact $2T$-step simulation of $2$-tape $1$D TMs by $2$-head $1$-tape $1$D TMs):} Every non-oblivious deterministic $T$-time $2$-tape $1$-dimensional Turing machine is simulated in exact $2T$ steps by a $2$-head single-tape $1$-dimensional Turing machine. Consequently, extending the $O(T^{2/5}(\log T)^{1/5})$ bound of Theorem~\ref{thm:ddim-ram}(1) from $h=1$ to $h=2$ writable heads at $d=1$ would immediately beat Williams's $O(\sqrt{T\log T})$ bound for all $2$-tape (and hence, up to $O(\log T)$ by Hennie--Stearns~\cite{HennieStearns1966}, all multitape) $1$-dimensional Turing machines.
+  \item \emph{(Cross-tile intra-epoch replay obstruction):} Although averaging a shared shift $c\in[L]^d$ across $h$ heads still bounds total spatial tile crossings by at most $hT/L$ (axis moves) or $hdT/L$ (diagonal King's moves), packing $V=\Theta(L^d/(hd\log L))$ multi-head tile-tuple visits into one epoch breaks single-tile revisit replay: during an earlier visit $j'<j$ within the same epoch, Head~$1$ writing inside tile $a$ depends on symbols read simultaneously by Head~$2$ inside a different tile $b\notin\{a_1(j),\dots,a_h(j)\}$, chaining dependencies across up to $V$ tiles in one epoch. By contrast, $1$ writable head plus $h-1$ read-only input heads introduces no cross-tile write dependencies and preserves Theorem~\ref{thm:ddim-ram}(1).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For part~(1), interleave Tape~$1$ onto even cells $2x$ and Tape~$2$ onto odd cells $2x+1$ of a single $1$D tape, initializing Head~$1$ at $0$ and Head~$2$ at $1$. Each simulated transition reads both heads simultaneously, writes both new symbols in place, and shifts each moving head by $\pm 1$ in two consecutive unit steps so Head~$1$ always occupies an even cell and Head~$2$ an odd cell, taking exact $2T$ steps. Part~(2) follows because tile-epoch replay of $P_{j,a}$ requires regenerating the exact symbols written to tile $a$ during earlier visits $j'<j$ from $(H,Y_{<j},A_a^{(e-1)})$ alone; when a second writable head resides in another tile $b$ whose contents are neither stored in the history $H$ nor loaded in the single tile bank, those writes cannot be replayed locally without chaining tile lookups across the entire epoch.
+\end{proof}
+
+\subsection{Three-Bank Sparse Time-Epoch Simulation and \texttt{CleanLastWrite}}\label{sec:sparse-epoch}
+
+Abandoning $L^d$-volume spatial tiles in favor of sparse $b$-step time epochs paired with a zero-stack-growth clean backward last-write scanner removes both the multi-head coupling obstruction and all dependence of the space exponent on $d$.
+
+\paragraph{Machine conventions.}
+Fix a deterministic machine family with $k=ph$ simultaneously scanned work ports (for a $p$-tape $d$-dimensional TM with $h$ heads per tape; for a Bit-RAM or Word-RAM, $k=O(1)$ is the fixed number of memory accesses per microstep after serializing any data-dependent multi-access instruction into $O(1)$ microsteps). Every memory address is tagged with its physical tape identifier (or single backing-store tag for a RAM). All $k$ ports read pre-transition memory simultaneously; each shared physical tape maintains \emph{one combined last-write map} across all heads sharing that tape, resolving simultaneous writes to the same cell by the machine's fixed deterministic precedence rule. (For example, if Head~$2$ overwrites cell $x$ beneath Head~$1$ at step~$1$ and Head~$1$ reads $x$ at step~$2$, the combined map returns Head~$2$'s written symbol rather than Head~$1$'s last write.) A Bit-RAM has $\poly(T)$ addressable $1$-bit locations, a fixed number of $O(\log T)$-bit live registers, constant bit read/write bandwidth, a fixed program, logspace-simulable local primitives, and a locally computable read-only input and initial memory map. A logarithmic Word-RAM has $O(\log T)$-bit words under a fixed or simulator-space-constructible width convention. When $T$ is not supplied, we double trial horizons (and uniform width parameters if needed) using a separate halted bit, retrying whenever trial arithmetic overflows and never accepting on a cutoff. Any shortened final epoch or round uses fixed-length non-writing post-halt padding with a distinct terminal status, and off-domain encodings evaluate to arbitrary fixed total defaults.
+
+\begin{proof}[Proof of Theorem~\ref{thm:ddim-ram}(2)--(3)]
+Partition the $T$ steps into $E:=\lceil T/b\rceil$ consecutive time epochs $e\in\{1,\dots,E\}$ of $b$ steps each, splitting each epoch into $R:=\lceil b/u\rceil$ rounds of $u$ steps (with $1\le u\le b\le T$, so $ER=O(T/u)$). Align the opening configuration and every round to $w$-bit chunk boundaries (defined below) in disjoint padded slots.
+
+\emph{Sparse epoch transcripts.} Define the transcript $H_e$ of epoch $e$ to consist of:
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item the complete opening configuration $H_{e,0}$: for a $d$-D TM, control state $q^{(0)}(e)$, all $k$ head positions $\mathbf{x}^{(0)}(e)\in([-T,T]^d)^k$, input-head position, and halted bit ($O(kd\log T)$ bits); for a Bit-RAM, \emph{all} live $O(\log T)$-bit CPU registers, input pointers, control state, condition flags, halted bit, and any partial microstep state ($O(\log T)$ bits, including retained flags that do not affect the immediately following address); and
+  \item the sequence of $kb$ symbols read across the $k$ work ports during the $b$ steps of epoch $e$ ($O(kb)$ bits for fixed alphabet/Bit-RAM; $O(kb\log T)$ bits for logarithmic Word-RAM).
+\end{enumerate}
+Crucially, given $H_{e,0}$ and the $kb$ read symbols, forward step-by-step replay deterministically recovers all $b$ states, addresses, combined-map cell writes, and closing configuration $H_{e+1,0}$ in $O(kd\log T)$ (respectively $O(\log T)$) clean scratch without storing any tape or memory array. Write $B:=|H_e|$ (so $B=O(kb+kd\log T+Rw)$ for $d$-D TMs and $O(b+\log T+Rw)$ for Bit-RAMs, absorbing $Rw$ into the horizontal stack budget below) and let $H_{e,r}$ denote the prefix containing $H_{e,0}$ plus the first $r$ rounds ($0\le r\le R$).
+
+\emph{Three-bank layout and clean scalar extraction.} Set $w:=\lceil\log_2((ku+2)B)\rceil + 1 = O(\log T)$, $Q:=2^w$, and $m:=\lceil B/w\rceil\le B$. Embed each $w$-bit chunk $\F_2$-linearly into a fixed $Q$-element subspace of $\F_{Q^2}=\F_{2^{2w}}$ (zero-padded). Because $Q\ge 2(ku+2)B$, we have the strict degree bound
+\begin{equation}\label{eq:sparse-epoch-deg}
+  ku\cdot m\,(Q-1) + 1 \;<\; Q^2 - 1.
+\end{equation}
+Maintain three global dirty banks $\mathtt{Bank}[0..2]\in(\F_{Q^2}^m)^3$ ($6mw=O(B)$ bits). By lexicographic induction on $(e,r)$ universally over arbitrary initial dirt, $\mathtt{EvalHistoryRound}(e,r,\mathtt{dst})$ XOR-adds $H_{e,r}$ into $\mathtt{Bank}[\mathtt{dst}]$ and restores the other two banks identically; write $\mathtt{EvalHistory}(e,\mathtt{dst}):=\mathtt{EvalHistoryRound}(e,R,\mathtt{dst})$.
+
+First define $\mathtt{EvalCleanScalar}(e',f,\mathtt{tmp\_bk})$ for any $1$-bit predicate $f:\{0,1\}^B\to\{0,1\}$ computable in $O(B)$ reusable clean scratch (identified by a short $O(\log T)$-bit predicate code, never a saved transcript): initialize a clean scalar $\mathrm{acc}\gets 0\in\F_{Q^2}$ and loop over $\lambda'\in\F_{Q^2}^\times$ ($2w$ stack bits): scale $\mathtt{Bank}[\mathtt{tmp\_bk}]$ by $\lambda'$, call $\mathtt{EvalHistory}(e',\mathtt{tmp\_bk})$, allocate reusable $O(B)$ scratch (with zero recursive calls inside) to evaluate the Lagrange extension $\widetilde{f}(\mathtt{Bank}[\mathtt{tmp\_bk}])$ and add into $\mathrm{acc}$, release the scratch, call $\mathtt{EvalHistory}(e',\mathtt{tmp\_bk})$ again, and scale $\mathtt{Bank}[\mathtt{tmp\_bk}]$ by $(\lambda')^{-1}$. Even when $\mathtt{Bank}[\mathtt{tmp\_bk}]$ contains arbitrary dirt (such as a partially accumulated ancestor destination depending on an outer scale $\lambda$), $\deg_{\lambda'}(\widetilde{f})\le m(Q-1)<Q^2-1$ guarantees that $\mathrm{acc}=f(H_{e'})\in\{0,1\}$ cleanly (degree~$0$ in any outer scale) while all three banks return identically restored.
+
+Next define the tail-iterative combined-map backward scanner $\mathtt{CleanLastWrite}(e_{\max},\allowbreak\mathrm{tape\_id},\allowbreak x,\allowbreak\mathtt{tmp\_bk})$: loop $e'=e_{\max},e_{\max}-1,\dots,1$ (\emph{zero stack growth in $e'$}), calling $\mathtt{EvalCleanScalar}(e',\allowbreak f_{\mathrm{written},\,\mathrm{tape\_id},\,x},\allowbreak\mathtt{tmp\_bk})$, where $f_{\mathrm{written},\,\mathrm{tape\_id},\,x}(H)$ replays $H$ step by step to test whether any head on physical tape $\mathrm{tape\_id}$ wrote to cell $x$ (under the fixed simultaneous-write precedence rule, returning~$0$ on off-domain $H$). At the first (latest) $e'$ returning~$1$, extract each bit of the final written symbol at $(\mathrm{tape\_id},x)$ in $H_{e'}$ via $\mathtt{EvalCleanScalar}(e',\allowbreak f_{\mathrm{sym},\,\mathrm{tape\_id},\,x,\,q},\allowbreak\mathtt{tmp\_bk})$ and return cleanly. If every $e'\ge 1$ returns~$0$, return the initial value $\mathrm{init}(\mathrm{tape\_id},x)$ from the locally computable initial memory map.
+
+\emph{Inductive procedure $\mathtt{EvalHistoryRound}(e,r,\mathtt{dst})$.} Put $\mathtt{h\_bk}:=(\mathtt{dst}+1)\bmod 3$ and $\mathtt{tmp\_bk}:=(\mathtt{dst}+2)\bmod 3$.
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt]
+  \item \emph{Base $r=0$:} If $e=1$, XOR the fixed initial configuration $H_{1,0}$ into $\mathtt{Bank}[\mathtt{dst}]$. If $e\ge 2$, compute each bit of $H_{e,0}=\mathrm{ClosingConfig}(H_{e-1})$ cleanly via $\mathtt{EvalCleanScalar}(e-1,f_{\mathrm{cfg},q},\mathtt{tmp\_bk})$ and XOR it into $\mathtt{Bank}[\mathtt{dst}]$, leaving $\mathtt{h\_bk}$ and $\mathtt{tmp\_bk}$ restored.
+  \item \emph{Step $r\ge 1$:} Loop over $\lambda\in\F_{Q^2}^\times$ ($2w$ stack bits): scale $\mathtt{Bank}[\mathtt{h\_bk}]$ by $\lambda$ and invoke $\mathtt{EvalHistoryRound}(e,r-1,\mathtt{h\_bk})$, placing $H_{e,r-1}+\lambda D_H$ in $\mathtt{Bank}[\mathtt{h\_bk}]$ without copying it onto the stack. Now loop over all candidate round read tuples $Y\in(\Sigma^k)^u$ ($O(ku)$ stack bits for fixed alphabet, $O(ku\log T)$ for Word-RAM) and evaluate the \emph{completed-sum product}
+  \begin{equation}\label{eq:completed-addr-sum}
+    \mathrm{prod} \;:=\; \prod_{t=0}^{u-1}\;\prod_{j=1}^{k}\;\left(\sum_{x}\; \widetilde{P}_{r,t,j}\!\bigl(\mathtt{Bank}[\mathtt{h\_bk}],\; Y,\; x,\; s(\mathrm{tape}(j),x)\bigr)\right),
+  \end{equation}
+  where step $t\in\{0,\dots,u-1\}$ of round $r$ is epoch step $(r-1)u+t$ (one-based: $(r-1)u+t+1$) and $x$ ranges over all reachable addresses ($[-T,T]^d$ for a $d$-D TM; $\poly(T)$ cells for a RAM). Strictly enforce the evaluation order in~\eqref{eq:completed-addr-sum}: for each port $(t,j)$, initialize a clean scalar $v_{t,j}\gets 0$, loop over addresses $x$ ($O(d\log T)$ stack bits), \emph{first} compute the clean scalar $s:= \mathtt{CleanLastWrite}(e-1,\mathrm{tape}(j),x,\mathtt{tmp\_bk})\in\Sigma$ (before allocating any prefix-summation scratch, with $\mathtt{Bank}[\mathtt{dst}]$ and $\mathtt{Bank}[\mathtt{h\_bk}]$ restored identically on return), \emph{then} allocate reusable $O(B)$ clean scratch to sum $P_{r,t,j}(H,Y,x,s)\prod_c L_{H_c}(\mathtt{Bank}[\mathtt{h\_bk}][c])$ over $H\in\{0,1\}^B$ (checking whether replaying $(H,Y_{<t})$ places port $j$ at address $x$ at step $(r-1)u+t$ and whether $Y[t,j]$ matches the latest combined-map local write to $(\mathrm{tape}(j),x)$ inside $(H,Y_{<t})$, or $s$ if unwritten locally), add into $v_{t,j}$, and release the $O(B)$ scratch. Only after the entire sum over $x$ finishes, multiply $\mathrm{prod}\gets\mathrm{prod}\cdot v_{t,j}$ once. (Multiplying partial sums inside the $x$-loop would destroy a unique valid match occurring at a later address $x$.)
+
+  Because each $s(\mathrm{tape}(j),x)$ is clean (degree~$0$ in $\lambda$), $\deg_\lambda(\mathrm{prod})\le ku\cdot m(Q-1)$. For each coordinate $q\in[m]$, define $G_q(\mathtt{Bank}[\mathtt{h\_bk}],Y)$ to be the whole active chunk $\mathtt{Bank}[\mathtt{h\_bk}][q]$ if coordinate $q$ belongs to $H_{e,r-1}$, the constant packed chunk of $Y$ if $q$ belongs to round $r$'s disjoint slots, and $0$ otherwise (never deleting individual bits of a dirty chunk); thus $\deg_\lambda(G_q)\le 1$ and $\deg_\lambda(G_q\cdot\mathrm{prod})\le ku\cdot m(Q-1)+1 < Q^2-1$ by~\eqref{eq:sparse-epoch-deg}. Accumulate $G_q\cdot\mathrm{prod}$ into $\mathtt{Bank}[\mathtt{dst}][q]$. After finishing the $Y$-loop, call $\mathtt{EvalHistoryRound}(e,\allowbreak r-1,\allowbreak\mathtt{h\_bk})$ again and scale $\mathtt{Bank}[\mathtt{h\_bk}]$ by $\lambda^{-1}$.
+\end{itemize}
+At $\lambda=0$, $\mathtt{Bank}[\mathtt{h\_bk}]=H_{e,r-1}$, so for each $(t,j)$ exactly one address $x$ matches and $v_{t,j}(0)\in\{0,1\}$ tests validity of $Y[t,j]$. By induction on the first differing step, $\mathrm{prod}(0)=1$ for the unique true round tuple $Y^*$ and $0$ for all $Y\neq Y^*$, so summing over $\lambda\in\F_{Q^2}^\times$ adds exact $H_{e,r}$ into $\mathtt{Bank}[\mathtt{dst}]$ while restoring $\mathtt{h\_bk}$ and $\mathtt{tmp\_bk}$. Running $\mathtt{EvalHistory}(E,0)$ on an initially zeroed $\mathtt{Bank}[0]$ and replaying $H_E$ recovers the terminal status and output.
+
+\emph{Stack and space balance.} Along any call path from $\mathtt{EvalHistory}(E,0)$, at most $ER=O(T/u)$ horizontal calls from $\mathtt{EvalHistoryRound}(e,r)$ to $\mathtt{EvalHistoryRound}(e,r-1)$ occur outside the $Y$-loop, pushing $O(\log T)$ bits each. Every vertical call inside the $Y$-loop ($\mathtt{CleanLastWrite}(e-1,\dots)$) or at $r=0$ strictly decreases the epoch index from $e$ to $e'\le e-1$, so at most $E=\lceil T/b\rceil$ active frames ever hold a candidate $Y$ and address $x$. Counting the three banks ($O(B)$), reusable leaf scratch ($O(B)$), and stack height gives
+\[
+  S(T;b,u) \;=\; O\!\left(kb + kd\log T + \frac{T}{u}\log T + \frac{T}{b}\bigl(ku + d\log T\bigr)\right)
+\]
+for $d$-D TMs and Bit-RAMs (for fixed $k,d$; note $Rw=O((b/u)\log T)\le O((T/u)\log T)$). Setting $u\asymp T^{1/3}(\log T)^{2/3}$ and $b\asymp T^{2/3}(\log T)^{1/3}$ yields $O_{k,d}(T^{2/3}(\log T)^{1/3})$. For logarithmic Word-RAMs ($O(\log T)$-bit words), $B=O(kb\log T)$ and each candidate $Y$ uses $O(ku\log T)$ bits, yielding $O(b\log T + (T/u)\log T + (T/b)u\log T)$, which balances at $u\asymp T^{1/3}$ and $b\asymp T^{2/3}$ to $O(T^{2/3}\log T)$.
+\end{proof}
+
+\begin{remark}[Single-Bank Compression and Sparse-Clock Generalization]\label{rem:one-bank}
+Independent auditing of Theorem~\ref{thm:ddim-ram}(2)--(3) showed that a \emph{single} dirty transcript bank already suffices without changing the asymptotic exponent: because the opening configuration and each round occupy disjoint chunk-aligned slots, during round $r\ge 1$ one scales only the slots belonging to $H_{e,r-1}$ by $\lambda\in\F_{Q^2}^\times$, invokes $\mathrm{Add}(e,r-1)$, accumulates $\mathrm{prod}\cdot\mathrm{pad}_r(Y)$ into the unscaled slots of round $r$ (using the same bank for $\mathtt{EvalCleanScalar}$, which restores all slots identically even while round $r$'s slots hold partial sums), reverses $\mathrm{Add}(e,r-1)$ and $\lambda^{-1}$, and finishes with one unscaled call $\mathrm{Add}(e,r-1)$ to install the earlier prefix. Furthermore, if a machine has $C\le (n+T+2)^{O(1)}$ bits of hot state and makes only $m$ paid backing-store reads of $v\le O(g)$ bits across $T$ physical ticks (with $g:=\lceil\log_2(n+T+2)\rceil$, ensuring chunk width $w=O(g)$, and all silent hot-register steps and writes replayed locally), applying the sparse-epoch recursion to the $m$ paid events yields deterministic space $O\bigl(C + g + ((m+1)^2 v^2 g)^{1/3}\bigr)$.
+\end{remark}
+
+\subsection{Oblivious Multidimensional TMs, Bit-RAMs, and Word-RAMs via Compulsory RMW}\label{sec:oblivious-rmw}
+
+When the memory access schedule is oblivious (computable in $O(\log T)$ space from the step counter $\tau$ alone, specifying tape ID, address, and port convention for every step), one might hope to drop the $Y$-loop and address scan directly. However, a subtle last-writer obstruction arises under data-dependent conditional stores:
+
+\begin{example}[Conditional-Store Last-Writer Counterexample]\label{ex:cond-store}
+Consider an oblivious Bit-RAM whose public address schedule accesses address~$0$ at both step~$1$ and step~$2$, where memory is initialized to~$0$. At step~$1$, the program conditionally writes~$1$ to address~$0$ if and only if input bit $x_1=1$; at step~$2$, it reads address~$0$. Although the address sequence $(0,0)$ is identical on all inputs, the last real writer to address~$0$ before step~$2$ is either the initial memory (when $x_1=0$) or step~$1$ (when $x_1=1$), so public addresses alone do not make last-writer dependencies data-independent.
+\end{example}
+
+\begin{proof}[Proof of Theorem~\ref{thm:oblivious-ddim}]
+We first eliminate data-dependent write presence by \emph{compulsory read-modify-write (RMW) normalization}:
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item Replace every potential write (conditional or unconditional) to a scheduled cell $(\mathrm{tape}, x)$ by a two-part microstep that reads $(\mathrm{tape}, x)$ and unconditionally writes back either the new value (if the store fires) or the unchanged old value (on a no-op).
+  \item Replace every conditional load by an unconditional read of its public target, ignoring unused outputs.
+  \item Resolve simultaneous writes to the same cell within one step by the machine's fixed deterministic port-precedence rule.
+  \item Continue the public address schedule \emph{past halt}, executing non-modifying RMW writes and freezing the halted bit and terminal output report, rather than switching to data-dependent post-halt addresses.
+\end{enumerate}
+For fixed $k=ph$ ports and constant bit bandwidth, RMW normalization expands bandwidth and step count by at most a constant factor while making the exact last normalized writer $(\mathrm{epoch}\ e'<e,\ \mathrm{offset}\ \tau')$ of every cell read at step $\tau$ a $100\%$ public function of $\tau$, computable in $O(\log T)$ space by scanning the public schedule backward from $\tau-1$ down to~$1$ (with no arbitrary dependency advice array).
+
+Partition the normalized $T$-step run into $E:=\lceil T/b\rceil$ epochs of $b$ steps. Let $W_{\mathrm{sym}}$ denote the memory symbol width in bits ($W_{\mathrm{sym}}=O(1)$ for fixed-alphabet $d$-D TMs and Bit-RAMs; $W_{\mathrm{sym}}=O(\log T)$ for logarithmic Word-RAMs). Define the transcript $H_e$ of epoch $e$ to consist of the $kb$ normalized written symbols produced during epoch $e$ together with the closing control state and all live $O(\log T)$-bit CPU registers, input pointers, condition flags, and halted bit. Let $Z_e$ be the public list of incoming bits required to simulate epoch $e$ from start to finish: the opening state/registers from $H_{e-1}$ (for $e\ge 2$; fixed initialization for $e=1$) plus, for each port $j\in[k]$ at step $\tau$ in epoch $e$ whose target cell $(\mathrm{tape}_j,x_j)$ was not already written at an earlier step $\tau'<\tau$ within epoch $e$, the symbol written by its unique last prior writer $(e_{\tau,j}<e,\ \text{bit offset } p_{\tau,j})$ found by backward public-schedule scan (or read directly from initial memory if unvisited before epoch $e$). Set $B:=\max(|H_e|,|Z_e|)$ (zero-padding the shorter vector), so $B=O(kb+\log T)$ for $d$-D TMs and Bit-RAMs, and $B=O(kb\log T)$ for logarithmic Word-RAMs. Maintain three global dirty banks $\mathtt{Bank}[0..2]\in(\F_{Q^2}^m)^3$ ($w=\lceil\log_2(2B)\rceil+1=O(\log T)$, $Q=2^w$, $m=\lceil B/w\rceil\le B$, so $m(Q-1)<Q^2-1$).
+
+Define $\mathtt{EvalEpoch}(e,\mathtt{dst})$ to XOR-add $H_e$ into $\mathtt{Bank}[\mathtt{dst}]$ while restoring the other two banks identically, putting $\mathtt{r\_bk}:=(\mathtt{dst}+1)\bmod 3$ and $\mathtt{t\_bk}:=(\mathtt{dst}+2)\bmod 3$. Because every incoming bit in $Z_e$ is a fixed $\F_2$-linear projection of a single prior transcript $H_{e'}$ ($e'<e$), execute:
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item Loop over $\lambda\in\F_{Q^2}^\times$ ($2w$ stack bits): scale $\mathtt{Bank}[\mathtt{r\_bk}]$ by $\lambda$, and run $\mathtt{LinearExtract}(Z_e,\allowbreak\mathtt{r\_bk},\allowbreak\mathtt{t\_bk})$ (exactly as in Section~\ref{sec:four-bank-proof}, calling $\mathtt{EvalEpoch}(e',\allowbreak\mathtt{t\_bk})$ twice per incoming bit to XOR that bit into its designated slot of $\mathtt{r\_bk}$ while cancelling dirt in $\mathtt{t\_bk}$ and restoring $\mathtt{dst}$ and $\mathtt{t\_bk}$ identically).
+  \item With no recursive calls inside, allocate reusable $O(B)$ clean scratch to evaluate the Lagrange extension $\widetilde{\Phi}_e(\mathtt{Bank}[\mathtt{r\_bk}])$ of the deterministic $b$-step local epoch map $\Phi_e:\{0,1\}^{|Z_e|}\to\{0,1\}^{|H_e|}$ (which replays epoch $e$ locally using an $O(B)$-bit intra-epoch write log, giving intra-epoch writes precedence over $Z_e$), add the result into $\mathtt{Bank}[\mathtt{dst}]$, and release the scratch.
+  \item Run $\mathtt{LinearExtract}(Z_e,\mathtt{r\_bk},\mathtt{t\_bk})$ a second time and scale $\mathtt{Bank}[\mathtt{r\_bk}]$ by $\lambda^{-1}$, restoring $\mathtt{r\_bk}$ identically.
+\end{enumerate}
+Since $\deg_\lambda(\widetilde{\Phi}_e)\le m(Q-1)<Q^2-1$, summing over $\lambda\in\F_{Q^2}^\times$ XOR-adds exact $H_e=\Phi_e(X_{Z_e}^*)$ into $\mathtt{Bank}[\mathtt{dst}]$ and restores $\mathtt{r\_bk}$ and $\mathtt{t\_bk}$.
+
+Because every recursive call strictly decreases the epoch index ($e'<e$) and each suspended frame stores only $(e,\mathtt{dst},\lambda$, incoming-bit loop index $\ell\in[|Z_e|]$, phase): $O(\log T)$ bits per epoch (note that storing $e\in[E]$ requires $\Theta(\log(T/b))$ bits, so the per-epoch stack is $O(\log T)$ rather than $O(\log b)$ at small $b$), total deterministic space is
+\[
+  O_k\!\left(b + \log T + \frac{T}{b}\log T\right) \;\xrightarrow{\;b = \sqrt{T\log T}\;}\; O_k\!\left(\sqrt{T\log T}\right)
+\]
+for $d$-dimensional TMs and Bit-RAMs (uniformly across all $d\ge 1$), and
+\[
+  O\!\left(b\log T + \frac{T}{b}\log T\right) \;\xrightarrow{\;b = \sqrt{T}\;}\; O\!\left(\sqrt{T}\log T\right)
+\]
+for logarithmic Word-RAMs ($k=O(1)$, $B=O(b\log T)$).
+\end{proof}
+
+Table~\ref{tab:ddim-compare} summarizes the multidimensional Turing machine and RAM bounds proved in Theorems~\ref{thm:ddim-ram} and~\ref{thm:oblivious-ddim} alongside Williams's Theorem~1.5~\cite{Williams2025} and the December~2026 RAM space note~\cite{AnthropicCryptoNote000162}.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Model / Dim.\ $d$ & Prior Baseline & Single-Head $d$-D & Non-Oblivious & Oblivious \\
+ & (\cite{Williams2025}, \cite{AnthropicCryptoNote000162}) & (Thm.~\ref{thm:ddim-ram}(1)) & (Thm.~\ref{thm:ddim-ram}(2)--(3)) & (Thm.~\ref{thm:oblivious-ddim}) \\
+\midrule
+$d=1$ ($1$D TM) & $O(T^{1/2}(\log T)^{1/2})$ & $O(T^{2/5}(\log T)^{1/5})$\textsuperscript{\dag} & $O(T^{2/3}(\log T)^{1/3})$ & $O(T^{1/2}(\log T)^{1/2})$ \\
+$d=2$ ($2$D TM) & $O(T^{2/3}(\log T)^{2/3})$ & $O(T^{1/2}(\log T)^{3/4})$ & $O(T^{2/3}(\log T)^{1/3})$ & $O(T^{1/2}(\log T)^{1/2})$ \\
+$d=3$ ($3$D TM) & $O(T^{3/4}(\log T)^{3/4})$ & $O(T^{6/11}(\log T)^{9/11})$ & $O(T^{2/3}(\log T)^{1/3})$ & $O(T^{1/2}(\log T)^{1/2})$ \\
+$d=4$ ($4$D TM) & $O(T^{4/5}(\log T)^{4/5})$ & $O(T^{4/7}(\log T)^{6/7})$ & $O(T^{2/3}(\log T)^{1/3})$ & $O(T^{1/2}(\log T)^{1/2})$ \\
+$d\to\infty$ TM & $(T\log T)^{\frac{d}{d+1}}\to T\log T$ & $T^{\frac{2d}{3d+2}}\log^{\frac{3d}{3d+2}} T\to T^{2/3}\log T$ & $O(T^{2/3}(\log T)^{1/3})$ & $O(T^{1/2}(\log T)^{1/2})$ \\
+Bit-RAM & -- & -- & $O(T^{2/3}(\log T)^{1/3})$ & $O(T^{1/2}(\log T)^{1/2})$ \\
+Word-RAM & $O(T^{2/3}\log^2 T)$~\cite{AnthropicCryptoNote000162} & -- & $O(T^{2/3}\log T)$ & $O(\sqrt{T}\log T)$ \\
+\bottomrule
+\end{tabular}
+\caption{Space simulation bounds across dimensions $d$ and RAM models (fixed $p,h,d$). \textsuperscript{\dag}At $d=1$, $O(T^{2/5}(\log T)^{1/5})$ holds for pure single-tape $1$D TMs (no separate moving input head); adding fixed read-only input heads gives $O(T^{2/5}(\log n)^{2/5}(\log T)^{1/5})=O(T^{2/5}(\log T)^{3/5})$. At $d=1$, Theorem~\ref{thm:ddim-ram}(2) does not improve Williams's $1$D multitape bound; for every $d\ge 2$, Theorem~\ref{thm:ddim-ram}(2) strictly improves Williams's Theorem~1.5.}
+\label{tab:ddim-compare}
+\end{table}
+
+\section{Verification, Scope Limits, and Open Problems}\label{sec:verification}
+
+\subsection{Executable Checks and Companion Lean~4 Mechanization}\label{sec:mech}
+
+Every finite algebraic identity, dirty-bank restoration invariant, graph-theoretic gadget, and counterexample in this paper is backed by standalone zero-dependency Python~3 verification scripts and a companion zero-Mathlib Lean~4.37.1 module:
+\begingroup\raggedright
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item \texttt{verify\_\allowbreak{}strike1\_\allowbreak{}williams\_\allowbreak{}and\_\allowbreak{}a5.py} ($135{,}809$ checks): verifies the five-vertex directed-boundary witness (Example~\ref{ex:five-vertex}) and live four-bank $\F_{16}$ evaluation ($1{,}075{,}623$ nested four-bank calls with exact bit-level restoration), $2$D/$3$D $s$-division Phase-$2$ potential drops ($\Delta\Phi\le -3 b_S$), $d$-dimensional shift averaging and Proposition~\ref{prop:ddim-sep} separators, $24$ oblivious $2$D square-tile trajectories checking actual interpiece edges and local boundaries $\le 3 L^2+4$, and two-epoch $\F_8$ catalytic $\mathtt{EvalHistory}$/$\mathtt{EvalTile}$ with masked address sums and intra-epoch revisits across all $8$ initial tapes ($56{,}448$ nested tile calls).
+  \item \texttt{verify\_\allowbreak{}planar\_\allowbreak{}cvp\_\allowbreak{}multihead\_\allowbreak{}and\_\allowbreak{}stack\_\allowbreak{}book.py} ($4{,}871$ de-inflated checks and over $4.79\times 10^6$ live zero-copy catalytic calls): exercises all $10/10$ live Lipton--Tarjan Phase~$1$+Phase~$2$ branches of Lemma~\ref{lem:lt-oracle} (including $\mathtt{TRIVIAL}$, $\mathtt{DISCONN\_SINGLE}$, $\mathtt{DISCONN\_PREFIX}$, $\mathtt{SLAB\_ONLY}$, real non-tree edges, corner-fan dummy diagonals, self-loops, $l_0<0$, $l_0\ge 0$, and Phase-$2$ splits on a $12\times 12$ grid), single-region recursive leaf evaluation, live four-bank $\F_{16}$ planar circuit evaluation including multi-coordinate packing ($849{,}014$ calls), the $\FL$ planar fan-out reduction of Lemma~\ref{lem:planar-fanout} verified against Euler's genus-$0$ formula $V-E+F=2C$, the $2T$-step reduction of Proposition~\ref{prop:multihead-obstruction}(1), live $2$-head $2$D TM simulation with same-cell head aliasing and fixed write precedence ($412{,}870$ calls), zero-copy literal in-bank non-oblivious Bit-RAM simulation with multi-epoch $\mathtt{CleanLastWrite}$ fallbacks ($3{,}378{,}996$ calls), and live oblivious $2$D TM simulation via three-bank $\mathtt{LinearExtract}$ with conditional-store RMW normalization ($154{,}160$ calls).
+  \item \texttt{verify\_\allowbreak{}claude\_\allowbreak{}standalone\_\allowbreak{}audit\_\allowbreak{}and\_\allowbreak{}unification.py} ($2{,}160$ de-inflated checks) and \texttt{challenge\_\allowbreak{}a\_\allowbreak{}separator\_\allowbreak{}checks.py} ($46{,}452$ finite checks): test Lemma~\ref{lem:genus-planarize} across $140$ orientable genus $0$--$5$ rotation systems and $210$ adversarial DFS/random/BFS spanning trees on signed non-orientable and orientable combinatorial maps ($K_6, K_5, K_{3,3}$, Petersen in $\mathbb{R}P^2$, Klein-bottle grids, and torus-with-bridge graphs); verify Lemma~\ref{lem:genus-oracle} on $90$ weighted instances plus a diameter-$180$ torus-with-tail test; test Lemma~\ref{lem:tree-clusters} on $260$ bounded-degree graphs and $40$ exact $O(\log n)$-space local cluster-naming trees; verify Proposition~\ref{prop:apex-grid} for $h=3,\dots,12$; and instantiate Example~\ref{ex:checkerboard}'s planar checkerboard counterexample across scales $q=12$ and $q=24$ alongside a fan-out-$480$ planar hub minor test for Lemma~\ref{lem:in-boundary-sdiv}.
+  \item \emph{Companion Pure Lean~4.37.1 mechanization:} Module~18 (\texttt{Geometric\allowbreak{}Catalytic\allowbreak{}Simulation.lean}) in the companion zero-Mathlib Lean~4.37.1 suite mechanizes core component lemmas covering characteristic-$2$ catalytic constant-term extraction over $\F_{16}$, three-bank and single-bank restoration, the degree safety inequality~\eqref{eq:sparse-epoch-deg}, the five-vertex directed-boundary collision and uniqueness (Example~\ref{ex:five-vertex}), planar fan-out degree/size bounds ($|V'|\le 3|V|$, $\Delta\le 4$, mechanizing the tighter $1+(d^+(v)-2)$ single-arc gadget alongside Lemma~\ref{lem:planar-fanout}'s $k-1$ copy vertices per arc), exact rational exponent inequalities, saddle-point AM--GM balances, and cellular Euler-characteristic cutting ($\chi(M)=1$ forcing a closed disc) plus BFS light-level bounds.
+\end{itemize}
+\par\endgroup
+\emph{Finite-scope note.} The Python verification suites test finite correctness, zero-copy bit-level restoration, and graph invariants on concrete instances; they do not measure asymptotic Turing-machine workspace, which is established by the proofs in Sections~\ref{sec:epoch-batching}--\ref{sec:ddim-ram}. Likewise, the companion Lean~4 module mechanizes algebraic and combinatorial component lemmas rather than full asymptotic Turing-machine semantics.
+
+\subsection{Scope Limits}\label{sec:scope}
+
+All results in this paper are deterministic \emph{space} upper bounds with unrestricted simulation time (in particular, the lexicographic descriptor searches in Lemmas~\ref{lem:genus-oracle} and~\ref{lem:tree-clusters} take super-polynomial time). In Theorem~\ref{thm:genus-cvp}, the Euler genus $\tilde{g}$ (part~1) and the pair $(h,\Delta)$ (part~2) are fixed constants. In Theorems~\ref{thm:ddim-ram} and~\ref{thm:oblivious-ddim}, the machine parameters $(p,h,d)$ are fixed constants, and RAM simulations assume the uniform width, register, and logspace-primitive conventions of Section~\ref{sec:sparse-epoch}. None of our theorems improves Williams's $O(\sqrt{T\log T})$ simulation for general unrestricted $1$-dimensional multitape $\DTIME(T)$ (Theorem~\ref{thm:ddim-ram}(1) restricts to one writable tape, and Theorem~\ref{thm:ddim-ram}(2) yields $T^{2/3}$ at $d=1$), nor does any bound here imply a complexity-class separation.
+
+\subsection{Open Problems}\label{sec:open-problems}
+
+Three concrete questions remain open across geometric circuit evaluation and multidimensional simulation:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Unbounded-fan-out $K_h$-minor-free circuits and removing $\log^{6/5} T$.} Let $G$ be a connected $n$-vertex $K_h$-minor-free graph of unbounded degree, and let $N\le n$. Does $G$ always admit a set $S$ of $O_h(n/\sqrt{N})$ vertices leaving every component of $G-S$ of size at most $n/2$ that is determined by an $O_h(\sqrt{N}\cdot\polylog\,n)$-bit descriptor recognizable in that much space? A positive answer would extend Theorem~\ref{thm:genus-cvp}(2) to unbounded fan-out via Lemma~\ref{lem:in-boundary-sdiv}; more ambitiously, an $O_h(\log T)$-bit descriptor for $K_h$-minor-free separators would remove the $\log^{6/5} T$ gap between parts~(1) and~(2) of Theorem~\ref{thm:genus-cvp}.
+  \item \textbf{Breaking $T^{2/3}$ for Bit-RAMs or $d\ge 2$ multitape Turing machines.} Can non-oblivious $T$-time Bit-RAMs or multi-tape/multi-head $d$-dimensional Turing machines ($d\ge 2$) be simulated deterministically in $O(T^{2/3-\varepsilon})$ space?
+  \item \textbf{Breaking $T^{1/2}$ for $2$-dimensional single-tape Turing machines.} At $\gamma=2/3$, both Theorem~\ref{thm:sep-to-space} ($\beta(2/3)=1/2$) and Theorem~\ref{thm:ddim-ram}(1) ($2\cdot 2/(3\cdot 2+2)=1/2$) stall at exact exponent $1/2$. Can single-tape $2$-dimensional Turing machines (even oblivious ones) be simulated in $O(T^{1/2-\varepsilon})$ space?
+\end{enumerate}
+
+\section*{Code and Reproducibility}
+\begingroup\raggedright All finite controls are implemented in standalone zero-dependency Python~3 scripts (\texttt{verify\_\allowbreak{}strike1\_\allowbreak{}williams\_\allowbreak{}and\_\allowbreak{}a5.py}, \texttt{verify\_\allowbreak{}planar\_\allowbreak{}cvp\_\allowbreak{}multihead\_\allowbreak{}and\_\allowbreak{}stack\_\allowbreak{}book.py}, \texttt{verify\_\allowbreak{}claude\_\allowbreak{}standalone\_\allowbreak{}audit\_\allowbreak{}and\_\allowbreak{}unification.py}, and \texttt{challenge\_\allowbreak{}a\_\allowbreak{}separator\_\allowbreak{}checks.py}) and the companion pure Lean~4.37.1 module \texttt{GeometricCatalyticSimulation.lean}. A versioned public archive of the reviewed sources at \texttt{github.com/monadic/complexity} is pending final staging.\par\endgroup
+
+\section*{Acknowledgments and AI-Assistance Disclosure}
+This work was conducted in collaboration with multiple large language model systems (Antigravity/Gemini, Codex, and Claude) used for proof exploration, independent adversarial cross-auditing, counterexample discovery (including the five-vertex directed-boundary, planar checkerboard disconnected-leaf, multi-head aliasing, and conditional-store counterexamples, as well as the single-bank simplification), drafting, and generating executable verification scripts and companion Lean~4 component proofs. The mathematical definitions, theorem statements, proofs, and computational revisions in this technical review copy await final independent human author review and attestation prior to public release.
+
+\begin{thebibliography}{25}\raggedright
+\bibitem{AllenderMahajan2004}
+E.~Allender and M.~Mahajan, \emph{The complexity of planarity testing}, Inf.\ Comput.\ \textbf{189}(1) (2004), 117--134.
+\bibitem{AlonSeymourThomas1990}
+N.~Alon, P.~Seymour, and R.~Thomas, \emph{A separator theorem for nonplanar graphs}, J.\ Amer.\ Math.\ Soc.\ \textbf{3}(4) (1990), 801--808 (preliminary version in Proc.\ 22nd STOC, 1990).
+\bibitem{AnthropicCryptoNote000162}
+Anthropic Crypto-Notes, \emph{Random-access time $t$ fits in space about $t^{2/3}$}, Note~000162, \texttt{github.com/anthropics/crypto-notes}, December 2026.
+\bibitem{BCKLS2014}
+H.~Buhrman, R.~Cleve, M.~Kouck\'y, B.~Loff, and F.~Speelman, \emph{Computing with a full memory: Catalytic space}, Proc.\ 46th STOC (2014), 857--866.
+\bibitem{ChekuriJain2026}
+C.~Chekuri and R.~Jain, \emph{Length-constrained network design in planar digraphs}, Proc.\ APPROX/RANDOM 2026, LIPIcs vol.~392, 15:1--15:23.
+\bibitem{CookMertz2024}
+J.~Cook and I.~Mertz, \emph{Tree evaluation is in space $O(\log n \cdot \log\log n)$}, Proc.\ 56th STOC (2024), 1268--1278.
+\bibitem{DLNTW2009}
+S.~Datta, N.~Limaye, P.~Nimbhorkar, T.~Thierauf, and F.~Wagner, \emph{Planar graph isomorphism is in log-space}, Proc.\ 24th CCC (2009), 203--214.
+\bibitem{ElberfeldKawarabayashi2014}
+M.~Elberfeld and K.-i.~Kawarabayashi, \emph{Embedding and canonizing graphs of bounded genus in logspace}, Proc.\ 46th STOC (2014), 383--392.
+\bibitem{Eppstein2003}
+D.~Eppstein, \emph{Dynamic generators of topologically embedded graphs}, Proc.\ 14th SODA (2003), 599--608.
+\bibitem{GHT1984}
+J.~R.~Gilbert, J.~P.~Hutchinson, and R.~E.~Tarjan, \emph{A separator theorem for graphs of bounded genus}, J.\ Algorithms \textbf{5}(3) (1984), 391--407.
+\bibitem{HennieStearns1966}
+F.~C.~Hennie and R.~E.~Stearns, \emph{Two-tape simulation of multitape Turing machines}, J.\ ACM \textbf{13}(4) (1966), 533--546.
+\bibitem{HPV1977}
+J.~Hopcroft, W.~Paul, and L.~Valiant, \emph{On time versus space}, J.\ ACM \textbf{24}(2) (1977), 332--337.
+\bibitem{Kostochka1982}
+A.~V.~Kostochka, \emph{The minimum Hadwiger number for graphs with a given mean degree of vertices}, Metody Diskret.\ Analiz.\ \textbf{38} (1982), 37--58.
+\bibitem{LiptonTarjan1979}
+R.~J.~Lipton and R.~E.~Tarjan, \emph{A separator theorem for planar graphs}, SIAM J.\ Appl.\ Math.\ \textbf{36}(2) (1979), 177--189.
+\bibitem{LiptonTarjan1980}
+R.~J.~Lipton and R.~E.~Tarjan, \emph{Applications of a planar separator theorem}, SIAM J.\ Comput.\ \textbf{9}(3) (1980), 615--627.
+\bibitem{MoharThomassen2001}
+B.~Mohar and C.~Thomassen, \emph{Graphs on Surfaces}, Johns Hopkins University Press, 2001.
+\bibitem{OpenAILean137}
+OpenAI Math Formalization, \emph{One-tape Turing machine space simulation (Lean~137)}, \texttt{github.com/openai/math}, 2026.
+\bibitem{Reingold2008}
+O.~Reingold, \emph{Undirected connectivity in log-space}, J.\ ACM \textbf{55}(4) (2008), Art.~17.
+\bibitem{Savitch1970}
+W.~J.~Savitch, \emph{Relationships between nondeterministic and deterministic tape complexities}, J.\ Comput.\ Syst.\ Sci.\ \textbf{4}(2) (1970), 177--192.
+\bibitem{Shalunov2026}
+Y.~Shalunov, \emph{Improved bounds on the space complexity of circuit evaluation}, Proc.\ 41st CCC (2026), LIPIcs vol.~383, 3:1--3:13.
+\bibitem{SibgatullinWilliams2026}
+D.~Sibgatullin and R.~Williams, \emph{Space-efficient simulations beyond multitape Turing machines}, ECCC Technical Report TR26-223, October 2026.
+\bibitem{Thomason1984}
+A.~Thomason, \emph{An extremal function for contractions of graphs}, Math.\ Proc.\ Cambridge Philos.\ Soc.\ \textbf{95}(2) (1984), 261--265.
+\bibitem{Thorup2004}
+M.~Thorup, \emph{Compact oracles for reachability and approximate distances in planar digraphs}, J.\ ACM \textbf{51}(6) (2004), 993--1024.
+\bibitem{Williams2025}
+R.~Williams, \emph{Simulating time with square-root space}, Proc.\ 57th STOC (2025), arXiv:2502.17779.
+\bibitem{Youngs1963}
+J.~W.~T.~Youngs, \emph{Minimal imbeddings and the genus of a graph}, J.\ Math.\ Mech.\ \textbf{12}(2) (1963), 303--315.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,67 @@
+Slowdown (hypothesis under test): We have D [N^d] subset of DTIME_RAM (N^d+o(1)), and the assumption Sigma_k TIME_RAM (N) subset of D [N^c] pads: any alternating RAM computation with at most k quantifier blocks, time N^e, and input length N^b <= N^e lies in D [N^ce] on that input (via Corollary 2.2).
+
+A line is a tuple (b_0; (a_1,b_1),...,(a_m,b_m); d) denoting languages on inputs of length N^b_0 decided by m alternating quantifier blocks, where block i guesses N^a_i bits and passes N^b_i bits to the next stage, followed by D [N^d] on N^b_m bits. Put u:= b_m (or b_0 when m=0). Two rules act on a line:
+
+Speedup (S, sigma) with 0 < sigma < d (allow sigma <= d when taking infima): set w:= d - (1- gamma) sigma. If m >= 1, replace (a_m,b_m) by (max (a_m,w), max (b_m,w)) (merging the witness into block m with matching polarity); if m=0, append (w, max (b_0,w)). Then append (0, max (u, gamma sigma)) and set d:= sigma.
+
+Slowdown (P,j) with 1 <= j <= min (k,m): pop the last j blocks and set d:= c * max (d, b_m-j, a_m-j+1,...,a_m, b_m-j+1,...,b_m).
+
+A proof starts at (b_0;;d_0) and ends at (b_0;;d_1); it is a contradiction if d_1 < d_0. Define c^*(gamma,k) as the supremum of real c >= 1 for which a contradiction exists from (0;;1).
+
+Because every rule is continuous in b_0 and positively homogeneous in all exponents, any contradiction at b_0=0 persists at small b_0 = 1/D > 0; Section 4 gives the complete closing step on concrete machines. By induction on proof length, a_i <= b_i holds on every line (new blocks satisfy w <= max (b_0,w) and 0 <= max (u, gamma sigma), and merges preserve max (a,w) <= max (b,w)), so the a_i drop out of every slowdown and every rule is nondecreasing and positively homogeneous in (b_0,...,b_m,d).
+
+Define F_0^(j)(d,y):= c max (d,y) for 1 <= j <= k and (d,y) in [0, infinity)^2, and define the Bellman operator T by
+
+where y:= max (y, d-(1- gamma) sigma) and y_2:= max (y, gamma sigma). Putting F_n+1:= T(F_n), each F_n^(j) is nondecreasing in (d,y) and positively homogeneous of degree 1, and a contradiction from (0;;1) exists in Definition 3.1 if and only if F_n^(1)(1,0) < 1 for some n >= 0.
+
+Fix a line with m >= j blocks, top input y=b_m, and time exponent d. Define a type-j segment as a sequence of rules ending at the first slowdown that removes block m, where that final slowdown pops exactly blocks m-j+1,...,m. Exhaustively, a type-j segment is one of three trees:
+
+pop: an immediate (P,j), returning c max (d,y,b_m-j,...,b_m-1).
+
+chain(s,t_1,t_2): a speedup with sigma = sd (0 < s <= 1) raising block m to y and pushing block m+1 with input y_2, followed by a type-1 segment t_1 whose final (P,1) removes only block m+1 (leaving block m on top with time max (V_1(t_1; sigma,y_2),c y)), followed by a type-j segment t_2 removing blocks m-j+1,...,m.
+
+join(s,t) (only when j < k): the same speedup, followed by a type-(j+1) segment t whose final (P,j+1) removes block m+1 together with blocks m-j+1,...,m simultaneously.
+
+Let V_j(t;d,y) be the output of tree t excluding the terms c b_m-j,...,c b_m-1 (which enter only at the final maximum). Then V_j(pop) = c max (d,y), V_j(chain) = V_j(t_2; max (V_1(t_1; sigma,y_2),c y), y), and V_j(join) = max (V_j+1(t; sigma,y_2),c y). By induction on tree depth n, F_n^(j)(d,y) equals the infimum of V_j(t;d,y) over depth-<= n trees (continuity and monotonicity of V_j(t_2; *, y) pull the infimum over t_1 inside), and any strict infimum is approached arbitrarily closely using strict 0 < sigma < d. Finally, a proof from (0;;1) is a concatenation of type-1 segments evaluated at y=b_0=0; by homogeneity, concatenation multiplies segment values, so a product drops below 1 if and only if some single segment has V_1(t;1,0) < 1.
+
+Suppose functions Psi_1,..., Psi_k: [0, infinity)^2 -> [0, infinity) are nondecreasing in both arguments and satisfy Psi_j(d,y) <= c max (d,y) and Psi_j(d,y) <= T(Psi)_j(d,y) for all 1 <= j <= k and (d,y) in [0, infinity)^2. Then Psi_j <= F_n^(j) for every n >= 0. In particular, if Psi_1(1,0) >= 1, then c^*(gamma,k) <= c.
+
+Because T is monotone on tuples of nondecreasing functions, Psi <= F_0 and Psi <= T(Psi) imply by induction Psi <= T(Psi) <= T(F_n)=F_n+1 for all n. When Psi_1(1,0) >= 1, no proof achieves F_n^(1)(1,0)<1, so c^*(gamma,k) <= c.
+
+Fix gamma in (0,1), delta:=1- gamma, and k >= 1, and put alpha_k:= (1- delta^k)/ gamma.
+
+Universal 1/ gamma ceiling: Every type-1 segment satisfies F_n^(1)(d_0,0) >= c gamma d_0; hence at c >= 1/ gamma, every proof from (0;;d_0) satisfies d_1 >= d_0 (and every nonempty proof satisfies d_1 >= c gamma d_0), proving c^*(gamma,k) <= 1/ gamma.
+
+Zero-elimination floor: c^*(gamma,k) >= alpha_k, so c^*(gamma,k) -> 1/ gamma exponentially in k.
+
+One-round and descent-loop SAT floors: c^*(gamma,1) >= sqrt(2- gamma), and c^*(gamma,1) >= lambda (gamma):= (delta + sqrt(delta^2+4))/2, the positive root of c(c- delta)=1. The bound c < lambda (gamma) uses only top-level existential splits verified by base simulation, so it holds even for SEP-TIME_gamma^top (proving Theorem 1.3(1)).
+
+Monotonicity: c^*(gamma,k) is nonincreasing in gamma and nondecreasing in k.
+
+(1) Take Psi_j(d,y):= max (cy, c gamma d) for all j. Clearly Psi_j <= c max (d,y) and Psi_j is nondecreasing. At d=1 and any 0< sigma <= 1, y = max (y,1- delta sigma) >= max (y, gamma), and both the chain and join branches in (3) are at least c y >= max (cy,c gamma). Thus T(Psi)_j(1,y) >= min (c max (1,y), max (cy,c gamma))= Psi_j(1,y), so Lemma 3.3 and homogeneity give F_n^(1)(d_0,0) >= c gamma d_0 for every n >= 0. Since concatenating r >= 0 type-1 segments multiplies their values, whenever c >= 1/ gamma every factor is at least c gamma >= 1, giving d_1 >= (c gamma)^r d_0 >= d_0 (and d_1 >= c gamma d_0 for every nonempty proof r >= 1), whence c^*(gamma,k) <= 1/ gamma.
+
+(2) For k=1, c^*(gamma,1) >= 1= alpha_1 follows from Part (3). For k >= 2, set x:= 1/ alpha_k = gamma /(1- delta^k), sigma_0:= 1, and sigma_i:= (sigma_i-1-x)/ delta for i=1,...,k-1. Then sigma_i = x/ gamma + (1-x/ gamma) delta^-i strictly decreases to sigma_k-1=x. Applying k-1 speedups with sigma_1,..., sigma_k-1 gives every witness size w_i= sigma_i-1- delta sigma_i=x, every input length at most max (x, gamma sigma_1)=x (since gamma sigma_1< gamma <x), and final time sigma_k-1=x. A single (P,k) outputs cx < 1 whenever c < alpha_k.
+
+(3) For sqrt(2- gamma), apply (S,1/(2- gamma)) (so w= sigma =1/(2- gamma)) followed by two (P,1) slowdowns to reach c^2/(2- gamma)<1. For lambda (gamma), define the capacity recurrence v_0:=1, v_r+1:= 1/c + (delta /c)v_r (r >= 0) with constant input budget z_r:= 1/c (r >= 1, z_0:=1). We prove by induction on r that for every target Y>0 and every top-level SEP-TIME_gamma^top instance of size N^t (t <= v_r Y) on explicit input Y_in of length N^u (u <= z_r Y), membership lies in NTIME_RAM (O (N^Y)) using only top-level existential splits verified by base deterministic RAM simulation. The base r=0 is direct RAM evaluation (v_0=z_0=1). For the step r -> r+1, normalize Y=1 and set T:= v_r/c, outer witness budget w_1:= 1/c = z_r <= T (since v_r >= 1 when c < 1+ delta = 2- gamma), and sub-region size s:= T = v_r/c. Because c > 1, every iterate satisfies v_r < 1/(c- delta) < 1/ gamma, so strict shrinkage gamma s = gamma v_r/c < 1/c = w_1 (equivalently s < w_1 + delta s = v_r+1) holds automatically. Guess the top-level witness W_1 (N^1/c bits) and run the universal leaf check for all j': Out (I_j')=1 via base deterministic RAM verification in time O (N^s) = O (N^T) on local input length max (u, gamma s) <= 1/c <= T, with zero depth->= 2 universal duals. Applying Corollary 2.2 (Rule E^(1)) to this Pi_1 TIME_RAM (O (N^T)) predicate on input (Y_in,W_1) (length N^1/c <= N^T) yields a fresh top-level SEP-TIME_gamma^top instance D_new (Y_in,W_1) of size O (N^cT) = O (N^v_r) on explicit input of length N^1/c = N^z_r. Re-injecting the induction hypothesis at level r in existential form and merging exists W_2 into exists W_1 places the outer problem in NTIME_RAM (O (N^1)). Since v_r 1/(c- delta), whenever c(c- delta) < 1 (equivalently c < lambda (gamma)), finite r yields v_r > c, refuting SAT in SEP-TIME_gamma^top (O(n^c)) via the NTIME_RAM hierarchy (and inside (S1)-(S3), the same recursion produces a finite proof tree of depth r+1).
+
+(4) For any fixed proof tree, w=d- delta sigma, y_2, and y are nondecreasing in gamma and c, and every tree valid for k is valid for k+1.
+
+Exact Scaling Law and Algebraic Fixed-Point Equations
+
+To solve the two-variable Bellman recursion (3) analytically at gamma >= 1/2, we parameterize finite piecewise-linear invariants by finite sets of capacity pairs (z,v) in (0,1] x [1, infinity).
+
+A finite nonempty set P subset of (0,1] x [1, infinity) containing some base pair (1,v_base) with v_base >= 1 defines the homogeneous nondecreasing piecewise-linear function
+
+which satisfies cy <= Psi_P(d,y) <= c max (d/v_base,y) <= c max (d,y) everywhere and Psi_P(d,y)=cy for all y >= d. Writing V_j(t;v,z) <= c to mean that proof tree t certifies capacity pair (z,v) at type j (so F_n^(j)(d,y) <= c max (d/v,y/z)), the two structural rules of Lemma 3.2 act on capacity pairs as follows:
+
+JOIN (from (z_i,v_i) at type j+1 to type j, 1 <= j<k): set s:= min (v_i, z_i/ gamma) (or v_i if gamma =0), requiring gamma s < 1; this yields (z_new, v_new):= (min (1,z_i), 1 + delta s) with strict shrinkage 0 < s < v_new.
+
+CHAIN (from (z_j,v_j) at type j and (z_i,v_i) at type 1 to type j): set T_b:= v_j/c, w_j:= min (z_j,T_b), and s:= min (T_b v_i, T_b z_i/ gamma) (or T_b v_i if gamma =0), requiring the mandatory shrinkage guard gamma s < w_j (equivalently s < v_new); this yields (z_new, v_new):= (min (w_j, T_b z_i), w_j + delta s).
+
+At k=1, these rules coincide verbatim with the two-variable backwards-capacity DAG with BASE (1,1) and guarded outer-merge CHAIN.
+
+Fix gamma in (0,1), k >= 1, and c > alpha_k:= (1- delta^k)/ gamma. Given any finite set P_k subset of (0,1] x [1, infinity) containing (1,1) whose non-base pairs (z,v) in P_k minus (1,1) satisfy z <= 1/c, define for each j in 1,...,k
+
+Then:
+
+Iterating k-j nested JOIN steps from (1,1) in P_k derives (1, alpha_k-j+1) in P_j with strict shrinkage at every step, since alpha_m < 1/ gamma for all m >= 1.

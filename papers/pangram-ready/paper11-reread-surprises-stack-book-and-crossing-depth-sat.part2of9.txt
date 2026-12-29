@@ -1,0 +1,63 @@
+Hence for p=1 or any bounded-degree tw =O(1) schedule (and via tree-decomposition-guided fan-out reduction for constant-treewidth bounded-fan-in DAGs) with b=O(log N), all m= poly (log N) contacts with arbitrary explicit tables evaluate in exact deterministic L.
+
+p=2 canonical 2-page planar book (tw = Theta (sqrt(m))): Every 2-stack schedule is planar (tw =O(sqrt(m)), tight on the k x k snake grid with m=(2k-2)k and crossing depth Theta (m)) and evaluates in deterministic space
+
+where L= log (bm). At m=b= Theta (log N), this gives O(log N sqrt(log log N)) space, shaving sqrt(log log N) off O(log N log log N) and matching the Theta (b+ sqrt(mb log b)) direct-grouping 2-page grid barrier (which we sharpen via 1-lane monotone cell-disjoint routing and extend to two-stretch traces via a Disjoint-Bin-Pair bound).
+
+Arbitrary p with algebraic transitions: Because both spine edges and matched push-pop edges are 1-to-1 invertible in O(log m) clean space (1-bit navigation per level, independent of p), constant-length per-lane solvable-group G-word-product transitions (including non-abelian Q_8 and S_4) evaluate in O_G(b+m) space (exact L at m=b=O(log N)) and linear-width TC^0 transitions in O(b+m log log b) space.
+
+Sharp p=3 expander cliff: At p=3 stacks, an explicit 8-contact schedule already contains a K_3,3 minor, and for every q=2^r (n=q^2), an explicit 3-stack LSB-first double-reversal radix-2 schedule of length m <= 32n log_2 n + 33n realizes the 8-regular Margulis-Gabber-Galil expander H_q as a minor via pairwise vertex-disjoint connected item branch sets, proving tw (G_sched)= Omega (m/ log m).
+
+Related Work
+
+Deterministic space simulation of time-bounded Turing machines and circuits builds on Hopcroft, Paul, and Valiant, Lipton and Tarjan, Reingold, Elberfeld, Jakoby, and Tantau, Buhrman, Cleve, Kouck\'y, Loff, and Speelman, Cook and Mertz, Williams, Shalunov, and the companion study on oracle-free bounded-genus circuit evaluation. Algebraic register reuse over solvable groups originates in Ben-Or and Cleve and Barrington. Steve's Class SC was introduced by Cook. Alternation-trading lower bounds for SAT and Sigma_k SAT build on Cook, Zak, Fortnow and van Melkebeek, Fortnow, Lipton, van Melkebeek, and Viglas, van Melkebeek and Raz, Williams, and Buss and Williams; our local Sigma_k SAT reduction uses Batcher's bitonic sorting network rather than Pippenger-Fischer oblivious tape simulation. Our p=3 treewidth barrier uses the explicit expanders of Margulis and Gabber and Galil.
+
+The Reread-Surprise Space and DTISP Spectrum
+
+Formal Model and Contiguous-Frontier Geometry
+
+Let M be a deterministic p-work-tape Turing machine (p >= 1 fixed) with a two-way read-only input tape (Tape 0) holding x in 0,1^n at cells 0,...,n-1 flanked by endmarkers at -1 and at n (head starting at pos_0(0)=0), and p bi-infinite read-write work tapes (Tapes 1,...,p) over a finite alphabet Gamma contains_ initially filled with _ (every head starting at pos_i(0)=0). At step t >= 0,
+
+writes w_i in Gamma at (i, pos_i(t)) and shifts each head by d_i in -1,0,+1. If q' in q_acc,q_rej, the machine halts immediately at time T=t+1 with no further symbol reads.
+
+Let V_i(t):=pos_i(0),..., pos_i(t) be the cells visited on work tape i during transitions 0,...,t. For every t >= 0 and i in 1,...,p, V_i(t) is a single contiguous integer interval [L_i(t),R_i(t)] containing 0 and pos_i(t). Serializing post-move arrivals at step t in order i=1,...,p, every arrival falls into exactly one of three disjoint cases:
+
+Stay (d_i(t)=0): pos_i(t+1)= pos_i(t), so cur_i(t+1)=w_i(t) deterministically.
+
+First blank / fresh arrival (d_i(t)!= 0 and pos_i(t+1) not in [L_i(t),R_i(t)]): unit head speed forces pos_i(t+1) in L_i(t)-1,R_i(t)+1, so cur_i(t+1)=_ deterministically and [L_i,R_i] expands by 1.
+
+Old arrival / reread (d_i(t)!= 0 and c:= pos_i(t+1) in [L_i(t),R_i(t)]): since d_i(t)!= 0, c!= pos_i(t); hence cell (i,c) was last written at some strictly earlier step u^*= max u in 0,...,t-1: pos_i(u)=c, with exact content w_i(u^*).
+
+Base t=0 gives V_i(0)=0=[0,0]. Inductively, | pos_i(t+1)- pos_i(t)|=|d_i(t)| <= 1 with pos_i(t) in [L_i(t),R_i(t)], so pos_i(t+1) in [L_i(t)-1,R_i(t)+1]; if outside [L_i(t),R_i(t)] it lies at L_i(t)-1 or R_i(t)+1, has never been written, and holds _. If d_i(t)!= 0 and c= pos_i(t+1) in [L_i(t),R_i(t)], then c in V_i(t) minus pos_i(t), so u^*<t is well defined and w_i(u^*) is the last write to (i,c).
+
+A deterministic causal observer O with peak workspace s(x) (explicitly charging initialization, all temporary work during every call, persistent state between calls, and cursor storage; with a fixed number of bounded read-only input heads and an optional n-bit rolling template W^(0) modified by at most J(x) single-cell edits charged explicitly, and no free search through prior transcripts) receives the causal step context (q(t), pos_0(t),w_1(t),...,w_p(t),d_0(t),...,d_p(t)) and updates its state on every moving work-head arrival (d_i(t)!= 0, both fresh and old). At each old arrival (t,i), O outputs a prediction a_t,i in Gamma before seeing the true symbol a_t,i in Gamma, then updates on a_t,i. First-blank arrivals are completely free (O still receives _). Let E_o(x) denote the count of old-arrival mistakes a_t,i!= a_t,i, and let P-Reread (s,k,J) denote the class of languages decided in polynomial time by such pairs (M,O) with peak workspace at most s, at most k old-arrival mistakes, and at most J template edits.
+
+Charging only persistent bits retained between calls would allow an O(log n)-persistent observer to keep the serial arrival counter and rerun any polynomial-time solver from scratch on x inside temporary workspace, trivially collapsing P = L with E_o=0. Charging peak workspace across every call prevents this artifact.
+
+Zero-Tape Online Simulation and Floyd-Guarded Verification
+
+Let (M,O) be a halting pair deciding L in time T(x) with peak observer space s(x), E_o(x) old-arrival mistakes, and J(x) rolling-template edits. Put d:= ceil(log_2(n+2)), v:= ceil(log_2(T(x)+2)), and
+
+(General slow observers, zero constructibility): A deterministic two-pass zero-tape simulator decides L in space S_sim (x) without any space-constructibility assumption on (s,E_o,J,T), halting cleanly even if O loops on forged symbol feeds.
+
+(Simultaneous DTISP online simulator): If each honest call to O runs in time at most t_O(x) and indexed reads to W^(0) take time t_W^(0)(n), then an online zero-tape simulator decides L without candidate enumeration simultaneously in space S_sim (x) and time
+
+executing at most pT(x)(T(x)-1)/2 inner replayed transitions (plus T(x) outer transitions). In particular, for polynomial-per-call O and logspace-indexable W^(0),
+
+and P-Reread (polylog, polylog,0) subset of SC.
+
+We first define the blind-replay primitive Replay (x, L,t_stop). Given a strictly lexicographically sorted canonical mistake list L =((tau_1,i_1,a_1),...,(tau_r,i_r,a_r)) with 0 <= tau_j<t_stop, 1 <= i_j <= p, and a_j in Gamma, Replay stores zero tape arrays: only the frontier (q, pos_0,(pos_i,L_i,R_i, cur_i)_i=1^p), O's s-bit workspace, the J-entry rolling-template overlay (O(Jd) bits, scanned in reverse before falling back to W^(0)[addr]), step counter t, monotonic pointer ptr into L, and optionally one watched coordinate (wt, wc, last_write). At step t: apply delta using x[pos_0] and (cur_1,..., cur_p); if watching (wt, wc) and pos_wt (t)= wc, set last_write <- w_wt (t). Update pos_0 and q, halting immediately on q_acc,q_rej. Then serialize i=1,...,p: on Stay (d_i=0), set cur_i <- w_i; on First Blank (pos_i not in [L_i,R_i]), expand [L_i,R_i], set cur_i <-_, and update O with _; on Old Arrival (d_i!= 0, pos_i in [L_i,R_i]), query O for a, take a <- a_ptr (requiring a_ptr!= a) and advance ptr if (tau_ptr,i_ptr)=(t,i), else take a <- a, set cur_i <- a, and update O with a.
+
+Proof of (2) (Online Zero-Tape Simulator): Initialize L <- () and run outer steps t=0,1,.... Stays and First Blanks update the outer state directly. On an Old Arrival (t,i) landing at c= pos_i(t+1) in [L_i(t),R_i(t)]: (i) query outer O for a; (ii) run one non-recursive inner pass Replay (x, L,t) over u in 0,...,t-1 watching (i,c) to obtain last_write; (iii) if last_write!= a, append (t,i, last_write) to L; (iv) set cur_i <- last_write and update outer O. By strong induction on t: even if an earlier tape i'<i at step t just appended (t,i',w') to L, the inner pass strictly stops before t (u<t) and ignores timestamp t, so by induction it reproduces every write w_i(u) at pos_i(u) for u<t. By Lemma 2.1(3), c in V_i(t) minus pos_i(t), so last_write =w_i(u^*) is exact, keeping L strictly sorted and exact. Only one outer state, one reused inner state, and L are stored (space S_sim (x)). At most p inner passes of length t run at step t, giving at most sum_t=0^T-1pt=pT(T-1)/2 inner transitions; charging O(t_O(Jd+t_W^(0)+n)+s+pv) per transition (accounting for overlay scan, W^(0) fallback, input-head multiplexing, work-head rewind, and monotonic L pointer) plus O(TS_sim) for inner-workspace resets yields the stated time bound. Because O only ever sees honest symbols, bogus-input loops never arise.
+
+Proof of (1) (Two-Pass Floyd-Guarded Verifier): Define Verify (x, L,B) to check strict sorting of L, run outer Replay (x, L,B), verify last_write = claimed via an inner watch pass at every old arrival, and verify exact consumption ptr =| L | upon halting within B steps. Guard every call to O (init, predict, and update) with Floyd's tortoise-and-hare cycle detector running two copies of O's complete per-call configuration (workspace, finite control, read-only input/transcript heads, and any mid-call scratch edits: space O(s_try +d+ log B+J_try d) bits), immediately rejecting L on any repeated configuration or workspace/edit overflow. By the same strong induction as Part (2), no forged list passes Verify, and the unique canonical list L^* passes once (2^j,r,s_try,J_try) >= (T(x),E_o(x),s(x),J(x)). Doubling the total workspace budget W=d,2d,4d,... and enumerating (j,r,s_try,J_try) with j >= 1, r >= 0, s_try >= 1, J_try >= 0 satisfying s_try +(r+p)j+J_try d <= W (note j >= 1 strictly bounds r <= W) halts at the first sufficient budget W = O_M,O(s(x)+(E_o(x)+1)v+(J(x)+1)d) with zero constructibility assumptions.
+
+(Exact scaling-observer spectrum): For every S(n) >= log n, polynomial-per-call observers with read-only access to x, and peak observer space charged,
+
+In particular, taking S= log^c n characterizes SC^c= DTISP (poly,O(log^c n)) exactly.
+
+(Exact L calibration via painted-unary): One has L = P-Reread (O(log n),O(1),O(1))= P-Reread (O(1),0,0) via a 3-work-tape painted-unary compiler.
+
+(Unconditional linear-space lower bounds): There exists an explicit language L_n in DSPACE (n) (with no known polynomial-time solver) such that every halting pair (M,O) deciding L_n satisfies s(x)+(E_o(x)+1) log (T_M(x)+2)+(J(x)+1) log (n+2)= Omega (n) infinitely often. Moreover, by direct normalized-code diagonalization, a second language in DSPACE (n) forces this bound at every sufficiently large length on the specific input h^*z0 carrying the pair's own self-delimiting normalized simulator code h^* (with T_M(h^*z0) >= n forced automatically). On these hard inputs, whenever s(x)=o(n) and T_M(x)=2^o(n) one obtains E_o(x)+J(x)= Omega (n/ log (T_M(x)+n)), which sharpens to E_o(x)+J(x)= Omega (n/ log n) for every polynomial-time solver.
+
+(1) The inclusion P-Reread (O(S),O(S/ log n),O(S/ log n)) subset of DTISP (poly,O(S)) follows immediately from Proposition 2.4(2). Conversely, if L in DTISP (poly,O(S)) is decided by a polynomial-time O(S)-space solver M_0, then an observer O of peak space O(S) keeps only an O(log n)-bit serial arrival counter between calls and on each old arrival (t,i) reruns M_0(x) from scratch in temporary O(S) workspace up to the requested arrival, outputting the exact true symbol with E_o=J=0 (and because S >= log n, the peak space remains O(S)).

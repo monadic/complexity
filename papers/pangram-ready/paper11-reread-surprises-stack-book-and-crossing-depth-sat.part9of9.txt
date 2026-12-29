@@ -1,0 +1,23 @@
+Strict fixed-exponent exclusions and the e=1 wall: All SAT, Sigma_k SAT, and TQBF lower bounds in Sections 3 and 4 are strict fixed-exponent contradictions (ruling out any fixed rational (c,e, tau) strictly inside the excluded region), not pointwise Omega (n^c^*) time bounds. Every checkpoint-splitting contradiction vanishes at e=1 (E_o= Theta (n/ log n)), matching the linear-space threshold of Theorem 2.5(3).
+
+Fixed-observer versus scaling-observer converses: Theorem 2.5(1) equates P-Reread with DTISP (poly,O(S)) when the observer's peak workspace scales as O(S). For fixed O(log n)-space observers at S >> log n, Proposition 2.7(3) achieves tightness when block revisits satisfy R_blk =O(S/ log n), while the general converse for arbitrary R_blk >> S/ log n remains open.
+
+One-round Cross_D boundary and the p=2 sqrt(log log N) gap: Theorem 4.6 establishes 1-round exclusions for Cross_D (c,e) at D >= 2 (Remark 4.7). Theorem 5.3 achieves O(log N sqrt(log log N)) space on explicit-table 2-stack schedules at m=b= log N, leaving a sqrt(log log N) gap to exact L.
+
+Open problems.
+
+Multi-round alternation trading for Cross_D (D >= 2). Can the 1-round bounds c(c+e)<2 (SAT) and c<2-e (Sigma_k SAT) of Theorem 4.6 be lifted to multi-round alternation trading (pushing plain SAT above sqrt(2) and giving unbounded Sigma_k SAT exponents in k) without materializing O((T/q)B)-bit source arrays or incurring superpolynomial catalytic time overhead?
+
+Closing the 1D reread-surprise SAT gap and windowed DTISP tradeoff. Can plain SAT with arbitrary physical space S_phys = Theta (T) and e= tau =0 be pushed past the Supergolden ratio psi ~ 1.465571 toward phi ~ 1.618034 or 2 cos (pi /7) ~ 1.801938 on literal 1D multitape machines (overcoming the 1D sequential-scan cost on W_chk), and can Proposition 3.2's deterministic time O(T^2/L) be improved to o(T^2/L) in space O(L+E_o log T)?
+
+Breaking O(log N sqrt(log log N)) for p=2 and O(log N log log N) for p=3 explicit-table schedules. Does every explicit-table 2-stack schedule with m=b= log N evaluate in deterministic space o(log N sqrt(log log N)) (going beyond direct groupings and planar separators), and can any algorithm bypass the tw = Omega (m/ log m) expander cliff at p=3 for arbitrary explicit tables?
+
+Fixed-logspace-observer SC converse. Does every language L in SC^c, that is, DTISP (poly,O(log^c n)), admit a polynomial-time solver incurring O(log^c-1 n) reread surprises against an O(log n)-space observer even when block revisits satisfy R_blk >> log^c-1 n?
+
+Code and Reproducibility
+
+All finite controls, adversarial forgery tests, exact-rational contradiction certificates, and graph-minor embeddings are backed by standalone zero-dependency Python 3 scripts (verify_ strike3_ reread_ space_ spectrum.py, verify_ strike4_ windowed_ reread_ ph_ sat.py, verify_ compiler_ time_ date_ and_ stack_ sat.py, verify_ planar_ cvp_ multihead_ and_ stack_ book.py, and verify_ two_ doors_ audit.py) together with the two standalone zero-Mathlib Lean 4.37.1 companion modules RereadSpaceSpectrum.lean (Module 16) and StackBookPhaseTransition.lean (Module 19). A versioned public archive of the reviewed sources at github.com/monadic/complexity is pending final staging.
+
+Acknowledgments and AI-Assistance Disclosure
+
+This work was conducted in collaboration with multiple large language model systems (Antigravity/Gemini, Codex, and Claude) used for proof exploration, independent adversarial refereeing, counterexample discovery (including the three local-splitting counterexamples, the dynamic-counter span 2R^2+5R+1, the two-slot archive repair, the Batcher bitonic reduction, the backwards capacity tie, and the 1-lane monotone rescue), drafting, and generating executable Python and Lean 4 verification artifacts. The mathematical definitions, theorem statements, proofs, and computational revisions in this technical review copy await final independent human author review and attestation prior to public release.

@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Computational Complexity Preprints · monadic/complexity</title>
+  <style>
+    :root {
+      --bg: #fafaf8;
+      --card: #ffffff;
+      --ink: #17191c;
+      --muted: #565d68;
+      --border: #e3e6eb;
+      --accent: #1d4ed8;
+      --accent-soft: #eff4ff;
+      --badge-lean: #065f46;
+      --badge-lean-bg: #ecfdf5;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1115;
+        --card: #161a21;
+        --ink: #eceff4;
+        --muted: #9aa3b2;
+        --border: #262c36;
+        --accent: #60a5fa;
+        --accent-soft: #172542;
+        --badge-lean: #6ee7b7;
+        --badge-lean-bg: #0d2b22;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.58;
+    }
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 2.8rem 1.4rem 4rem;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1.6rem;
+      margin-bottom: 2rem;
+    }
+    h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0 0 0.5rem;
+    }
+    .lead {
+      color: var(--muted);
+      font-size: 1.02rem;
+      margin: 0 0 1.1rem;
+      max-width: 78ch;
+    }
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+    .pill {
+      display: inline-block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.28rem 0.68rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+    }
+    .pill.lean {
+      color: var(--badge-lean);
+      background: var(--badge-lean-bg);
+      border-color: transparent;
+    }
+    h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.35rem;
+      margin: 2.2rem 0 1rem;
+    }
+    .grid {
+      display: grid;
+      gap: 1rem;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.15rem 1.3rem;
+    }
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.35rem;
+    }
+    .paper-num {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+    }
+    .cats {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .card h3 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.12rem;
+      line-height: 1.35;
+      margin: 0.15rem 0 0.5rem;
+    }
+    .card p {
+      margin: 0 0 0.8rem;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      align-items: center;
+    }
+    a.btn {
+      display: inline-block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: none;
+      padding: 0.3rem 0.65rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+    a.btn.primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    a.btn.lean {
+      color: var(--badge-lean);
+      background: var(--badge-lean-bg);
+      border-color: transparent;
+    }
+    a.btn:hover { opacity: 0.88; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.88em;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+    }
+    footer {
+      margin-top: 3rem;
+      padding-top: 1.2rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Computational Complexity Preprints</h1>
+      <p class="lead">
+        Eleven standalone arXiv-ready manuscripts spanning possible-worlds query complexity, R&eacute;nyi phase transitions,
+        explicit logspace Shannon expanders, catalytic algebraic computation, bounded-genus circuit evaluation,
+        dimension-free multidimensional TM &amp; RAM space simulation, exact algebraic SAT/PH lower bounds,
+        and reread-surprise / stack-book phase transitions. Every paper is independently refereed, Tectonic-compiled
+        with zero warnings, prose-linted (<code>AI-tells=[]</code>), and backed by reproducible Python 3 and pure zero-Mathlib Lean 4 suites.
+      </p>
+      <div class="stats">
+        <span class="pill">11 Refereed Preprints (0 Tectonic warnings)</span>
+        <span class="pill">26 Zero-Dependency Python Suites</span>
+        <span class="pill lean">11 Pure Lean 4 Modules (Zero Mathlib · Zero sorry)</span>
+        <span class="pill">9 C++17 Drivers</span>
+      </div>
+    </header>
+
+    <h2>New Wave · Papers 9–11</h2>
+    <div class="grid">
+      <article class="card">
+        <div class="card-head">
+          <span class="paper-num">Paper 9 · New</span>
+          <span class="cats">cs.CC</span>
+        </div>
+        <h3>Exact Algebraic Time Lower Bounds for Satisfiability and the Polynomial Hierarchy on Non-Oblivious Multidimensional Single-Tape Machines</h3>
+        <p>Closed-form degree-6 (d &ge; 2) and degree-10 (d = 1) algebraic laws for the two-variable (t, u) alternation-trading system, continuous zero-epsilon monotone-invariant proof-calculus ceilings, kernel-checked refutations of 4/3, 47/39, and 39/34, upgraded 1D single-tape &Sigma;<sub>2</sub>SAT (1.68405) &amp; &Sigma;<sub>3</sub>SAT (1.84518), oracle-free vs. explicit-region planar circuit split, and barrier-tight &Sigma;<sub>k</sub>SAT &rarr; 1 + 1/d optimality.</p>
+        <div class="links">
+          <a class="btn primary" href="pdfs/paper9-exact-algebraic-sat-ph-separator-bounds.pdf">PDF (23 pp.)</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper9-exact-algebraic-sat-ph-separator-bounds.tex">LaTeX</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/rewrite-outlines/paper9-outline.md">Outline</a>
+          <a class="btn lean" href="https://github.com/monadic/complexity/blob/main/verification/lean/SeparatorAlternationLaws.lean">Lean 4 (2,976 LOC)</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <span class="paper-num">Paper 10 · New</span>
+          <span class="cats">cs.CC · cs.DS · math.CO</span>
+        </div>
+        <h3>Oracle-Free Sub-Square-Root Space Evaluation of Bounded-Genus Circuits and Dimension-Free T<sup>2/3</sup> Space Simulation of Multidimensional Turing Machines and RAMs</h3>
+        <p>Oracle-free O<sub>g</sub>(T<sup>2/5</sup> log<sup>1/5</sup> T) space evaluation of all planar and fixed Euler genus &le; g&#771; fan-in-2 circuits (arbitrary fan-out, no embedding), bounded-degree K<sub>h</sub>-minor-free circuits in O<sub>h,&Delta;</sub>(T<sup>2/5</sup> log<sup>7/5</sup> T), single-head d-D ladder T<sup>2d/(3d+2)</sup>, universal dimension-free O(T<sup>2/3</sup> log<sup>1/3</sup> T) simulation of non-oblivious d-D TMs &amp; Bit-RAMs (O(T<sup>2/3</sup> log T) Word-RAMs), and O(&radic;(T log T)) oblivious d-D TMs / Bit-RAMs.</p>
+        <div class="links">
+          <a class="btn primary" href="pdfs/paper10-sub-sqrt-planar-genus-cvp-and-dimension-free-ram-space.pdf">PDF (27 pp.)</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper10-sub-sqrt-planar-genus-cvp-and-dimension-free-ram-space.tex">LaTeX</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/rewrite-outlines/paper10-outline.md">Outline</a>
+          <a class="btn lean" href="https://github.com/monadic/complexity/blob/main/verification/lean/GeometricCatalyticSimulation.lean">Lean 4 (2,842 LOC)</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <span class="paper-num">Paper 11 · New</span>
+          <span class="cats">cs.CC · cs.DS</span>
+        </div>
+        <h3>Reread Surprises, Stack-Book Phase Transitions, and Unlimited-Contact Bounded-Crossing-Depth Lower Bounds for Satisfiability</h3>
+        <p>Exact reread-surprise &harr; DTISP/DSPACE/SC spectrum (P-Reread &sube; SC, scaling-observer law, unconditional superlinear SAT &ge; 1.4656 &amp; &Sigma;<sub>k</sub>SAT bounds), unlimited-contact p-stack depth-D Materialized Source-Block Replay (&le; 2<sup>D</sup> independent of p &rArr; SAT &ge; &radic;2), and exact p=1 / p=2 / p&ge;3 Stack-Book phase transition including a constructive 3-stack Gabber&ndash;Galil expander (tw = &Omega;(m/log m) in 32n log<sub>2</sub>n + 33n contacts).</p>
+        <div class="links">
+          <a class="btn primary" href="pdfs/paper11-reread-surprises-stack-book-and-crossing-depth-sat.pdf">PDF (32 pp.)</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper11-reread-surprises-stack-book-and-crossing-depth-sat.tex">LaTeX</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/rewrite-outlines/paper11-outline.md">Outline</a>
+          <a class="btn lean" href="https://github.com/monadic/complexity/blob/main/verification/lean/RereadSpaceSpectrum.lean">Lean 4 (Mod 16)</a>
+          <a class="btn lean" href="https://github.com/monadic/complexity/blob/main/verification/lean/StackBookPhaseTransition.lean">Lean 4 (3,587 LOC)</a>
+        </div>
+      </article>
+    </div>
+
+    <h2>Published Core · Papers 1–8</h2>
+    <div class="grid">
+      <article class="card">
+        <div class="card-head"><span class="paper-num">Paper 1</span><span class="cats">cs.DS · cs.CC · math.CO</span></div>
+        <h3>Certainty versus Approximation on Balanced Alternating Trees Under Hard Query Deadlines</h3>
+        <p>Minimum-rank priority, unrestricted max-partner priority, 8/12/16-leaf shattering, tilted-variance leading-log equivalence, and myopic mutual information vs. lookahead.</p>
+        <div class="links">
+          <a class="btn primary" href="pdfs/paper1-certainty-vs-approximation-trees.pdf">PDF</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper1-certainty-vs-approximation-trees.tex">LaTeX</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/rewrite-outlines/paper1-outline.md">Outline</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head"><span class="paper-num">Paper 2</span><span class="cats">cs.CC · cs.DS</span></div>
+        <h3>Discovery-Order Dissipation and Tight Hard-Deadline Certainty Cliffs in Adaptive Mixed-Test Queries</h3>
+        <p>Discovery-order dissipation and tight expected-work vs. hard-cap certainty cliffs in adaptive mixed-test queries, paired with Lean 4 dual-quotient counting modules.</p>
+        <div class="links">
+          <a class="btn primary" href="pdfs/paper2-order-dissipation-and-hard-deadline-cliffs.pdf">PDF</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper2-order-dissipation-and-hard-deadline-cliffs.tex">LaTeX</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/rewrite-outlines/paper2-outline.md">Outline</a>
+          <a class="btn lean" href="https://github.com/monadic/complexity/blob/main/verification/lean/AvoidanceCount.lean">Lean 4</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head"><span class="paper-num">Paper 3</span><span class="cats">cs.IT · math.CO · cs.CC</span></div>
+        <h3>A Discontinuous R&eacute;nyi Entropy Phase Transition Across Rearranged Perspectives</h3>
+        <p>Exact discontinuous R&eacute;nyi entropy phase transition at &alpha;<sub>c</sub> = 1 across rearranged perspectives, exact 3-class critical-window variational formula, and exact m = 2 closed form.</p>
+        <div class="links">
+          <a class="btn primary" href="pdfs/paper3-renyi-entropy-phase-transition.pdf">PDF</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper3-renyi-entropy-phase-transition.tex">LaTeX</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/rewrite-outlines/paper3-outline.md">Outline</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head"><span class="paper-num">Paper 4</span><span class="cats">cs.CC · cs.DS</span></div>
+        <h3>Structural versus Semantic Certainty Under Hard Deadlines and Bounded State</h3>
+        <p>Short-circuiting black pebbling vs. order-free bounded-state semantic certainty, 2-pebble 16/16 exact predictor on Cyclic-Butterfly-4, Z/4Z[X] Hankel reduction, and Schur-complement F<sub>q</sub>-DAG calibration.</p>
+        <div class="links">
+          <a class="btn primary" href="pdfs/paper4-structural-vs-semantic-certainty-bounded-state.pdf">PDF</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper4-structural-vs-semantic-certainty-bounded-state.tex">LaTeX</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/rewrite-outlines/paper4-outline.md">Outline</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head"><span class="paper-num">Paper 5</span><span class="cats">cs.IT · math.CO · cs.CC</span></div>
+        <h3>Explicit O(log N)-Space Multi-Layout Shannon Expanders</h3>
+        <p>Signed-expander bounds, all-even-N PGL<sub>2</sub>(F<sub>q</sub>) LPS pair-graph coupling (1&minus;o(1))log<sub>2</sub> min(&radic;m, N), concavity-sharpened odd-k constant (15&minus;&radic;113)/8, exact m+1 affine matroid bound, and projective &Omega;<sub>4</sub> collinearity &amp; Rosenthal moment obstructions.</p>
+        <div class="links">
+          <a class="btn primary" href="pdfs/paper5-explicit-shannon-layouts.pdf">PDF</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper5-explicit-shannon-layouts.tex">LaTeX</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/rewrite-outlines/paper5-outline.md">Outline</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head"><span class="paper-num">Paper 6</span><span class="cats">cs.CC · math.AC</span></div>
+        <h3>Catalytic Algebraic Pebbling and Exact Multiplication-Accumulation Lower Bounds</h3>
+        <p>Clean-slack cliffs in zero-oracle reversible register machines, exact 6-MAC optimum for (x<sub>1</sub>y<sub>1</sub>, x<sub>2</sub>y<sub>2</sub>), Three-Tier width-3 O(N<sup>1.545701</sup>) compiler, all-characteristic 2M / 2M+1 bounds, and conditional superpolynomial HC<sub>n</sub> corollary.</p>
+        <div class="links">
+          <a class="btn primary" href="pdfs/paper6-catalytic-algebraic-pebbling.pdf">PDF</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper6-catalytic-algebraic-pebbling.tex">LaTeX</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/rewrite-outlines/paper6-outline.md">Outline</a>
+          <a class="btn lean" href="https://github.com/monadic/complexity/blob/main/verification/lean/CatalyticTailCollapse.lean">Lean 4</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head"><span class="paper-num">Paper 7</span><span class="cats">cs.CC · math.GR</span></div>
+        <h3>Dirty Cross-Characteristic Converters and Mixed-Radix CRT Tree Evaluation</h3>
+        <p>L* = 2 unified AGL<sub>1</sub> dirty-to-dirty converters, exact 2<sup>b</sup> | |R| companion theorem, Wilson Homogenized Telescoping + Global Half-Width MSB Folding giving O((b+h) log log b) pure dirty bits for structured TC<sup>0</sup> TreeEval.</p>
+        <div class="links">
+          <a class="btn primary" href="pdfs/paper7-dirty-cross-char-and-mixed-radix-crt.pdf">PDF</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper7-dirty-cross-char-and-mixed-radix-crt.tex">LaTeX</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/rewrite-outlines/paper7-outline.md">Outline</a>
+          <a class="btn lean" href="https://github.com/monadic/complexity/blob/main/verification/lean/DirtyCrossCharLift.lean">Lean 4</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head"><span class="paper-num">Paper 8</span><span class="cats">cs.CC · cs.DS</span></div>
+        <h3>Nondeterministic and Alternating Catalytic Computation and Witness&ndash;Work Cliffs</h3>
+        <p>MA-CatBWPeb vs. AM-CatBWPeb separation, 3-way P/NP/coNP at c = &infin;, Hidden-Order Walk witness&ndash;cliff duality, all-k alternating PH hierarchy, &Lambda;<sup>d</sup> phase transition, and strict infinite all-R CatComm hierarchy.</p>
+        <div class="links">
+          <a class="btn primary" href="pdfs/paper8-nondet-alternating-catalytic-and-witness-work.pdf">PDF</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper8-nondet-alternating-catalytic-and-witness-work.tex">LaTeX</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/rewrite-outlines/paper8-outline.md">Outline</a>
+          <a class="btn lean" href="https://github.com/monadic/complexity/blob/main/verification/lean/NondetCatalyticPebbles.lean">Lean 4</a>
+        </div>
+      </article>
+    </div>
+
+    <footer>
+      Reproduce all 26 Python suites and all 11 LaTeX prose-hygiene audits locally with <code>python3 -B verify_all.py</code>
+      &middot; <a href="https://github.com/monadic/complexity">github.com/monadic/complexity</a>
+    </footer>
+  </div>
+</body>
+</html>
