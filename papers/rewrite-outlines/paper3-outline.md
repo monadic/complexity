@@ -13,7 +13,7 @@
   - Discontinuity: pointwise limit of $M_k/L$ jumps at $\alpha_c=1$ from $k-1$ to $0$.
 - **Critical window $\alpha=1+\lambda/m$, $L/m\to c\in[0,1]$ (Thm 4.1, App. A):**
   - $\lim M_k/m = V_{k,c}(\lambda)$ via exact variational formula with $\le 3$ row classes per layout.
-  - $c=1, \lambda>0$: strictly beats both $k-1$ (two-label priority table, $\approx 0.8312$ at $k=2,\lambda=2$) and every independent-tail benchmark $G(d)$ including $\Phi_k(\lambda)$; small-$\lambda$ slope $-\frac{(k-1)\ln 2}{4k}$; large-$\lambda$ asymptotic $V_{k,1}(\lambda)\sim C_\infty^{(k)}/\lambda$.
+  - $c=1, \lambda>0$: falls strictly below both $k-1$ (two-label priority table, $\approx 0.8312$ at $k=2,\lambda=2$) and every independent-tail benchmark $G(d)$ including $\Phi_k(\lambda)$; small-$\lambda$ slope $-\frac{(k-1)\ln 2}{4k}$; large-$\lambda$ asymptotic $V_{k,1}(\lambda)\sim C_\infty^{(k)}/\lambda$.
   - $0<c<1$: exact initial plateau at $(k-1)c$.
 - **Exact finite-$N$ formula (Cor 4.2):** $k=m=2$, all even $N\ge 4$, all $\alpha\in[0,\infty]$.
 

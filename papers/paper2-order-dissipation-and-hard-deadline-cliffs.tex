@@ -33,7 +33,7 @@
 
 % TODO before arXiv upload: finalize author names, affiliations, and contact email.
 \author{Alexis \textit{et al.}\\
-\small (\texttt{github.com/monadic/complexity} --- Draft Preprint)}
+\small (\texttt{github.com/monadic/complexity}, Preprint)}
 
 \date{December 2026}
 
@@ -91,6 +91,8 @@ Fix $Y=y$ and coins $\omega$. Let $H_s$ be the $\F_2$-row space of the linear pa
 \end{enumerate}
 \end{lemma}
 
+Each mixed linear query either introduces an independent direction orthogonal to every logical coordinate, returning a fair coin independent of $Z$, or lands inside the span of earlier rows plus a fresh logical mask $L$, fixing the exact queried set $T_s$. Counting realizable projections $u_T$ through a binary dual-quotient tree and summing over prefix-free leaves turns adaptive query histories into a conserved exponential partition function bounded by $(3/2)^S$.
+
 \begin{proof}
 \emph{Part~(1): Exact simulation and canonical filtration.} Work with fixed $Y=y$ and private coins $\omega$, letting the simulator know $U$. Suppose after $s-1$ mixed tests, the linear parts of $\ell_1,\dots,\ell_{s-1}$ on $(V,c)$ span row space $H_{s-1}$, and the simulator has queried the logical bits $Z_{T_{s-1}}$ where $T_{s-1}=\bigcup\{C\subseteq[S]:M_U(C)\in H_{s-1}\}$. When the player submits $f_s(U)\oplus\ell_s(V,c)$ with linear row $h_s$:
 \begin{itemize}[leftmargin=1.8em,itemsep=1pt]
@@ -126,6 +128,8 @@ Let $F(Z)\in\{0,1\}$ be any Boolean predicate and $\mathcal{A}$ any sound zero-f
   \item $\E[t\mid E,Y=y]\ge \E[J_y(U,T)\mid E,Y=y] - \log_2(1/p_y) - S\log_2(3/2)$, and $\E[t\mid E',Y=y]\ge \E[J_y(U,T)+\Delta_{\mathrm{order}}(U,T,\vec B)\mid E',Y=y] - \log_2(1/p'_y) - S\log_2(3/2)$.
 \end{enumerate}
 \end{theorem}
+
+Soundness with zero false positives forbids any accepting leaf from intersecting a world with $F(Z)=0$, forcing its revealed cylinder $(T,Z_T)$ to carry a genuine $1$-certificate and therefore high posterior surprise $J_y$ whenever certification is selective. Applying Markov's and Jensen's inequalities to the $(3/2)^S$ partition bound converts this geometric constraint into a fluctuation law: reducing query work below $J_y$ (or $J_y+\Delta_{\mathrm{order}}$) on average requires exponentially suppressing the acceptance probability $p_y$.
 
 \begin{proof}
 Part~(1) follows from Lemma~\ref{lem:canonical-moment}(1): any unqueried completion giving $F(Z')=0$ would yield strictly positive false-positive probability. Part~(2) is Markov's inequality applied to~\eqref{eq:jarzynski-moment}. For~(3), divide $\E[\1_E 2^{J_y-t}\mid Y=y]\le (3/2)^S$ by $p_y$ (resp.\ $\1_{E'}$ by $p'_y$) and apply Jensen's inequality.
@@ -169,6 +173,8 @@ For $\alpha\in(1/2,1]$ ($\beta=2\alpha-1$) and any note value $y$, let $Q_\alpha
 For fixed $\beta>0$, choosing $R=\lceil 16\log_2 m\rceil$ achieves $a=S$ with $Q_\alpha-J_\alpha=(\frac{\beta}{4}+o(1))S\log_2 S$; choosing $R=\lceil 2^{m^{2/p}}\rceil$ achieves polylogarithmic block length $a=\lceil(\log S)^p\rceil$ ($p>0$) with $Q_\alpha-J_\alpha=\Omega_{p,\beta}(S\log\log S)$ (leading constant $\beta p/8$).
 \end{theorem}
 
+An ideal logical player given the hidden table $U$ for free knows the automaton walk $\pi$ immediately and pays only the final posterior surprise $J_\alpha$ of the revealed triple set. Without advance access to $\pi$, an adaptive solver must spend $\beta R D + O(Rm)$ extra irreversible tests merely to locate which gadget to read next, separating physical discovery work from the information content of the final revealed coordinates.
+
 \begin{proof}
 Fix a note value $y$ and any solver achieving conditional accuracy at least $\alpha=(1+\beta)/2$. Condition on the simulator's terminal state $\mathcal{G}=(U,\omega,\mathrm{leaf},T,Z_T)$ from Lemma~\ref{lem:canonical-moment}(1). Because all unqueried logical bits $Z_{[S]\setminus T}$ are mutually independent uniform fair bits given $\mathcal{G}$, the conditional expectations of $(-1)^g$ factor across all $mR$ gadgets. For each copy $j\in[R]$, classify copy $j$ from its individual gadget posteriors under $\mathcal{G}$ as \emph{certified} ($C_j$: every gadget determined, bias $1$), \emph{intermediate} ($I_j^{\mathrm{mid}}$: every gadget has nonzero conditional bias, at least one undetermined, bias $\le 1/2$), or \emph{blind} (some gadget has zero bias). Since every factor has magnitude at most $1$,
 \[
@@ -208,6 +214,8 @@ Given first-touch batch steps $\tau(1),\dots,\tau(m)$ (setting missing times to 
 \]
 \end{lemma}
 
+Any query transcript stamps each gadget $j$ with its first-touch batch step $\tau(j)$, imposing a chronological ordering on discovery. A hidden permutation $\pi$ incurs at most $k$ order violations only when it splits into at most $k+1$ strictly increasing runs along $\tau$, which restricts the surviving fraction of permutations exponentially in $k$ and rules out guessing the hidden order in advance.
+
 \begin{proof}
 If $V(\vec B,\pi)\le k$, then $\tau(\pi_1),\dots,\tau(\pi_m)$ decomposes into at most $k+1$ maximal \emph{strictly increasing} runs. Assigning each gadget $j\in[m]$ its run index in $\{1,\dots,k+1\}$ takes at most $(k+1)^m$ choices and uniquely reconstructs $\pi$ by sorting within each run in strictly increasing order of $\tau$.
 \end{proof}
@@ -215,6 +223,8 @@ If $V(\vec B,\pi)\le k$, then $\tau(\pi_1),\dots,\tau(\pi_m)$ decomposes into at
 \begin{lemma}[Chronological Disjoint-Pair Martingale Across Interleaved Copies]\label{lem:martingale}
 Scan newly touched successors chronologically before revealing each batch $B_s$ (picking one touched coordinate per newly touched gadget by a fixed tie-break). Whenever a violation $(\pi_{r-1},\pi_r)$ in an unfailed copy has both endpoints unmarked, add it to $\mathcal{M}$ and mark both endpoints; stop marking in a copy upon its first local failure event $F_e$ (the $1/8$ event on the $8$ fresh logical bits of $(\pi_{r-1},\pi_r)$ forcing both predecessor side parities to mandate omitting the touched coordinate of $\pi_r$). Let $M$ be the total number of marked pairs and $H\le R$ the total number of failures across all $R$ copies. Then $(16/15)^M 2^{-H}$ is a bounded mean-$1$ martingale (and $(8/7)^{|\mathcal{M}|}\1_{\{\text{no }F_e\}}$ for $R=1$), giving $\Prb[M\ge u]\le 2^R(15/16)^u$. Moreover, every compatible certifying triple copy satisfies $|\mathcal{M}_j|\ge\lceil V_j/3\rceil$.
 \end{lemma}
+
+Allowing a solver to interleave $R$ copies freely raises the possibility of hedging discovery risks across copies. Inspecting newly touched gadgets in strict chronological order before revealing each batch $B_s$ ensures that every matched violation pair carries eight unexposed fair bits, forming a bounded mean-$1$ martingale that prevents cross-copy interleaving from evading the per-copy failure rate.
 
 \begin{proof}
 Fix $U$, player coins, and simulator coins. Enlarge the analyst's filtration after each batch to reveal all eight logical bits of every previously marked pair; this does not alter the simulator's queries. Because a newly matched violation $(\pi_{r-1},\pi_r)$ has both endpoints unmarked and neither was touched prior to batch $B_s$ (even when both are first touched simultaneously in $B_s$), none of its eight logical bits has been previously exposed. Process the newly matched disjoint pairs sequentially before revealing $B_s$: conditioned on the enlarged history, each new pair's eight logical bits are uniform and independent of all earlier exposures (even across arbitrarily interleaved copies). For a chosen touched coordinate $A_i$ of $\pi_r$, forcing both side parities of $\pi_{r-1}$ to $1$ and the $B$-parity of $\pi_r$ to $i$ occurs with probability $32/256=1/8$ and forces input state $1$ at $\pi_r$, requiring omission of $A_i$; symmetrically for $B_i$, forcing both predecessor side parities to $0$ and the $A$-parity of $\pi_r$ to $i$ also occurs with probability $1/8$.
@@ -238,6 +248,8 @@ Two-sided advantage $\gamma$, hard cap $t\le B$ & $2^{-\Theta(1 + RD/a)}$ \\
 \end{center}
 Here $\gamma := \Prb[\text{correct}\mid y]-\frac{1}{2}$, and when $RD/a\to\infty$ we have $-\log_2\gamma\sim\eta RD/a$.
 \end{theorem}
+
+Under an expected-work constraint, a solver can randomize between solving the full walk cleanly and abstaining early, keeping the true-positive rate close to $1$ whenever the budget fraction approaches $1$. Replacing expected work by a hard per-instance cap $t\le B$ even slightly below $R(A+D)$ eliminates that mixture: every low-budget path must commit to $\Omega(Rm^\eta)$ order violations, and the chronological martingale drives sound certification down to $2^{-\Theta(Rm^\eta)}$ while leaving high-accuracy prediction possible on a single copy.
 
 \begin{proof}
 \emph{Expected work.} A sound zero-FP rule with true-positive rate $c$ has conditional accuracy $(1+c)/2$, hence by the uniform affine lower bound of Theorem~\ref{thm:order-cost} satisfies $\E[t]\ge cR(A+D)-O(Rm)$, giving $c\le 1-\eta D/(A+D)+O(m/(A+D))$. Conversely, running the exact strategy (cost $\le R(A+d+3m)$) with probability $B/[R(A+d+3m)]\in(0,1)$ and outputting $\NO$ otherwise attains this rate, including at $\eta=1$.
@@ -280,7 +292,7 @@ fits $B$, satisfies $q\le Rm$ and $q\le (\eta RD/a)(1+O_{\eta,C}(1/\log m))+O(1)
 All finite controls, exact rational checks, Lean~4 counting modules (\texttt{AvoidanceCount.lean}, \texttt{AutomatonCounterexample.lean}), and verification suites are provided in the companion repository at \texttt{github.com/monadic/complexity}.
 
 \section*{Acknowledgments and AI-Assistance Disclosure}
-This work was conducted by the human author in collaboration with large language model systems (Antigravity/Gemini and Codex) used for proof exploration, adversarial proof auditing, counterexample search, and generating executable verification scripts. All mathematical definitions, theorem statements, proofs, and computational checks were independently audited and verified by the author, who takes full responsibility for the mathematical correctness and exposition of this manuscript.
+This work was conducted by the human author in collaboration with large language model systems (Antigravity/Gemini and Codex) used for proof exploration, independent proof checking, counterexample search, and generating executable verification scripts. All mathematical definitions, theorem statements, proofs, and computational checks were independently checked and verified by the author, who takes full responsibility for the mathematical correctness and exposition of this manuscript.
 
 \begin{thebibliography}{5}\raggedright
 \bibitem{Jarzynski1997}

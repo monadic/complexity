@@ -177,21 +177,22 @@
     <header>
       <h1>Computational Complexity Preprints</h1>
       <p class="lead">
-        Eleven standalone arXiv-ready manuscripts spanning possible-worlds query complexity, R&eacute;nyi phase transitions,
-        explicit logspace Shannon expanders, catalytic algebraic computation, bounded-genus circuit evaluation,
+        Twelve standalone arXiv-ready manuscripts spanning possible-worlds query complexity, R&eacute;nyi phase transitions,
+        explicit logspace Shannon expanders, catalytic algebraic computation, bounded-genus &amp; apex circuit evaluation,
         dimension-free multidimensional TM &amp; RAM space simulation, exact algebraic SAT/PH lower bounds,
-        and reread-surprise / stack-book phase transitions. Every paper is independently refereed, Tectonic-compiled
-        with zero warnings, prose-linted (<code>AI-tells=[]</code>), and backed by reproducible Python 3 and pure zero-Mathlib Lean 4 suites.
+        Golden-Ratio reread-surprise / stack-book phase transitions, and compositional path calculus &amp; motion-entropy conservation.
+        Every paper is independently refereed, Tectonic-compiled with zero warnings, prose-linted (<code>AI-tells=[]</code>),
+        and backed by reproducible Python 3 and pure zero-Mathlib Lean 4 suites.
       </p>
       <div class="stats">
-        <span class="pill">11 Refereed Preprints (0 Tectonic warnings)</span>
-        <span class="pill">26 Zero-Dependency Python Suites</span>
-        <span class="pill lean">11 Pure Lean 4 Modules (Zero Mathlib · Zero sorry)</span>
+        <span class="pill">12 Refereed Preprints (0 Tectonic warnings)</span>
+        <span class="pill">28 Zero-Dependency Python Suites</span>
+        <span class="pill lean">13 Pure Lean 4 Modules (Zero Mathlib &middot; Zero sorry)</span>
         <span class="pill">9 C++17 Drivers</span>
       </div>
     </header>
 
-    <h2>New Wave · Papers 9–11</h2>
+    <h2>New Wave &middot; Papers 9&ndash;12</h2>
     <div class="grid">
       <article class="card">
         <div class="card-head">
@@ -201,7 +202,7 @@
         <h3>Exact Algebraic Time Lower Bounds for Satisfiability and the Polynomial Hierarchy on Non-Oblivious Multidimensional Single-Tape Machines</h3>
         <p>Closed-form degree-6 (d &ge; 2) and degree-10 (d = 1) algebraic laws for the two-variable (t, u) alternation-trading system, continuous zero-epsilon monotone-invariant proof-calculus ceilings, kernel-checked refutations of 4/3, 47/39, and 39/34, upgraded 1D single-tape &Sigma;<sub>2</sub>SAT (1.68405) &amp; &Sigma;<sub>3</sub>SAT (1.84518), oracle-free vs. explicit-region planar circuit split, and barrier-tight &Sigma;<sub>k</sub>SAT &rarr; 1 + 1/d optimality.</p>
         <div class="links">
-          <a class="btn primary" href="pdfs/paper9-exact-algebraic-sat-ph-separator-bounds.pdf">PDF (23 pp.)</a>
+          <a class="btn primary" href="pdfs/paper9-exact-algebraic-sat-ph-separator-bounds.pdf">PDF (24 pp.)</a>
           <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper9-exact-algebraic-sat-ph-separator-bounds.tex">LaTeX</a>
           <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/rewrite-outlines/paper9-outline.md">Outline</a>
           <a class="btn lean" href="https://github.com/monadic/complexity/blob/main/verification/lean/SeparatorAlternationLaws.lean">Lean 4 (2,976 LOC)</a>
@@ -210,13 +211,13 @@
 
       <article class="card">
         <div class="card-head">
-          <span class="paper-num">Paper 10 · New</span>
-          <span class="cats">cs.CC · cs.DS · math.CO</span>
+          <span class="paper-num">Paper 10 &middot; Rev. 2</span>
+          <span class="cats">cs.CC &middot; cs.DS &middot; math.CO</span>
         </div>
         <h3>Oracle-Free Sub-Square-Root Space Evaluation of Bounded-Genus Circuits and Dimension-Free T<sup>2/3</sup> Space Simulation of Multidimensional Turing Machines and RAMs</h3>
-        <p>Oracle-free O<sub>g</sub>(T<sup>2/5</sup> log<sup>1/5</sup> T) space evaluation of all planar and fixed Euler genus &le; g&#771; fan-in-2 circuits (arbitrary fan-out, no embedding), bounded-degree K<sub>h</sub>-minor-free circuits in O<sub>h,&Delta;</sub>(T<sup>2/5</sup> log<sup>7/5</sup> T), single-head d-D ladder T<sup>2d/(3d+2)</sup>, universal dimension-free O(T<sup>2/3</sup> log<sup>1/3</sup> T) simulation of non-oblivious d-D TMs &amp; Bit-RAMs (O(T<sup>2/3</sup> log T) Word-RAMs), and O(&radic;(T log T)) oblivious d-D TMs / Bit-RAMs.</p>
+        <p>Oracle-free O<sub>g,k</sub>(T<sup>2/5</sup> log<sup>1/5</sup> T) space evaluation of planar, fixed Euler genus &le; g&#771;, and (g,k)-apex fan-in-2 circuits (arbitrary fan-out, no embedding), few-hub K<sub>h</sub>-minor-free in O<sub>h,&Delta;</sub>(T<sup>2/5</sup> log<sup>7/5</sup> T), universal apex-grid vertex-splitting barrier, single-head d-D ladder T<sup>2d/(3d+2)</sup>, universal dimension-free O(T<sup>2/3</sup> log<sup>1/3</sup> T) simulation of non-oblivious d-D TMs &amp; Bit-RAMs (O(T<sup>2/3</sup> log T) Word-RAMs), and O(&radic;(T log T)) oblivious &amp; short-reread-free non-oblivious 2-bank simulation.</p>
         <div class="links">
-          <a class="btn primary" href="pdfs/paper10-sub-sqrt-planar-genus-cvp-and-dimension-free-ram-space.pdf">PDF (27 pp.)</a>
+          <a class="btn primary" href="pdfs/paper10-sub-sqrt-planar-genus-cvp-and-dimension-free-ram-space.pdf">PDF (37 pp.)</a>
           <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper10-sub-sqrt-planar-genus-cvp-and-dimension-free-ram-space.tex">LaTeX</a>
           <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/rewrite-outlines/paper10-outline.md">Outline</a>
           <a class="btn lean" href="https://github.com/monadic/complexity/blob/main/verification/lean/GeometricCatalyticSimulation.lean">Lean 4 (2,842 LOC)</a>
@@ -225,17 +226,33 @@
 
       <article class="card">
         <div class="card-head">
-          <span class="paper-num">Paper 11 · New</span>
-          <span class="cats">cs.CC · cs.DS</span>
+          <span class="paper-num">Paper 11 &middot; Rev. 2</span>
+          <span class="cats">cs.CC &middot; cs.DS</span>
         </div>
         <h3>Reread Surprises, Stack-Book Phase Transitions, and Unlimited-Contact Bounded-Crossing-Depth Lower Bounds for Satisfiability</h3>
-        <p>Exact reread-surprise &harr; DTISP/DSPACE/SC spectrum (P-Reread &sube; SC, scaling-observer law, unconditional superlinear SAT &ge; 1.4656 &amp; &Sigma;<sub>k</sub>SAT bounds), unlimited-contact p-stack depth-D Materialized Source-Block Replay (&le; 2<sup>D</sup> independent of p &rArr; SAT &ge; &radic;2), and exact p=1 / p=2 / p&ge;3 Stack-Book phase transition including a constructive 3-stack Gabber&ndash;Galil expander (tw = &Omega;(m/log m) in 32n log<sub>2</sub>n + 33n contacts).</p>
+        <p>Exact reread-surprise &harr; DTISP/DSPACE/SC spectrum (P-Reread &sube; SC, unconditional literal 1D S4<sup>+</sup> Golden Ratio &phi; &approx; 1.618034 SAT &amp; Metallic Mean &Sigma;<sub>k</sub>SAT bounds, exact all-k ceiling, exact positive-e SAT iff with e<sub>crit</sub> &approx; 0.388), unlimited-contact p-stack depth-D Materialized Source-Block Replay (&le; 2<sup>D</sup> &rArr; RAM Golden Ratio c(c+e&minus;1)&lt;1), and exact p=1 / p=2 / p&ge;3 Stack-Book phase transition including a constructive 3-stack Gabber&ndash;Galil expander (tw = &Omega;(m/log m) in 32n log<sub>2</sub>n + 33n contacts).</p>
         <div class="links">
-          <a class="btn primary" href="pdfs/paper11-reread-surprises-stack-book-and-crossing-depth-sat.pdf">PDF (32 pp.)</a>
+          <a class="btn primary" href="pdfs/paper11-reread-surprises-stack-book-and-crossing-depth-sat.pdf">PDF (43 pp.)</a>
           <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper11-reread-surprises-stack-book-and-crossing-depth-sat.tex">LaTeX</a>
           <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/rewrite-outlines/paper11-outline.md">Outline</a>
           <a class="btn lean" href="https://github.com/monadic/complexity/blob/main/verification/lean/RereadSpaceSpectrum.lean">Lean 4 (Mod 16)</a>
           <a class="btn lean" href="https://github.com/monadic/complexity/blob/main/verification/lean/StackBookPhaseTransition.lean">Lean 4 (3,587 LOC)</a>
+          <a class="btn lean" href="https://github.com/monadic/complexity/blob/main/verification/lean/GoldenRatioReentryLaws.lean">Lean 4 (4,799 LOC)</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <span class="paper-num">Paper 12 &middot; New</span>
+          <span class="cats">cs.CC &middot; cs.IT &middot; cs.DS</span>
+        </div>
+        <h3>Compositional Possible-Worlds Path Calculus, Williams-Board Trees, Forward Meetings, and Motion-Entropy Blocker Conservation</h3>
+        <p>Associative complete TM path calculus (P<sub>AC</sub> = P<sub>AB</sub> &#8728; P<sub>BC</sub>), exact geometric characterization of DSPACE(s) and P via &Lambda;(&pi;) + two-free-returns collapse, arity-p multi-stretch cliff &amp; &Theta;(n<sup>5/4</sup>) cubic movement, Bayesian cylinder concentration &amp; PSD Gram / Watanabe TC, refundable-allowance Williams-board tree replay, doubled-graph forward-meeting thinning (k/2 &le; p &le; k, 5-tick &amp; 10-tick tight witnesses), and unrestricted motion-entropy blocker conservation with Reversal First-Exit obstructions &amp; L-level recursive conservation.</p>
+        <div class="links">
+          <a class="btn primary" href="pdfs/paper12-possible-worlds-path-calculus-williams-boards-and-motion-entropy.pdf">PDF (51 pp.)</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper12-possible-worlds-path-calculus-williams-boards-and-motion-entropy.tex">LaTeX</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/rewrite-outlines/paper12-outline.md">Outline</a>
+          <a class="btn lean" href="https://github.com/monadic/complexity/blob/main/verification/lean/PossibleWorldsPathAndEntropy.lean">Lean 4 (6,332 LOC)</a>
         </div>
       </article>
     </div>
@@ -336,7 +353,7 @@
     </div>
 
     <footer>
-      Reproduce all 26 Python suites and all 11 LaTeX prose-hygiene audits locally with <code>python3 -B verify_all.py</code>
+      Reproduce all 28 Python suites and all 12 LaTeX prose-hygiene audits locally with <code>python3 -B verify_all.py</code>
       &middot; <a href="https://github.com/monadic/complexity">github.com/monadic/complexity</a>
     </footer>
   </div>

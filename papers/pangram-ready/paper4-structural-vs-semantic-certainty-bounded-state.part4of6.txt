@@ -1,0 +1,51 @@
+Step 3 (BSSV subset covering and semantic collapse). Hardwire (a,y,z) and contract fixed probes, leaving a deterministic branching program on x in 0,1^n of length <= (k-2)n and at most 2^S nodes (S=s+O(log (kn))). Let E subset of 0,1^n be any machine-recognized event (e.g. reaching a fixed output sink) and J subset of E any subset (not necessarily machine-recognizable) of uniform mass eta >= epsilon. By, E splits into <= 2^Sr disjoint accepting sets of inquisitive forests with <= kn/r probes per tree. Applying separately to each of the <= 2k-1 classes C^b within each forest with I=J intersect C^b intersected with its accepting set, gamma =1/24, delta_0= eta 2^-Sr/(16k), and q_b=q^b retains at least (1-6 gamma)|I|-2 delta_0 2^n points per class, summing to at least (3/4-1/4)|J|=|J|/2 covered by full rectangles inside E with multiplicity at most 2k-1 (as each class uses members of one rectangle partition). Every selected rectangle has foot sizes >= q_b^k n/2 >= cn and densities alpha_1, alpha_2 >= eta 2^-Sr16k^2 A(n, 720kqm) (A(n,h)= sum_j <= h C(n,j)). Our choice q <= 2^-64k^-10 ensures 720kq<1/2 and log_2 A(n,720kqm) <= 720kqm log_2(en/(720kqm)) <= sqrt(q) m uniformly for m >= cn, while Sr+ log_2(16k^2) <= dn for large n, guaranteeing alpha_1, alpha_2 >= 2^-3 sqrt(q) m.
+
+For soundness, let E be the union of sound sinks of one given sign; if P [E] >= epsilon, covering J=E and summing lower point masses gives P [Q=w | E] >= (pi - epsilon)/(4k-2)>0 for every w in 0,1^L, contradicting soundness (since one target triggers the exception and another avoids it). Averaging over (a,y,z) bounds sound coverage by 2 epsilon + beta = 2^- Omega_C(n). For full-coverage accuracy, let E be the event of predicting 1-a (mass rho) and set J:=E intersect Q=z; if P [J] >= epsilon, summing upper rectangle masses yields P [J] <= (4k-2)(pi + epsilon) rho, making the gain 2 P [J]- rho <= 0 for large n (and otherwise <= 2 epsilon), proving accuracy <= 1- pi +2 epsilon + beta. For Part (3), taking q=2^-128k^-16 and internal k= ceil(c_0 sqrt(log_2 n/ log_2 log_2 n)) +2 for large n keeps 1/c, r=2^O(k^2 log k) <= n^xi /8, giving rS=o(dn) and dn >= n^1- xi /4 while sqrt(q) k^4 log^2(1/q) -> 0 and k^3 sqrt(q) log (1/q) -> 0, yielding sound coverage <= 2^-n^1- xi /2.
+
+A smaller Boolean circuit for shifted Hankel checksums
+
+Evaluating (1) directly via pairwise products x_i x_j uses C(n,2) = Theta (n^2) fan-in-2 Boolean gates. We compress this to nearly linear size via a single squaring over Z /4 Z.
+
+Squaring Circuit for Shifted Hankel] There is an explicit uniform fan-in-2 Boolean DAG of size O(n log n log log n) and depth O(log n) computing all L <= n shifted Hankel checksums Q_0(x,y),...,Q_L-1(x,y) and F(a,x,y,z) in (1).
+
+Evaluating all C(n,2) products x_i x_j directly takes quadratic circuit size, whereas squaring sum x_i X^i over Z /4 Z places the doubled off-diagonal sum 2 sum_i<j, i+j=s x_i x_j cleanly into the second bit of coefficient s while isolating the diagonal term in the low bit. One Cantor-Kaltofen polynomial squaring and one F_2[X] product therefore compute all L shifted Hankel checksums simultaneously in O(n log n log log n) gates.
+
+Identify x in 0,1^n with F(X):= sum_i=0^n-1 x_i X^i in (Z /4 Z)[X]. Expanding F(X)^2 modulo 4 yields, for every 0 <= s <= 2n-2,
+
+using x_s/2^2=x_s/2 on 0,1. Because the diagonal term 1 [s even] x_s/2 in 0,1 affects only the low bit of the two-bit residue in Z /4 Z, the high bit of [X^s](F(X)^2 mod 4) already equals the triangular parity P_s(x):= XOR_0 <= i<j<n, i+j=s x_i x_j directly, with no subtraction or division by a nonunit. By Cantor-Kaltofen polynomial multiplication over arbitrary commutative algebras (where every Z /4 Z operation takes O(1) fan-in-2 Boolean gates), all 2n-1 parities P_0,...,P_2n-2 are computed in O(n log n log log n) Boolean gates and O(log n) depth.
+
+Form P(X):= sum_s=0^2n-2 P_s X^s in F_2[X] and the reversed selector polynomial Y^rev (X):= sum_k=0^n_y-1 y_n_y-1-k X^k in F_2[X] (n_y=2n+L-2). For every 0 <= t<L, since s <= 2n-2 and t <= L-1 satisfy s+t <= n_y-1,
+
+One F_2[X] multiplication computes all L outputs in O(n log n log log n) gates and O(log n) depth, and a balanced equality test Q=z followed by XOR with a adds O(L) gates and O(log L) depth.
+
+Compared against Theorem 4.1(3)'s growing-k probe bound T= Omega (n sqrt(log n/ log log n)), Theorem 4.2 narrows the ratio between explicit Boolean DAG gate count N and provable branching-program probe clock T from Theta (n sqrt(log log n/ log n)) down to O(sqrt(log n) (log log n)^3/2). (This compares an upper-bound construction against a probe lower bound; it does not claim Omega (n log n log log n) Boolean gates are necessary.)
+
+Exact Linear-Gate Calibration in the Fq-DAG / q-Way Model
+
+We now show that the remaining polylogarithmic gate-to-clock ratio disappears completely in the arithmetic-DAG / q-way symbol-probe model over odd prime fields F_q (q= Theta (n^2)), yielding a single explicit O(N)-gate DAG that remains hard for every floor((1/2- epsilon)n log_2(n/S))-symbol-probe, S-bit q-way branching program.
+
+For every finite field F_q, every integer m >= 1, every fixed matrix W in F_q^m x m, and every integer 0 <= r <= m,
+
+The middle expression (the Bin (m,1-1/q) cumulative distribution function) is the exact supremum over all W in F_q^m x m, attained by every diagonal matrix W.
+
+Revealing the random diagonal entries y_1,...,y_m one by one gives each step an independent chance 1-1/q of hitting a nonzero pivot. Whenever the pivot is nonzero, eliminating its row and column leaves a fixed Schur-complement matrix plus the remaining independent diagonal variables, so rank deficiency is stochastically bounded by the pure diagonal case W=0.
+
+Write F_m(r):= sup_W in F_q^m x m P [rank (W+ diag (y)) <= r] for all integers m >= 0 and r in Z. Dispose of the boundary regimes first: F_m(r)=1 for all r >= m and F_m(r)=0 for all r<0 (in particular at m=0). For m >= 1 and 0 <= r<m, partition
+
+with a=W_1,1, u,v in F_q^m-1, W' in F_q^(m-1) x (m-1), and y'=(y_2,...,y_m) independent of y_1. Condition on y_1:
+
+If a+y_1=0 (probability q^-1), deleting row 1 and column 1 cannot increase rank, so rank (M(y)) <= r implies rank (W'+ diag (y')) <= r, occurring w.p. at most F_m-1(r).
+
+If s:=a+y_1!= 0 (probability 1-q^-1), Gaussian elimination on pivot s yields the exact Schur-complement identity rank (M(y)) = 1 + rank ((W'-s^-1vu^T)+ diag (y')). Because W_s:=W'-s^-1vu^T is fixed given y_1 and independent of y', rank (M(y)) <= r iff rank (W_s+ diag (y')) <= r-1, which occurs w.p. at most F_m-1(r-1).
+
+Hence F_m(r) <= q^-1F_m-1(r)+(1-q^-1)F_m-1(r-1) for all m >= 1 and 0 <= r<m. The binomial CDF B_m(r):=q^-m sum_j=0^r C(m,j) (q-1)^j satisfies this exact recurrence and identical boundary values (B_m(r)=1 for r >= m, B_m(r)=0 for r<0), proving F_m(r) <= B_m(r) by induction on m. Every diagonal W has rank (W+ diag (y)) ~ Bin (m,1-1/q) and attains equality. Finally, B_m(r)= P [at least m-r entries of y vanish] <= C(m,m-r) q^-(m-r)= C(m,r) q^-(m-r) by a union bound over m-r prescribed zeros (this coarser right-hand bound is not generally attained even at W=0, e.g. 3/4<1 at q=m=2,r=1).
+
+There exists an absolute constant q_0 such that for every field F_q with q >= q_0 and every n >= 1, there is an explicit polynomial-time constructible fan-in-2 F_q-linear DAG of size O(n) (with constants independent of q and of any probe clock) computing an F_q-linear map E: F_q^n -> F_q^n' (n'=O(n)) of relative minimum distance delta >45/64>1/2. Consequently, for every pair of disjoint subsets A,B subset of [n] of equal size m, there exists a row subset J subset of [n'] of size m such that both E_J,A in F_q^m x m and E_J,B in F_q^m x m are invertible.
+
+Unique-neighbor lossless expansion doubles small weights over every field without field-specific arithmetic, and a fixed-degree spectral expander followed by local polynomial evaluation amplifies minimum distance above 45/64>1/2 in O(n) gates. Once every nonzero codeword has weight strictly exceeding n'/2, the non-orthogonal row sets for any two coordinate subsets A and B form strict majorities that must intersect at every greedy step, guaranteeing a shared invertible m x m submatrix.
+
+Step 1 (Field-independent constant-distance doubling code). For sufficiently large dyadic b, take an explicit lossless bipartite expander with b left vertices, b/2 right vertices (padding isolated outputs if the expander uses a smaller constant right fraction), constant left degree d_0, and neighborhood size | Gamma (S)| >= (7)/(8) d_0|S| for every |S| <= rho b (fixed rho >0, halved if the size threshold is dyadic). Necessarily d_0 >= 3 for large b (since a pair sharing a neighbor would otherwise violate expansion). Let H_b: F_q^b -> F_q^b/2 sum the incident inputs at each right vertex. For any nonzero x with support S of size |S| <= rho b, at least 2| Gamma (S)|-d_0|S| >= (3)/(4) d_0|S| >= 2|S| right vertices have a unique neighbor in S, and every unique neighbor survives over every field F_q; thus wt (H_b x) >= 2 wt (x) in O(b) additions.
+
+On finitely many small dyadic base lengths, map x -> (x,x,x,x) (length 4b). Above the base, define E_b^0: F_q^b -> F_q^4b recursively by
+
+(block lengths b, 2b, b). Choose 0< tau <= rho small enough that all finite bases give weight >= tau b on nonzero inputs. Inductively, for 0< wt (x)< tau b, we have wt (H_b x) >= 2 wt (x)>0, so wt (v) >= tau b/2 by induction; if wt (v)< tau b, then H_2bv has weight >= 2 wt (v) >= tau b, whereas if wt (x) >= tau b the first block already suffices. Thus E_b^0 has relative distance delta_0 >= tau /4 over every field F_q and circuit size T(b)=T(b/2)+O(b)=O(b). Zero-padding any n to the next dyadic length b<2n preserves delta_0 and O(n) size.

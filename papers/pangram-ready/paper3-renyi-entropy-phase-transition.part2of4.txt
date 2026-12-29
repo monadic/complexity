@@ -1,3 +1,5 @@
+Step 2 (Single-Cluster Rigidity Lemma). Put D_0:= ceil((3 ln 2)/(epsilon^2)). For fixed sets A,B subset of [N] of size >= ceil(epsilon N) in distinct layouts j_1!= j_2, opposite letters in a coordinate require pi_i^(j_1)(A) intersect pi_i^(j_2)(B)= empty, which occurs with probability <= e^- epsilon^2 N independently across coordinates. A union bound over C(k,2) 2^2m+2N choices at Hamming distance >D_0 fails with probability <= C(k,2) 2^2m-N -> 0 as N= omega (m). On the good event, since every S_j is nonempty, every pair (u,v) in S_j_1 x S_j_2 (j_1!= j_2) has D(u,v) <= D_0, hence within-layout distances are <= 2D_0 via a reference word in another layout. Thus the disagreeing coordinates B_dis subset of [m] among union_j S_j have size at most T_0:= ceil(2kD_0/ epsilon), leaving at least m-T_0 coordinates where all words in union_j S_j share one sign s_i.
+
 Step 3 (k-step hypergeometric concentration). Fix m>T_0 sufficiently large depending on (k, alpha, delta) before taking N -> infinity. Outside the disagreeing coordinates B_dis, the images of the heavy unions A_j:= union_u in S_jA_j,u all carry the common letter s_i and therefore cover at most N/2 positions. For fixed sets A_1,...,A_k subset of [N] with a_j:=|A_j|/N satisfying prod_j a_j >= alpha_k^k+ eta ', AM-GM yields prod_j(1-a_j) <= (1)/(2) -2t (t=t(k, eta ')>0). Writing z_j for the uncovered density after step j and Delta_j=z_j-(1-a_j)z_j-1 (z_1=1-a_1 deterministic), z_k- prod_j(1-a_j)= sum_j=2^k Delta_j prod_l >j(1-a_l), so z_k >= 1/2 forces some Delta_j >= 2t/k, occurring with probability <= k exp (-2t^2 N/k^2) per independent coordinate. Taking a union bound over all 2^kN fixed set tuples and <= (m+1)^T_0 subsets B_dis before applying to the post-selected heavy unions A_j gives failure probability <= (m+1)^T_02^kNk^m-T_0 exp (-2(m-T_0)t^2 N/k^2) -> 0 once m is large and N= omega (m).
 
 Step 4 (Convexity and min-entropy conclusion). Hence w.h.p. every balanced f has prod_j a_j<2^-C_infinity^(k)+ eta '. For 1< alpha < infinity, superadditivity of x^alpha (sum_u in S_jP(u)^alpha <= a_j^alpha) and sum_u not in S_jP(u)^alpha <= epsilon^alpha -1 give prod_j sum_u P_U^(j)(u)^alpha <= (prod_j a_j)^alpha +(2^k-1) epsilon^alpha -1 <= 2^- alpha C_infinity^(k)+(alpha -1) delta, yielding sum_j H_alpha (U^(j)) >= (alpha)/(alpha -1) C_infinity^(k)- delta. For alpha = infinity, prod_j max_u P_U^(j)(u) <= prod_j a_j<2^-(C_infinity^(k)- delta) directly gives sum_j H_infinity (U^(j)) >= C_infinity^(k)- delta.
@@ -24,11 +26,15 @@ Furthermore:
 
 (Asymptotics and 0<c<1 plateau) At c=1, V_k,1(lambda) = k - 1 - ((k-1) ln 2)/(4k) lambda + o(lambda) as lambda -> 0, while for every c>0, lambda V_k,c(lambda) -> C_infinity^(k) as lambda -> infinity. When 0<c<1, by contrast, V_k,c(lambda)=(k-1)c holds identically on a nontrivial initial interval 0<2^lambda c-1 <= ((1/ ln 2-1) min (c,1-c))/(ck^2), dropping strictly below (k-1)c once 2^lambda c-1> lambda ln 2.
 
+Rescaling to alpha =1+ lambda /m puts the exponential rarity of heavy atoms on the exact same scale as the O(1/m) Renyi tilt, letting the adversary trade off between priority rows that fix bits early and ordinary rows that spread entropy across layouts. Holding the other layouts fixed, each layout's weight vector enters the remaining objective only through three linear constraints (unit total mass, global sign balance, and its own tilted moment), so concavity forces the optimum onto an extreme point with at most three classes per layout.
+
 At c=0 both sides vanish by the support bound H_alpha (U^(j)) <= log_2 N = o(m). For c>0, the complete self-contained proof is presented in Appendix A: Section A.1 proves the random-layout lower bound via simultaneous subset type counting and ordered Abel summation; Section A.2 proves the arbitrary-layout achievability upper bound via polynomial-pool shared-list rejection sampling and exact rebalancing; Section A.3 proves the extreme-point reduction to at most three labels per layout; and Section A.4 proves the strict improvements over k-1 and Phi_k(lambda), the small-lambda right derivative, the large-lambda limit C_infinity^(k), and the 0<c<1 plateau.
 
 ] For every even N >= 4 and every alpha in [0, infinity],
 
 attained by pi_1^(1)= pi_2^(1)= pi_1^(2)= id and pi_2^(2)=(1 2... N-1)(N).
+
+With only two balanced functions, any single (N-1)-cycle plus one fixed point prevents a balanced cut from splitting without at least two sign transitions along the cycle. That minimal spillover pins the extremal joint distribution at ((N/2-1)/(N), (1)/(N), (1)/(N), (N/2-1)/(N)), which majorizes every competing pair distribution and therefore settles the exact optimum uniformly across every Renyi order alpha in [0, infinity] by Schur-concavity.
 
 Write U:=U^(1) and V:=U^(2). Upper bound. For any normalized sigma = pi_2^(2) in S_N, decompose sigma into disjoint cycles, color whole cycles +1 until the next would exceed N/2, and color one contiguous arc of that single split cycle +1 to reach count N/2 (and -1 elsewhere). Setting f_1=f_2=f yields H_alpha (U)=1 and at most 2 sign transitions across sigma, so V has probabilities ((N/2-b)/(N), (b)/(N), (b)/(N), (N/2-b)/(N)) with b in 0,1, giving H_alpha (V) <= H_alpha ((N/2-1)/(N), (1)/(N), (1)/(N), (N/2-1)/(N)) for all alpha in [0, infinity].
 
@@ -46,22 +52,10 @@ All finite controls, exact rational checks, and verification suites are provided
 
 Acknowledgments and AI-Assistance Disclosure
 
-This work was conducted by the human author in collaboration with large language model systems (Antigravity/Gemini and Codex) used for proof exploration, adversarial proof auditing, counterexample search, and generating executable verification scripts. All mathematical definitions, theorem statements, proofs, and computational checks were independently audited and verified by the author, who takes full responsibility for the mathematical correctness and exposition of this manuscript.
+This work was conducted by the human author in collaboration with large language model systems (Antigravity/Gemini and Codex) used for proof exploration, independent proof checking, counterexample search, and generating executable verification scripts. All mathematical definitions, theorem statements, proofs, and computational checks were independently checked and verified by the author, who takes full responsibility for the mathematical correctness and exposition of this manuscript.
 
 Complete Proof of Theorem 4.1
 
 Throughout this appendix, assume k >= 2, lambda >0, and c= lim min (1, log_2 N/m)>0 (hence log_2 N= Omega (m)), with all logarithms base 2 except ln, and write h_2 for binary Shannon entropy in bits.
 
 For any finite disjoint label sets A_1,..., A_k with weights w^(j) summing to 1 on A_j, define
-
-By Holder's inequality (or direct differentiation), F_w is coordinatewise nondecreasing and concave, with gradient d_a F_w(u)=w_a d_a where d_a:= 2^- lambda u_a/ sum_b in A_j w_b 2^- lambda u_b in [0,2^lambda] for u in [0,1]^d. Moving every entry by at most e shifts F_w by at most ke. For a word law P with normalized surprisal iota (x)=-m^-1 log_2 P(x),
-
-If P= sum_a w_a P_a is a mixture of word laws, superadditivity of t -> t^1+ lambda /m and Renyi monotonicity H_1+ lambda /m <= H_1 give
-
-For a fixed number of classes, replacing w_a^1+ lambda /m by w_a changes each layout's sum by at most lambda (ln 2)H_1(w^(j))/m = o(1) against a lower floor 2^- lambda -o(1) (and 2^- lambda after replacement), costing o(1) in normalized entropy.
-
-Random-Layout Lower Bound
-
-Draw all km permutations independently and uniformly. Fix a bounded number of labels, a subset S of them, and upper rates u_a <= c- delta (delta in (0,c/3) fixed) for a in S, where every class a in S uses a list of at most 2^mu_a words. For any post-selected partition of each layout's rows into labels (mass vectors w^(j), product law P= prod_j w^(j)) and compatible balanced columns, write P_i for the empirical law of the label tuple T at a uniform position of column i, q_i(t) for its fraction of +1 bits given t, p_ia for the fraction of +1 bits in class a, and A_S for the event that T contains at least one label in S.
-
-Simultaneous subset type bound. Fix the row partitions, word lists, and assigned word indices on selected rows. In column i, layout j presents a symbol consisting of its row's label together with (only when selected) its prescribed bit. All selected bits meeting at a position must agree, so the joint column symbol has entropy H(P_i)+ E_P_i[1_A_Sh_2(q_i(T))], while the sum of marginal entropies is sum_j H(w^(j))+ sum_a in S w_a h_2(p_ia). Their difference is the negative of

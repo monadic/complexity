@@ -1,0 +1,63 @@
+Hence for every fixed R >= 1 and K= omega (R^3 log K), whenever ceil(log_2 K) <= s = O(log K) and c = o(K/R^3) (noting s >= 1 ensures CatComm_R(s,c) subset of CatComm_R+1(s,c) by forwarding the output bit and restored tape in one extra round, whereas this padding fails at s=0 where the recipient alternates), we obtain the strict exponential separation CatComm_R(s,c) strict subset of CatComm_R+1(s,c). At R=1 (randomized), the c-coefficient vanishes identically (s >= (2)/(ln 2) gamma^2 K uniformly at c= infinity); at R=2 (deterministic), combining (5) with D_2^cc (PJ_3,K)= Omega (K) forces s= Omega (K) uniformly at c= infinity.
+
+(All-c separation for every R >= 1, including c >> K): On IP_n_R+1 with n_R+1:=(R+1)s + 2 floor(R/2) c - (R+1 if R even else R) (s >= R+1, omitting empty dirty blocks when c=0), IP_n_R+1 in CatComm_R+1(s,c) minus CatComm_R(s,c) uniformly over every finite c >= 0.
+
+Each pointer hop in PJ_R+1,K resides on the opposite player's input, so R+1 clean rounds of ceil(log_2 K) bits chase the chain directly without touching the catalytic tape. With only R rounds, rectangle independence prevents each player from learning the next pointer before its turn, and exact restoration cancels c bits of final-round mutual information on the payload b, so physical round chronology forces s+c= Omega (gamma_0^2 K/R^3) regardless of nonlinear encoding.
+
+(1) In Round r in 1,...,R+1, the owner of f_r reads v_r-1 in [K] from the clean register, writes v_r=f_r(v_r-1) in ceil(log_2 K) clean bits, and leaves tau untouched; the recipient of Round R+1 owns b and outputs b(v_R+1).
+
+(2) Fix all coins by averaging so Pi is deterministic, and sample tau ~ U_c:= Unif (0,1^c) independent of (X,Y). Write M_1,...,M_R in 0,1^s+c for the R messages, T_t:=(M_1,...,M_t), and F_<r:=(f_1,...,f_r-1).
+
+Rectangle independence. Splitting X=(X_<r,X_>= r) and Y=(Y_<r,Y_>= r) at layer r, determinism of Pi and mutual independence of all layers preserve the product law X_>= r perp Y_>= r | (T_t,F_<r, tau) for every t >= 0.
+
+Layer information budgets. For 3 <= r <= R+1, expanding I(f_r;T_r-2 | F_<r-1, tau)= sum_t=1^r-2 I(f_r;M_t | T_t-1,F_<r-1, tau), every round t!= r mod 2 is spoken by the non-owner of f_r and contributes 0 by rectangle independence, while the floor((r-1)/2) rounds with t = r mod 2 contribute at most H(M_t) <= s+c, giving I(f_r;T_r-2 | F_<r-1, tau) <= floor((r-1)/2) (s+c).
+
+Exact final-round catalytic cancellation for b. Regardless of the parity of R+1, the sender of M_R owns b while the receiver owns f_R+1 (with full input Z_rec determined by (F_<R+1,f_R+1)). In T_R-1, the owner of b speaks floor((R-1)/2) times (each <= s+c). For the final message M_R, since b perp f_R+1 | (T_R-1,F_<R+1, tau) and exact restoration at the receiver implies H(tau | M_R,Z_rec)=0 while tau perp Z_rec,
+
+Hence I(b;T_R | F_<R+1, tau) <= floor((R-1)/2) (s+c)+s = floor((R+1)/2) s + floor((R-1)/2) c.
+
+Inductive pointer-TV bound. Define delta_r:= E_T_r-1,F_<r, tau [\| L (v_r | T_r-1,F_<r, tau)-U_K\|_TV]. Clearly delta_1= delta_2=0. For 3 <= r <= R+1, since both f_r-1 and M_r-1 belong to the non-owner of f_r, rectangle independence gives f_r perp (M_r-1,f_r-1) | (T_r-2,F_<r-1, tau) (so the incoming pointer v_r-1 is conditionally independent of f_r before the non-owner message). Putting h(u):=\| L (f_r(u) | T_r-2,F_<r-1, tau)-U_K\|_TV in [0,1], coupling v_r-1 with U_K, and applying Jensen and Pinsker using the independence of the K entries of f_r before conditioning on T_r-2 (which yields sum_u=1^K I(f_r(u);T_r-2 | F_<r-1, tau) <= I(f_r;T_r-2 | F_<r-1, tau)) gives
+
+Finally, the receiver outputs b (T_R,Z_rec) using (T_R,F_<R+1,f_R+1) perp b | (T_R,F_<R+1, tau). Because the payload bias g(u):=\| L (b(u) | T_R,F_<R+1, tau)-U_1\|_TV lies in [0,1/2], coupling v_R+1 with U_K incurs at most (1)/(2) delta_R+1, while Jensen and Pinsker on the uniform average of g(u) (using independence of the K payload bits before conditioning on T_R) add (ln 2)/(2) I(b;T_R | F_<R+1, tau)/K, proving (9). Since sum_r=3^R+1 sqrt(floor((r-1)/2)) = O(R^3/2), gamma >= gamma_0 forces s+c= Omega (gamma_0^2 K/R^3).
+
+(3) Upper bound in CatComm_R+1(s,c): For odd R+1=2k+1 (k >= 1), partition coordinates into 2k dirty blocks of c bits (omitted if c=0) and 2k+1 clean blocks of s-1 bits, using Round-1 pre-cancellation of even dirty blocks into 1 clean accumulator bit to achieve n_R+1=(R+1)(s-1)+2kc = (R+1)s+2 floor(R/2) c - (R+1). For even R+1=2k+2 (k >= 0), Alice ends and sees the restored tau herself, so Round 1 carries a full s-bit clean block (and at R+1=2, Bob returns 1 partial inner-product bit plus s-1 clean bits), achieving n_R+1=s+R(s-1)+2kc = (R+1)s+2 floor(R/2) c - R.
+
+Strict 1-bit lower bound in CatComm_R(s,c): For R=1, n <= s directly. For any R >= 2, s >= 1, c >= 0, we prove n <= Rs + 2 floor((R-1)/2) c - 1 (strictly below n_R+1 whenever s >= R+1). First note that on any nonempty rectangle A x B subset of F_2^n x F_2^n where < x,y > depends only on the receiver side (say y in B), fixing x_0 in A puts A subset of x_0 + W and B subset of W^perp for W:= span x XOR x_0:x in A, so |A || B| <= 2^dim W * 2^n- dim W = 2^n; moreover, if 0^n not in B then |B| <= 2^n- dim W-1, forcing |A || B| <= 2^n - |A| < 2^n strictly (and symmetrically with A,B swapped if the recipient is Alice). Put M:=2^s+c, T:=2^c and assume for contradiction n = Rs + 2 floor((R-1)/2) c.
+
+If R=2k+1 (k >= 1): for each (tau, m) in [T] x [M]^R, the transcript rectangle A_tau, m x B_tau, m has sum |A_tau, m || B_tau, m |=2^2nT, sum |A_tau, m |=2^n T M^k, and sum |B_tau, m |=2^n M^k+1. Using |A || B| <= 2^n/2 sqrt(|A || B|) and Cauchy-Schwarz gives 2^2nT <= 2^3n/2T^1/2M^k+1/2, which is an exact equality at 2^n/2=T^-1/2M^k+1/2. Saturation forces |A_tau, m || B_tau, m |=2^n (hence 0^n in B_tau, m) and |B_tau, m |=2^(n+s)/2=M^k 2^s on every nonempty (tau, m), yielding M^k M^k+1 nonempty pairs containing y=0^n. Yet for y=0^n, choosing the k+1 odd messages uniquely determines all even messages and tau, so at most M^k+1 < M^k M^k+1 pairs contain 0^n, a contradiction.
+
+If R=2k (k >= 1): similarly sum_m |A_m |= sum_m |B_m |=2^n M^k and sum_m |A_m || B_m |=2^2nT, so saturation at 2^n/2=M^k/T forces |A_m |=|B_m |=2^n/2 and 0^n in A_m on all 2^n/2M^k nonempty transcripts, whereas x=0^n hits at most M^k < 2^n/2M^k transcripts (determined by the k even messages), a contradiction.
+
+Honest Scoping, Companion Extensions, and Open Problems
+
+Honest scope boundaries.
+
+Every separation and lower bound in this paper is unconditional within its explicit computational model and does not establish unrestricted Turing-machine separations such as P!= NP, NP!= coNP, non-collapse of PH, or P!= PSPACE:
+
+Theorem 1.3(2) and Theorem 3.5(4) assume black-box random-oracle transitions; algebraic superposition bypasses black-box pebbling. Theorem 1.3(3) counts formal bilinear MACs with free linear operations and witnesses, and Part (3c) separates commitment orders specifically for the linear-combination fingerprint verifier V_alpha (not against every AM verifier).
+
+Theorems 2.1 and 3.4 obtain c-independent separations at R <= 2 communication rounds; at R >= 3, the catalytic term floor((R-1)/2) c activates, matching genuine R=3 collapses of IP_n and DISJ_n.
+
+Theorem 3.1(1-2) use single-leaf Boolean probes, while Theorem 3.1(3) operates in the adaptive mixed-test query model where U is hidden behind Y(U). Theorem 3.5(2) establishes the all-k hierarchy at each fixed depth for monotone bounded-depth query formulas under common polylogarithmic budgets (while Part (1) is general non-monotone at k=1,2).
+
+Theorem 3.7 analyzes structured bilateral group-masking protocols with an F_2-XOR accumulator and XOR readout; non-F_2 accumulators (such as Z_2^s with s= ceil(log_2(n+1))) already solve EQ_n at R=3 in polynomial c. Theorem 3.8 requires ceil(log_2 K) <= s=O(log K) and c=o(K/R^3) for the exponential pointer-chasing separation at R >= 3.
+
+Companion extension to single-machine multi-pass streaming.
+
+In a companion study on multi-pass catalytic streaming and branching programs, the pointer-chasing information-theoretic framework of Theorem 3.8 is lifted from two-party communication to single-machine multi-pass catalytic streaming (p - CatStream (s,c)) and ordered oblivious catalytic branching programs (p - CatBP (s,c)) via reverse-stream pointer chasing PC_R,K,w^rev, establishing strict infinite unidirectional and bidirectional pass hierarchies (s+c= Omega (gamma_0^2 K/R^3), Fano bound s >= wK at 1 pass uniformly at c= infinity, and an all-c unidirectional pass hierarchy via IP_n_p).
+
+Open problems.
+
+Tight unrestricted R=5,6 group-masking rank ceiling. Theorem 3.7(3) proves rank_F_2(f) <= 8 = 4 d_max (D_4) across all 2^528 nonlinear full-grid D_4 R=5 solutions, whereas the general all-R bound remains 2 floor((R-1)/2) (2^c-1)+2. Does rank_F_2(M_f) = O_R(d_max (G)^floor(log_2((R+1)/2))) (in particular 4 d_max (G)+2 at R=5,6) hold for all finite G and arbitrary shift grids without degree assumptions?
+
+Unrestricted nonlinear R >= 3 super-linear c lower bounds. Establish whether completely unrestricted nonlinear R=3 catalytic protocols computing EQ_n require super-linear catalytic space c when s=O(1), and determine optimal round counts between R=3 and R=2^d+1-1 in the bilateral group-masking model.
+
+Non-monotone all-k order-discovery hierarchy. Extend Theorem 3.5(1)'s non-monotone row-peeling bound at k=2 to general non-monotone Sigma_k!= Pi_k query bounds at k >= 3 without losing the polylogarithmic-vs.-polynomial witness separation, and characterize tight raw-MUX composition budgets below Remark 3.6.
+
+Closing the S_M deterministic-vs.-MA catalytic MAC gap. Theorem 1.3(3) separates MA-CatBWPeb (1,2) (M+2, sharpened to floor(M/2) +3 or 3-4) from deterministic CatReg (1,c)'s proven 2M lower bound, while deterministic upper bounds remain O(3^M) (c=1,2). Does deterministic CatReg (1,c) require omega (M) MACs on S_M?
+
+Code and Reproducibility
+
+This technical review copy is backed by standalone zero-dependency Python 3 verification suites covering every finite control and algebraic identity: verify_ nondet_ catalytic_ pebbles.py (exact pyramid BFS P_2-P_5, ROM 256/256 injectivity, formal F_p[x, xi, tau] verification of S_2-S_6, fingerprint commitment-order check 25/125 per wrong guess vs. 125/125 public-challenge cheat on S_3/ F_5, Hypercube I_3-I_8, DISJ_3 s=W=0, rho =2^-4 counterexample, Hidden-Order Walk live controls, and the 107-line binary degree-2 PC derivation across all 16,384 inputs on Simplex [7,3,4]), verify_ alternation_ and_ crt_ compression.py (Suites 2-4: greedy row-block peeling on c=3 protocols, OR_m - DISJ_n and parallel-copy tradeoffs, sharp row-peeling = min (B,m)^m, m >= 21 m/7 invariant, 1-probe raw MUX_1 protocol, and 400/400 read-once ROM cuts), and verify_ open_ frontiers_ 41b.py plus independent finite controls (Suites 4-5: exhaustive R=2,s=1,c=0 unrestricted-decoder 3-row counterexample against all 40 1-round matrices, R=4 XOR-readout collapse on F_2^2 and Z_4, full-grid 64 x 64 D_4 R=5 ker (C^T)-projection over all 528 nullspace basis vectors, F_2^4 x Z_4 subgroup non-monotonicity over 6,400 checks, basis-changed Lambda^d exterior-power protocols for I_2 C(c,d) +2 across 318,768 input/tape states for 1 <= d <= c <= 6, and PJ_R,K trials across R=1-6). A versioned public archive of the exact reviewed sources at github.com/monadic/complexity is pending final staging.
+
+Acknowledgments and AI-Assistance Disclosure

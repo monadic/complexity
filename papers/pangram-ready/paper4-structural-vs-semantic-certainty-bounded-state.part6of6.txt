@@ -1,0 +1,17 @@
+Theorem 5.3 is a growing-alphabet symbol-probe result and does not imply an unrestricted time lower bound or certify linear Boolean circuit size. Compiling the O(n)-gate F_q-DAG (q= Theta (n^2)) to Boolean gates yields O(n log n log log n) gates on Theta (n log n) bits (and encoding uniform field symbols into bits also requires a distribution convention), while the Step 4 error sum loses its negative exponent at fixed q with sublinear exclusive sets. Moreover, an elementary obstruction prevents any fixed bounded-average-degree Boolean graph from supplying an all-cuts rank certificate down to m=o(n): in any graph of average degree D_0, the m lowest-degree vertices touch at most D_0 m neighbors, so whenever (D_0+2)m <= n, choosing a disjoint m-set outside their neighborhood forces the cross-matrix to vanish identically for every edge labeling. (Likewise, in single-scale sparse random graphs of degree D_0(k), surviving the 3^n cut union bound at m=c(k)n requires D_0>8 ln 6/c(k)^2=2^Theta (k^2 log k) >> k.) Constructing a single explicit O(N)-gate Boolean DAG separating from every CN-probe N^1/2- delta-bit Boolean branching program directly engages the open Ajtai-BSSV frontier.
+
+Open Problems
+
+Boolean gate count. Can the upper bound on circuit size in Theorem 4.2 be reduced to match the probe lower bound in Theorem 4.1(3)?
+
+Streaming. Does an explicit O(N)-gate Boolean DAG achieve an exponential certainty-vs.-prediction separation against every C-pass streaming algorithm (or read-C branching program) of space N^1/2- delta simultaneously for all constants C?
+
+Algebraic catalytic pebbling. Lift the structural pebble bounds of Section 3 to algebraic pebble games permitting linear or low-degree catalytic register superpositions.
+
+Code and Reproducibility
+
+All finite controls, integer-certified binomial bounds, exact character-sum checks, and (Z /4 Z)[X] / Schur-complement / expander-code / random-coloring verification suites are provided in the companion repository at github.com/monadic/complexity.
+
+Acknowledgments and AI-Assistance Disclosure
+
+This work was conducted by the human author in collaboration with large language model systems (Antigravity/Gemini and Codex) used for proof exploration, independent proof checking, counterexample search, and generating executable verification scripts. All mathematical definitions, theorem statements, proofs, and computational checks were independently checked and verified by the author, who takes full responsibility for the mathematical correctness and exposition of this manuscript.

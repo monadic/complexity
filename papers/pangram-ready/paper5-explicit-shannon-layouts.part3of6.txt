@@ -1,4 +1,16 @@
+Let p = 1 mod 4 be prime (m:=p+1 >= 6) and let q!= p be any odd prime (either Legendre symbol (p/q)= +/- 1). On P^1(F_q)= F_q union infinity (N=q+1 even), let pi_1,..., pi_m in S_N be the indexed multiset of Mobius actions of the p+1 LPS generators S_p subset of PGL_2(F_q) defined by integer quaternions a_0+a_1 i +a_2 j +a_3 k with a_0>0 odd, a_1,a_2,a_3 even, and sum_j=0^3 a_j^2=p, mapped via the canonical LPS splitting for q = 1 mod 4 and via i -> (smallmatrixx&y\ &-x smallmatrix), j -> (smallmatrix0&-1\ 1 &0 smallmatrix) (with the lexicographically first x,y in F_q satisfying x^2+y^2 = -1 mod q) for q = 3 mod 4. Then:
+
+Uniformity and workspace. Whenever p <= N^O(1), given (q,p,i,z) both pi_i(z) and pi_i^-1(z) are deterministically computable in O(log N) bits of workspace (and safe time O((p^3/2+q^2) poly (log (pq))) by streaming integer quaternion coordinates and inverting via the adjugate).
+
+Exact Ramanujan pair-graph norm across both Legendre symbols. Viewing S_p as an indexed multiset of size p+1,
+
+Unconditional support and Shannon amplification. For every balanced (f_1,...,f_m) on P^1(F_q),
+
+yielding ((1)/(2) -o(1)) log_2 m whenever m=o(N^2) and (1-o(1)) log_2 N when m= Theta (N^2) (matching the universal identical-function ceiling 1+ log_2 N up to o(log N)).
+
 Uniform extension to all large even N and all growing m <= N^2. For arbitrary large even N and growing m <= N^2, let q be the largest prime <= N-1 with q = 1 mod 4 and let p be the largest distinct prime = 1 mod 4 with p <= min (m-1, floor(q^2/9)) (both found in O(log N) space; q>2 sqrt(p) avoids projective collisions). Acting by classical LPS S_p on 0,...,q ~= P^1(F_q), fixing q+1,...,N-1, and padding the remaining m-(p+1) coordinates with id yields an explicit O(log N)-space family satisfying, with zero Mersenne assumption,
+
+Because both PSL_2(F_q) and PGL_2(F_q) act 2-transitively on P^1(F_q), the off-diagonal pair space Omega_2 is a single homogeneous coset space G/T whose mean-zero spectrum embeds directly into L^2_0(G). That transfers the LPS quaternion Ramanujan bound 2 sqrt(p) /(p+1) straight onto Omega_2, and in the bipartite (p/q)=-1 case the extra determinant character averages to zero on every pair-stabilizer coset, preserving the same Ramanujan bound across both Legendre symbols.
 
 Part 1. Scanning (x,y) in F_q^2 for x^2+y^2 = -1 mod q, looping over (a_0,a_1,a_2) with integer square root for a_3 until the i-th quaternion is reached, and evaluating the resulting Mobius transformation or its adjugate inverse use O(log p+ log q)=O(log N) bits of workspace and at most O((p^3/2+q^2) poly (log (pq))) bit operations.
 
@@ -34,7 +46,9 @@ Full Cartesian tensor product (m=m_0^t). Defining pi_(i_1,...,i_t)(x):=(sigma_i_
 
 Same-m diagonal product. For pi_i(x):=(sigma_i,1(x_1),..., sigma_i,t(x_t)), projecting onto any coordinate gives E(pi) <= min_j E(sigma_*,j) <= 1+ log_2 N_0. Moreover, even when both base triples on N_0=4, m_0=3 are optimal (E(sigma)=E(tau)=3), taking sigma =(id,(1 2 3),(0 1 2)) and tau =(id,(0 1 2),(0 2 1 3)) yields exact E(sigma x tau)=1+H_1((7,6,1,1,1)/16) ~ 2.8024212838 < 2.802422 < 3 on N=16.
 
-In Parts 1-2, each displayed adversary is exactly balanced on [N_0]^t because g or f_i is balanced on one independent coordinate; the entropy bounds follow directly from the number of distinct pairs or base words produced (and E(sigma) <= m_0+1 by identical functions). In Part 3, projecting f_i(x)= f_i(x_j) gives E(pi) <= E(sigma_*,j); for the explicit N=16 pair, exhaustive integer optimization over both orientations confirms optimal nonconstant layout counts (7,6,1,1,1) paired with a single fair bit, beating any nonproportional two-layout assignment since 2+2h_2(2/16)>2.8025.
+Tensoring a strong base layout on [N_0]^t looks like an appealing way to scale m linearly, since each factor expands inside its own slice. Yet the adversary is free to choose balanced functions depending on only one or two coordinates, aligning every layout along a single factor and collapsing total entropy back to a constant independent of t; even the diagonal product of two optimal N_0=4 triples loses entropy to cross-coordinate interference at N=16.
+
+In Parts 1-2, each displayed adversary is exactly balanced on [N_0]^t because g or f_i is balanced on one independent coordinate; the entropy bounds follow directly from the number of distinct pairs or base words produced (and E(sigma) <= m_0+1 by identical functions). In Part 3, projecting f_i(x)= f_i(x_j) gives E(pi) <= E(sigma_*,j); for the explicit N=16 pair, exhaustive integer optimization over both orientations confirms optimal nonconstant layout counts (7,6,1,1,1) paired with a single fair bit, strictly exceeding any nonproportional two-layout assignment since 2+2h_2(2/16)>2.8025.
 
 Explicit Constant-k Layouts, Concavity-Improved Odd-k Constant, and the Ramanujan-Cheeger Bisection Gap
 
@@ -47,11 +61,3 @@ Shared base layout (k=1+sr_0). With one shared identity layout and s blocks of r
 Balanced unshared blocks (all fixed k >= 4). Taking s= floor(sqrt(k)) and balanced block sizes r_a in floor(k/s), ceil(k/s) summing to k yields
 
 Concavity-improved odd-k constant t_** (s=2, k=1+2r_0, r_0 >= 1). Let t_**:= (15- sqrt(113))/(8) ~ 0.546231773 be the unique root in [1/2,1] of -8t^2+30t-14=0. Then
-
-In particular, this strictly beats the unsharpened 2-fiber rate (r_0- (1)/(2))m for all r_0 >= 1, stays in the interior (2r_0-1)t_**<r_0 through k=11 (r_0=5), and yields the largest of the displayed constant-k rates at k=3 (t_**m ~ 0.5462318m, strictly beating 0.5m, (6)/(11) m ~ 0.5454545m, and t_*m= (13- sqrt(117))/(4) m ~ 0.5458365m), k=5 (3t_**m ~ 1.638695m), and k=7 (5t_**m ~ 2.731159m).
-
-Pairwise-expanding partitions. Partition y=(u,v,y_rem) in 0,1^b with |u|=d_* and |v|=d_*+j-1, and define s_a(y)[l]:=u[l] XOR XOR_t=0^j-1 a[t]v[l +t] (0 <= l <d_*) for a in 0,...,s-1 subset of 0,1^j. For a!= a', letting t^* be the largest index where a[t^*]!= a'[t^*], fixing u and v[0..t^*-1] makes (v[t^*],...,v[d_*+t^*-1]) -> s_a(y) XOR s_a'(y) unit lower-triangular and hence bijective, while s_a(Y) is uniform given v. Thus (s_a(Y),s_a'(Y)) is exact uniform on 0,1^d_* x 0,1^d_* (using the first 3q bits of each seed). Let Z_a(y,z):=(Psi_a(y,z))_Z=W_s_a(y)(z), where W walks on the 8-regular Gabber-Galil / Jimbo-Maruoka expander on Z_M_0^2 with centered absolute spectral norm <= 5 sqrt(2) /8. Conditioned on Z_a, the seed Y remains uniform, so the transition Z_a -> Z_a' applies an independent reversed q-step walk followed by a forward q-step walk, giving operator A_GG8^2q with centered norm rho <= (5 sqrt(2) /8)^2q=O(r^-0.05935... +o(1)) (and (5 sqrt(2) /8)^floor(b/3) when s=2 with Psi_1= id). For any balanced f, working in the probability norm \|g\|_2^2:= E [g^2] and setting g_a:= E [f | Z_a] in L^2_0(Omega) gives
-
-whence sum_a=1^s\|g_a\|_2^2 <= 1+(s-1) rho. By h_2((1+t)/2) >= 1-t^2, sum_a=1^s H_1(f | Z_a) >= s-(1+(s-1) rho)=(s-1)(1- rho).
-
-Local small-block oracle in O(r) space. For a block of l >= 1 layouts on 0,1^b (M=2^b), fix the first layout to id and draw the other l -1 layouts as independent uniform column shuffles. For fixed column weights n_i, each shuffled M x m binary matrix is uniform over prod_i=1^m C(M,n_i) >= 2^M sum_i h_2(n_i/M)(M+1)^-m possibilities, while fixed l row histograms admit at most 2^M sum_j=1^l H_j input-and-shuffled tuples. Summing over at most (M+1)^l 2^m histogram tuples (which determine all column counts) bounds the failure probability of sum_j=1^l H_j >= (l -1) sum_i=1^m h_2(n_i/M) - delta_l (M,m) by (M+1)^l 2^m+(l -1)m2^-M delta_l <= 1/2 for

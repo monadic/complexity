@@ -10,6 +10,8 @@ For any read-once trees C, C', D, D' and integers k >= 1, 0 <= m <= k-1 (setting
 
 Empty sums sum_i=0^-1 equal 0, and AND (C', C^0):=C', OR (D', D^0):=D'.
 
+Independent leaves allow serial composition of read-once subtrees to act by multiplication on their stopping-word generating functions. When two orders of evaluation are subtracted, the common unresolved suffix factors out cleanly, isolating the exact algebraic sign of reversing order across a k-ary gate.
+
 For any three trees X, Y, R, since P_AND (X,R)=P_X P_R and Q_AND (X,R)=Q_X + P_X Q_R,
 
 Taking R= AND (C^m) (P_R=P_C^m), X=C', and Y= AND (C^r+1) (so P_Y=P_C^r+1 and Q_Y=Q_C sum_i=0^r P_C^i), abbreviate P'=P_C', Q'=Q_C', P=P_C, Q=Q_C. Using (1-P) sum_i=0^r-1P^i = 1-P^r, we obtain
@@ -26,6 +28,8 @@ Moreover, the following are equivalent:
 
 (equivalently, no AND gate along the surviving active spine of A' has a previously resolved 1-child).
 
+Viewed through the possible-worlds slice distribution, an unresolved local-DFS residual A' has already survived partial pruning along its active spine, so its stopping-time law stochastically dominates a fresh copy B on every (b,j) Hamming-weight slice simultaneously. Abandoning A' to open B discards that accumulated progress toward a certificate without improving the odds on any slice or under any common prior, yielding Corollary 3.3 immediately.
+
 Induct on d. At d=0 (B=L), A'=L and Delta (L,L)=0, r(L)=1, attained by the empty prefix. For d >= 1, every unresolved DFS residual A' of B has the form AND (C', C^m) (if B= AND (C^f_1)) or OR (D', D^m) (if B= OR (D^f_1)) for some 0 <= m <= f_1-1 and some unresolved DFS residual C' of C (resp. D' of D). Since P_C, Q_D, P_C', U_C >= 0 and Delta (C',C), Delta (D',D) >= 0 by induction, Lemma 3.1 yields Delta (A', B) >= 0.
 
 For equality, since every unresolved tree has P!= 0, S_k!= 0, and U_C!= 0 (as U_C(0;z)=1), equation (2) vanishes identically iff r=0 (i.e. m=f_1-1, all fresh AND siblings remain) and Delta (C',C) = 0, while (3) vanishes identically iff Delta (D',D) = 0 regardless of m. Inductively, since 1 <= r(C') <= r(C) and r(AND (C',C^m))=r(C')+m r(C), while r(OR (D',D^m))=r(D'), this holds iff r(A')=r(B). Replacing any failed preceding OR-siblings by their all-zero stopping words and recursing produces an all-zero DFS prefix realizing A' (note that a non-all-zero history such as 10 in OR (AND_2, AND_2) can still yield the same residual as 0 when a failed AND erases the earlier 1). Conversely, an all-zero DFS prefix never decreases rank while A' stays unresolved.
@@ -37,6 +41,8 @@ Geometric Deadlines, Endpoint Deadlines, and Leading-Log Equivalence
 We next establish four all-heights results for unrestricted adaptive leaf policies on complete binary alternating trees.
 
 On any level-balanced alternating tree with i.i.d. Bern (p) leaves (0<p<1), for either verdict v in 0,1 and every discount factor 0<z<1, DFS maximizes E [z^T 1_root =v] (and any fixed nonnegative combination of the two verdicts) over all adaptive leaf policies, where T is the first step at which a verdict is logically forced. Letting z -> 0 shows that DFS is exact-optimal at the minimum feasible hard deadline for verdict v (given by the product of AND-level arities for v=1 and OR-level arities for v=0, both equaling 2^h on binary T_2h) at every height and every p in (0,1).
+
+A geometric deadline z^T is memoryless, so conditioning on survival up to any step leaves the distribution of the remaining horizon unchanged. Under this compositional invariance, adapting Tarsi's exchange argument bottom-up shows that every internal gate prefers completing its most-advanced child before switching away, locking DFS as exact-optimal for every discount z in (0,1) and every prior p.
 
 Extend any adaptive policy to total evaluation after early stopping or timeout, assigning zero reward to paths that never logically certify v; here T is the first query step at which the root verdict is logically forced, and the objective equals the probability of certifying v before an independent unobserved geometric deadline with survival probability P [B >= t]=z^t. Repeated queries can be answered from memory, and any probe to an unqueried leaf already rendered irrelevant by earlier gate decisions can be simulated using a fresh private Bern (p) coin (remembered if revisited), which preserves the joint law of relevant leaf outcomes under the i.i.d. product prior and can only move logical certification earlier. Fixing private coins reduces the problem to pruned deterministic policies.
 
@@ -61,7 +67,3 @@ Compare A against two feasible alternatives (simulating any pruned detour macro-
 Eliminating G+HW and Q U directly yields the exact algebraic identity
 
 Since 0<x<1 and 0<P<1, the prefactor (P(1-x))/(1-P) is strictly positive. Optimality of A at this reached history implies A >= B_actual >= B^o, and hence C_actual >= C^o >= A (with equality by optimality). Replacing the conditional action at this node leaves the prefix intact, retains the existing gate choice through its first t neutral outcomes, and removes the switch without introducing any switch at the same or smaller macro-query depth. Eliminating the earliest violation in the finite macro-decision tree in increasing depth order yields an optimal policy that processes the entire current level depth-first; iterating bottom-up from single leaves establishes geometric-deadline optimality for every 0<z<1 and every fixed nonnegative linear combination of the two verdicts.
-
-Finally, on any level-balanced alternating tree, every 1-certificate contains at least m_1 leaves (the product of all AND-level arities) and every 0-certificate contains at least m_0 leaves (the product of all OR-level arities), both equaling m=2^h on binary T_2h. Dividing E [z^T 1_root =v] by z^m_v and letting z -> 0 isolates the exact coefficient P [T=m_v, root =v], proving that DFS is exact-optimal at the minimum feasible hard budget m_v for every height and prior (while pointwise Laplace dominance does not order later CDF coefficients).
-
-On any even-height complete binary alternating tree T_2h (h >= 1, N=4^h, m=2^h, d=m/2, q=1-p, AND root and bottom OR gates; dually by swapping bits and gates) with i.i.d. Bern (p) leaves (0<p<1), DFS maximizes the certification probability for each prescribed verdict v in 0,1 (and for their sum) over all unrestricted adaptive leaf policies at B in m+1, m+2, N-2, N-1. For h >= 2, the exact optimal joint masses at m+1 and m+2 are:

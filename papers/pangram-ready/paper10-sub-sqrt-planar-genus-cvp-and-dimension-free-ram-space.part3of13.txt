@@ -1,0 +1,55 @@
+A canonical global topological order on V (and hence on d) is computable in O(log^2 T) space by sorting vertices by (depth (v), v), where depth (v):= max k: exists w in V, w ->^k v is the maximum directed path length into v (or alternatively by strict-ancestor count (| Anc (v)|, v)).
+
+Given Boolean values on D(v), the gate value of v in d can be computed in S_ora + O_gamma (s^gamma + log^2 T) globally reused clean scratch without ever computing a separator of a multi-region union of size exceeding s.
+
+As Example 2 illustrates, undirected neighborhoods can drag in output-side boundary gates that depend on interior ancestors, creating false cyclic dependencies. Restricting each boundary gate v to its directed incoming boundary D(v) isolates the exact upstream interface entering v through at most Delta_in adjacent regions, and recursive balanced separation inside each single size-s region evaluates any interior predecessor in O_gamma (s^gamma + log^2 T) reusable clean scratch.
+
+(1) Any path u v witnessing u in D(v) enters v through one of its at most Delta_in in-neighbors p in preds (v). If p in d, the path is the single edge p -> v and u=p. If p in R_p for some interior region R_p, then all internal vertices of the path stay inside the connected component of p in V minus d, which lies inside R_p because distinct regions are non-adjacent; hence u in d_in (R_p). Summing over at most Delta_in in-neighbors gives |D(v)| <= Delta_in + Delta_in b_in. Testing u in D(v) reduces to checking u in preds (v) or running Savitch's length-bounded midpoint directed reachability from u to v (walking backward via preds (*)) with all intermediate vertices restricted to V minus d, using O(log^2 T) bits on top of a single active membership query to d.
+
+(2) For each v in V, depth (v) is the largest k in 0,...,T-1 for which some vertex w in V reaches (v,k) from (w,0) in the layered DAG G x 0,...,T-1 (with edges (x,i) -> (y,i+1) for x in preds (y)). Savitch reachability decides this in O(log^2 T) space using only preds (*). Every directed edge (x,y) in E satisfies depth (x)< depth (y), so sorting by (depth (v),v) is strictly topological (equivalently, counting strict ancestors | Anc (v)| via backward Savitch reachability also strictly increases along every directed edge).
+
+(3) To evaluate v in d from values on D(v), read the value of each in-neighbor p in d directly from D(v), and evaluate each interior in-neighbor p in R_p strictly inside its own single region R_p of size |R_p| <= s, supplying arbitrary placeholder bits (say 0) for external boundary vertices u in d_in (R_p) minus D(v) (no such u can have a directed interior path to p, since otherwise appending p -> v would place u in D(v)). To evaluate a target vertex x inside a current subpiece U subset of R_p (|U|=m <= s) given values on its boundary: if m=1, evaluate the single gate directly. Otherwise query the separator oracle on U for a balanced separator S (|S| <= c m^gamma) splitting U minus S = U_0 union U_1 (|U_0|,|U_1| <= (2)/(3) m). Enumerate S in the global topological order of part (2), allocating a 1-bit array val_S in 0,1^|S|. To fill val_S[z] for z in S, evaluate each predecessor y in U of z: if y in S, then y precedes z topologically so val_S[y] is already filled; if y in U_a (a in 0,1), recursively evaluate y inside U_a, supplying already-filled entries of val_S for earlier separator vertices and placeholder 0s for later separator vertices (no later separator vertex can reach y in G, as y -> z would form a cycle). Once val_S is complete, read val_S[x] if x in S, or recursively evaluate x inside its unique side U_a. Because |U_a| <= (2)/(3) m at each level, the live separator arrays along any recursion path total at most sum_j >= 0 c((2/3)^j s)^gamma = O_gamma (s^gamma) bits plus O(log^2 T) path and index bits, reused and zeroed after returning v's bit.
+
+Four-Bank F_2^2w
+
+GF(2\^(2w)) Catalytic Epoch-Batching: Proof of Theorem 1.1
+
+Classical separator pebbling commits O(T^gamma) bits to hold an entire cut at once, whereas evaluating one boundary vertex per recursive node would push stack depth up to O(T/s^1- gamma * log T). Grouping boundary gates into epochs of width B ~ s^gamma and batching u gates per round across four F_2^2w catalytic banks trades bank width B against epoch-tree height (T/s^1- gamma) sqrt(log T/B), balancing at T^(2 gamma)/(2+ gamma) (log T)^(gamma)/(2+ gamma) and dipping strictly below T^1/2 for every gamma < 2/3.
+
+Choose bank width B and region size s:= Theta (B^1/ gamma) with a sufficiently small constant (or enlarge B by a constant factor) so that |D(v)| <= B for every v in d by Lemma 2.3(1). Order d =(v_1,...,v_| d |) in canonical topological order (Lemma 2.3(2)) and partition d into E:= ceil(| d |/B) = O_gamma (1 + T/(B s^1- gamma)) consecutive epochs H_0,...,H_E-1 in 0,1^B (zero-padding the final epoch). Split each epoch into R:= ceil(B/u) rounds of u vertices each, writing H_e,r in 0,1^B for the prefix of H_e containing the first r u bits (zero-padded in later coordinates), with H_e,0=0^B and H_e,R=H_e.
+
+Field packing and four-bank layout. Set w:= ceil(log_2((u+2)B)) + 2 = O(log T), q:=2^w, and m:= ceil(B/w), and work over the quadratic extension F_q^2= F_2^2w (an irreducible degree-2w polynomial over F_2 is found once by exhaustive trial division in O(w) bits). Embed each w-bit chunk of a B-bit vector additively into the subfield F_q subset of F_q^2 via a fixed F_2-linear basis (zero-padding any partial last chunk). Maintain four global dirty banks Bank [0..3] in (F_q^2^m)^4 occupying 8 m w = O(B) bits. Note that m <= B and q >= 4(u+2)B, which enforces the strict degree bound
+
+For any Boolean predicate psi:0,1^B -> 0,1, extend psi to F_q^2^m by Lagrange interpolation over F_q^m:
+
+extending off-codebook inputs (unused padding bits) by 0. For every affine line Z(lambda)=X^*+ lambda D, psi (Z(lambda)) has lambda-degree at most m(q-1). Because | F_q^2^x |=q^2-1 is odd and F_q^2 has characteristic 2, summing any polynomial P(lambda) of degree strictly less than q^2-1 over all lambda in F_q^2^x vanishes on every positive power lambda^j (1 <= j<q^2-1) and leaves (q^2-1) * P(0) = P(0).
+
+Inductive contract and bit-level LinearExtract. Define recursively EvalEpoch (e, r, dst) (0 <= e<E, 0 <= r <= R, dst in 0,1,2,3) whose contract, universally over arbitrary initial dirt in all four banks, is to add H_e,r in F_q^m into Bank [dst] while restoring the other three banks identically. Write EvalEpoch (e, dst):= EvalEpoch (e,R, dst).
+
+Given a set Z subset of d intersect H_<e of |Z| <= B earlier-epoch boundary vertices (enumerated on the fly by Lemma 2.3(1)) and two distinct auxiliary banks (r_bk, t_bk) disjoint from the outer destination and history bank, the helper LinearExtract (Z, r_bk, t_bk) XOR-adds the Boolean vector of values on Z into Bank [r_bk] while restoring all other banks identically: for each z in Z (at rank l in [B] in Z, located in earlier epoch e'<e at bit position p in [B], corresponding to bit p mod w of coordinate c= floor(p/w)), let pi_p, l: F_q^2^m -> F_q^2^m be the F_2-linear map that extracts bit p mod w from the F_q-basis expansion of coordinate c (in a fixed F_2-basis of F_q^2 extending F_q) and places it into bit l mod w of coordinate floor(l /w). Perform four steps:
+
+The two pi_p, l (t_bk) projections cancel the unknown dirt in t_bk and leave pi_p, l (H_e') XORed into r_bk, while the second EvalEpoch (e', t_bk) restores t_bk bit-for-bit in characteristic 2. Running LinearExtract (Z, r_bk, t_bk) a second time cancels the load and restores r_bk identically.
+
+Inductive round recursion EvalEpoch (e,r, dst). For r=0, H_e,0=0^B, so the procedure returns immediately. For r >= 1, set h_bk:=(dst +1) mod 4, r_bk:=(dst +2) mod 4, and t_bk:=(dst +3) mod 4. Let v_r,0,...,v_r,u-1 be the u vertices of round r in epoch e (padding any trailing dummy slots past | d | with constant-0 gates), let Z_i:=D(v_r,i) intersect H_<e (|Z_i| <= B), and let pad_r(Y) in F_q^m denote the constant packed vector placing Y=(y_0,...,y_u-1) in 0,1^u in the bit positions of round r and 0 elsewhere. Execute:
+
+Loop over lambda in F_q^2^x (2w stack bits): multiply every coordinate of Bank [h_bk] by lambda, and call EvalEpoch (e,r-1, h_bk) so that Bank [h_bk] = H_e,r-1 + lambda D_H (retaining no copy of h_bk on the stack).
+
+Loop over all candidate round vectors Y=(y_0,...,y_u-1) in 0,1^u (u stack bits), initializing a clean scalar prod <- 1 in F_q^2. For each i=0,...,u-1:
+
+Initialize a clean scalar val_i <- 0 in F_q^2 and loop over mu in F_q^2^x (2w stack bits): multiply Bank [r_bk] by mu and invoke LinearExtract (Z_i, r_bk, t_bk), placing X_Z_i^* + mu D_R in Bank [r_bk] while restoring dst, h_bk, and t_bk identically.
+
+With no recursive calls inside, allocate reusable O(B) clean scratch to evaluate the Lagrange extension P_r,i(Bank [h_bk], Bank [r_bk],Y_<i,y_i) of the Boolean predicate P_r,i(H,X_Z,Y_<i,y_i):= 1 [LeafEval (v_r,i;H,X_Z,Y_<i)=y_i] (using Lemma 2.3(3) on each candidate (H,X_Z) in 0,1^B x 0,1^|Z_i| and computing Lagrange weights on the fly), add the result into val_i, and release the scratch.
+
+Invoke LinearExtract (Z_i, r_bk, t_bk) a second time and multiply Bank [r_bk] by mu^-1, restoring Bank [r_bk] identically.
+
+Because deg_mu (P_r,i) <= m(q-1)<q^2-1, after the mu-loop val_i equals P_r,i(H_e,r-1+ lambda D_H, X_Z_i^*, Y_<i, y_i) identically, independent of the dirt D_R in r_bk and of lambda-degree at most m(q-1). Update prod <- prod * val_i.
+
+Add prod * pad_r(Y) into Bank [dst] (still inside the Y-loop).
+
+After exiting the Y-loop, call EvalEpoch (e,r-1, h_bk) again and multiply Bank [h_bk] by lambda^-1, restoring h_bk identically.
+
+After exiting the lambda-loop, invoke EvalEpoch (e,r-1, dst) once.
+
+For each Y, prod (lambda) has lambda-degree at most u * m(q-1) < q^2-1 by (3). Summing over lambda in F_q^2^x therefore extracts prod (0)= prod_i=0^u-1 P_r,i(H_e,r-1,X_Z_i^*,Y_<i,y_i). By induction on the first index i where Y differs from the true values Y^*, prod (0)=1 for Y=Y^* and 0 for all Y!= Y^*. Thus step 3 adds pad_r(Y^*) into Bank [dst], and step 5 adds H_e,r-1. Because the chunk embedding 0,1^w -> F_q is F_2-linear and H_e,r-1 and pad_r(Y^*) occupy disjoint bit slots, their sum in F_q^2^m is exactly H_e,r, while all other three banks return bit-for-bit restored. To read the circuit output, evaluate the epoch containing v_out in d on an initially zeroed destination bank and read the bit at v_out's offset.
+
+Stack and space accounting. Along any call path from the root call:

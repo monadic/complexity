@@ -57,7 +57,7 @@ We determine exact formal multiply-accumulate (MAC) complexities and recursive c
 Using an all-degree homogeneous Jacobian transport framework valid in every characteristic, we prove five main results:
 (i)~for every nonzero scalar homogeneous quadratic formal polynomial $Q(z)$ of product length $p$ and square-only length $d$, the exact MAC optimum is $p+2$ at $(s=1,c\ge 2)$ strict (rising to $p+3$ over $\F_2$ when $p$ is odd), $p+1$ at $(s=2,c\ge 1)$ strict, $\min(p+1,d)$ at $(s=2,c\ge 1)$ with squares allowed, and $p$ at $s\ge 3$, uniformly in $c$ (Theorem~\ref{thm:scalar-quad});
 (ii)~for $k$ simultaneous disjoint inner products $(\IP_{r_0},\dots,\IP_{r_{k-1}})$ ($R=\sum r_a$), the MAC complexity obeys an exact clean-slack ($\sigma=s-k$) cliff uniform in finite $c$: exact $R$ for $\sigma\ge 2$, exact $R+1$ for $\sigma=1$ (with the $k=1,c=0$ exception), and at least $R+2$ for $\sigma=0$, sharpened to exact $5$ for $(x_1 y_1, x_2 y_2)$ at $s=2$ over $|\F|\ge 3$ ($c\ge 1$) and exact $6$ over $\F_2$ at $c=1$, while $n\times n$ matrix multiplication ($n\ge 2$) stays within $\RMM(n)+2n+4$ even at $\sigma=0,c=0$ (Theorems~\ref{thm:slack-cliff}--\ref{thm:two-output});
-(iii)~a linear-time twin-pass compiler computes $P_d=x_1\cdots x_d$ in $7d-10$ MACs at $(s=1,c=d)$ and in $O(N^{1+\varepsilon})$ MACs at constant width over every field including $\F_2$, establishing a barrier against uniform-in-$c$ superlinear bounds for $P_N$ (Theorem~\ref{thm:twin-pass});
+(iii)~a linear-time twin-pass compiler computes $P_d=x_1\cdots x_d$ in $7d-10$ MACs at $(s=1,c=d)$ and in $O(N^{1+\varepsilon})$ MACs at constant width over every field including $\F_2$, establishing an obstruction to uniform-in-$c$ superlinear bounds for $P_N$ (Theorem~\ref{thm:twin-pass});
 (iv)~a three-tier $(\mathcal{T},\mathcal{S},\mathcal{D})$ parallelogram-cancellation compiler at minimal strict width $w=3$ ($s=1,c=2$) over every field including $\F_2$ evaluates $P_N$ in $O(N^{1.545701})$ steps and MACs (strictly below $\log_2 3\approx 1.584963$) and complete depth-$h$ binary product-sum trees $F_h$ ($M=2^h-1$ multiplications) in $O(M^{1.654175})$ MACs (Theorems~\ref{thm:three-tier}--\ref{thm:nonlinear-dags}); and
 (v)~via homogeneous tail collapse and a split at the degree-doubling gate, exact restoration forces $\TMAC(P_3;1,c)\ge 5$, $\TMAC(P_4;1,c)\ge 5$, $\TMAC(P_d;1,c)\ge d$ for $d\ge3$, and an unconditional infinite-family $+1$-MAC separation $\TMAC(x_0^{2^M};1,c)\ge 2M$ against clean zero-garbage's exact $2M-1$ for every $M\ge 2$ uniformly over all finite $c$ (Theorems~\ref{thm:higher-deg-lb}--\ref{thm:two-m-sep}).
 \end{abstract}
@@ -66,7 +66,7 @@ Using an all-degree homogeneous Jacobian transport framework valid in every char
 
 \section{Introduction}\label{sec:intro}
 
-In algebraic complexity, Ben-Or and Cleve~\cite{BenOrCleve1992} showed that three registers suffice to evaluate any arithmetic formula of depth $h$ in $O(4^h)$ operations by reusing occupied registers as additive shifts that cancel around a commutator. Buhrman, Cleve, Kouck\'y, Loff, and Speelman~\cite{BCKLS2014} formalized this phenomenon as catalytic computation, where a space-bounded machine receives a large full tape initialized to arbitrary unknown contents $\tau$ that must be restored unchanged at termination. Subsequent advances by Cook and Mertz~\cite{CookMertz2024} and Williams~\cite{Williams2025} demonstrated that catalytic register reuse collapses classical black-pebbling space barriers on tree evaluation and deterministic time simulation.
+In algebraic complexity, Ben-Or and Cleve~\cite{BenOrCleve1992} showed that three registers suffice to evaluate any arithmetic formula of depth $h$ in $O(4^h)$ operations by reusing occupied registers as additive shifts that cancel around a commutator. Buhrman, Cleve, Kouck\'y, Loff, and Speelman~\cite{BCKLS2014} formalized this phenomenon as catalytic computation, where a space-bounded machine receives a large full tape initialized to arbitrary unknown contents $\tau$ that must be restored unchanged at termination. Subsequent advances by Cook and Mertz~\cite{CookMertz2024} and Williams~\cite{Williams2025} demonstrated that catalytic register reuse overcomes classical black-pebbling space limits on tree evaluation and deterministic time simulation.
 
 These collapses raise two sharper algebraic questions. First, when linear register operations are free and only nonlinear multiply-accumulate (MAC) instructions are counted, what is the \emph{exact} MAC penalty of holding only $s$ clean registers when arbitrarily many finite catalytic registers $c$ are available? Second, at minimal constant width $w = s + c = 3$ over arbitrary fields (including $\F_2$, where width $2$ cannot compute even $x_1 x_2$), how fast can reversible strictly bilinear programs evaluate $N$-fold products $P_N = x_1 \cdots x_N$ and nonlinear DAGs?
 
@@ -135,6 +135,8 @@ for \texttt{MAC}$(i,\alpha,j,k)$ ($i\notin\{j,k\}$). Then in every characteristi
 \end{enumerate}
 \end{lemma}
 
+Free linear instructions mix registers without generating new polynomial degree, while each MAC injects a single bilinear product of lower-degree pieces into one target register. Tracking every homogeneous degree $R^{[m]}(t)$ through the invertible step Jacobian $J_t$ pulls future outputs back to earlier coordinates and preserves the exact $s$-dimensional clean subspace $\Wclean(t)$ in every characteristic without dividing by~$2$.
+
 \begin{proof}
 Non-MAC instructions are affine in $R$, so $V(t)=J_t V(t-1)$ and $R^{[m]}(t)=J_t R^{[m]}(t-1)$ hold for all $m\ge 2$. At a MAC step $R_i \leftarrow R_i + \alpha R_j R_k$ ($i\notin\{j,k\}$), expanding $R_j(t-1)=\sum_{a\ge 0} R_j^{[a]}$ and $R_k(t-1)=\sum_{b\ge 0} R_k^{[b]}$ gives the homogeneous degree-$m$ part ($m\ge 1$) of $R_j R_k$ as
 \[
@@ -151,6 +153,8 @@ Consider $\CatReg_{\F}(s,c)$ of total width $w = s + c$.
   \item Over any field $\F$ of characteristic $\neq 2$ with squaring allowed, width $w=2$ ($s=1,c=1$) is necessary and universally sufficient.
 \end{enumerate}
 \end{proposition}
+
+At total width $w=2$, one register must act as destination while only one other register remains to feed a MAC, forcing every nonlinear step to be a squaring instruction. Over characteristic~$2$, squaring obeys $(P+Q)^2=P^2+Q^2$ and stays inside the Frobenius-linear span, never producing a cross-term $x_1 x_2$, which makes $w=3$ the sharp universal threshold.
 
 \begin{proof}
 In characteristic $2$, $(P+Q)^2 = P^2 + Q^2$. At width $w=2$, every MAC has the form $R_0 \leftarrow R_0 + \alpha R_1^2$ or $R_1 \leftarrow R_1 + \alpha R_0^2$. The $\F$-subspace $\mathcal{F}\subseteq \F[x,\tau]$ spanned by $\{1\}\cup\{v^{2^e} : v\in\{x_1,\dots,x_n,\tau_0,\dots,\tau_{c-1}\},\,e\ge 0\}$ contains $R_0(0),R_1(0)$ and is closed under all linear instructions and under $P\mapsto P^2$. Hence $R_0(T)\in\mathcal{F}$ for all $T$. Every $P\in\mathcal{F}$ satisfies $P(x+y)-P(x)-P(y)+P(0)=0$ identically on $\F^2$, whereas $x_1 x_2$ yields $1\neq 0$ at $x=(1,0), y=(0,1)$; thus $x_1 x_2$ is unattainable both formally and functionally.
@@ -184,6 +188,8 @@ $s \ge 3$ & $c \ge 0$ & Either & $p$ \\
 \end{center}
 Moreover, for $Q=\IP_r$ ($r\ge 1$), the first row ($r+2$, or $r+3$ over $\F_2$ when $r$ is odd) also holds with squares allowed, while at $(s=1,c=1)$ with squares allowed and $\mathrm{char}(\F)\neq 2$ the exact MAC count is $2r+2$ (and $(s=1,c=1)$ is impossible in strict mode or in characteristic $2$). With $s=1,c=0$ no nonzero quadratic is possible. The table makes no general claim about arbitrary $Q$ with $s=1$ and squares allowed. All lower bounds hold without assuming final restoration and with arbitrary clean garbage; all upper bounds achieve zero clean garbage and exact restoration.
 \end{theorem}
+
+Each retained MAC contributes at most one product of linear forms to $Q(z)$, setting an immediate floor of $p(Q)$ MACs. When clean space drops to $s=2$ or $s=1$, deleting the target row from $V(t)$ still leaves rank $c$ among the remaining rows, so retained distinct-source operands must carry linearly independent dirty directions; annihilating those directions by a simultaneous substitution $\tau = Mz$ drops $\ell$ products without changing $Q(z)$, forcing the exact $+1$ and $+2$ surcharges (and $+3$ over $\F_2$ when odd $p$ prevents an odd sum of unit determinants from cancelling) uniformly across all finite $c$.
 
 \begin{proof}
 Set $h_t^\top := e_0^\top J_T \cdots J_{t+1} \in \F^w$ (empty product $=I$). Because $R_0(T)\equiv Q(z)$ is $\tau$-free, $e_0^\top V(T)=0$, so Lemma~\ref{lem:jacobian}(2) gives $h_t^\top V(t) = e_0^\top V(T) = 0$ at every step $t$. Unrolling~\eqref{eq:quad-rec} from $Q(0)=0$ yields
@@ -233,6 +239,8 @@ For any homogeneous quadratic form $f(z)$ of polar rank $\rho \ge 2$ over any fi
 \end{enumerate}
 \end{lemma}
 
+Evaluating an inner product of polar rank $2r$ in only $r+1$ MACs at $s=2$ leaves almost no rank slack: the totally isotropic dirty subspace inside the orthogonal complement of the $2r$ active input columns has dimension at most~$1$. That saturation locks every distinct-source schedule onto a single shared dirty coordinate $\tau'$ after one shear, supplying the rigid normal form used in Section~\ref{sec:multi}.
+
 \begin{proof}
 Let $m_1$ and $m_2$ count distinct-source and squaring MACs in $I$ ($m_1 + m_2 = m$). Polarization into the invertible polar form $H$ (dropping squares in characteristic $2$, where $\rho$ is even, and keeping $1$ row per square in characteristic $\neq 2$) gives $2 d_B \le 2m_1 + m_2 - \rho$ where $d_B=\rank(B)$ for the remaining dirty rows. Indeed, restrict the input columns to a complement of the radical of $P_f$. Its image $U$ under the operand matrix is nondegenerate of dimension $\rho$. The dirty columns are totally isotropic in the nondegenerate complement $U^{\perp_H}$ by the zero mixed and dirty polar blocks. Their dimension is at most half the dimension of that complement. If $m_1 \ge 1$, the $s=2$ clean-subspace argument in Theorem~\ref{thm:scalar-quad} gives $d_B \ge 1$, so $2m \ge 2m_1 + m_2 \ge \rho + 2 \implies m \ge \lceil \rho/2 \rceil + 1$. If $m_1 = 0$, then $\mathrm{char}(\F)\neq 2$ and $m = m_2 \ge \rho + 2 d_B \ge \rho \ge \lceil \rho/2\rceil + 1$ for $\rho \ge 2$.
 
@@ -256,6 +264,8 @@ Let $\mathbf{f} = (\IP_{r_0},\dots,\IP_{r_{k-1}})$ ($k\ge 1$, $r_a\ge 1$, $R := 
   \item \emph{($\sigma = 0$):} $\TMAC(\mathbf{f};k,c) \ge R + 2$ unconditionally for every $k\ge 1$, finite $c\ge 0$, and field $\F$. For $k\ge 2$ and $k+c\ge 3$, sequential peeling achieves $R+3$ (or $R+4$ over $\F_2$ when every $r_a$ is odd); for $k=1$ and $c\ge 1$, Theorem~\ref{thm:scalar-quad} gives the exact count.
 \end{enumerate}
 \end{theorem}
+
+Holding $k$ simultaneous outputs leaves $\sigma = s - k$ clean scratch registers. Two clean scratch registers ($\sigma\ge 2$) evaluate every term $x_a y_a$ cleanly in exact $R$ MACs; a single scratch register ($\sigma=1$) cannot hold two clean sources alongside $k$ outputs at the final retained gate without exceeding $\dim\Wclean=k+1$, forcing $+1$ MAC; and zero scratch ($\sigma=0$) forces outputs themselves to share cancellation duty, raising the floor to $R+2$ uniformly over all finite $c$.
 
 \begin{proof}
 \emph{Part~(2), retained-MAC lower bound ($|\mathcal{R}|\ge R+1$ at $s=k+1$).} Suppose $|\mathcal{R}|\le R$. Summing outputs gives $\mathbf{1}^\top \mathbf{f} = \IP_R = \sum_{t\in\mathcal{R}} \gamma_t P_t$ ($\gamma_t := \mathbf{1}^\top u_t$). Polar rank $2R \le 2 m_1 + m_2 \le 2R - m_2$ forces $m_2=0$, $|\mathcal{R}|=m_1=R$, and every $\gamma_t\neq 0$. Stacking the $2R$ operand rows as $A z + B\tau\in\F^{2R}$ with invertible $H = \bigoplus_{t\in\mathcal{R}}\bigl(\begin{smallmatrix}0&\gamma_t\\\gamma_t&0\end{smallmatrix}\bigr)$, polarization gives $A^\top H A = P_{\mathrm{sum}}$ (invertible $2R\times 2R$) and $A^\top H B = 0$, forcing $A\in\mathrm{GL}_{2R}(\F)$ and $B=0$. Thus every retained operand is $\tau$-free ($e_{j_t}, e_{k_t} \in \Wclean(t)$).
@@ -298,6 +308,8 @@ For $n\times n$ matrix multiplication ($k=p=q=n^2$, $n\ge 2$, tensor rank $\RMM(
 \]
 \end{proposition}
 
+When a bilinear map factors through $R^*$ rank-$1$ products $L_\ell(x)R_\ell(y)$, temporary linear shifts among outputs let a single MAC broadcast one product into all $k$ output registers at once. For $n\times n$ matrix multiplication even at $s=n^2, c=0$, reserving two output registers as clean sources handles $n^2-2$ outputs in $\RMM(n)$ broadcast MACs, and the two omitted dot products then reuse those completed outputs as dirty scratch for only $2n+4$ extra MACs.
+
 \begin{proof}
 To broadcast a scalar product $L_\ell R_\ell$ with weight vector $u_\ell\in\F^k\setminus\{0\}$ (pick $a_0$ with $u_{a_0,\ell}\neq 0$) in one MAC, shift $R_a \leftarrow R_a - (u_{a,\ell}/u_{a_0,\ell}) R_{a_0}$ for $a\neq a_0$, execute $R_{a_0}\leftarrow R_{a_0} + u_{a_0,\ell} S_1 S_2$, and invert the shifts. At $\sigma\ge 2$, two clean sources give $R^*$ MACs. At $\sigma=1,c=1$, loading $(L_\ell, \tau_0+R_\ell)$ leaves residual $\tau_0 \sum_\ell u_\ell L_\ell(x)$, whose vector of $x$-forms has rank $\le \min(k,p)$ (symmetrically $\le \min(k,q)$), cancelled by $\le \min(k,p,q)$ broadcast MACs. At $\sigma=0,c=2$, loading $(\tau_0+L_\ell, \tau_1+R_\ell)$ leaves rank-$\le\min(k,p)$ terms in $\tau_1 x$, rank-$\le\min(k,q)$ terms in $\tau_0 y$, and one $\tau_0\tau_1$ vector, cancelled in at most $\min(k,p)+\min(k,q)+1$ broadcast MACs. Here a correction for $\tau_1 L$ uses $(\tau_0+L)\tau_1$ and one for $\tau_0 R$ uses $\tau_0(\tau_1+R)$. Include all induced copies of $\tau_0\tau_1$ in the single final broadcast.
 
@@ -323,6 +335,8 @@ We now tighten Theorem~\ref{thm:slack-cliff}(3) at $\sigma=0, k\ge 2$, beginning
 \end{enumerate}
 \end{lemma}
 
+At zero clean slack ($s=k$), the $k$ transported output rows $\row(H_t)$ fill the entire $k$-dimensional clean subspace $\Wclean(t)$ at every step, so any clean linear combination of operand rows must equal a linear combination of the outputs. Combining that transport rigidity with prime-ideal elimination on the vanishing degree-$3$ identity $E_2 C(T)=0$ collapses any short $s=2$ schedule onto collinear output weight vectors.
+
 \begin{proof}
 \emph{(1)} Since $\row(H_t)\subseteq \Wclean(t)$ and both have dimension $k$, $\Wclean(t)=\row(H_t)$. For $v := \lambda_1 e_{j_t}+\lambda_2 e_{k_t}\neq 0$ (or $e_{j_t}$ in the clean-square case), $v\in\Wclean(t)$ gives $v^\top = \tilde{w}^\top H_t$; dotting with $e_{i_t}$ ($i_t\notin\{j_t,k_t\}$) gives $\tilde{w}^\top u_t = 0$, so $\tilde{w} = \mu_t w^{(t)}$ ($\mu_t\neq 0$). Since $(w^{(t)})^\top H_t e_{i_t}=0$, $(w^{(t)})^\top H_t J_t = (w^{(t)})^\top H_t$, and applying both sides to $Q(t-1)$ gives the claimed sum.
 
@@ -340,6 +354,8 @@ Consider $\mathbf{f}=(x_1 y_1, x_2 y_2)$ at clean space $s=2$ (strict or squarin
   \item \emph{(Scoped general-$R$ and $k=3$ extensions):} For $(\IP_{r_0},\IP_{r_1})$ at $s=2$ ($R=r_0+r_1$, any finite $c$, any $\F$), $R+2$ MACs are impossible whenever the schedule is block-separated, or the last MAC has full support, or either block uses $r_a+1$ MACs. For $(x_1 y_1, x_2 y_2, x_3 y_3)$ at $(s=3,c=0)$ in $\CatBilin_{\F}(3,0)$, every non-interleaved block-separated schedule (and every $(2,2,1)$ schedule with the earlier doubleton gate at $t_a\in\{1,2,4\}$) requires at least $6$ MACs (peeling gives a six-gate construction over $|\F|\ge 3$).
 \end{enumerate}
 \end{theorem}
+
+With two disjoint outputs and zero clean slack, four MACs are too tight for the two blocks to decouple without triggering either polar saturation or cubic syzygy collapse, forcing at least $5$ MACs over every field. Over $\F_2$, the absence of scalars outside $\{0,1\}$ blocks the $5$-MAC cancellation schedules available for $|\F|\ge 3$, pushing the exact binary optimum to $6$ at $c=1$ and ruling out $(3,2,0)$ schedules for every finite $c$.
 
 \begin{proof}
 \emph{Part~(1) and the general-$R$ half of Part~(4).} First establish the general-$R$ reduction for $(\IP_{r_0},\IP_{r_1})$ in $m=R+2$ MACs (extending scalars to $|\F'|\ge 5$). Write $X=(x^{(0)},y^{(0)})$, let $S_0 := \{t : u_t \propto e_0\}$ be the $e_0$-only MACs, and let $S_1 := [m]\setminus S_0$ be all MACs with $u_{1,t}\neq 0$. Note every $u_t\neq 0$ by Theorem~\ref{thm:slack-cliff}(3).
@@ -408,11 +424,13 @@ Let $\mathcal{C}$ be an arithmetic straight-line DAG with $M$ multiplication gat
 \end{enumerate}
 \end{proposition}
 
+Multiplying every input by a scalar parameter $t$ while leaving each dirty register offset $\tau_r$ unscaled places the clean degree-$d$ gate value exclusively in the leading $t^d$ coefficient. Evaluating the shifted DAG at $d+1$ distinct field points and weighting by Lagrange coefficients cancels every lower-degree dirty cross-term automatically, turning any $M$-gate DAG into a reversible catalytic schedule at $s=1$.
+
 \begin{proof}
 Assign syntactic degrees $\deg(1)=0$, $\deg(x_j)=1$, $\deg(U_r) = \max_{h\in U_r}\deg(h)\ge 1$, $\deg(g_r)=\deg(U_r)+\deg(V_r)\ge 2$. Pick $d+1$ distinct scalars $t_0,\dots,t_d\in\F$ and Lagrange top-coefficient weights $\lambda_m := \prod_{\ell\neq m}(t_m - t_\ell)^{-1}$ so $\sum_{m=0}^d \lambda_m P(t_m) = [t^d]P(t)$ for $\deg_t P \le d$. Allocate $R_0=0$, gate registers $W_r=\tau_r$, and scratch $A=\tau_M, B=\tau_{M+1}$. Define $H(1)(t):=1$, $H(x_j)(t):=t x_j$, and recursively $W_r(t) := \tau_r + A_r(t) B_r(t)$ where $A_r(t) := \tau_M + \sum_{h\in U_r}\alpha_h t^{\deg(U_r)-\deg(h)} H(h)(t)$ (symmetrically for $B_r(t)$). By induction, $\deg_t W_r \le \deg(g_r)$ and $[t^{\deg(g_r)}]W_r(t) \equiv g_r(x)$. For each $m=0,\dots,d$: evaluate $W_0(t_m),\dots,W_{M-1}(t_m)$ forward ($1$ MAC per gate, immediately subtracting linear shifts from $A,B$), accumulate $\lambda_m$ times the homogenized non-constant part $f_{\ge 1}$ at $t_m$ into $R_0$ (omitting $W_{M-1}$ and MACing directly into $R_0$ when $f_{\ge 1}=\beta g_{M-1}$), and uncompute the gate registers in reverse order ($1$ MAC per gate). Finally add the constant $c_0$ to $R_0$ outside the interpolation sum. Here $H(g_r)(t)=W_r(t)$. In the affine output recipe replace every term $\beta h$ other than the literal constant $c_0$ by $\beta t^{d-\deg h} H(h)(t)$. Thus $c_0$ need not equal $f(0)$. In the direct version reindex the two scratch registers after removing the last gate register.
 \end{proof}
 
-\begin{theorem}[Linear-Time Twin-Pass Compiler and $O(N^{1+\varepsilon})$ Barrier Over Every Field]\label{thm:twin-pass}
+\begin{theorem}[Linear-Time Twin-Pass Compiler and $O(N^{1+\varepsilon})$ Obstruction Over Every Field]\label{thm:twin-pass}
 Over every field $\F$ (including $\F_2$), in $\CatBilin_{\F}(1,c)$ with exact restoration:
 \begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
   \item For every $d\ge 2$, $P_d = x_1\cdots x_d$ is computed at $c = d$ in exact $7d-10$ MACs and $8d-10$ reads.
@@ -425,6 +443,8 @@ Over every field $\F$ (including $\F_2$), in $\CatBilin_{\F}(1,c)$ with exact re
 \end{enumerate}
 \end{theorem}
 
+Running a chain of $d-2$ dirty registers keeps every intermediate register affine-linear in $\tau$, so subtracting a second pass with $x_1=0$ cancels every catalytic shift in $7d-10$ MACs over any field, including $\F_2$. Recursing that $m$-way difference at fixed width $c=m$ drives the exponent down to $1+\log(8-10/m)/\log m$, showing that any superlinear lower bound on $P_N$ must depend on bounding $c$.
+
 \begin{proof}
 \emph{(1)} Allocate $R_0=0$, chain registers $W_0=\tau_0,\dots,W_{d-2}=\tau_{d-2}$, and scratch $C=\tau_{d-1}$. Define \emph{clean-step} (when $R_0=0$): load $R_0\leftarrow x$, execute $W_k\leftarrow W_k + W_{k-1} R_0$, clear $R_0\leftarrow 0$ ($1$ MAC, $2$ reads); and \emph{dirty-step} (any $R_0$): $C\leftarrow C+x$, $\mathrm{dst}\leftarrow \mathrm{dst}\pm W_{k-1} C$, $C\leftarrow C-x$, $\mathrm{dst}\leftarrow \mathrm{dst}\mp W_{k-1} C$ ($2$ MACs, $2$ reads, net increment $\pm W_{k-1} x$).
 In Pass~1, set $W_0\leftarrow \tau_0+x_1$, run clean-step for $k=1,\dots,d-2$ ($d-2$ MACs) so $W_{d-2} = (\tau_{d-2} + \tau_{d-3} x_{d-1} + \dots + \tau_0 x_2\cdots x_{d-1}) + x_1\cdots x_{d-1}$ is affine-linear in $\tau$, accumulate $+W_{d-2} x_d$ into $R_0$ via dirty-step ($2$ MACs), uncompute $W_{d-2},\dots,W_1$ via dirty-step ($2(d-2)$ MACs), and restore $W_0\leftarrow W_0 - x_1$. In Pass~2 (with $x_1=0$), recompute $W_1,\dots,W_{d-2}$ via dirty-step ($2(d-2)$ MACs), subtract $W'_{d-2} x_d$ from $R_0$ via dirty-step ($2$ MACs, cancelling all $\tau$-terms and leaving $R_0 \equiv x_1\cdots x_d$), and uncompute $W_{d-2},\dots,W_1$ via dirty-step ($2(d-2)$ MACs). Total MACs $= (d-2)+2+2(d-2)+2(d-2)+2+2(d-2)=7d-10$ and total reads $=8d-10$.
@@ -434,9 +454,9 @@ In Pass~1, set $W_0\leftarrow \tau_0+x_1$, run clean-step for $k=1,\dots,d-2$ ($
 \emph{(3)} Replacing Pass~1's clean-step by dirty-step makes the $m$-way product $U_1\cdots U_m$ work for arbitrary initial contents of $R_0$, calling $U_1$ twice, $U_m$ four times, and each $U_2,\dots,U_{m-1}$ eight times, with each call shifting its designated target and restoring all other registers. Thus $T(N) \le (8m-10) T(\lceil N/m\rceil) + O(m) = O(N^{\log_m(8m-10)})$.
 \end{proof}
 
-Theorem~\ref{thm:twin-pass}(1) shows that any superlinear lower bound on $P_N$ must depend on bounded $c$. At the minimal strict width $w=3$ ($s=1,c=2$), we now strictly beat both Ben-Or--Cleve's $O(N^2)$~\cite{BenOrCleve1992} and $\log_2 3 \approx 1.584963$ over every field including $\F_2$.
+Theorem~\ref{thm:twin-pass}(1) shows that any superlinear lower bound on $P_N$ must depend on bounded $c$. At the minimal strict width $w=3$ ($s=1,c=2$), we now strictly improve upon both the classical $O(N^2)$ bound of Ben-Or and Cleve~\cite{BenOrCleve1992} and the $\log_2 3 \approx 1.584963$ exponent over every field including $\F_2$.
 
-\begin{theorem}[Three-Tier Width-3 Product-Tree Compiler Breaking $\log_2 3$]\label{thm:three-tier}
+\begin{theorem}[Sub-$\log_2 3$ Three-Tier Width-3 Product-Tree Compiler]\label{thm:three-tier}
 Over every field $\F$ (including $\F_2$), $\CatBilin_{\F}(1,2)$ supports three mutually recursive procedures on arbitrary register triples $(D,A,B)$:
 \begin{itemize}[leftmargin=1.8em,itemsep=1pt]
   \item $\mathcal{T}(P,\epsilon)$ on $(D,A,B)$: $(D,A,B)\mapsto(D+\epsilon P,\,A,\,B)$ (cost $T(n)$);
@@ -456,6 +476,8 @@ Consequently:
   \item \emph{(Minimal-width small-$N$ constructions over $|\F|\ge 3$):} Using the $3$-MAC Lagrange product gadget $\Lag(\mathrm{tgt},c_0,c_1;u,v;\alpha)$ ($\alpha\sum_{r=0}^2 \lambda_r(c_0+t_r u)(c_1+t_r v)=\alpha uv$ for three distinct $t_0,t_1,t_2\in\F$), $\CatBilin_{\F}(1,2)$ computes $P_3$ in $9$ MACs and $P_4$ in $15$ MACs over every field with $|\F|\ge 3$.
 \end{enumerate}
 \end{theorem}
+
+Classical Ben-Or--Cleve commutators recurse on four full sub-calls ($O(N^2)$), because each child call restores all auxiliary registers before the next product. Allowing two lighter helper tiers $\mathcal{S}$ and $\mathcal{D}$ that leave controlled input-only shifts $(Q_P, R_P)$ behind, and cancelling those shifts pairwise around an asymmetric parallelogram sum where $R_U R_V = 0$, cuts the recursive branching strictly below $\log_2 3$ at minimal width $w=3$ over every field.
 
 \begin{proof}
 \emph{Algebraic correctness of~\eqref{eq:three-tier-rec} (valid over $\Z$, hence every $\F$).}
@@ -509,10 +531,12 @@ We next apply these compilers to three high-$\tau$-degree nonlinear DAG families
     \item Clean zero-garbage ($c=0$): exact $2M-1$ MACs at $s=M+1$ for $S_M$ (squaring) and $s=M+2$ for $B_M$ (strict); Bennett's binary-split pebbling~\cite{Bennett1989} achieves $O(M^{\log_2 3})$ MACs at $s=\lceil\log_2(M+1)\rceil+1$ (resp.\ $+2$).
     \item Catalytic $(s=1,c=1)$ ($\mathrm{char}(\F)\neq 2$, squaring) for $S_M$: dirty-shift squaring $\frac{1}{2}[(\tau+g)^2+(\tau-g)^2]-\tau^2 = g^2$ gives $T_{\mathrm{dirty}}(k)=3T_{\mathrm{dirty}}(k-1)+3 = \frac{3}{2}(3^k-1)$ MACs; clean-root initialization with exact inverse-subprogram uncomputation achieves $3,10,34,102$ MACs for $M=1,2,3,4$ ($O(3^M)$).
     \item Catalytic $(s=1,c=2)$ (strict, every $\F$ incl.\ $\F_2$) for $B_M$: three-tier $(\mathcal{T},\mathcal{S},\mathcal{D})$ achieves $O(3.147431^M)$ MACs ($B_1=4, B_2=20, B_3=68$).
-    \item Catalytic $(s=1,c=M+1)$ ($|\F|>2^M$): Proposition~\ref{prop:lagrange-dag}(2) computes $S_M$ and $B_M$ in $(2^M+1)(2M-1) = O(M\cdot 2^M)$ MACs, beating $3^M$ for every $M\ge 6$ (at $M=5$, $297 > 243$).
+    \item Catalytic $(s=1,c=M+1)$ ($|\F|>2^M$): Proposition~\ref{prop:lagrange-dag}(2) computes $S_M$ and $B_M$ in $(2^M+1)(2M-1) = O(M\cdot 2^M)$ MACs, improving upon $3^M$ for every $M\ge 6$ (at $M=5$, $297 > 243$).
   \end{itemize}
 \end{enumerate}
 \end{theorem}
+
+High-$\tau$-degree nonlinear DAGs respond sharply to field characteristic and clean space. Over characteristic~$2$, Frobenius linearity lets squaring pass cleanly through dirty registers in $4M-2$ MACs for $S_M$, whereas over $\mathrm{char}(\F)\neq 2$ or on strictly bilinear diamonds $B_M$, repeated degree doubling forces exponential-in-$M$ catalytic schedules at $s=1$ in contrast to Bennett's $O(M^{\log_2 3})$ clean logarithmic-width pebbling.
 
 \begin{proof}
 \emph{(1)} In characteristic $2$, $(a+b)^2 = a^2 + b^2$ is $\F_2$-linear, so squaring a dirty register adds no $x$--$\tau$ cross-terms. Pass~1 loads $W_0\leftarrow\tau_0+x_0$, computes $W_k\leftarrow W_k+W_{k-1}^2+x_k$ for $k=1,\dots,M-1$ ($M-1$ MACs), accumulates $R_0\mathrel{+}=W_{M-1}^2+x_M$ ($1$ MAC), and uncomputes $W_{M-1},\dots,W_1$ ($M-1$ MACs) and $W_0\leftarrow W_0-x_0$. Pass~2 repeats with $x=0$ to subtract the identical pure-$\tau$ polynomial from $R_0$ ($2M-1$ MACs), totalling $4M-2$ MACs.
@@ -555,6 +579,8 @@ v_t=\alpha_t J_T\cdots J_{t+1} e_{i_t},
 \end{enumerate}
 \end{lemma}
 
+Exact restoration demands that every homogeneous degree $2\le k < d$ vanish identically across all $1+c$ registers at termination. Working backward from step $T$, each trailing MAC must cancel lower-degree dirty terms rather than build degree $d$, forcing both the target-rank bound $r\ge 2$ and a logarithmic tail of gates whose operands vanish across progressively wider degree bands.
+
 \begin{proof}
 \emph{(1)} Every variable must be read, since otherwise the output is independent of it. If some variable $x_a$ of $P_d$ ($d\ge 2$) is read at most once, choose $b\neq a$, set $x_b=0$, and vary $x_a$: states immediately after the sole read differ while the final state $(0,\tau)$ is invariant, contradicting bijectivity of the common suffix.
 
@@ -579,6 +605,8 @@ Over every field $\F$ (including $\F_2$) and every finite $c\ge 0$, every $\CatR
   \item $\TMAC(P_4;1,c) \ge 5$ and $\TMAC(P_d;1,c) \ge d$ for every $d\ge 3$ (both already forced upon specializing $\tau = 0$).
 \end{enumerate}
 \end{theorem}
+
+Because exact restoration forces all quadratic injections to cancel at termination ($Q(T)=0$), the quadratic span $K$ and target rank $r\ge 2$ cannot both be small without placing the squarefree monomial $P_3=x_1 x_2 x_3$ inside a degenerate prime ideal. At general degree $d$, specializing $\tau=0$ and greedily linearizing the first $m-1$ MACs through a transcendental point $(t,\dots,t)\in\F(t)^d$ shows that fewer than $d$ MACs leave an affine subspace on which $P_d$ still has too large a degree to match.
 
 \begin{proof}
 \emph{(1)} For comparison, with four clean registers one can form the first product, multiply by the third input into the output, then undo the first product and erase the input loads. Two MACs cannot suffice. Indeed, before the last MAC the unchanged sources have zero quadratic parts since the final prescribed state has none and the terminal affine map is invertible. The first MAC alone cannot create a cubic.
@@ -616,6 +644,9 @@ Notice that for any retained MAC $t$ ($\gamma_t\neq 0$), every nonzero $M\in\mat
 \begin{theorem}[Restoration at a power-of-two degree]\label{thm:two-m-sep}
 Over any field let $f(z)$ have total degree $d=2^M$, $M\ge2$. With one clean register and any finite number of exactly restored dirty registers, computing $f$ requires at least $2M$ MACs, even allowing squares. With arbitrarily many clean registers, no dirty registers and zero final garbage, the lower bound is $2M-1$. Both bounds apply to $x_0^{2^M}$, $S_M$ and $B_M$. The latter clean count is attained on these chains, using a strict copy when needed.
 \end{theorem}
+
+Reaching degree $2^M$ requires at least $M$ MACs, and splitting immediately after MAC $M$ exposes a clean time-reversal symmetry: reversing the remaining $m-M$ MACs symbolically from $(H,\tau)$ must recover both degree-$2^{M-1}$ operands of MAC $M$ as pure $z$-polynomials, forcing $m-M\ge M-1$ even with unlimited clean space. With only one clean register and dirty registers $\tau$, the first inverse MAC operands necessarily depend on $(H,\tau)$, so every degree-$2^{M-1}$ output of an $(M-1)$-MAC inverse suffix stays contaminated by $(H,\tau)$, forcing one additional MAC ($2M$ versus $2M-1$) across all fields and all finite $c$.
+
 \begin{proof}
 Let $p=d/2$. Every MAC at most doubles the degree, so the count $m$ is at least $M$. Suppose $m\le2M-1$. Split immediately after MAC $M$. Every register has degree at most $d$ and only its destination may exceed $p$.
 
@@ -649,7 +680,7 @@ summed over all $(n-1)!$ single $n$-cycles $\pi$. Specializing every dirty indet
 This technical review copy uses symbolic Python~3 verification suites, two independent C++17 searches for the binary case of Theorem~\ref{thm:two-output} (including \texttt{p6binary.cpp}), finite scalar quadratic controls, and Lean~4 formalizations (\texttt{CatalyticTailCollapse.lean}, \texttt{ThreeTierWidth3.lean}) that check selected statements. A versioned public archive of the exact reviewed sources at \texttt{github.com/monadic/complexity} is pending final staging.
 
 \section*{Acknowledgments and AI-Assistance Disclosure}
-This work was conducted in collaboration with large language model systems (Antigravity/Gemini and Codex) used for proof exploration, adversarial review, counterexample search, drafting, and generating executable verification scripts. The mathematical definitions, theorem statements, proofs, and computational revisions in this technical review copy await final independent human author review and attestation prior to public release.
+This work was conducted in collaboration with large language model systems (Antigravity/Gemini and Codex) used for proof exploration, independent proof checking, counterexample search, drafting, and generating executable verification scripts. The mathematical definitions, theorem statements, proofs, and computational revisions in this technical review copy await final independent human author review and attestation prior to public release.
 
 \begin{thebibliography}{10}\raggedright
 \bibitem{BenOrCleve1992}

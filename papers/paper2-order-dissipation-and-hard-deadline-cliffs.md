@@ -1,6 +1,6 @@
 # Discovery-Order Dissipation and Tight Hard-Deadline Certainty Cliffs in Adaptive Mixed-Test Queries
 
-**Authors:** Alexis *et al.* (`github.com/monadic/complexity` — Draft Preprint, December 2026)  
+**Authors:** Alexis *et al.* (`github.com/monadic/complexity`, Preprint, December 2026)  
 **arXiv LaTeX Source:** [`paper2-order-dissipation-and-hard-deadline-cliffs.tex`](paper2-order-dissipation-and-hard-deadline-cliffs.tex)
 
 ---

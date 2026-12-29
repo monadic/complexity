@@ -1,3 +1,7 @@
+Part 2. For the squaring lemma, fix a unit vector v in L^2_0([N]) and signs s_1,...,s_d in -1,+1. Let mu_j be the spectral probability measure of the unitary operator P_sigma_j at v on the unit circle e^i theta, and put x_j:= (1)/(2) < v,s_j(P_sigma_j+P_sigma_j^-1)v > = integral s_j cos theta d mu_j(theta) in [-1,1]. Using cos (2 theta)=2(s_j cos theta)^2-1 and applying Jensen's inequality first on mu_j and then over j in [d],
+
+Taking the supremum of the absolute value of the average over all unit vectors and all sign choices gives
+
 For the pair-graph signed-norm lemma, let g_1,...,g_2d list the indexed multiset S with signs s_r in -1,+1 attached by index, and set T^(2):= (1)/(2d) sum_r=1^2d(P_g_r x P_g_r). For balanced f:[N] -> -1,+1, Cauchy-Schwarz gives
 
 Decompose [N]^2= Delta union Omega_2 (both T^(2)-invariant). On Delta, f(z)^2=1 contributes (1)/(N^2) * N= (1)/(N). On Omega_2, sum_u!= vf(u)f(v)=(sum_u f(u))^2-N=-N, so the constant-component projection has mean - (1)/(N-1) and contributes (1)/(N^2) * (N^2)/(N(N-1)) = (1)/(N(N-1)). The centered residual (f x f)|_Omega_2+ (1)/(N-1) 1_Omega_2 in L^2_0(Omega_2) has squared norm N(N-1)- (N)/(N-1) <N^2, contributing at most lambda_2^(2)(S). Adding (1)/(N) + (1)/(N(N-1)) = (1)/(N-1) and taking square roots finishes Part 2.
@@ -26,6 +30,8 @@ Deterministic sub-3 witness. For every choice of p_1,...,p_6 in S_L, setting f_1
 
 Asymptotically optimal signed Ramanujan expansion. When p_1,...,p_6 ~ Unif (S_L), with probability 1-o_L(1) as L -> infinity,
 
+Single-vertex Ramanujan expansion controls pairwise sign correlations on [N], yet cannot rule out structured three-way coincidences across three layouts. Lifting a correlated 6-vertex base graph by independent random permutations preserves a base-level sheet sign whose cost stays locked at 2+h_2(1/3)<3, while the new subspace converges to the 4-regular tree spectral radius sqrt(3) /2. Thus single-vertex spectral optimality alone is too coarse to force E(id, sigma, tau) >= 3.
+
 Part 1. Because sigma preserves b, f(sigma (x,c,b))=f(x,c,b) identically, whereas f(tau (x,c,b))=-f(x,c,b) if and only if c=0 (probability 1/3, independent of b). Thus U(X)=(-1)^b(1,1,1) has H_1(U)=1, and V(X)=(-1)^b(1,1,(-1)^1 [c=0]) has distribution (1/3,1/3,1/6,1/6) with H_1(V)=1+h_2(1/3).
 
 Part 2. The sheet-flip involution (x,c,b) -> (x,c,b XOR 1) commutes with both sigma and tau, decomposing L^2_0([N])=(L^2_0([3L]) x 1_+) XOR (L^2([3L]) x 1_-). Identifying L^2([3L]) ~= C^3 x L^2([L]), the operators T_+/-:= (1)/(4) ((P_sigma +P_sigma^-1) +/- (P_tau +P_tau^-1)) act on the 1_+ sector as A_+/- and on the 1_- sector as M_+/-:
@@ -50,6 +56,8 @@ If every coordinate marginal of mu and nu is balanced (P [U_i= +/- 1]= P [V_i= +
 
 If every coordinate marginal satisfies min (P [U_i= +/- 1], P [V_i= +/- 1]) >= (1)/(2) - eta for some eta in [0,1/2), then with R:= (1+2 eta)/(1-2 eta),
 
+Counting disagreements one vertex subset at a time runs into an exponential union bound, whereas acting on ordered pairs Omega_2=[N]^2 minus Delta turns any zero-edge fiber collision into a single spectral inequality governed by lambda_2^(2). Reweighting the product law mu x nu by 2d_H(u,v)/m keeps both marginals exact for balanced coordinates while capping every joint atom at 2C/m, converting pointwise disagreement directly into Shannon entropy without losing a logarithmic factor.
+
 Part 1. First note that the one-point norm lambda_1:=\| (1)/(m) sum_i=1^m P_pi_i|_L^2_0([N])\|_op satisfies lambda_1 <= lambda (even for nonsymmetric averages) via the S_N-equivariant isometry phi:L^2_0([N]) -> L^2_0(Omega_2), (phi f)(x,y):=f(x)/ sqrt(N-1). Let A:=V^-1(v) (nu:=|A|/N>0), B:=U^-1(u) (mu:=|B|/N>0), a:= 1_A- nu 1, b:= 1_B- mu 1, v_a:= nu (1- nu), and v_b:= mu (1- mu). For every disagreeing coordinate i in D(u,v):=i in [m]:u_i!= v_i, no x in A can have pi_i(x) in B, so (1)/(N) < a,P_pi_i b > =- nu mu. Squaring and summing over i in D(u,v) yields
 
 where T^(2):= (1)/(m) sum_i=1^m(P_pi_i x P_pi_i). Project a x a orthogonally onto the T^(2)-invariant subspace span 1_Delta, 1_Omega_2. Because sum_x a (x)=0 and sum_x a (x)^2=N v_a, the block averages are v_a on Delta (size N) and - (v_a)/(N-1) on Omega_2 (size N(N-1)), giving squared projection norm N v_a^2 + (N v_a^2)/(N-1) = (N^2 v_a^2)/(N-1) out of total squared norm \| a \|_2^4=N^2 v_a^2. Hence the orthogonal residual in L^2_0(Delta) XOR L^2_0(Omega_2) has squared norm N^2 v_a^2 (N-2)/(N-1), and symmetrically for b x b. Because T^(2) preserves Delta and Omega_2 with norm at most max (lambda_1, lambda)= lambda on L^2_0(Delta) XOR L^2_0(Omega_2), Cauchy-Schwarz gives
@@ -63,13 +71,3 @@ and 1= sum_u,vQ(u,v) <= | supp (mu) || supp (nu)| * (2C/m).
 For eta-near-balanced marginals, set D:= E_U perp V[d_H(U,V)]. Every coordinate i has P [U_i!= V_i] >= 2((1)/(2) - eta)((1)/(2) + eta) >= (1)/(2) - eta (more simply, for any fixed u_i in +/- 1, P [V_i!= u_i] in [(1)/(2) - eta, (1)/(2) + eta]), so ((1)/(2) - eta)m <= D <= ((1)/(2) + eta)m. Define Q(u,v):=d_H(u,v) mu (u) nu (v)/D. Its marginals satisfy Q_1(u)= (E_V[d_H(u,V)])/(D) mu (u) <= R mu (u) and Q_2(v) <= R nu (v), while every entry obeys Q(u,v) <= C/D. Because D_KL (Q || mu x nu) >= 0 implies H_1(Q) <= E_Q[- log_2(mu (U) nu (V))],
 
 Substituting D >= ((1)/(2) - eta)m and dividing by R completes the proof.
-
-Let p = 1 mod 4 be prime (m:=p+1 >= 6) and let q!= p be any odd prime (either Legendre symbol (p/q)= +/- 1). On P^1(F_q)= F_q union infinity (N=q+1 even), let pi_1,..., pi_m in S_N be the indexed multiset of Mobius actions of the p+1 LPS generators S_p subset of PGL_2(F_q) defined by integer quaternions a_0+a_1 i +a_2 j +a_3 k with a_0>0 odd, a_1,a_2,a_3 even, and sum_j=0^3 a_j^2=p, mapped via the canonical LPS splitting for q = 1 mod 4 and via i -> (smallmatrixx&y\ &-x smallmatrix), j -> (smallmatrix0&-1\ 1 &0 smallmatrix) (with the lexicographically first x,y in F_q satisfying x^2+y^2 = -1 mod q) for q = 3 mod 4. Then:
-
-Uniformity and workspace. Whenever p <= N^O(1), given (q,p,i,z) both pi_i(z) and pi_i^-1(z) are deterministically computable in O(log N) bits of workspace (and safe time O((p^3/2+q^2) poly (log (pq))) by streaming integer quaternion coordinates and inverting via the adjugate).
-
-Exact Ramanujan pair-graph norm across both Legendre symbols. Viewing S_p as an indexed multiset of size p+1,
-
-Unconditional support and Shannon amplification. For every balanced (f_1,...,f_m) on P^1(F_q),
-
-yielding ((1)/(2) -o(1)) log_2 m whenever m=o(N^2) and (1-o(1)) log_2 N when m= Theta (N^2) (matching the universal identical-function ceiling 1+ log_2 N up to o(log N)).

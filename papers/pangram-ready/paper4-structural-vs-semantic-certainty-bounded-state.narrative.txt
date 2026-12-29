@@ -40,4 +40,4 @@ All finite controls, integer-certified binomial bounds, exact character-sum chec
 
 Acknowledgments and AI-Assistance Disclosure
 
-This work was conducted by the human author in collaboration with large language model systems (Antigravity/Gemini and Codex) used for proof exploration, adversarial proof auditing, counterexample search, and generating executable verification scripts. All mathematical definitions, theorem statements, proofs, and computational checks were independently audited and verified by the author, who takes full responsibility for the mathematical correctness and exposition of this manuscript.
+This work was conducted by the human author in collaboration with large language model systems (Antigravity/Gemini and Codex) used for proof exploration, independent proof checking, counterexample search, and generating executable verification scripts. All mathematical definitions, theorem statements, proofs, and computational checks were independently checked and verified by the author, who takes full responsibility for the mathematical correctness and exposition of this manuscript.

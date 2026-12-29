@@ -27,6 +27,7 @@ TEX_FILES = [
     os.path.join(HERE, "paper9-exact-algebraic-sat-ph-separator-bounds.tex"),
     os.path.join(HERE, "paper10-sub-sqrt-planar-genus-cvp-and-dimension-free-ram-space.tex"),
     os.path.join(HERE, "paper11-reread-surprises-stack-book-and-crossing-depth-sat.tex"),
+    os.path.join(HERE, "paper12-possible-worlds-path-calculus-williams-boards-and-motion-entropy.tex"),
 ]
 
 # Common LLM / AI-writing tells in mathematical preprints
@@ -159,6 +160,8 @@ MATH_CMD_MAP = {
     "CatBWPeb": "CatBWPeb",
     "INTERSECT": "INTERSECT",
     "TV": "TV",
+    "diam": "diam",
+    "dom": "dom",
     "dim": "dim",
     "deg": "deg",
     "ker": "ker",
@@ -187,6 +190,7 @@ MATH_CMD_MAP = {
     "supseteq": "superset of",
     "supset": "superset of",
     "succeq": ">=",
+    "preceq": "<=",
     "prec": "<",
     "gg": ">>",
     "ll": "<<",
@@ -204,6 +208,8 @@ MATH_CMD_MAP = {
     "leftarrow": "<-",
     "gets": "<-",
     "downarrow": "->",
+    "uparrow": "up",
+    "rightharpoonup": "->",
     "mapsto": "->",
     "iff": "iff",
     "Longleftrightarrow": "iff",
@@ -231,6 +237,7 @@ MATH_CMD_MAP = {
     "lor": "OR",
     "neg": "NOT",
     "cap": "intersect",
+    "bigcap": "intersect",
     "cup": "union",
     "bigcup": "union",
     "bigsqcup": "union",
@@ -434,7 +441,7 @@ def _clean_latex_fragment(body: str, label_map: dict[str, str]) -> str:
     for _ in range(3):
         body = re.sub(r"\\(?:emph|textbf|textit|texttt|textrm|mathrm)\{([^{}]*)\}", r"\1", body)
     # Accents and escaped punctuation
-    body = body.replace(r"\'e", "e").replace(r"\'a", "a").replace(r"\"u", "u").replace(r"\"o", "o").replace(r"\`e", "e")
+    body = body.replace(r"\'e", "e").replace(r"\'a", "a").replace(r"\'c", "c").replace(r"\"u", "u").replace(r"\"o", "o").replace(r"\`e", "e")
     body = body.replace(r"\%", "%").replace(r"\&", "&").replace(r"\#", "#").replace(r"\_", "_")
     body = body.replace(r".\ ", ". ").replace(r"\\", "\n")
     body = re.sub(r"\\[a-zA-Z]+\*?(?:\[[^\]]*\])?(?:\{([^{}]*)\})?", lambda g: g.group(1) or " ", body)

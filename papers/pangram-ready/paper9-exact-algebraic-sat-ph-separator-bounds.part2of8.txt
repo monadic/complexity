@@ -1,0 +1,67 @@
+Section 2 defines the machine models, proves the bitonic Sigma_k SAT reduction, establishes heavy-cut axis-aligned box self-reducibility for d-dimensional machines, and proves Theorem 1.3. Section 3 analyzes the literal alternation-trading stack machine, proves the exact scaling law, derives the degree-6 and degree-10 algebraic laws and zero-epsilon monotone-invariant certificates (Theorem 1.2), and presents the complete 18-entry master table. Section 4 verifies the transfer to non-oblivious d-dimensional machines (Theorem 1.1) and proves the RAM and wire-subdivision upper bounds (Theorem 1.4). Section 5 summarizes our exact-rational and Lean 4 verification artifacts, states explicit scope limits, and lists open problems.
+
+Machine Models, Box Closure, and Circuit Dichotomy
+
+Multidimensional Single-Work-Tape Machines and Bitonic Reduction
+
+Fix an integer dimension d >= 1. A deterministic non-oblivious d-dimensional single-work-tape Turing machine M has finite control Q contains q_0,q_acc,q_rej and one bi-infinite d-dimensional read/write work tape Z^d over a finite alphabet Gamma contains union, initialized to union outside the input, with unit axis moves 0, +/- e_1,..., +/- e_d (allowing diagonal L_infinity moves -1,0,+1^d multiplies boundary crossing counts by at most d and leaves every asymptotic result unchanged). We treat all three standard input conventions simultaneously:
+
+Model A (combined d-D tape): Input x in 0,1^n initially occupies n designated cells of Z^d under any polylog (n)-computable layout (such as a 1-D line or an n^1/d-side hypercube).
+
+Model B1 (offline two-way input): A separate read-only two-way 1-D input tape holding x (head position pos_0 in [-1,n], moving by -1,0,+1) plus one bi-infinite d-D read/write work tape Z^d.
+
+Model B2 (random-access input): A read-only random-access input x in 0,1^n queried via an O(log n)-bit index register (as in) plus one bi-infinite d-D read/write work tape Z^d.
+
+Physical work-tape space S_phys <= T+1 is completely unrestricted, head motion may depend arbitrarily on x and past writes, and tape cells may be reread at every step. We write L in DTIME_d - D (O(n^c)) when some such M decides L in O(n^c) steps.
+
+For alternation trading we work with standard alternating word RAMs (Sigma_k TIME_RAM (U), Pi_k TIME_RAM (U)) having O(log U)-bit registers, unit-time arithmetic, indirect read/write memory, and read-only random access to the input string Y, clocked by constructible power clocks U = ceil(n^D). Universal RAM simulation gives the sharp alternating RAM time hierarchy Sigma_k TIME_RAM (n^D) not subset of Sigma_k TIME_RAM (n^D- epsilon) for all k >= 1, D >= 1, and epsilon > 0.
+
+Fix k >= 1 and any clocked k-block alternating word RAM N running in time U on input Y of length |Y| <= U (with normalized binary choice strings of length U per quantifier block). There is an explicit map Y -> Phi_Y producing a Sigma_k SAT formula of bit-length | Phi_Y| = O(U log^4 U) (with a 3-CNF matrix for odd k and a 3-DNF matrix for even k) such that:
+
+Y in L(N) iff Phi_Y in Sigma_k SAT (for a leading-universal Pi_k-RAM N, compile its complement N so that Y not in L(N) iff Phi_Y in Sigma_k SAT, and negate the deterministic Sigma_k SAT solver's answer in Corollary 2.2).
+
+Given any binary index m in [0,| Phi_Y|), a deterministic RAM with read-only access to Y computes the m-th bit Phi_Y[m] in O(log U) space and polylog (U) time. Printing Phi_Y sequentially takes O (U) time.
+
+A word RAM can jump between distant memory addresses at any step, so checking read-write consistency naively over pairs of time steps would cost U^2 clauses and erase any subquadratic exponent. Sorting the O(U) trace records by (addr, time) through Batcher's oblivious bitonic network converts non-local memory consistency into adjacent-pair checks of total size O (U), while the network's fixed rectangular wiring lets a verifier compute any single clause bit directly in polylog (U) time.
+
+Put N in pre-guessing normal form: once the k binary choice strings Y_1,...,Y_k in 0,1^U are fixed, the verification phase is a deterministic U-step RAM trace. Represent this trace by O(U) fixed-width O(log U)-bit records: initialization records (addr, time =0, op = INIT, val) for each bit of Y and Y_1,...,Y_k, together with step records (addr_t, time =t, op_t, val_t, regs_t) for t=1,...,U. Step-to-step control, ALU, address, and halting checks between records t and t+1 are enforced by fixed polylog (U)-size deterministic circuits.
+
+To enforce memory consistency (every read at address a returns the most recent preceding write or initialization at a, or 0 if uninitialized), pad the record list with tagged sentinel dummies to power-of-two length P = 2^ceil(log_2 O(U)) and sort by (addr, time) using Batcher's bitonic sorting network. The network has (1)/(2) log_2 P(log_2 P+1)=O(log^2 U) layers: at stage 2^a and step 2^b, wire i compares strictly with i XOR 2^b, oriented by whether (i & 2^a)=0. Each comparator performs an O(log U)-bit ripple comparison and parallel conditional swap, yielding O(U log^3 U) total gates and O(U log^4 U) formula bits under deterministic Tseitin biconditionals (g <-> op (a,b)). Adjacent sorted records then verify memory consistency locally in O(log U) gates per pair.
+
+Since (Y,Y_1,...,Y_k) uniquely determines every internal network wire and step record, we append the auxiliary Tseitin variables Z to the final quantifier block without raising quantifier depth: for odd k (existential final block), quantify Z existentially with the 3-CNF matrix Valid(Z) AND Acc(Z); for even k (universal final block), quantify Z universally with the 3-DNF matrix NOT Valid(Z) OR Acc(Z). Placing all records, comparator layers, and clauses into fixed-size rectangular slots isolates the literal signs encoding Y in a contiguous initialization block. Any bit index m therefore decodes in O(log U) space and polylog (U) time to its exact layer, comparator, and clause, querying at most one bit of Y.
+
+Because this reduction maps an entire k-block alternating RAM run onto a single Sigma_k SAT instance with only polylogarithmic blowup, any O(N^c)-time solver immediately collapses an inner quantifier block at exponent cost c.
+
+Suppose Sigma_k SAT in C (O(N^c)) for C in SEP-TIME_gamma, SEP-TIME_gamma^top (which includes DTIME_d - D via Theorem 2.7(1) at gamma = d/(d+1)). Then for every constructible time bound U and every A in Sigma_k TIME_RAM (U) union Pi_k TIME_RAM (U), invoking the C-solver on the virtual formula Phi_Y via Lemma 2.1's polylog (U)-time RAM bit-oracle (and negating the output bit for Pi_k) gives A in C (O(U^c log^4c U)) on explicit input Y.
+
+Axis-Aligned Box Self-Reducibility for d-D Single-Tape Machines
+
+Fix a deterministic d-D single-work-tape Turing machine M (Model A, B1, or B2; when x is a virtual formula Phi_x_0, accessed through Lemma 2.1's bit-oracle). Naive hypercube tiles of side L are not closed under shifted sub-tiling because shifted sub-cubes straddle the boundary of [0,L)^d. To obtain exact closure at every recursion depth, we formulate the chunk-outcome predicate over axis-aligned boxes.
+
+An instance I of TileOutcome is a tuple (x, B, I, F, C, T_chunk) specifying four components:
+
+an axis-aligned box B = prod_r=1^d [a_r,b_r) subset of Z^d with side lengths b_r-a_r <= L (volume |B| <= L^d, capacity S:= L^d+1);
+
+an initial box snapshot I in Gamma^|B| and a target final snapshot F in Gamma^|B| union bot;
+
+a visit list C = ((e_1,x_1),...,(e_q,x_q)) of q <= L^d pairs (entry_time, state, coord, in_state) -> (exit_time, state, next_coord, in_state, is_halt, is_intracut), where in_state stores pos_0 in [-1,n] on Model B1, the O(log n)-bit index register on Model B2, and is empty on Model A; and
+
+a total step budget T_chunk = sum_m=1^q (exit_time_m - entry_time_m) <= L^d+1.
+
+At the top level for a full T-step run of M(x) on Z^d, we set capacity S:= T and F:= bot, computing the initial contents I_B(x) of each first-visited box on the fly in O_d(L^d) RAM time (blank union on Models B1 and B2, and evaluated from the polylog-computable layout and input bit-oracle on Model A).
+
+Total semantics: Initialize box memory to I. For m=1,...,q, place M's head at e_m in B and simulate M(x) for up to Delta_m = exit_time_m - entry_time_m steps inside B. If M halts early, leaves B before step Delta_m, or fails to match x_m at step Delta_m, stop immediately and output 0 (MISMATCH). If all q visits match, output 1 (MATCH) if and only if F= bot or final box memory equals F. The explicit local input size is |(B,I,F,C)| = O(L^d + qd log T) = O_d(L^d).
+
+Fix d >= 1 and put gamma:= d/(d+1). Let I = (x,B,I,F,C,T_chunk) be any TileOutcome instance of box side <= L, |C| <= L^d, and capacity S = L^d+1 (or a full T-step top-level run of capacity S=T on Models A, B1, or B2). For every integer sub-scale 1 <= L' < L with sub-capacity s:= (L')^d+1:
+
+Witness size and box closure: Both accepting (TileOutcome (I)=1) and rejecting (TileOutcome (I)=0) instances admit a sub-box witness W' of bit-length
+
+partitioning execution up to completion or first mismatch into m = O_d(S/L') sub-chunks j' in [m], where every sub-chunk is a TileOutcome instance I_j' over a clipped axis-aligned sub-box B'_j' subset of B of side <= L', with |C_j'| <= (L')^d, T_j' <= (L')^d+1, and explicit local size O_d((L')^d).
+
+Global verification and extraction: Given (I,W'), global consistency checks (G1)-(G5) run in deterministic RAM time O_d(L^d + S/L') = O_d(S/L') (using L'<L implies L^d < S/L'), and extracting I_j' takes deterministic RAM time O_d((L')^d).
+
+Soundness and dual characterizations: Every witness W' passing (G1)-(G5) and for all j' in [m]: TileOutcome (I_j')=1 forces verdict (W') = TileOutcome (I), yielding all three characterizations simultaneously:
+
+Geometrically, a single head moving one cell per step on Z^d cannot cross every shift of a side-L' grid frequently: averaging over the (L')^d grid shifts guarantees a shift crossed at most S/L' times, keeping the interface far smaller than the box volume (L')^d. Clipping shifted cells to the parent box B ensures every sub-problem remains an axis-aligned box, so the predicate composes recursively without boundary drift, while the dual heavy-cut caps prevent a long stay or rapid revisits inside one sub-box from inflating witness size.
+
+Step 1 (Hennie shift-averaging on clipped boxes). Shift the side-L' grid on Z^d by c' in 0,...,L'-1^d and intersect each shifted cell Q with B to obtain clipped axis-aligned sub-boxes B':= B intersect Q subset of B, each with all sides <= L' and volume <= (L')^d. Because B' subset of B, any move exiting B also exits B', eliminating boundary straddling. Under unit axis moves, each executed step tau in [0,T_eff) (T_eff <= T_chunk <= S) crosses at most one grid hyperplane along a single coordinate shift c'_r(tau) in [0,L'), so E_c'[interior crossings] <= T_eff /L' <= S/L'. Fix an optimal shift c'^* attaining at most floor(S/L') interior crossings. Adding at most 2|C| <= 2L^d <= 2S/L' outer-boundary entry/exit events and at most floor(S/(L')^d+1) intra-box heavy step-cuts yields R = O(S/L') total sub-box visit intervals.

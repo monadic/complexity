@@ -1,8 +1,8 @@
 # Published Papers (`papers/`)
 
-Eleven continuous, self-contained arXiv-ready LaTeX manuscripts (`Papers 1–11` — zero proof sketches, zero AI-tells, strict TeX linter PASS across all 11, and zero-warning Tectonic PDF visual checks across all 11), staged in **`github.com/monadic/complexity`** alongside compiled PDFs in [`../docs/pdfs/`](../docs/pdfs/) and a static GitHub Pages index in [`../docs/index.html`](../docs/index.html).
+Twelve continuous, self-contained arXiv-ready LaTeX manuscripts (`Papers 1–12` — zero proof sketches, zero AI-tells, strict TeX linter PASS across all 12, and zero-warning Tectonic PDF visual checks across all 12), staged in **`github.com/monadic/complexity`** alongside compiled PDFs in [`../docs/pdfs/`](../docs/pdfs/) and a static GitHub Pages index in [`../docs/index.html`](../docs/index.html).
 
-## Continuous Manuscript Suite (`11/11`)
+## Continuous Manuscript Suite (`12/12`)
 
 | Paper | Target arXiv | PDF | arXiv LaTeX | Readable Mirror | Rewrite Outline |
 |---|---|---|---|---|---|
@@ -15,12 +15,13 @@ Eleven continuous, self-contained arXiv-ready LaTeX manuscripts (`Papers 1–11`
 | **Paper 7:** *Dirty Cross-Characteristic Converters and Mixed-Radix CRT Tree Evaluation* | `cs.CC`, `math.GR` | [PDF](../docs/pdfs/paper7-dirty-cross-char-and-mixed-radix-crt.pdf) | [`.tex`](paper7-dirty-cross-char-and-mixed-radix-crt.tex) | [`.md`](paper7-dirty-cross-char-and-mixed-radix-crt.md) | [`paper7-outline.md`](rewrite-outlines/paper7-outline.md) |
 | **Paper 8:** *Nondeterministic and Alternating Catalytic Computation and Witness–Work Cliffs* | `cs.CC`, `cs.DS` | [PDF](../docs/pdfs/paper8-nondet-alternating-catalytic-and-witness-work.pdf) | [`.tex`](paper8-nondet-alternating-catalytic-and-witness-work.tex) | [`.md`](paper8-nondet-alternating-catalytic-and-witness-work.md) | [`paper8-outline.md`](rewrite-outlines/paper8-outline.md) |
 | **Paper 9:** *Exact Algebraic Time Lower Bounds for Satisfiability and the Polynomial Hierarchy on Non-Oblivious Multidimensional Single-Tape Machines* | `cs.CC` | [PDF](../docs/pdfs/paper9-exact-algebraic-sat-ph-separator-bounds.pdf) | [`.tex`](paper9-exact-algebraic-sat-ph-separator-bounds.tex) | [`.md`](paper9-exact-algebraic-sat-ph-separator-bounds.md) | [`paper9-outline.md`](rewrite-outlines/paper9-outline.md) |
-| **Paper 10:** *Oracle-Free Sub-Square-Root Space Evaluation of Bounded-Genus Circuits and Dimension-Free $T^{2/3}$ Space Simulation of Multidimensional Turing Machines and RAMs* | `cs.CC`, `cs.DS`, `math.CO` | [PDF](../docs/pdfs/paper10-sub-sqrt-planar-genus-cvp-and-dimension-free-ram-space.pdf) | [`.tex`](paper10-sub-sqrt-planar-genus-cvp-and-dimension-free-ram-space.tex) | [`.md`](paper10-sub-sqrt-planar-genus-cvp-and-dimension-free-ram-space.md) | [`paper10-outline.md`](rewrite-outlines/paper10-outline.md) |
-| **Paper 11:** *Reread Surprises, Stack-Book Phase Transitions, and Unlimited-Contact Bounded-Crossing-Depth Lower Bounds for Satisfiability* | `cs.CC`, `cs.DS` | [PDF](../docs/pdfs/paper11-reread-surprises-stack-book-and-crossing-depth-sat.pdf) | [`.tex`](paper11-reread-surprises-stack-book-and-crossing-depth-sat.tex) | [`.md`](paper11-reread-surprises-stack-book-and-crossing-depth-sat.md) | [`paper11-outline.md`](rewrite-outlines/paper11-outline.md) |
+| **Paper 10 (Rev. 2):** *Oracle-Free Sub-Square-Root Space Evaluation of Bounded-Genus Circuits and Dimension-Free $T^{2/3}$ Space Simulation of Multidimensional Turing Machines and RAMs* | `cs.CC`, `cs.DS`, `math.CO` | [PDF](../docs/pdfs/paper10-sub-sqrt-planar-genus-cvp-and-dimension-free-ram-space.pdf) | [`.tex`](paper10-sub-sqrt-planar-genus-cvp-and-dimension-free-ram-space.tex) | [`.md`](paper10-sub-sqrt-planar-genus-cvp-and-dimension-free-ram-space.md) | [`paper10-outline.md`](rewrite-outlines/paper10-outline.md) |
+| **Paper 11 (Rev. 2):** *Reread Surprises, Stack-Book Phase Transitions, and Unlimited-Contact Bounded-Crossing-Depth Lower Bounds for Satisfiability* | `cs.CC`, `cs.DS` | [PDF](../docs/pdfs/paper11-reread-surprises-stack-book-and-crossing-depth-sat.pdf) | [`.tex`](paper11-reread-surprises-stack-book-and-crossing-depth-sat.tex) | [`.md`](paper11-reread-surprises-stack-book-and-crossing-depth-sat.md) | [`paper11-outline.md`](rewrite-outlines/paper11-outline.md) |
+| **Paper 12:** *Compositional Possible-Worlds Path Calculus, Williams-Board Trees, Forward Meetings, and Motion-Entropy Blocker Conservation* | `cs.CC`, `cs.IT`, `cs.DS` | [PDF](../docs/pdfs/paper12-possible-worlds-path-calculus-williams-boards-and-motion-entropy.pdf) | [`.tex`](paper12-possible-worlds-path-calculus-williams-boards-and-motion-entropy.tex) | [`.md`](paper12-possible-worlds-path-calculus-williams-boards-and-motion-entropy.md) | [`paper12-outline.md`](rewrite-outlines/paper12-outline.md) |
 
 ---
 
-## Running Local Hygiene & Pangram Labs AI-Detection (`11/11`)
+## Running Local Hygiene & Pangram Labs AI-Detection (`12/12`)
 
 ```bash
 python3 -B prose_hygiene_and_pangram.py --export-pangram

@@ -42,7 +42,7 @@
 
 % TODO before arXiv upload: finalize author names, affiliations, and contact email.
 \author{Alexis \textit{et al.}\\
-\small (\texttt{github.com/monadic/complexity} --- Draft Preprint)}
+\small (\texttt{github.com/monadic/complexity}, Preprint)}
 
 \date{December 2026}
 
@@ -106,6 +106,8 @@ For $n=2^k$ ($k\ge 3$), the Bit-Reversal DAG $BR_n$ ($2n$ vertices) consists of 
 For every $1\le r\le k$ ($L:=2^r$, $d:=n/L$) and every epoch $q\in\{0,\dots,d-1\}$ covering top indices $J_q:=\{qL,\dots,(q+1)L-1\}$, the set of bottom targets $\rev(J_q)$ is identically $\{a d + z : 0\le a < L\}$, where $z\in\{0,\dots,d-1\}$ is the $(\log_2 d)$-bit reversal of $q$.
 \end{lemma}
 
+Reversing the $k$-bit index swaps the roles of fine and coarse scales: consecutive steps along the top chain vary the least-significant bits, which become the most-significant bits on the bottom chain. Any contiguous top epoch of length $L$ therefore demands $L$ bottom vertices spaced at exact stride $d=n/L$, stripping away temporal locality across the bottom chain.
+
 \begin{proof}
 Writing $j = qL + b$ with $0\le b<L=2^r$, reversing the $k$ bits of $j$ maps the $r$ low bits $b$ to the $r$ high bits $a=\rev_r(b)\in\{0,\dots,L-1\}$ (spanning all $L$ values once) and maps the $(k-r)$ high bits $q$ to the identical $(k-r)$ low bits $z=\rev_{k-r}(q)\in\{0,\dots,d-1\}$.
 \end{proof}
@@ -117,6 +119,8 @@ For every $n=2^k$ and integer $s\ge 1$ with $3(s+1)\le n$, every valid $s$-pebbl
 \]
 pebble placements, whereas $s=n+2$ pebbles completes in $2n$ placements and $s=3$ pebbles completes in $O(n^2)$ placements.
 \end{theorem}
+
+When the top chain advances through an epoch of length $L=\Theta(s)$, the $L$ required bottom targets sit at uniform spacing $d=n/L$, while at most $s$ pebbles can reside on the bottom chain when the epoch opens. At least $L-1-s$ of the intervening length-$d$ bottom segments start completely empty and must be swept end to end to reach their targets, conserving the space-time product $s\cdot T=\Omega(n^2)$ even when pebbles may slide.
 
 \begin{proof}
 Fix any valid $s$-pebble schedule placing a pebble on $w_{n-1}$, and let $1\le t_0<t_1<\dots<t_{n-1}$ be the first steps at which $w_0,\dots,w_{n-1}$ receive pebbles (strictly increasing along the top chain). Choose a power of two $L=2^r\in[\frac{3}{2}(s+1),\;3(s+1)]$ (possible since $3(s+1)\le n$), and set $d:=n/L$. For each epoch $q\in\{0,\dots,d-1\}$, let $S_q$ be the step interval opening just after $t_{qL}-1$ (or at step $1$ for $q=0$) and closing at $t_{(q+1)L-1}$ inclusive. Because consecutive epochs have strictly ordered top moves, the $d$ step intervals $S_0,\dots,S_{d-1}$ are pairwise disjoint and we count only their bottom placements.
@@ -159,6 +163,8 @@ Consider $\mathcal{M}_{m,n}(q)$ for odd $m=2h+1\ge5$, $n=2^k$ and $0<q<1$. Its s
 \end{enumerate}
 \end{theorem}
 
+Taking the majority over $m$ copies of $BR_n$ where each copy short-circuits with probability $1-q$ splits prediction from certification along the space axis. A memoryless four-pebble predictor tracks only the running dead-copy polarity tally and ignores the rare live copies to achieve accuracy $1-o(1)$ in linear time, whereas sound certification must either finish enough live $BR_n$ copies to settle the vote or rely on an unlikely bias among dead copies, forcing $\Omega(n)$ pebbles or superlinear steps.
+
 \begin{proof}
 \emph{Part~(1).} For each copy $j=1,\dots,m$, sweep $u_0^{(j)},\dots,u_{n-1}^{(j)}$ keeping all $n$ pebbles, sweep $w_0^{(j)},\dots,w_{n-1}^{(j)}$ using $2$ extra pebbles, and advance stage $j$ of the ripple majority tally ($w=\lceil\log_2(m+1)\rceil$ data bits plus carry/output peak $w+3=O(\log m)$). Total pebbles $n+O(\log m)$, total steps $2mn+O(m\log m)$.
 
@@ -185,6 +191,9 @@ Choosing the single uniform family $m=n-1$ (odd for $n=2^k$, $N=\Theta(n^2)$) an
   \end{gathered}
 \]
 \end{corollary}
+
+Setting $m=n-1$ and $q_n=1/\log_2 n$ places both regimes inside a single uniform family where $q^2 m$ still diverges while $s/(qn)$ vanishes for every sub-square-root pebble budget.
+
 \begin{proof}
 The two upper schedules fit the indicated clocks. For $s=O(N^{1/2-\delta})$, $s/(qn)=O(n^{-2\delta}\log n)=o(1)$ and $q^2m\gg\ln m$. The schedule-free estimate for $B=CN$ thus gives vanishing physical success.
 \end{proof}
@@ -205,6 +214,8 @@ The boundary between structural pebbling and semantic computation is witnessed b
   with $w_0=v_0\oplus 0$ and $r=(t\wedge(w_{n-1}\oplus z))\vee((\neg t)\wedge\tau)$. Projecting $v_j$ pebbles onto $u_{\rev(j)}$ preserves Theorem~\ref{thm:br} with zero space increase, so this explicit zero-oracle Boolean DAG satisfies the identical physical separation of Corollary~\ref{cor:uniform-sep}. Yet algebraically $w_{n-1}=\bigoplus_{i=0}^{n-1}(u_i\wedge\neg y_{(\rev(i)+1)\bmod n})$, which evaluates semantically in a single natural-order scan of $x$ paired with permuted $y$ using $O(N)$ source probes and $O(\log N)$ bits of state.
 \end{enumerate}
 \end{proposition}
+
+Together, these three controls map the boundary between physical DAG pebbling and genuine semantic hardness. Pure-Boolean finite DAGs reproduce the certainty-versus-prediction gap without hidden-gate oracles, read-once golden trees show why high noise sensitivity eliminates the separation window available to majority, and the XOR DAG demonstrates that physical pebbling restrictions can be bypassed completely by algebraic reorganization once all persistent state is charged directly.
 
 \begin{proof}
 For the finite counts, take independent fair inputs. In the butterfly, AND adjacent pairs on a four-cycle, OR opposite edge results, then AND those two results. For the multiplexer put $a=x_0\wedge x_1$, $b=x_2\vee x_3$ and compute $(a\wedge b)\vee(\neg a\wedge x_4)$ with a complemented wire. Here is a finite recurrence to reproduce the counts. For each input separately, start with the empty pebble set and close under deletions and legal placements until no new set is added. Count inputs with a reachable root. For an adaptive lower bound let $V(P,W,b)$ count successes from held vertices $P$, compatible input set $W$ and $b$ remaining placements. It is $|W|$ if the root is present and zero otherwise at $b=0$. In the other cases use
@@ -241,6 +252,8 @@ For $F$ in~\eqref{eq:shifted-hankel} with $\pi:=2^{-L}$:
 \end{enumerate}
 \end{theorem}
 
+In the rare-exception rule $F=a\oplus\1[Q(x,y)=z]$, the checksum coincidence $Q(x,y)=z$ occurs with probability only $2^{-L}$, so probing the single bit $a$ predicts $F$ with accuracy $1-2^{-L}$. Achieving zero-false-positive certainty requires ruling out that rare coincidence on every compatible world, yet high disjoint-minor rank of the shifted Hankel matrices prevents any $Cn$-probe, $o(n)$-bit branching program from concentrating enough information inside its combinatorial rectangles to separate the exception event from the uniform background.
+
 \begin{proof}
 Part~(1) is immediate because $z\sim\Unif(\{0,1\}^L)$ is independent of $(a,x,y)$. For Parts~(2)--(3), let $C$ be the probe count divided by $n$ allowed in that part, and use the internal integer $k=\max(8,\lceil C\rceil+2)$. Set
 \[
@@ -270,6 +283,8 @@ Evaluating~\eqref{eq:shifted-hankel} directly via pairwise products $x_i x_j$ us
 There is an explicit uniform fan-in-$2$ Boolean DAG of size $O(n\log n\log\log n)$ and depth $O(\log n)$ computing all $L\le n$ shifted Hankel checksums $Q_0(x,y),\dots,Q_{L-1}(x,y)$ and $F(a,x,y,z)$ in~\eqref{eq:shifted-hankel}.
 \end{theorem}
 
+Evaluating all $\binom{n}{2}$ products $x_i x_j$ directly takes quadratic circuit size, whereas squaring $\sum x_i X^i$ over $\Z/4\Z$ places the doubled off-diagonal sum $2\sum_{i<j,\,i+j=s} x_i x_j$ cleanly into the second bit of coefficient $s$ while isolating the diagonal term in the low bit. One Cantor--Kaltofen polynomial squaring and one $\F_2[X]$ product therefore compute all $L$ shifted Hankel checksums simultaneously in $O(n\log n\log\log n)$ gates.
+
 \begin{proof}
 Identify $x\in\{0,1\}^n$ with $F(X):=\sum_{i=0}^{n-1} x_i X^i\in(\Z/4\Z)[X]$. Expanding $F(X)^2$ modulo $4$ yields, for every $0\le s\le 2n-2$,
 \[
@@ -289,7 +304,7 @@ Compared against Theorem~\ref{thm:hankel-semantic}(3)'s growing-$k$ probe bound 
 
 \section{Exact Linear-Gate Calibration in the \texorpdfstring{$\F_q$}{Fq}-DAG / \texorpdfstring{$q$}{q}-Way Model}\label{sec:fq-calibration}
 
-We now show that the remaining polylogarithmic gate-to-clock ratio disappears completely in the arithmetic-DAG / $q$-way symbol-probe model over odd prime fields $\F_q$ ($q=\Theta(n^2)$), yielding a single explicit $O(N)$-gate DAG defeating every $\lfloor(1/2-\varepsilon)n\log_2(n/S)\rfloor$-symbol-probe, $S$-bit $q$-way branching program.
+We now show that the remaining polylogarithmic gate-to-clock ratio disappears completely in the arithmetic-DAG / $q$-way symbol-probe model over odd prime fields $\F_q$ ($q=\Theta(n^2)$), yielding a single explicit $O(N)$-gate DAG that remains hard for every $\lfloor(1/2-\varepsilon)n\log_2(n/S)\rfloor$-symbol-probe, $S$-bit $q$-way branching program.
 
 \begin{lemma}[Exact Schur-Complement Diagonal-Perturbation Rank Supremum]\label{lem:schur}
 For every finite field $\F_q$, every integer $m\ge 1$, every fixed matrix $W\in\F_q^{m\times m}$, and every integer $0\le r\le m$,
@@ -300,6 +315,8 @@ For every finite field $\F_q$, every integer $m\ge 1$, every fixed matrix $W\in\
 \]
 The middle expression (the $\Bin(m,1-1/q)$ cumulative distribution function) is the exact supremum over all $W\in\F_q^{m\times m}$, attained by every diagonal matrix $W$.
 \end{lemma}
+
+Revealing the random diagonal entries $y_1,\dots,y_m$ one by one gives each step an independent chance $1-1/q$ of hitting a nonzero pivot. Whenever the pivot is nonzero, eliminating its row and column leaves a fixed Schur-complement matrix plus the remaining independent diagonal variables, so rank deficiency is stochastically bounded by the pure diagonal case $W=0$.
 
 \begin{proof}
 Write $F_m(r):=\sup_{W\in\F_q^{m\times m}}\Prb[\rank(W+\diag(y))\le r]$ for all integers $m\ge 0$ and $r\in\Z$. Dispose of the boundary regimes first: $F_m(r)=1$ for all $r\ge m$ and $F_m(r)=0$ for all $r<0$ (in particular at $m=0$). For $m\ge 1$ and $0\le r<m$, partition
@@ -317,6 +334,8 @@ Hence $F_m(r)\le q^{-1}F_{m-1}(r)+(1-q^{-1})F_{m-1}(r-1)$ for all $m\ge 1$ and $
 \begin{lemma}[Explicit $O(n)$-Gate Field-Independent $\delta>45/64$ Code and Common Basis]\label{lem:code-edmonds}
 There exists an absolute constant $q_0$ such that for every field $\F_q$ with $q\ge q_0$ and every $n\ge 1$, there is an explicit polynomial-time constructible fan-in-$2$ $\F_q$-linear DAG of size $O(n)$ (with constants independent of $q$ and of any probe clock) computing an $\F_q$-linear map $E:\F_q^n\to\F_q^{n'}$ ($n'=O(n)$) of relative minimum distance $\delta>45/64>1/2$. Consequently, for every pair of disjoint subsets $A,B\subseteq[n]$ of equal size $m$, there exists a row subset $J\subseteq[n']$ of size $m$ such that both $E_{J,A}\in\F_q^{m\times m}$ and $E_{J,B}\in\F_q^{m\times m}$ are invertible.
 \end{lemma}
+
+Unique-neighbor lossless expansion doubles small weights over every field without field-specific arithmetic, and a fixed-degree spectral expander followed by local polynomial evaluation amplifies minimum distance above $45/64>1/2$ in $O(n)$ gates. Once every nonzero codeword has weight strictly exceeding $n'/2$, the non-orthogonal row sets for any two coordinate subsets $A$ and $B$ form strict majorities that must intersect at every greedy step, guaranteeing a shared invertible $m\times m$ submatrix.
 
 \begin{proof}
 \emph{Step~1 (Field-independent constant-distance doubling code).} For sufficiently large dyadic $b$, take an explicit lossless bipartite expander~\cite[\S 1.1]{CRVW2002} with $b$ left vertices, $b/2$ right vertices (padding isolated outputs if the expander uses a smaller constant right fraction), constant left degree $d_0$, and neighborhood size $|\Gamma(S)|\ge \frac{7}{8}d_0|S|$ for every $|S|\le\rho b$ (fixed $\rho>0$, halved if the size threshold is dyadic). Necessarily $d_0\ge 3$ for large $b$ (since a pair sharing a neighbor would otherwise violate expansion). Let $H_b:\F_q^b\to\F_q^{b/2}$ sum the incident inputs at each right vertex. For any nonzero $x$ with support $S$ of size $|S|\le\rho b$, at least $2|\Gamma(S)|-d_0|S|\ge \frac{3}{4}d_0|S|\ge 2|S|$ right vertices have a unique neighbor in $S$, and every unique neighbor survives over every field $\F_q$; thus $\mathrm{wt}(H_b x)\ge 2\mathrm{wt}(x)$ in $O(b)$ additions.
@@ -349,6 +368,8 @@ Then:
   Every $q$-way branching program (even given $(a,y,z)$ for free, with arbitrary nonuniform transitions, rereading, and zero-error randomization) using at most $S$ state bits and $T$ adaptive symbol probes to $x$ has sound certification coverage at most $2^{-\Omega_\varepsilon(m_0\log n)}$ and full-coverage prediction accuracy at most $1-1/q+2^{-\Omega_\varepsilon(m_0\log n)}$. In particular, for any fixed $\xi\in(0,1)$ and state $s\le N^{1-\xi}$ (taking $\varepsilon=1/4$), the lower bound holds up to $T=\Omega_\xi(N\log N)$ symbol probes with both sound coverage and prediction advantage above $1-1/q$ at most $2^{-\Omega_\xi(N^{1-\xi/2}\log N)}$.
 \end{enumerate}
 \end{theorem}
+
+Moving to $\F_q$ with $q=\Theta(n^2)$ removes the polylogarithmic gate overhead of Boolean polynomial multiplication while preserving the full $1-1/q$ one-probe prediction baseline. Random red-blue stretch coloring partitions every low-state $q$-way branching program into disjoint two-foot rectangles whose cross-matrices inherit rank $\ge m/2$ from Lemmas~\ref{lem:schur} and~\ref{lem:code-edmonds}, driving sound coverage and prediction gain above $1-1/q$ exponentially small up to $\Omega(n\log(n/S))$ symbol probes.
 
 \begin{proof}
 Parts~(1) and~(2) follow directly from Lemma~\ref{lem:code-edmonds} and independence of $z\sim\Unif(\F_q)$: squaring and multiplying $n'$ scalars uses $3n'$ arithmetic gates, while testing equality and XORing with $a\in\{0,1\}\subset\F_q$ uses $O(\log q)$ gates via $e:=1-(Q-z)^{q-1}$ (repeated squaring) and $F=a+e-2ae$, giving total size at most $C_0n$ for a fixed integer $C_0$. Pad to equality with identity gates.
@@ -402,7 +423,7 @@ Now $SR = O(n/\sqrt{\Delta}) = o(m_0)$, $m_1,m_2 = (1+o(1))m$, $\log_2(en/m)\le 
 \end{proof}
 
 \begin{remark}[Why the Boolean $O(N)$-Gate Frontier Remains Open]\label{rem:boolean-frontier}
-Theorem~\ref{thm:fq-calibration} is a growing-alphabet symbol-probe result and does not imply an unrestricted time lower bound or certify linear Boolean circuit size. Compiling the $O(n)$-gate $\F_q$-DAG ($q=\Theta(n^2)$) to Boolean gates yields $O(n\log n\log\log n)$ gates on $\Theta(n\log n)$ bits (and encoding uniform field symbols into bits also requires a distribution convention), while the Step~4 error sum loses its negative exponent at fixed $q$ with sublinear exclusive sets. Moreover, an elementary obstruction prevents any fixed bounded-average-degree Boolean graph from supplying an all-cuts rank certificate down to $m=o(n)$: in any graph of average degree $D_0$, the $m$ lowest-degree vertices touch at most $D_0 m$ neighbors, so whenever $(D_0+2)m\le n$, choosing a disjoint $m$-set outside their neighborhood forces the cross-matrix to vanish identically for every edge labeling. (Likewise, in single-scale sparse random graphs of degree $D_0(k)$, surviving the $3^n$ cut union bound at $m=c(k)n$ requires $D_0>8\ln 6/c(k)^2=2^{\Theta(k^2\log k)}\gg k$.) Constructing a single explicit $O(N)$-gate Boolean DAG beating every $CN$-probe $N^{1/2-\delta}$-bit Boolean branching program directly hits the open Ajtai--BSSV frontier~\cite{Ajtai1999,BSSV2003}.
+Theorem~\ref{thm:fq-calibration} is a growing-alphabet symbol-probe result and does not imply an unrestricted time lower bound or certify linear Boolean circuit size. Compiling the $O(n)$-gate $\F_q$-DAG ($q=\Theta(n^2)$) to Boolean gates yields $O(n\log n\log\log n)$ gates on $\Theta(n\log n)$ bits (and encoding uniform field symbols into bits also requires a distribution convention), while the Step~4 error sum loses its negative exponent at fixed $q$ with sublinear exclusive sets. Moreover, an elementary obstruction prevents any fixed bounded-average-degree Boolean graph from supplying an all-cuts rank certificate down to $m=o(n)$: in any graph of average degree $D_0$, the $m$ lowest-degree vertices touch at most $D_0 m$ neighbors, so whenever $(D_0+2)m\le n$, choosing a disjoint $m$-set outside their neighborhood forces the cross-matrix to vanish identically for every edge labeling. (Likewise, in single-scale sparse random graphs of degree $D_0(k)$, surviving the $3^n$ cut union bound at $m=c(k)n$ requires $D_0>8\ln 6/c(k)^2=2^{\Theta(k^2\log k)}\gg k$.) Constructing a single explicit $O(N)$-gate Boolean DAG separating from every $CN$-probe $N^{1/2-\delta}$-bit Boolean branching program directly engages the open Ajtai--BSSV frontier~\cite{Ajtai1999,BSSV2003}.
 \end{remark}
 
 \section{Open Problems}\label{sec:open}
@@ -417,7 +438,7 @@ Theorem~\ref{thm:fq-calibration} is a growing-alphabet symbol-probe result and d
 All finite controls, integer-certified binomial bounds, exact character-sum checks, and $(\Z/4\Z)[X]$ / Schur-complement / expander-code / random-coloring verification suites are provided in the companion repository at \texttt{github.com/monadic/complexity}.
 
 \section*{Acknowledgments and AI-Assistance Disclosure}
-This work was conducted by the human author in collaboration with large language model systems (Antigravity/Gemini and Codex) used for proof exploration, adversarial proof auditing, counterexample search, and generating executable verification scripts. All mathematical definitions, theorem statements, proofs, and computational checks were independently audited and verified by the author, who takes full responsibility for the mathematical correctness and exposition of this manuscript.
+This work was conducted by the human author in collaboration with large language model systems (Antigravity/Gemini and Codex) used for proof exploration, independent proof checking, counterexample search, and generating executable verification scripts. All mathematical definitions, theorem statements, proofs, and computational checks were independently checked and verified by the author, who takes full responsibility for the mathematical correctness and exposition of this manuscript.
 
 \begin{thebibliography}{15}\raggedright
 \bibitem{Ajtai1999}

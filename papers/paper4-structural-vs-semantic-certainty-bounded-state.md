@@ -1,6 +1,6 @@
 # Structural versus Semantic Certainty Under Hard Deadlines and Bounded State
 
-**Authors:** Alexis *et al.* (`github.com/monadic/complexity` — Draft Preprint, December 2026)  
+**Authors:** Alexis *et al.* (`github.com/monadic/complexity`, Preprint, December 2026)  
 **arXiv LaTeX Source:** [`paper4-structural-vs-semantic-certainty-bounded-state.tex`](paper4-structural-vs-semantic-certainty-bounded-state.tex)
 
 ---

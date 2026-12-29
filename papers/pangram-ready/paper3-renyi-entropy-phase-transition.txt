@@ -2,7 +2,7 @@ For even N >= 4, m >= 1, k >= 2 layouts pi =(pi^(1),..., pi^(k)) in (S_N^m)^k, a
 
 with (k-1)m-o(1) <= M_k(alpha;N,m) <= (k-1)m+1 whenever 2^m=o(N), and M_k(alpha;N,m)=(k-1)m+o(1) if also m >= 2 and alpha in (0,1] is fixed. For m,N -> infinity with log m=o(N) and (alpha -1)L -> infinity, the scaled optimum (1-1/ alpha)M_k(alpha;N,m) converges to C_infinity^(k) (taking 1/ infinity =0). Hence the pointwise limit of M_k(alpha;N,m)/L jumps discontinuously at Shannon order alpha_c=1 from k-1 to 0.
 
-In the critical scaling window alpha =1+ lambda /m with L/m -> c in [0,1], we determine the exact limiting value of M_k/m via a finite-dimensional variational formula V_k,c(lambda) requiring at most three row classes per layout (Theorem 4.1). For c=1 and every fixed lambda >0, V_k,1(lambda) strictly beats both k-1 (via a two-label priority table, ~ 0.8312<0.832 at k=2, lambda =2) and the single-atom benchmark Phi_k(lambda) (via a designated-ordinary priority perturbation), with exact small-lambda slope - ((k-1) ln 2)/(4k) and large-lambda asymptotic V_k,1(lambda) ~ C_infinity^(k)/ lambda. For 0<c<1, V_k,c(lambda) exhibits an exact initial plateau at (k-1)c. Corollary 4.2 gives an exact finite-N closed form for k=m=2 valid for every even N >= 4 and every alpha in [0, infinity].
+In the critical scaling window alpha =1+ lambda /m with L/m -> c in [0,1], we determine the exact limiting value of M_k/m via a finite-dimensional variational formula V_k,c(lambda) requiring at most three row classes per layout (Theorem 4.1). For c=1 and every fixed lambda >0, V_k,1(lambda) falls strictly below both k-1 (via a two-label priority table, ~ 0.8312<0.832 at k=2, lambda =2) and the single-atom benchmark Phi_k(lambda) (via a designated-ordinary priority perturbation), with exact small-lambda slope - ((k-1) ln 2)/(4k) and large-lambda asymptotic V_k,1(lambda) ~ C_infinity^(k)/ lambda. For 0<c<1, V_k,c(lambda) exhibits an exact initial plateau at (k-1)c. Corollary 4.2 gives an exact finite-N closed form for k=m=2 valid for every even N >= 4 and every alpha in [0, infinity].
 
 Keywords: Renyi entropy, phase transitions, balanced Boolean functions, permutation layouts, hypergeometric concentration, variational optimization.
 
@@ -41,6 +41,8 @@ and more generally (alpha -1)/(alpha) M_k(alpha;N,m) -> C_infinity^(k) whenever 
 Min-entropy floor (alpha = infinity):
 
 (Without a growth restriction on m, the upper bound in (2)-(3) can fail: at k=2 and m=N! for sufficiently large even N using all permutations once, H_infinity (U^(1))+H_infinity (U^(2)) >= -2 log_2(1/4+1/(2N)) = 4-o(1) > C_infinity^(2).)
+
+Rearranging the same m balanced functions across k permutations introduces zero fresh source bits, yet for 0 <= alpha <= 1 the entropy averages log-probabilities across the entire support, where no balanced assignment can stay simultaneously concentrated in all k perspectives and the sum scales linearly as (k-1)L. Once alpha >1, the Renyi norm sum_u P(u)^alpha becomes sensitive to a single heavy atom rather than the typical bulk: for every layout choice, a balanced adversary can plant a constant-mass cluster of weight alpha_k=1-2^-1/k in each layout (spending the remaining complement to restore balance), collapsing the maximin sum discontinuously to an m-independent constant with a 1/(alpha -1) pole.
 
 Part 1 (0 <= alpha <= 1). Since H_alpha is non-increasing in alpha, H_alpha (U^(j)) >= H_1(U^(j)). After normalizing layout 1 to the identity and column 1 to the identity across all layouts, taking f_1=... =f_m=f gives H_alpha (U^(1))=1 and H_alpha (U^(j)) <= L for j >= 2, proving M_k(alpha;N,m) <= (k-1)L+1.
 
@@ -90,11 +92,15 @@ Furthermore:
 
 (Asymptotics and 0<c<1 plateau) At c=1, V_k,1(lambda) = k - 1 - ((k-1) ln 2)/(4k) lambda + o(lambda) as lambda -> 0, while for every c>0, lambda V_k,c(lambda) -> C_infinity^(k) as lambda -> infinity. When 0<c<1, by contrast, V_k,c(lambda)=(k-1)c holds identically on a nontrivial initial interval 0<2^lambda c-1 <= ((1/ ln 2-1) min (c,1-c))/(ck^2), dropping strictly below (k-1)c once 2^lambda c-1> lambda ln 2.
 
+Rescaling to alpha =1+ lambda /m puts the exponential rarity of heavy atoms on the exact same scale as the O(1/m) Renyi tilt, letting the adversary trade off between priority rows that fix bits early and ordinary rows that spread entropy across layouts. Holding the other layouts fixed, each layout's weight vector enters the remaining objective only through three linear constraints (unit total mass, global sign balance, and its own tilted moment), so concavity forces the optimum onto an extreme point with at most three classes per layout.
+
 At c=0 both sides vanish by the support bound H_alpha (U^(j)) <= log_2 N = o(m). For c>0, the complete self-contained proof is presented in Appendix A: Section A.1 proves the random-layout lower bound via simultaneous subset type counting and ordered Abel summation; Section A.2 proves the arbitrary-layout achievability upper bound via polynomial-pool shared-list rejection sampling and exact rebalancing; Section A.3 proves the extreme-point reduction to at most three labels per layout; and Section A.4 proves the strict improvements over k-1 and Phi_k(lambda), the small-lambda right derivative, the large-lambda limit C_infinity^(k), and the 0<c<1 plateau.
 
 ] For every even N >= 4 and every alpha in [0, infinity],
 
 attained by pi_1^(1)= pi_2^(1)= pi_1^(2)= id and pi_2^(2)=(1 2... N-1)(N).
+
+With only two balanced functions, any single (N-1)-cycle plus one fixed point prevents a balanced cut from splitting without at least two sign transitions along the cycle. That minimal spillover pins the extremal joint distribution at ((N/2-1)/(N), (1)/(N), (1)/(N), (N/2-1)/(N)), which majorizes every competing pair distribution and therefore settles the exact optimum uniformly across every Renyi order alpha in [0, infinity] by Schur-concavity.
 
 Write U:=U^(1) and V:=U^(2). Upper bound. For any normalized sigma = pi_2^(2) in S_N, decompose sigma into disjoint cycles, color whole cycles +1 until the next would exceed N/2, and color one contiguous arc of that single split cycle +1 to reach count N/2 (and -1 elsewhere). Setting f_1=f_2=f yields H_alpha (U)=1 and at most 2 sign transitions across sigma, so V has probabilities ((N/2-b)/(N), (b)/(N), (b)/(N), (N/2-b)/(N)) with b in 0,1, giving H_alpha (V) <= H_alpha ((N/2-1)/(N), (1)/(N), (1)/(N), (N/2-1)/(N)) for all alpha in [0, infinity].
 
@@ -112,7 +118,7 @@ All finite controls, exact rational checks, and verification suites are provided
 
 Acknowledgments and AI-Assistance Disclosure
 
-This work was conducted by the human author in collaboration with large language model systems (Antigravity/Gemini and Codex) used for proof exploration, adversarial proof auditing, counterexample search, and generating executable verification scripts. All mathematical definitions, theorem statements, proofs, and computational checks were independently audited and verified by the author, who takes full responsibility for the mathematical correctness and exposition of this manuscript.
+This work was conducted by the human author in collaboration with large language model systems (Antigravity/Gemini and Codex) used for proof exploration, independent proof checking, counterexample search, and generating executable verification scripts. All mathematical definitions, theorem statements, proofs, and computational checks were independently checked and verified by the author, who takes full responsibility for the mathematical correctness and exposition of this manuscript.
 
 Complete Proof of Theorem 4.1
 

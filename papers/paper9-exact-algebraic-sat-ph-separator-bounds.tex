@@ -67,7 +67,7 @@ Time--space lower bounds for $\SAT$ and $\Sigma_k\SAT$ have followed a steady ar
 
 Once physical space is unrestricted ($S_{\mathrm{phys}}\le T$) and the machine may revisit tape cells arbitrarily often, global snapshot guessing no longer shrinks execution time. On a single combined $d$-dimensional tape (where the input string sits on the work tape), crossing-sequence arguments~\cite{Hennie1965,Hennie1966,Maass1985} give $\Omega(n^{1+1/d})$ lower bounds even for palindrome recognition, but those bounds collapse as soon as the input sits on a separate offline or random-access tape. For machines with a separate random-access read-only input tape and one $d$-dimensional read/write work tape, Maass and Schorr~\cite{MaassSchorr1987} introduced block-crossing speedups at $d=1$, and van Melkebeek and Raz~\cite{vMR2005} proved fixed-polynomial $\SAT$ lower bounds for nondeterministic machines matching the single-round exponent $\sqrt{(d+2)/(d+1)}$ ($\sqrt{3/2}\approx 1.2247$ at $d=1$ and $\sqrt{4/3}\approx 1.1547$ at $d=2$).
 
-In this paper we determine the exact algebraic exponents achievable by full multi-round alternation trading when spatial locality replaces a sublinear space bound. Allowing arbitrary physical space $S_{\mathrm{phys}}\le T$, unlimited tape rereads, non-oblivious head motion, and all three standard input conventions (combined $d$-dimensional tape, Model~A; offline two-way input tape, Model~B1; and random-access read-only input, Model~B2), we prove four main results.
+Building on this alternation-trading framework, we determine the exact algebraic exponents achievable by full multi-round alternation trading when spatial locality replaces a sublinear space bound. Allowing arbitrary physical space $S_{\mathrm{phys}}\le T$, unlimited tape rereads, non-oblivious head motion, and all three standard input conventions (combined $d$-dimensional tape, Model~A; offline two-way input tape, Model~B1; and random-access read-only input, Model~B2), we prove four main results.
 
 \begin{theorem}[Exact Fixed-Exponent $\SAT$ and $\Sigma_k\SAT$ Lower Bounds on $d$-D Single-Tape Machines]\label{thm:main-ddim}
 Fix any dimension $d\ge 1$ and put $\gamma := d/(d+1)$. Let $c^*(\gamma,k)$ denote the alternation-trading threshold of Definition~\ref{def:rule-system} (whose exact algebraic values for $1\le d\le 6$ and $1\le k\le 3$ appear in Table~\ref{tab:master}). For every $k\ge 1$ and every fixed constant $c < c^*(d/(d+1), k)$,
@@ -103,7 +103,7 @@ Fix $\gamma\in(0,1)$, set $\delta:=1-\gamma$ and $\alpha_k := (1-\delta^k)/\gamm
 \end{enumerate}
 \end{theorem}
 
-Next, we separate two regimes for bounded-degree Boolean circuits admitting hereditary $O(n^\gamma)$ balanced separators (including planar, bounded-genus, and minor-free circuits at $\gamma=1/2$, following Lipton and Tarjan~\cite{LiptonTarjan1979}). When a circuit family comes with no separator oracle, a prover can still present a depth-$1$ boundary witness verified by breadth-first search from boundary-incident seeds. However, recursive alternation trading requires universal duals at depth $\ge 2$, and we show via an explicit leaking-region counterexample that oracle-free seed verification breaks down at depth~$2$.
+Next, we separate two regimes for bounded-degree Boolean circuits admitting hereditary $O(n^\gamma)$ balanced separators (including planar, bounded-genus, and minor-free circuits at $\gamma=1/2$, following Lipton and Tarjan~\cite{LiptonTarjan1979}). When a circuit family comes with no separator oracle, a prover can still present a depth-$1$ boundary witness verified by breadth-first search from boundary-incident seeds. However, recursive alternation trading requires universal duals at depth $\ge 2$, and we show via an explicit leaking-region counterexample that oracle-free seed verification ceases to be sound at depth~$2$.
 
 \begin{theorem}[Oracle-Free versus Explicit-Region $\gamma$-Separator Circuit Dichotomy]\label{thm:main-planar}
 Fix $\gamma\in(0,1)$ and let $\lambda(\gamma) := \bigl((1-\gamma)+\sqrt{(1-\gamma)^2+4}\bigr)/2$.
@@ -116,7 +116,7 @@ Fix $\gamma\in(0,1)$ and let $\lambda(\gamma) := \bigl((1-\gamma)+\sqrt{(1-\gamm
 
 Finally, why does the $\Sigma_k\SAT$ ladder saturate at $1/\gamma = 1+1/d$ instead of growing linearly with $k$ as in sublinear-space tradeoffs? The ceiling is not an artifact of alternation trading; it matches the exact deterministic cost of embedding arbitrary RAMs and general circuits into spatially local architectures.
 
-\begin{theorem}[Barrier-Tight Optimality at $1/\gamma = 1+1/d$]\label{thm:main-barrier}
+\begin{theorem}[Simulation-Tight Optimality at $1/\gamma = 1+1/d$]\label{thm:main-barrier}
 \leavevmode\par
 \begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
   \item For every fixed dimension $d\ge 1$ and time bound $t(n)\ge n$, $\DTIME_{\mathrm{RAM}}(t) \subseteq \DTIME_{d\text{-}\mathrm{D}}\bigl(\tilde{O}_d(t^{1+1/d})\bigr)$, achieved by storing a sparse-address balanced binary search tree in an $O((t\log t)^{1/d})$-side hypercube while dragging an $O(d\log t)$-bit coordinate and register pebble.
@@ -153,6 +153,8 @@ Fix $k\ge 1$ and any clocked $k$-block alternating word RAM $N$ running in time 
 \end{enumerate}
 \end{lemma}
 
+A word RAM can jump between distant memory addresses at any step, so checking read--write consistency naively over pairs of time steps would cost $U^2$ clauses and erase any subquadratic exponent. Sorting the $O(U)$ trace records by $(\mathrm{addr},\mathrm{time})$ through Batcher's oblivious bitonic network converts non-local memory consistency into adjacent-pair checks of total size $\tilde{O}(U)$, while the network's fixed rectangular wiring lets a verifier compute any single clause bit directly in $\polylog(U)$ time.
+
 \begin{proof}
 Put $N$ in pre-guessing normal form: once the $k$ binary choice strings $Y_1,\dots,Y_k\in\{0,1\}^U$ are fixed, the verification phase is a deterministic $U$-step RAM trace. Represent this trace by $O(U)$ fixed-width $O(\log U)$-bit records: initialization records $(\mathrm{addr},\,\mathrm{time}=0,\,\mathrm{op}=\mathrm{INIT},\,\mathrm{val})$ for each bit of $Y$ and $Y_1,\dots,Y_k$, together with step records $(\mathrm{addr}_t,\,\mathrm{time}=t,\,\mathrm{op}_t,\,\mathrm{val}_t,\,\mathrm{regs}_t)$ for $t=1,\dots,U$. Step-to-step control, ALU, address, and halting checks between records $t$ and $t+1$ are enforced by fixed $\polylog(U)$-size deterministic circuits.
 
@@ -160,6 +162,8 @@ To enforce memory consistency (every read at address $a$ returns the most recent
 
 Since $(Y,Y_1,\dots,Y_k)$ uniquely determines every internal network wire and step record, we append the auxiliary Tseitin variables $Z$ to the final quantifier block without raising quantifier depth: for odd $k$ (existential final block), quantify $Z$ existentially with the $3$-CNF matrix $\mathsf{Valid}(Z)\land\mathsf{Acc}(Z)$; for even $k$ (universal final block), quantify $Z$ universally with the $3$-DNF matrix $\neg\mathsf{Valid}(Z)\lor\mathsf{Acc}(Z)$. Placing all records, comparator layers, and clauses into fixed-size rectangular slots isolates the literal signs encoding $Y$ in a contiguous initialization block. Any bit index $m$ therefore decodes in $O(\log U)$ space and $\polylog(U)$ time to its exact layer, comparator, and clause, querying at most one bit of $Y$.
 \end{proof}
+
+Because this reduction maps an entire $k$-block alternating RAM run onto a single $\Sigma_k\SAT$ instance with only polylogarithmic blowup, any $O(N^c)$-time solver immediately collapses an inner quantifier block at exponent cost $c$.
 
 \begin{corollary}[Quantifier-Elimination Rule $E^{(k)}$]\label{cor:elim}
 Suppose $\Sigma_k\SAT\in\mathcal{C}(O(N^c))$ for $\mathcal{C}\in\{\SEPTIME_\gamma,\SEPTIME_\gamma^{\mathrm{top}}\}$ (which includes $\DTIME_{d\text{-}\mathrm{D}}$ via Theorem~\ref{thm:sep-split}\textup{(1)} at $\gamma = d/(d+1)$). Then for every constructible time bound $U$ and every $A\in\Sigma_k\mathrm{TIME}_{\mathrm{RAM}}(U)\cup\Pi_k\mathrm{TIME}_{\mathrm{RAM}}(U)$, invoking the $\mathcal{C}$-solver on the virtual formula $\Phi_Y$ via Lemma~\ref{lem:bitonic}'s $\polylog(U)$-time RAM bit-oracle (and negating the output bit for $\Pi_k$) gives $A\in\mathcal{C}(O(U^c\log^{4c} U))$ on explicit input $Y$.
@@ -199,6 +203,8 @@ Fix $d\ge 1$ and put $\gamma := d/(d+1)$. Let $\mathcal{I} = (x,B,I,F,C,T_{\math
   \end{align*}
 \end{enumerate}
 \end{theorem}
+
+Geometrically, a single head moving one cell per step on $\Z^d$ cannot cross every shift of a side-$L'$ grid frequently: averaging over the $(L')^d$ grid shifts guarantees a shift crossed at most $S/L'$ times, keeping the interface far smaller than the box volume $(L')^d$. Clipping shifted cells to the parent box $B$ ensures every sub-problem remains an axis-aligned box, so the predicate composes recursively without boundary drift, while the dual heavy-cut caps prevent a long stay or rapid revisits inside one sub-box from inflating witness size.
 
 \begin{proof}
 \emph{Step~1 (Hennie shift-averaging on clipped boxes).} Shift the side-$L'$ grid on $\Z^d$ by $c'\in\{0,\dots,L'-1\}^d$ and intersect each shifted cell $Q$ with $B$ to obtain clipped axis-aligned sub-boxes $B' := B\cap Q\subseteq B$, each with all sides $\le L'$ and volume $\le (L')^d$. Because $B'\subseteq B$, any move exiting $B$ also exits $B'$, eliminating boundary straddling. Under unit axis moves, each executed step $\tau\in[0,T_{\mathrm{eff}})$ ($T_{\mathrm{eff}}\le T_{\mathrm{chunk}}\le S$) crosses at most one grid hyperplane along a single coordinate shift $c'_{r(\tau)}\in[0,L')$, so $\E_{c'}[\text{interior crossings}] \le T_{\mathrm{eff}}/L' \le S/L'$. Fix an optimal shift $c'^*$ attaining at most $\lfloor S/L'\rfloor$ interior crossings. Adding at most $2|C|\le 2L^d\le 2S/L'$ outer-boundary entry/exit events and at most $\lfloor S/(L')^{d+1}\rfloor$ intra-box heavy step-cuts yields $R = O(S/L')$ total sub-box visit intervals.
@@ -240,6 +246,8 @@ We write $\SEPTIME_\gamma^{\mathrm{top}}(T)$ for the weaker depth-$1$ class wher
   \item \emph{Explicit-region and division-oracle circuits:} If $\{G_n\}$ additionally has syntactically volume-bounded sub-regions (e.g., coordinate boxes in a $d$-D mesh circuit) or a $\polylog(T)$-uniform recursive $s$-division oracle, then $L(\{G_n\})\in\SEPTIME_\gamma(T)$.
 \end{enumerate}
 \end{theorem}
+
+The sharp divide between depth~$1$ and depth~$\ge 2$ comes from what a witness must rule out across possible worlds. At depth~$1$, an existential prover only has to supply boundary values; deterministic base BFS from boundary-incident seeds automatically discovers any oversized or inconsistent interior component. At depth~$2$, however, a universal dual quantifies over every syntactically valid counter-witness, and without an external region oracle an invalid outer witness can collapse $\partial$ to $\{v_{\mathrm{out}}\}$ so that bounded-size depth-$2$ witnesses can neither span the full circuit nor soundly certify the volume leak.
 
 \begin{proof}
 \emph{Part~(1)} is immediate from Theorem~\ref{thm:tile} by setting $s := (L')^{d+1}$ so that $(L')^d = s^\gamma$ and $S/L' = S/s^{1-\gamma}$.
@@ -290,6 +298,8 @@ Define $F_0^{(j)}(d,y) := c\max(d,y)$ for $1\le j\le k$ and $(d,y)\in[0,\infty)^
 where $\hat{y} := \max(y,\,d-(1-\gamma)\sigma)$ and $y_2 := \max(y,\,\gamma\sigma)$. Putting $F_{n+1} := T(F_n)$, each $F_n^{(j)}$ is nondecreasing in $(d,y)$ and positively homogeneous of degree~$1$, and a contradiction from $(0;\,;1)$ exists in Definition~\ref{def:rule-system} if and only if $F_n^{(1)}(1,0) < 1$ for some $n\ge 0$.
 \end{lemma}
 
+Although an alternation-trading derivation can nest quantifier blocks arbitrarily deeply, every rule in \textup{(S1)--(S3)} inspects only the active top time exponent $d$ and effective input exponent $y$, while inactive outer block lengths enter solely through a final running maximum. As a result, arbitrary proof derivations compose associatively into a two-variable Bellman operator $T$ with just three elementary transitions: an immediate pop, a chained single-block elimination, or a joined multi-block elimination.
+
 \begin{proof}
 Fix a line with $m\ge j$ blocks, top input $y=b_m$, and time exponent $d$. Define a \emph{type-$j$ segment} as a sequence of rules ending at the first slowdown that removes block $m$, where that final slowdown pops exactly blocks $m-j+1,\dots,m$. Exhaustively, a type-$j$ segment is one of three trees:
 \begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
@@ -304,6 +314,8 @@ Let $V_j(t;d,y)$ be the output of tree $t$ excluding the terms $c b_{m-j},\dots,
 Suppose functions $\Psi_1,\dots,\Psi_k : [0,\infty)^2\to[0,\infty)$ are nondecreasing in both arguments and satisfy $\Psi_j(d,y)\le c\max(d,y)$ and $\Psi_j(d,y)\le T(\Psi)_j(d,y)$ for all $1\le j\le k$ and $(d,y)\in[0,\infty)^2$. Then $\Psi_j\le F_n^{(j)}$ for every $n\ge 0$. In particular, if $\Psi_1(1,0)\ge 1$, then $c^*(\gamma,k)\le c$.
 \end{lemma}
 
+Monotonicity of the Bellman operator $T$ turns any static sub-fixed-point $\Psi\le T(\Psi)$ into a conserved quantity across all derivation depths. A single family of inequalities verified once therefore dualizes the entire infinite tree of possible derivations and certifies an exact ceiling on what \textup{(S1)--(S3)} can prove.
+
 \begin{proof}
 Because $T$ is monotone on tuples of nondecreasing functions, $\Psi\le F_0$ and $\Psi\le T(\Psi)$ imply by induction $\Psi\le T(\Psi)\le T(F_n)=F_{n+1}$ for all $n$. When $\Psi_1(1,0)\ge 1$, no proof achieves $F_n^{(1)}(1,0)<1$, so $c^*(\gamma,k)\le c$.
 \end{proof}
@@ -317,6 +329,8 @@ Fix $\gamma\in(0,1)$, $\delta:=1-\gamma$, and $k\ge 1$, and put $\alpha_k := (1-
   \item \emph{Monotonicity:} $c^*(\gamma,k)$ is nonincreasing in $\gamma$ and nondecreasing in $k$.
 \end{enumerate}
 \end{proposition}
+
+Splitting a computation of exponent $d$ into $\sigma$-sized subproblems always incurs at least a $\gamma\sigma$ boundary-witness tax, so once $c\ge 1/\gamma$ the slowdown cost $c\gamma\sigma$ absorbs the entire speedup budget and no derivation can shrink $d$. Below $1/\gamma$, chaining $k-1$ pure splits before a single $k$-block slowdown sums the geometric series $\alpha_k = (1-\delta^k)/\gamma$, pushing the baseline lower bound exponentially close to $1/\gamma$ as $k$ increases.
 
 \begin{proof}
 \emph{(1)} Take $\Psi_j(d,y) := \max(cy, c\gamma d)$ for all $j$. Clearly $\Psi_j\le c\max(d,y)$ and $\Psi_j$ is nondecreasing. At $d=1$ and any $0<\sigma\le 1$, $\hat{y}=\max(y,1-\delta\sigma)\ge\max(y,\gamma)$, and both the \texttt{chain} and \texttt{join} branches in~\eqref{eq:bellman} are at least $c\hat{y}\ge\max(cy,c\gamma)$. Thus $T(\Psi)_j(1,y)\ge\min(c\max(1,y),\max(cy,c\gamma))=\Psi_j(1,y)$, so Lemma~\ref{lem:b5} and homogeneity give $F_n^{(1)}(d_0,0)\ge c\gamma d_0$ for every $n\ge 0$. Since concatenating $r\ge 0$ type-$1$ segments multiplies their values, whenever $c\ge 1/\gamma$ every factor is at least $c\gamma\ge 1$, giving $d_1\ge (c\gamma)^r d_0\ge d_0$ (and $d_1\ge c\gamma d_0$ for every nonempty proof $r\ge 1$), whence $c^*(\gamma,k)\le 1/\gamma$.
@@ -357,6 +371,8 @@ Then:
 \end{enumerate}
 \end{lemma}
 
+Inner quantifier levels $j < k$ differ from the bottom level $k$ only in how many nested \texttt{JOIN} steps remain before an elimination closes. Because each \texttt{JOIN} rescales capacity linearly by $\delta = 1-\gamma$, the entire $k$-level invariant collapses onto a single curve $P_k$ scaled homogeneously by $\alpha_{k-j+1}$ at level~$j$.
+
 \begin{proof}
 \emph{(1)} At $m=1$, $\alpha_1=1$ gives $(1,1)\in P_k$. Inductively, from $(1,\alpha_m)\in P_{k-m+1}$, we have $\alpha_m < 1/\gamma$ (so $s=\min(\alpha_m,1/\gamma)=\alpha_m$ and $\gamma s < 1$), and \texttt{JOIN} produces $(1, 1+\delta\alpha_m) = (1,\alpha_{m+1})\in P_{k-m}$.
 
@@ -366,6 +382,8 @@ Then:
 \begin{lemma}[Continuous-Domain Zero-Epsilon Anchor Reduction]\label{lem:anchor}
 Let $\Psi_j := \Psi_{P_j}$ ($1\le j\le k$) be capacity-pair functions (Definition~\ref{def:cap-pairs}) with rational pairs $(z,v)\in P_j$. Then $\Psi_j(d,y)\le T(\Psi)_j(d,y)$ holds over the entire continuous domain $(d,y)\in[0,\infty)^2$ if and only if it holds at the finitely many rational \emph{anchor ratios} $\rho\in[0,1]$ given by the left endpoint $x_0$ of every flat segment ($a=0$) and the right endpoint $x_1$ of every origin-ray segment ($b=0$) of $\rho\mapsto\Psi_j(1,\rho)$ on $[0,1]$. At each anchor $\rho$, the continuous infimum over all real $\sigma\in(0,1]$ in~\eqref{eq:bellman} is attained by an exact finite rational piecewise-linear function of $\sigma$, computable with zero discretization error.
 \end{lemma}
+
+Every capacity-pair function $\Psi_j(1,\rho)$ is built from finitely many flat segments and origin rays, while positive homogeneity and monotonicity make $T(\Psi)_j(1,\rho)$ nondecreasing and $T(\Psi)_j(1,\rho)/\rho$ nonincreasing. A continuous inequality over the entire unbounded quadrant $[0,\infty)^2$ therefore cannot fail in the interior of any segment without already failing at a boundary endpoint, reducing continuous verification to exact rational arithmetic at finitely many anchor ratios.
 
 \begin{proof}
 For $y\ge d\ge 0$, every pair $(z,v)\in P_j$ has $z\le 1$, so $\Psi_j(d,y)=cy=T(\Psi)_j(d,y)$. By positive homogeneity, it remains to verify $\Psi_j(1,\rho)\le T(\Psi)_j(1,\rho)$ for all real $\rho = y/d \in [0,1]$. Each term $c\max(1/v,\rho/z)$ is flat ($c/v$) on $[0,z/v]$ and a ray through the origin ($(c/z)\rho$) on $[z/v,1]$, so the minimum $\psi_j(\rho):=\Psi_j(1,\rho)$ is piecewise linear with every subinterval $[x_0,x_1]$ either flat ($\psi_j(\rho)=b$) or an origin ray ($\psi_j(\rho)=a\rho$). Since $T(\Psi)_j$ is nondecreasing and positively homogeneous, $\rho\mapsto T(\Psi)_j(1,\rho)$ is nondecreasing and $\rho\mapsto T(\Psi)_j(1,\rho)/\rho = T(\Psi)_j(1/\rho,1)$ is nonincreasing on $(0,1]$. On a flat segment $[x_0,x_1]$, $T(\Psi)_j(1,\rho)\ge T(\Psi)_j(1,x_0)\ge \psi_j(x_0)=\psi_j(\rho)$ for all real $\rho\in[x_0,x_1]$; on an origin-ray segment $[x_0,x_1]$, $T(\Psi)_j(1,\rho)\ge (\rho/x_1)T(\Psi)_j(1,x_1)\ge a\rho = \psi_j(\rho)$ for all real $\rho\in[x_0,x_1]$.
@@ -390,6 +408,8 @@ Fix $\gamma\in[2/3,1)$, $\delta:=1-\gamma$, and $k\ge 1$, and put $\alpha_k := (
   \item \emph{Continuous-domain zero-epsilon proof-calculus ceilings:} For all $15$ pairs $(\gamma,k)$ in $\{2/3,\allowbreak 3/4,\allowbreak 4/5,\allowbreak 5/6,\allowbreak 6/7\}\times\{1,2,3\}$, applying Lemma~\ref{lem:anchor} to the scaled four-piece family $P_j$ (Lemma~\ref{lem:scaling}) at rational $c_{\mathrm{hi}}\in(c_4(\gamma,k),\allowbreak c_4(\gamma,k)+10^{-6})$ certifies $\Psi_1(1,0)\ge 1$ and $\min(T(\Psi)-\Psi)=0$ at every anchor over all real $(d,y)\in[0,\infty)^2$ and $\sigma\in(0,d]$, proving $c^*(\gamma,k)\le c_{\mathrm{hi}}$ inside \textup{(S1)--(S3)}.
 \end{enumerate}
 \end{theorem}
+
+In the small-space regime ($\gamma = 0$), nested speedups keep generating infinitely many new slopes because witness size never caps local input length. Once $\gamma \ge 2/3$ ($d\ge 2$), the boundary-input term $\gamma v_1$ overtakes $z_1$ early enough that Bellman iteration closes cleanly after four linear pieces, locking $c^*(\gamma,k)$ to the single degree-$6$ self-consistency equation~\eqref{eq:deg6} across all $d\ge 2$.
 
 \begin{proof}
 \emph{Uniqueness of $c_4(\gamma,k)\in(\alpha_k,1/\gamma)$.} On the $\gamma$-capped branch $s_0 = \alpha_k v_2 z_1/(c\gamma) = \alpha_k^2 v_2^2/(\gamma c^3)$, we have
@@ -434,6 +454,8 @@ Let $c_7(1/2,k)\in(\alpha_k,2)$ be the unique root of the degree-$10$ equation~\
 \end{enumerate}
 \end{theorem}
 
+At $d=1$ ($\gamma=1/2$), the surface-to-volume ratio sits just below the four-piece phase boundary of Remark~\ref{rem:phase}, so the boundary cap triggers three alternation bounces later than for $d\ge 2$. Those extra bounces close into an exact seven-piece rational family whose fixed-point condition is the degree-$10$ law~\eqref{eq:deg10}.
+
 \begin{proof}
 \emph{Explicit reduction to~\eqref{eq:deg10} and uniqueness of $c_7(1/2,k)\in(\alpha_k,2)$.} Substituting $v_5 = 2/u$ and $z_5 = 1/c$ yields
 \begin{align*}
@@ -448,6 +470,8 @@ On $[\alpha_k,2]$, each of $v_5,v_4,v_3,v_0$ is strictly decreasing in $c$, so $
 
 \emph{(1)--(2).} For any $c\in(\alpha_k,c_7(1/2,k))$ satisfying the six feasibility guards, iterating \texttt{CHAIN} from $(1,1)$ against $(1,\alpha_k)$ drives $v_5^{(m)}\uparrow v_5 = 2/u$ with automatic strict shrinkage $\frac{1}{2}\alpha_k v_5^{(m)}/c < 1/c$ (since $c>\alpha_k\implies u>\alpha_k$), and applying the five finite \texttt{CHAIN} steps $p_4,p_3,p_2,p_1,p_0$ reaches $\alpha_k v_0^{(m)} > c$ at finite $m$, yielding $F_n^{(1)}(1,0)<1$. Conversely, at $c_{\mathrm{hi}}$ for $k=1,2,3$ (Table~\ref{tab:master}), exact rational evaluation of Lemma~\ref{lem:anchor} certifies $\Psi_1(1,0)\ge 1$ and $\min(T(\Psi)-\Psi)=0$ at every anchor, proving $c^*(1/2,k)\le c_{\mathrm{hi}}$ inside \textup{(S1)--(S3)}.
 \end{proof}
+
+Because the roots of~\eqref{eq:deg6} and~\eqref{eq:deg10} lie very close to low-denominator continued-fraction convergents such as $4/3$, numerical search alone can easily misidentify the exact thresholds as simple rationals. Combining explicit finite derivations from below with exact rational zero-epsilon invariants from above rules out all three natural rational candidates unconditionally within \textup{(S1)--(S3)}.
 
 \begin{corollary}[Refutation of the Rational Convergents $4/3$, $47/39$, and $39/34$]\label{cor:refutations}
 Inside the rule system \textup{(S1)--(S3)} at $k=1$, the low-denominator continued-fraction convergents $4/3$ (of $[1;2,1,424,\dots]$), $47/39$ (of $[1;4,1,6,1,\dots]$), and $39/34$ (of $[1;6,1,4,\dots]$) are all refuted:
@@ -497,7 +521,7 @@ Ctrl.\ ($0$)  & $2$ & cubic    & $2.9032119259\ldots$ & $2.9030$ ($4{,}898$ r.) 
 \end{tabular}
 \end{table}
 
-\section{Transfer to Non-Oblivious \texorpdfstring{$d$}{d}-D Machines and Barrier-Tight Optimality}\label{sec:transfer}
+\section{Transfer to Non-Oblivious \texorpdfstring{$d$}{d}-D Machines and Simulation-Tight Optimality}\label{sec:transfer}
 
 \subsection{Unconditional Transfer of \texorpdfstring{\textup{(S1)--(S3)}}{(S1)-(S3)} to \texorpdfstring{$d$}{d}-D Single-Tape Machines}\label{sec:transfer-proof}
 
@@ -506,6 +530,8 @@ The rule system of Section~\ref{sec:algebraic} abstracts away machine details in
 \begin{theorem}[Sound Transfer to $\SEPTIME_\gamma$ and $d$-D Single-Tape Machines]\label{thm:transfer}
 Fix $\gamma\in(0,1)$ and $k\ge 1$, and write $t$ for the time exponent in Definition~\ref{def:rule-system} (reserving $d\ge 1$ for spatial tape dimension). Suppose a finite literal proof in Definition~\ref{def:rule-system} at exponent $c\ge 1$ satisfies strict shrinkage $0 < \sigma < t$ at every speedup step and ends with $t_1 < 1$ from $(0;\,;1)$. Then $\Sigma_k\SAT\notin\SEPTIME_\gamma(O(n^c))$. In particular, at $\gamma = d/(d+1)$, $\Sigma_k\SAT\notin\DTIME_{d\text{-}\mathrm{D}}(O(n^c))$ under Models~A, B1, and~B2, proving Theorem~\ref{thm:main-ddim}.
 \end{theorem}
+
+Symbolic exponent manipulation abstracts away three physical constraints on real machines: sub-boxes must shrink strictly, global witness checks must be paid without enlarging the next local input, and the starting input length $N^{1/D}$ must remain strictly positive. Tracking these three invariants inductively along a finite derivation compiles every abstract refutation in \textup{(S1)--(S3)} directly into a diagonalization contradiction on Models~A, B1, and~B2.
 
 \begin{proof}
 Because the proof has finitely many rules and every rule is continuous in the initial input exponent $b_0$ while preserving strict inequalities $0 < \sigma < t$, there exists an explicit integer $D\ge 1$ (for every certified entry in Table~\ref{tab:master}, $D = 10^6$ suffices) such that running the same rule sequence from $(1/D;\,;1)$ still satisfies $0 < \sigma < t$ at every speedup and terminates at $(1/D;\,;\theta)$ with $\theta < 1$.
@@ -532,9 +558,9 @@ Set $N := \lceil n^D\rceil$, so that an original input $x$ of length $n$ has len
 
 Mixing \texttt{JOIN} and \texttt{CHAIN} slowdowns inside Theorem~\ref{thm:transfer} strictly improves upon both the single-round baseline $\sqrt{(d+2)/(d+1)}$ of~\cite{vMR2005} at $k=1$ ($1.2247\to 1.33359$ at $d=1$, $1.1547\to 1.20528$ at $d=2$) and Proposition~\ref{prop:closed}(2)'s zero-elimination floor $\alpha_k$ at every $k\ge 2$: for $\Sigma_2\SAT$, $d=1$ rises from $\alpha_2 = 1.5$ to $1.68405$ (exact root $1.6840596151\ldots$), $d=2$ rises from $4/3$ to $1.40697$ ($1.4069711866\ldots$), and $d=3$ rises from $1.25$ to $1.28885$ ($1.2888521549\ldots$); for $\Sigma_3\SAT$, $d=1$ rises from $\alpha_3 = 1.75$ to $1.84518$ ($1.8451811112\ldots$). Because every finite proof uses strictly positive slack $c^* - c > 0$ and a finite integer $D$, Theorem~\ref{thm:transfer} yields fixed-exponent exclusions ($\Sigma_k\SAT\notin\DTIME_{d\text{-}\mathrm{D}}(O(n^c))$ for every fixed $c < c^*$) rather than pointwise $\Omega(n^{c^*})$ bounds, which sub-polynomial factors such as $2^{-\sqrt{\log n}}$ could otherwise evade.
 
-\subsection{Universal RAM Embeddings and Hereditary Separator Barriers}\label{sec:barriers}
+\subsection{Universal RAM Embeddings and Hereditary Separator Limits}\label{sec:barriers}
 
-Proposition~\ref{prop:closed}(1) proves that $1/\gamma$ is an exact ceiling for the rule system \textup{(S1)--(S3)}. We now prove Theorem~\ref{thm:main-barrier}, showing that $1/\gamma = 1+1/d$ is also a genuine computational barrier for unrestricted physical space: pushing any $\Sigma_k\SAT$ (or even $\TQBF$) lower bound past $1+1/d$ on $d$-D single-tape machines would separate $\PH$ (or $\PSPACE$) from linear-time word RAMs.
+Proposition~\ref{prop:closed}(1) proves that $1/\gamma$ is an exact ceiling for the rule system \textup{(S1)--(S3)}. We now prove Theorem~\ref{thm:main-barrier}, showing that $1/\gamma = 1+1/d$ is also a genuine computational limit for unrestricted physical space: pushing any $\Sigma_k\SAT$ (or even $\TQBF$) lower bound past $1+1/d$ on $d$-D single-tape machines would separate $\PH$ (or $\PSPACE$) from linear-time word RAMs.
 
 \begin{theorem}[Universal RAM and Wire-Subdivision Upper Bounds]\label{thm:barrier}
 \leavevmode\par
@@ -545,9 +571,11 @@ Proposition~\ref{prop:closed}(1) proves that $1/\gamma$ is an exact ceiling for 
   \]
   where $\gamma = d/(d+1)$.
   \item \emph{Planar and hereditary $\gamma$-separator circuit embeddings:} Every $t$-gate bounded-degree Boolean circuit converts into an equivalent planar circuit of size $O(t^2)$, and for every $\gamma\in(0,1)$ into an equivalent bounded-degree circuit of size $\Theta(t^{1/\gamma})$ admitting hereditary $O(n^\gamma)$ balanced separators.
-  \item \emph{Barrier-tightness of the $\Sigma_k\SAT$ ladder:} Any lower bound $\Sigma_k\SAT\notin\DTIME_{d\text{-}\mathrm{D}}(O(n^{1+1/d+\varepsilon}))$ (or $\TQBF\notin\DTIME_{d\text{-}\mathrm{D}}(O(n^{1+1/d+\varepsilon}))$) for $\varepsilon > 0$ implies $\PH\not\subseteq\DTIME_{\mathrm{RAM}}(O(n))$ (respectively $\PSPACE\not\subseteq\DTIME_{\mathrm{RAM}}(O(n))$). Conversely, Theorem~\ref{thm:main-ddim} reaches $1+1/d-\varepsilon$ for every $\varepsilon > 0$ at finite level $k = \lfloor\log(1/(\gamma\varepsilon))/\log(1/(1-\gamma))\rfloor + 1$.
+  \item \emph{Simulation-tightness of the $\Sigma_k\SAT$ ladder:} For any $\varepsilon > 0$, proving the lower bound $\Sigma_k\SAT\notin\DTIME_{d\text{-}\mathrm{D}}(O(n^{1+1/d+\varepsilon}))$ (or $\TQBF\notin\DTIME_{d\text{-}\mathrm{D}}(O(n^{1+1/d+\varepsilon}))$) implies $\PH\not\subseteq\DTIME_{\mathrm{RAM}}(O(n))$ (respectively $\PSPACE\not\subseteq\DTIME_{\mathrm{RAM}}(O(n))$). Conversely, Theorem~\ref{thm:main-ddim} reaches $1+1/d-\varepsilon$ for every $\varepsilon > 0$ at finite level $k = \lfloor\log(1/(\gamma\varepsilon))/\log(1/(1-\gamma))\rfloor + 1$.
 \end{enumerate}
 \end{theorem}
+
+The convergence of our $\Sigma_k\SAT$ exponents to $1/\gamma = 1+1/d$ reflects physical routing geometry rather than a weakness of alternation trading. Storing touched RAM words in a balanced search tree packed into an $O((t\log t)^{1/d})$-side hypercube and dragging a small register pebble along Manhattan paths simulates any $t$-step RAM in $\tilde{O}_d(t^{1+1/d})$ $d$-D steps, so any $\PH$ lower bound past $1+1/d$ would immediately separate $\PH$ from linear-time RAMs.
 
 \begin{proof}
 \emph{(1)} A $t$-step deterministic word RAM touches at most $t$ distinct memory addresses (which may be sparse integers up to $2^{O(\log t)}$). Maintain all accessed $(\mathrm{address},\mathrm{value})$ pairs in a balanced binary search tree (such as an AVL or red--black tree) of height $h = O(\log t)$. Each tree node occupies $W = O(\log t)$ consecutive cells along axis~$1$ storing its key, $O(\log t)$-bit value, balance metadata, and $d$-D coordinates of its left child, right child, and parent. Allocate the at most $t$ node slots inside an axis-aligned $d$-D hypercube of side length $m = O((t\log t)^{1/d})$ (leaving $O(1)$ auxiliary tracks per cell so the tape head can carry temporary data without overwriting stored records).
@@ -565,9 +593,9 @@ To execute one RAM step, the $d$-D machine drags an $O(d\log t)$-bit \emph{pebbl
 
 Every finite proof DAG, literal stack-machine refutation, continuous-domain monotone-invariant certificate, and machine-model control in this paper is verified by standalone zero-dependency Python~3 exact-rational (\texttt{fractions.Fraction}) suites alongside a companion zero-Mathlib pure Lean~4.37.1 module:
 \begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
-  \item \emph{Machine-model, circuit, and capacity-DAG suite ($4{,}303$ checks across five suites):} Simulates non-oblivious $2$-D and $3$-D single-work-tape Turing machines across Models~A, B1, and~B2 ($152$ runs, verifying Hennie shift counts $\le T/L$, $62$ heavy-cut snapshots, and rejection of $744$ adversarial witness forgeries); verifies two-level nested clipped axis-aligned boxes for both $\TileOutcome=1$ ($98$ match certificates) and $\TileOutcome=0$ ($89$ early-visit and final-cell mismatch certificates, rejecting $155$ nested forgeries); checks $90$ exact-\texttt{Fraction} capacity DAGs enforcing mandatory $\gamma\sigma_1 < w_j$ and $\gamma s < T$ shrinkage guards across all dimensions $d=1,\dots,6$ and levels $k=1,\dots,8$, together with live Batcher bitonic sorting networks on RAM traces; tests depth-$1$ Seed-BFS verification with Kahn's topological sort on $16\times 16$ and $24\times 24$ planar circuits (rejecting $211$ forgeries, including the $\partial=\{v_{\mathrm{out}}\}$ leaking-region attack); and executes load-bearing controls for ping-pong visit blowup, Model~A jump caps versus Model~B1 input-head shuttles, and the sparse-BST pebble-dragging RAM and wire-subdivision embeddings.
+  \item \emph{Machine-model, circuit, and capacity-DAG suite ($4{,}303$ checks across five suites):} Simulates non-oblivious $2$-D and $3$-D single-work-tape Turing machines across Models~A, B1, and~B2 ($152$ runs, verifying Hennie shift counts $\le T/L$, $62$ heavy-cut snapshots, and rejection of $744$ adversarial witness forgeries); verifies two-level nested clipped axis-aligned boxes for both $\TileOutcome=1$ ($98$ match certificates) and $\TileOutcome=0$ ($89$ early-visit and final-cell mismatch certificates, rejecting $155$ nested forgeries); checks $90$ exact-\texttt{Fraction} capacity DAGs enforcing mandatory $\gamma\sigma_1 < w_j$ and $\gamma s < T$ shrinkage guards across all dimensions $d=1,\dots,6$ and levels $k=1,\dots,8$, together with live Batcher bitonic sorting networks on RAM traces; tests depth-$1$ Seed-BFS verification with Kahn's topological sort on $16\times 16$ and $24\times 24$ planar circuits (rejecting $211$ forgeries, including the $\partial=\{v_{\mathrm{out}}\}$ leaking-region forgery); and executes load-bearing controls for ping-pong visit blowup, Model~A jump caps versus Model~B1 input-head shuttles, and the sparse-BST pebble-dragging RAM and wire-subdivision embeddings.
   \item \emph{Exact algebraic-law and continuous-ceiling suite ($2{,}160$ checks across six suites):} Translates $k=1$ capacity DAGs into exact literal stack-machine proofs verifying strict $0<\sigma<d$ and explicit $u_0 = 10^{-6}$ (including the $63$-rule refutation of $4/3$ and the $31$-rule refutation of $47/39$); evaluates all $19$ continuous-domain zero-epsilon Lemma~\ref{lem:anchor} certificates covering all $18$ pairs $(d,k)\in\{1,\dots,6\}\times\{1,2,3\}$ plus the direct refutation of $39/34$ ($\Psi_1(1,0) = 1.00070094\ldots > 1$, confirming $T(\Psi)-\Psi = 0$ at every anchor), alongside negative controls below $c_{\mathrm{alg}}$ and the $\gamma=3/5$ phase-boundary check; verifies all $18$ polynomial roots to $50$ decimal digits and the $4{,}898$-rule $\gamma=0, k=2$ literal proof at $2.9030$; certifies $15$ exact-\texttt{Fraction} $\Sigma_2\SAT$ and $\Sigma_3\SAT$ literal proofs across $d=1,\dots,6$; and independently replays $34{,}459$ grid-bracket and random-tree stress checks.
-  \item \emph{Companion Lean~4.37.1 mechanization:} The standalone zero-Mathlib Lean~4.37.1 module \texttt{SeparatorAlternationLaws.lean} (pure Lean~4.37.1 core with zero external imports, zero \texttt{sorry}, and standard axioms only) formalizes exact rational arithmetic, the literal stack machine and strict split-shrinkage equivalence ($0<\sigma<d\iff\allowbreak 0<\sigma\land\gamma\sigma<w$), soundness of three-node proof-tree flattening (\texttt{literalRun\_flattenTree\_root}), monotonicity of the Bellman operator $T$, the direct stack-machine monotone-invariant ceiling (\texttt{lemma\_B5\_stack\_machine\_sound}), the $\alpha_k$ scaling recurrence and explicit $k$-rule floor witness for all $k\ge 2$, the universal $1/\gamma$ barrier, the degree-$6$ and degree-$10$ polynomial identities and sign inequalities (including the expanded $k=1$ degree-$10$ coefficients), and the exact rational refutations of $4/3$, $47/39$, $39/34$ (via the continuous four-piece invariant over all rationals), and $\Sigma_2\SAT$ at $d=1$ ($1.6814$) inside the rule system \textup{(S1)--(S3)} at $u_0=0$ (positive $u_0=10^{-6}$ is verified by the Python exact-rational suites, and concrete machine transfer Theorem~\ref{thm:transfer} is proved by hand).
+  \item \emph{Companion Lean~4.37.1 mechanization:} The standalone zero-Mathlib Lean~4.37.1 module \texttt{SeparatorAlternationLaws.lean} (pure Lean~4.37.1 core with zero external imports, zero \texttt{sorry}, and standard axioms only) formalizes exact rational arithmetic, the literal stack machine and strict split-shrinkage equivalence ($0<\sigma<d\iff\allowbreak 0<\sigma\land\gamma\sigma<w$), soundness of three-node proof-tree flattening (\texttt{literalRun\_flattenTree\_root}), monotonicity of the Bellman operator $T$, the direct stack-machine monotone-invariant ceiling (\texttt{lemma\_B5\_stack\_machine\_sound}), the $\alpha_k$ scaling recurrence and explicit $k$-rule floor witness for all $k\ge 2$, the universal $1/\gamma$ ceiling, the degree-$6$ and degree-$10$ polynomial identities and sign inequalities (including the expanded $k=1$ degree-$10$ coefficients), and the exact rational refutations of $4/3$, $47/39$, $39/34$ (via the continuous four-piece invariant over all rationals), and $\Sigma_2\SAT$ at $d=1$ ($1.6814$) inside the rule system \textup{(S1)--(S3)} at $u_0=0$ (positive $u_0=10^{-6}$ is verified by the Python exact-rational suites, and concrete machine transfer Theorem~\ref{thm:transfer} is proved by hand).
 \end{enumerate}
 
 \subsection{Explicit Scope Limits and Open Problems}\label{sec:scope}
@@ -576,14 +604,14 @@ Every finite proof DAG, literal stack-machine refutation, continuous-domain mono
 Every lower bound in this paper is unconditional within its explicit computational model and implies no unrestricted complexity-class separation such as $\mathrm{P}\neq\mathrm{NP}$ or $\PH\not\subseteq\DTIME_{\mathrm{RAM}}(O(n))$:
 \begin{itemize}[leftmargin=1.8em,itemsep=1pt]
   \item \emph{Fixed-exponent exclusions:} All machine lower bounds exclude every fixed constant $c < c^*(\gamma,k)$ (using a finite proof with positive gap $c^* - c > 0$ and explicit $u_0 = 1/D > 0$), rather than asserting a pointwise $\Omega(n^{c^*})$ lower bound.
-  \item \emph{Single work tape ($p=1$) versus multiple work tapes ($p\ge 2$):} With $p\ge 2$ independent work tapes, heads operating at distant tape locations defeat spatial tile separators ($\gamma\to 1$). Extending superlinear $\SAT$ time lower bounds to $p\ge 2$ unrestricted-space tapes remains open (cf.\ Paul, Pippenger, Szemer\'edi, and Trotter~\cite{PPST1983} for $\DTIME(n)\neq\NTIME(n)$ on $1$-D multitape machines).
+  \item \emph{Single work tape ($p=1$) versus multiple work tapes ($p\ge 2$):} With $p\ge 2$ independent work tapes, heads operating at distant tape locations evade spatial tile separators ($\gamma\to 1$). Extending superlinear $\SAT$ time lower bounds to $p\ge 2$ unrestricted-space tapes remains open (cf.\ Paul, Pippenger, Szemer\'edi, and Trotter~\cite{PPST1983} for $\DTIME(n)\neq\NTIME(n)$ on $1$-D multitape machines).
   \item \emph{Oracle-free circuits:} Without syntactically volume-bounded sub-regions or a recursive $s$-division oracle, our planar and $\gamma$-separator circuit lower bounds stop at the depth-$1$ plain-$\SAT$ threshold $\lambda(\gamma)$ ($1.2807764\ldots$ at $\gamma=1/2$) because of the leaking-region counterexample of Theorem~\ref{thm:sep-split}(3).
   \item \emph{Scope of the ceilings:} The monotone-invariant upper bounds in Theorems~\ref{thm:main-algebraic}, \ref{thm:deg6}, and~\ref{thm:deg10} bound the two-variable $(t,u)$ alternation-trading proof calculus \textup{(S1)--(S3)} (homogeneous full-boundary speedups), not the true optimal running time of $\SAT$ or $\Sigma_k\SAT$ on $d$-D single-tape machines or planar circuits.
 \end{itemize}
 
 \paragraph{Open problems.}
 \begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
-  \item \textbf{Breaking the \textup{(S1)--(S3)} plain-$\SAT$ ceiling.} On $1$-D single-work-tape machines with random-access input (Model~B2), our exact proof-calculus threshold is $c^*(1/2,1) = 1.3335949139\ldots$, while the RAM simulation barrier is $2$. Can arguments outside homogeneous full-boundary alternation trading (for instance, uneven region splits or non-separator locality bounds) push plain $\SAT$ past $1.333595$ at $d=1$ or past $1.205281$ at $d=2$?
+  \item \textbf{Moving beyond the \textup{(S1)--(S3)} plain-$\SAT$ ceiling.} On $1$-D single-work-tape machines with random-access input (Model~B2), our exact proof-calculus threshold is $c^*(1/2,1) = 1.3335949139\ldots$, while the RAM simulation limit is $2$. Can arguments outside homogeneous full-boundary alternation trading (for instance, uneven region splits or non-separator locality bounds) push plain $\SAT$ past $1.333595$ at $d=1$ or past $1.205281$ at $d=2$?
   \item \textbf{Symbolic all-$k$ fixed-point proof and phase transitions below $\gamma\approx 0.614$.} Prove symbolically that $T(\Psi)=\Psi$ holds for the four-piece ansatz~\eqref{eq:deg6} at every $d\ge 2, k\ge 1$ and for the seven-piece ansatz~\eqref{eq:deg10} at $d=1$ for every $k\ge 1$, and classify the finite-piece phase transitions as $\gamma$ decreases from $0.614$ toward the infinite-piece limit $\gamma\to 0$.
   \item \textbf{Oracle-free depth-$\ge 2$ planar circuit verification.} Does every $\polylog(T)$-uniform planar circuit family admit a sound recursive witness decomposition that refutes leaking regions without an explicit $s$-division oracle, lifting oracle-free planar $\SAT$ lower bounds from $1.2807764\ldots$ to $1.3335949\ldots$ and unlocking the $\Sigma_k\SAT\to 2$ ladder?
 \end{enumerate}
@@ -592,7 +620,7 @@ Every lower bound in this paper is unconditional within its explicit computation
 \begingroup\raggedright This technical review copy is backed by three standalone zero-dependency Python~3 exact-rational verification suites: a machine-model, planar-circuit, and guarded capacity-DAG suite ($4{,}303$ checks across live $2$-D/$3$-D Models~A/B1/B2 simulations, two-level nested box $\TileOutcome\in\{0,1\}$ checks, $90$ guarded exact-\texttt{Fraction} DAGs, Batcher bitonic sorting networks, depth-$1$ Seed-BFS planar circuits, and RAM/wire-subdivision controls); an exact algebraic-law and continuous-ceiling suite ($2{,}160$ checks across $19$ zero-epsilon continuous Lemma~\ref{lem:anchor} ceilings, exact literal refutations of $4/3$, $47/39$, and $39/34$, $50$-digit root checks, $15$ $\Sigma_2/\Sigma_3$ literal proofs, and the $4{,}898$-rule $\gamma=0,k=2$ floor); and an independent grid-bracket and random-tree stress suite ($34{,}459$ assertions), together with the pure zero-Mathlib Lean~4.37.1 module \texttt{SeparatorAlternationLaws.lean}. A versioned public archive of all reviewed verification scripts and Lean sources at \texttt{github.com/monadic/complexity} is pending final staging.\par\endgroup
 
 \section*{Acknowledgments and AI-Assistance Disclosure}
-This work was conducted in collaboration with large language model systems (Antigravity/Gemini, Claude, and Codex) used for proof exploration, independent formulation and cross-verification of the alternation-trading stack machine, adversarial refereeing, counterexample search, drafting, and generating executable Python and Lean~4 verification artifacts. The mathematical definitions, theorem statements, proofs, and computational revisions in this technical review copy await final independent human author review and attestation prior to public release.
+This work was conducted in collaboration with large language model systems (Antigravity/Gemini, Claude, and Codex) used for proof exploration, independent formulation and cross-verification of the alternation-trading stack machine, independent proof checking, counterexample search, drafting, and generating executable Python and Lean~4 verification artifacts. The mathematical definitions, theorem statements, proofs, and computational revisions in this technical review copy await final independent human author review and attestation prior to public release.
 
 \begin{thebibliography}{16}\raggedright
 \bibitem{Batcher1968}
