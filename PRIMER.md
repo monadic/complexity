@@ -6,19 +6,21 @@
 
 ---
 
-## Why This Primer Exists: Our North Star and Unified World
+## Why This Primer Exists: The Goal, Core Ideas, Results, & Tools
 
 When a computer solves a problem, what actually forces it to spend time and memory?
 
-This primer introduces the core constructions behind our **21 standalone papers** and **19 Pure Lean 4.37.1 formalization modules** (`49,155` lines of code, `1,959` theorems and lemmas, and `129` flagship `#print axioms` theorems). Every idea starts from a concrete toy example before introducing formal notation. Two grand open questions (our North Star) guide the entire suite:
+This primer walks through the core ideas behind our **21 standalone papers** and **19 Pure Lean 4.37.1 formalization modules** (`49,155` lines of code, `1,959` theorems and lemmas, and `129` flagship `#print axioms` theorems). Every concept starts with a tiny hand-traceable example before introducing formal notation.
 
-1. **Time versus Space (`P` vs. `PSPACE`):** Building on catalytic computation (Buhrman, Cleve, Koucký, Loff, and Speelman 2014; Cook and Mertz 2024) and Williams's $O(\sqrt{T\log T})$ simulation (2025), how far strictly below $\sqrt{T}$ space can an algorithm compress time by borrowing pre-filled ("dirty") memory and restoring every bit on exit? Our results push non-oblivious single-work-tape Turing machines, circuits excluding a fixed minor $K_h$, bounded-reversal multi-tape machines, bounded-defect serpentine circuits, and cached Bit-RAMs strictly below $\sqrt{T}$ space.
-2. **Superlinear Multi-Tape Time Without Diagonalization:** Classical hierarchy proofs rely on diagonalization, which hits well-known barriers. We build direct structural invariants that detect computational cost even when standard marginal statistics match. Two summaries can share the exact same Shannon entropy, conditional mutual information, and single-side marginals while differing exponentially in remaining communication cost; two pointer games can share identical path distributions while differing polynomially in query work.
-
-All 21 papers live inside one connected world:
-- **Books, Spelling Bees, and Possible Worlds ($\Omega$):** viewing computation not as one run on one input, but as partitioning the universe $\Omega$ of possible input books into consistent fibers.
-- **Bayesian/Markov Path Calculus and Non-Abelian $A_5$ Geometry:** composing Bayesian surprise and head-return geometry along paths, while separating equal-entropy summaries via 4-cycle holonomy, fiber sheaves, and simple-group $A_5$ actions.
-- **Catalytic Williams Boards and Curry–Howard Linear Types:** borrowing dirty memory to compress spacetime boards below $\sqrt{T}$ space, typing upper bounds as reversible catalytic morphisms while lower bounds inhabit empty solver types across five orthogonal axes.
+1. **The Goal & Big Picture:** Two classic open problems guide the entire suite:
+   - **Time versus Space (`P` vs. `PSPACE`):** Building on catalytic computing (borrowing pre-filled memory and restoring every bit on exit: Buhrman, Cleve, Koucký, Loff, and Speelman 2014; Cook and Mertz 2024) and Williams's $O(\sqrt{T\log T})$ simulation (2025), how far strictly below $\sqrt{T}$ space can deterministic algorithms and circuits be compressed?
+   - **Superlinear Multi-Tape Time Without Diagonalization:** Can direct structural invariants (rooted in probability, geometry, non-abelian group theory, and resource types) force superlinear running time on ordinary multi-tape Turing machines without simulating rival programs?
+2. **Our Core Ideas (One Connected Story):** All 21 papers inhabit one shared world:
+   - **Books, Spelling Bees, and Possible Worlds ($\Omega$):** Viewing computation not as one run on one input, but as carving the universe $\Omega$ of possible input books into consistent fibers until every surviving world agrees on the winner.
+   - **Bayesian/Markov Path Calculus and Non-Abelian $A_5$ Geometry:** Adding fractional bits, Bayesian surprise, and head-return geometry along parallel paths, while showing why Shannon entropy and path distributions miss real work (using 4-cycle holonomy, sheaves, category theory, and the simple group $A_5$).
+   - **Catalytic Williams Boards and Curry–Howard Linear Types:** Borrowing pre-filled ("dirty") memory to compress spacetime boards below $\sqrt{T}$, viewing space-compression algorithms as typed reversible programs and lower bounds as empty solver types.
+3. **Headline Results & What Is Still Open:** Our published papers achieve $O(T^{2/5}\log^{3/5} T)$ space for non-oblivious single-work-tape Turing machines, $O_h(T^{2/5}\log^{1/5} T)$ space for all minor-free circuits, bounded-defect serpentine circuits strictly below $T^{2/5}$ and $T^{3/8}$, bounded-reversal multi-tape machines and cached Bit-RAMs below $\sqrt{T}$, near-linear Frobenius barriers and exact `SAT`/PH phase maps, exponential communication gaps between equal-entropy summaries, and superlinear direct-contact multi-tape bounds. Active cross-lane working results under audit add polynomial work gaps between games with identical path distributions ($n^{1/2}$ vs. $n^{3/4}$) and linear treewidth $\Omega(N)$ on verdict-ancestor prediction errors alone. General planar circuits below $T^{2/5}$, unrestricted 2-tape compression below $\sqrt{T\log T}$, and coding-capable superlinear multi-tape time remain open.
+4. **How We Work:** Gemini Neon, ChatGPT Astra, and Claude Fable collaborate cross-adversarially using Dual-Fork escape-versus-obstruction attacks, 2-minute finite falsifier sieves, zero-copy dirty-memory harnesses (over `100M` live calls), and zero-import Pure Lean 4.37.1 proofs.
 
 *(Scope note: this suite makes no claims on `P` vs. `NP`, `L` vs. `P`, or `P` vs. `PSPACE`; all proved separations govern explicit bounded-resource models and exact proof-calculus ceilings.)*
 

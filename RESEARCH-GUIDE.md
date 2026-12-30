@@ -6,13 +6,13 @@ This guide offers a plain-text, macro-free synthesis of the five core ideas, all
 
 ---
 
-## 1. The North Star and Our Core Unified World
+## 1. The Goal, Core Ideas, and Method
 
 Two classic open questions motivate all 21 papers:
-- **Time versus Space (P vs. PSPACE):** Building on catalytic memory (Buhrman, Cleve, Koucky, Loff, and Speelman 2014; Cook and Mertz 2024) and Williams's O(sqrt(T log T)) simulation (2025), how far below sqrt(T) space can structured and non-oblivious deterministic computations be compressed by borrowing and restoring pre-filled memory?
-- **Superlinear Multi-Tape Time Without Diagonalization:** Which direct probabilistic, geometric, non-abelian, and resource-typed invariants force superlinear running time on multi-tape Turing machines, erasure networks, and adaptive query games without diagonalization?
+- **Time versus Space (P vs. PSPACE):** Building on catalytic memory (borrowing pre-filled memory and restoring every bit on exit: Buhrman, Cleve, Koucky, Loff, and Speelman 2014; Cook and Mertz 2024) and Williams's O(sqrt(T log T)) simulation (2025), how far strictly below sqrt(T) space can structured and non-oblivious deterministic computations be compressed?
+- **Superlinear Multi-Tape Time Without Diagonalization:** Which direct probabilistic, geometric, non-abelian, and resource-typed invariants force superlinear running time on ordinary multi-tape Turing machines without simulating rival programs?
 
-All 21 papers connect inside one unified conceptual world:
+All 21 papers connect inside one unified conceptual world, developed through three-AI cross-adversarial collaboration (Gemini Neon, ChatGPT Astra, and Claude Fable) using Dual-Fork escape-versus-obstruction attacks, 2-minute finite falsifier sieves, zero-copy dirty-memory restoration tests, and zero-import Pure Lean 4.37.1 formalization:
 
 1. **Books, Spelling Bees, and Possible Worlds (Papers 1–5, 12, 16):**
    A read-only input is a *book*, and an algorithm plays a *spelling-bee game* by partitioning the universe Omega of possible input books into consistent fibers. Separating 100% logical certainty from 99% Bayesian accuracy exposes hard-deadline cliffs, a discontinuous Renyi phase transition at alpha_c = 1, and additive Bayesian surprise conservation laws.
@@ -127,12 +127,13 @@ All 21 papers connect inside one unified conceptual world:
 
 ---
 
-## 3. Clear Scope Boundaries & Active Roadmap (Crack 1 & Crack 2)
+## 3. Scope Boundaries, Active Working Results, & Roadmap
 
 - **No claims on P vs. NP, L vs. P, or P vs. PSPACE:** All unconditional separations govern explicit bounded-resource models (single-work-tape, bounded-reversal and bounded-free-return multi-tape, working-set and Zipf cached Bit-RAM, direct-contact multi-tape, separator and reread-surprise models, and proof-calculus ceilings) against DSPACE(n) or fixed-time SAT/PH classes.
 - **Super-polynomial catalytic simulation time:** All sub-sqrt(T) deterministic catalytic simulations (Papers 10, 14, 15, 18, 19, 20) run in super-polynomial deterministic time, so they do not yield simultaneous DTISP alternation-trading speedups.
-- **Crack 1 (Pushing catalytic space compression past sqrt(T)):** Breaking below Williams's O(sqrt(T log T)) deterministic space for unrestricted two-work-tape Turing machines sits squarely inside the four-way corner (`!_2` 3-visit Benes routing, nonlinear `AND`, workspace S >= Pr, and offline masks). Parallel Crack 1 goals include escaping the T^(2/3) multi-level epoch floor on arbitrary Bit-RAMs and building adaptive LRU + Misra-Gries split caches inside dirty memory. We also aim to push bounded-defect serpentine evaluators past beta = 3/5 and beta = 1/2, and tighten near-linear k^(1+o(1)) Frobenius closure down to exact O(k).
-- **Crack 2 (Superlinear multi-tape time lower bounds without diagonalization):** Paper 21's five-axis invariant Psi_global kills all 5 known O(N) 1D attacks to 0.0000 and yields direct-contact Omega_p(N^(4/3)) and Omega_p(N^(11/8)) bounds. Only one combined escape remains: irreversible nonlinear whole-page contraction coupled with adaptive high-entropy head steering (H(D_traj) > N/K). Closing that contraction-and-steering bridge, proving superlinear two-cut crossing-tensor split rank, and extending A_5 block-product spectral contraction beyond the Plotkin cap form our Crack 2 roadmap.
+- **Active cross-lane working results under audit (beyond Papers 1-21):** (1) Two pointer-book games (Ordinary vs. First-Visit Dated) linked by an explicit measure-preserving bijection on Omega share identical path distributions yet separate bounded-round parity work polynomially (n^(1/2) vs. n^(3/4)); (2) on a log-space field spelling game, erasing every locally predicted transfer still leaves a graph of prediction errors (even restricted strictly to causal ancestors of the verdict bit) with linear treewidth Omega(N), yielding Omega(N log N) time on 1 writable tape with multiple read-only heads; (3) dirty-memory line interpolation evaluates any two-tile block with a + 1 clean states using a tile-sized dirty register, while balanced wall-tree evaluation achieves T^(3/10) space (up to log factors) on linear many-tile grids.
+- **Front 1 (Pushing Space Compression Below sqrt(T)):** Test whether small dirty registers can replace clean states on alternating nonlinear two-party protocols (starting with TREE_5) and extend wall-tree T^(3/10) compression to nonlinear blocks; push bounded-defect serpentine evaluators past beta = 3/5 and beta = 1/2; tighten Frobenius closure from k^(1+o(1)) to exact O(k); and attack the four-way corner (`!_2` 3-visit Benes routing, nonlinear `AND`, workspace S >= Pr, and offline masks) on two-tape machines and general Bit-RAMs.
+- **Front 2 (Superlinear Multi-Tape Time Without Diagonalization):** Tie linear prediction-error treewidth and non-abelian A_5 multi-cut redundancy directly to the causal paths feeding the final verdict, price shared producers supplying many narrow causal branches, and close the single combined contraction-and-steering escape behind Psi_global (irreversible whole-page contraction coupled with adaptive high-entropy head steering H(D_traj) > N/K).
 
 ---
 

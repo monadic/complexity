@@ -235,8 +235,8 @@
         <em>With AI research assistance from Gemini Neon, ChatGPT Astra, and Claude Fable</em>
       </p>
       <p class="lead">
-        Twenty-one standalone arXiv-ready manuscripts investigating two core questions: how far catalytic memory can compress deterministic time below &radic;T space (toward sharper time-versus-space separations), and which probabilistic, geometric, and non-abelian invariants force superlinear multi-tape time without diagonalization.
-        Every paper is independently refereed, compiles cleanly with zero Tectonic warnings, and is backed by reproducible Python 3, C++17, and zero-import Pure Lean 4.37.1 verification suites.
+        Twenty-one standalone, refereed computational complexity preprints pursuing two classic questions: how far borrowing and restoring pre-filled ("catalytic") memory can compress deterministic computation below &radic;T space (toward sharper time-versus-space separations), and how direct probabilistic, geometric, and non-abelian invariants can force superlinear multi-tape running time without simulating rival programs.
+        Every paper compiles with zero Tectonic warnings and is backed by reproducible Python 3, C++17, and zero-import Pure Lean 4.37.1 verification suites.
       </p>
       <div class="stats">
         <span class="pill">21 Refereed Preprints (0 Tectonic warnings)</span>
@@ -246,7 +246,7 @@
       </div>
       <div class="portal-nav">
         <a class="btn primary" href="primer.html">Intuition-First Primer (Toy Examples &amp; Diagrams)</a>
-        <a class="btn" href="https://github.com/monadic/complexity/blob/main/RESEARCH-GUIDE.md">Macro-Free Research Guide</a>
+        <a class="btn" href="https://github.com/monadic/complexity/blob/main/RESEARCH-GUIDE.md">Plain-Text Research Guide</a>
         <a class="btn" href="llms.txt">AI-Agent Index (llms.txt)</a>
         <a class="btn lean" href="https://github.com/monadic/complexity/tree/main/verification/lean">Browse 19 Lean 4.37.1 Modules</a>
         <a class="btn" href="https://github.com/monadic/complexity">GitHub Repository</a>
@@ -254,27 +254,23 @@
     </header>
 
     <section class="start-box">
-      <h2>Start Here: North Star, Unified World, &amp; Active Roadmap</h2>
+      <h2>Start Here: Goal, Core Ideas, Headline Results, &amp; Active Plan</h2>
       <div class="ideas">
         <div class="idea">
-          <strong>1. The North Star (P vs. PSPACE &amp; Superlinear Time)</strong>
-          <p>We pursue two complementary goals: pushing catalytic space simulation strictly below Williams&rsquo;s O(&radic;(T log T)) bound, and proving direct structural lower bounds for multi-tape machines without diagonalization. All proved separations govern explicit bounded-resource models, with no claims on P vs. NP or P vs. PSPACE.</p>
+          <strong>1. The Goal &amp; Big Picture</strong>
+          <p>We pursue two open problems: pushing catalytic space simulation strictly below Williams&rsquo;s O(&radic;(T log T)) bound to sharpen time-versus-space separations (toward P vs. PSPACE), and proving direct superlinear time lower bounds on multi-tape Turing machines without diagonalization. No claims are made on P vs. NP, L vs. P, or P vs. PSPACE.</p>
         </div>
         <div class="idea">
-          <strong>2. Books, Spelling Bees, &amp; Possible Worlds (&Omega;)</strong>
-          <p>Viewing an input as a read-only book and an algorithm as a spelling-bee game shows how queries slice the universe &Omega; of possible inputs into consistent fibers. Distinguishing 99% accuracy from 100% certainty exposes sharp deadline cliffs and a discontinuous R&eacute;nyi transition at &alpha;<sub>c</sub> = 1 (Papers 1&ndash;5, 12, 16).</p>
+          <strong>2. Our Core Ideas</strong>
+          <p>An input is a read-only <em>book</em>, and an algorithm plays a <em>spelling bee</em> carving the universe &Omega; of possible worlds into consistent fibers. We fuse a Bayesian and Markov path calculus (fractional bits, parallel path sums, counterfactual sharing) with sheaf geometry, 4-cycle holonomy over the non-abelian simple group A<sub>5</sub>, catalytic Williams spacetime boards, and Curry&ndash;Howard linear types.</p>
         </div>
         <div class="idea">
-          <strong>3. Path Calculus &amp; Non-Abelian A<sub>5</sub> Geometry</strong>
-          <p>Bayesian surprise and head-return multiplicity compose along execution paths, while 4-cycle holonomy over the simple group A<sub>5</sub> separates equal-entropy summaries exponentially (2 bits vs. &Omega;(m) bits) and breaks static parity codes across multiple cuts (Papers 11&ndash;13, 16, 19, 21).</p>
+          <strong>3. Main Results Proved &amp; Still Open</strong>
+          <p><strong>Proved (Papers 1&ndash;21 + Lean 4):</strong> T<sup>2/5</sup> space for non-oblivious 1-tape TMs and all minor-free circuits; sub-T<sup>2/5</sup> and sub-T<sup>3/8</sup> bounded-defect serpentine circuits; sub-&radic;T bounded-reversal multi-tape TMs and cached Bit-RAMs; near-linear Frobenius barriers and exact SAT/PH phase maps; exponential communication gaps between equal-entropy summaries; and &Omega;(N<sup>4/3</sup>) direct-contact multi-tape bounds. <strong>Active under audit:</strong> identical-path-distribution books with polynomial work gaps (n<sup>1/2</sup> vs. n<sup>3/4</sup>) and linear treewidth &Omega;(N) on verdict-ancestor prediction errors alone. <strong>Open:</strong> general planar circuits below T<sup>2/5</sup>, unrestricted 2-tape compression below &radic;(T log T), and coding-capable superlinear multi-tape time.</p>
         </div>
         <div class="idea">
-          <strong>4. Catalytic Williams Boards &amp; Linear Types</strong>
-          <p>Borrowing pre-filled memory and restoring every bit on exit simulates non-oblivious 1-tape machines, minor-free circuits, bounded-reversal multi-tape machines, bounded-defect serpentine circuits, and Zipf Bit-RAMs below &radic;T. Under Curry&ndash;Howard linear types, upper bounds are reversible morphisms and lower bounds inhabit empty solver types (Papers 6&ndash;10, 14, 15, 18&ndash;21).</p>
-        </div>
-        <div class="idea">
-          <strong>5. Active Roadmap (Crack 1 &amp; Crack 2)</strong>
-          <p><strong>Crack 1:</strong> break the four-way corner (3-visit Bene&scaron; routing, nonlinear AND, large space, offline masks) for general 2-tape machines and the T<sup>2/3</sup> epoch wall on arbitrary Bit-RAMs. <strong>Crack 2:</strong> close the contraction-and-steering escape behind &Psi;<sub>global</sub> to lift our direct-contact &Omega;<sub>p</sub>(N<sup>4/3</sup>) and &Omega;<sub>p</sub>(N<sup>11/8</sup>) bounds to unrestricted coding-capable multi-tape machines.</p>
+          <strong>4. Tools We Use &amp; Active Plan</strong>
+          <p><strong>Method:</strong> Three-AI cross-adversarial collaboration (Gemini Neon, ChatGPT Astra, Claude Fable), Dual-Fork escape-vs-obstruction attacks, 2-minute finite falsifier sieves, zero-copy dirty-memory harnesses (100M+ live calls), and 49K lines of zero-import Pure Lean 4. <strong>Active Plan:</strong> test small dirty registers on alternating nonlinear protocols (starting with TREE<sub>5</sub>) and extend wall-tree T<sup>3/10</sup> compression toward general planar circuits; tie prediction-error treewidth and A<sub>5</sub> multi-cut redundancy directly to causal paths feeding the verdict.</p>
         </div>
       </div>
       <div class="tracks">
