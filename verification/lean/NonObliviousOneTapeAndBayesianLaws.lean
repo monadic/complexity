@@ -7,7 +7,7 @@
   algebraic, combinatorial, and potential-function results of
   Paper 15 (Section 2) and Paper 16 (Sections 4–6):
 
-  HONEST SCOPE STATEMENT:
+  SCOPE STATEMENT:
     This module mechanizes the exact parametric discrete, algebraic, inductive,
     and potential-function theorems underlying Paper 15 (Lemmas 2.1–2.2,
     Theorem 2.3, Proposition 2.4) and Paper 16 (Theorem 4.1, Theorem 5.1,
@@ -2091,7 +2091,7 @@ theorem skipDP_submartingale_invariant (k m n : Nat) (hk : 1 ≤ k) (hm : 1 ≤ 
 /-- Flagship Theorem 6 (Paper 16 Theorem 5.1):
     Exact arbitrary-`(k, m, n, A, B)` discrete submartingale / Hölder step AND
     inductive DP submartingale lower bound for overlapping-sibling skip trees:
-    for EVERY arity `k ≥ 2`, EVERY skip-survival `q = 1 - p` and rational
+    for EVERY arity `k ≥ 1`, EVERY skip-survival `q = 1 - p` and rational
     exponent `γ = m / n` with `q^n * k^m ≥ 1`, EVERY band depth `r`, and
     EVERY round cap `R ≥ 1`, `F(r, 0^R)^n ≥ 1 / R^m` (and `Ψ(e) ≤ F(r, e)`). -/
 theorem skip_tree_submartingale_and_dp_lower_bound :
@@ -2107,7 +2107,7 @@ theorem skip_tree_submartingale_and_dp_lower_bound :
       ∀ (q : QPos), q.den ^ n ≤ q.num ^ n * k ^ m →
       ∀ (r : Nat) (e : List Nat) (he : e ≠ []),
         (skipDP k hk q r e he).den ^ n ≤ (skipDP k hk q r e he).num ^ n * (sumPow k e) ^ m) ∧
-    -- (4) Root power-law barrier for ALL `k ≥ 2`, `γ = m / n`, `r`, `R ≥ 1`: `F(r, 0^R)^n ≥ 1 / R^m`
+    -- (4) Root power-law barrier for ALL `k ≥ 1`, `γ = m / n`, `r`, `R ≥ 1`: `F(r, 0^R)^n ≥ 1 / R^m`
     (∀ (k m n : Nat) (hk : 1 ≤ k), 1 ≤ m → 1 ≤ n →
       ∀ (q : QPos), q.den ^ n ≤ q.num ^ n * k ^ m →
       ∀ (r R : Nat) (hR : 1 ≤ R),
@@ -2148,7 +2148,7 @@ end OverlappingSiblingSubmartingale
 end NonObliviousOneTapeAndBayesianLaws
 
 -- ============================================================================
--- Section 7: Kernel Axiom Audit (ALL 6 Flagship Theorems — Standard Axioms Only)
+-- Section 7: Kernel Axiom Audit (ALL 6 Flagship Theorems -- Standard Axioms Only)
 -- ============================================================================
 
 #print axioms NonObliviousOneTapeAndBayesianLaws.paterson_shifted_tiling_pigeonhole

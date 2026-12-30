@@ -1,9 +1,7 @@
-import Std
-
 /-!
 # ConditionalSurpriseLean.AutomatonCounterexample
 
-Formalization of Track 2's counterexample core and finite refutation witness:
+Formalization of the conditional-surprise counterexample core and finite refutation witness (Paper 2):
 1. `canonical_filtration` (Lemma 1.1): Step-by-step queried set `T_s` of the simulator
    equals `⋃ { C ⊆ [S] : M_u(C) ∈ R_s }`, is independent of tie-breaking, and depends
    ONLY on `(R_0, ..., R_t, T_t, u_{T_t})` (independent of `u_{[S] \ T_t}`).
@@ -875,7 +873,7 @@ theorem automaton_families_distinct {m : Nat} (hm : m ≥ 2)
     ∃ e : Fin m → Bool × Bool, ValidWalk hm π e ∧ ¬ ValidWalk hm π' e :=
   automaton_families_distinct_of_inj hm hπ.1 hne
 
-/-! ## Section 4: Finite Refutation Witness — `[7, 4]` Hamming Code -/
+/-! ## Section 4: Finite Refutation Witness -- `[7, 4]` Hamming Code -/
 
 /-- Explicit `3 × 7` parity-check matrix of the `[7, 4]` Hamming code:
     column `j` is the 3-bit binary representation of `j + 1 ∈ {1, ..., 7}`. -/
@@ -1045,3 +1043,14 @@ theorem hamming7_refutation_witness :
   rw [hagree i hTi, hui]
 
 end ConditionalSurprise.Automaton
+
+#print axioms ConditionalSurprise.Automaton.canonical_filtration
+#print axioms ConditionalSurprise.Automaton.gadget_symm
+#print axioms ConditionalSurprise.Automaton.gadget_balanced
+#print axioms ConditionalSurprise.Automaton.gadget_bias_profile
+#print axioms ConditionalSurprise.Automaton.gadget_two_3certs
+#print axioms ConditionalSurprise.Automaton.stopping_time_violation_eighth
+#print axioms ConditionalSurprise.Automaton.automaton_families_distinct
+#print axioms ConditionalSurprise.Automaton.hamming7_all_5subsets_covered
+#print axioms ConditionalSurprise.Automaton.hamming7_weight2_gt_pow4
+#print axioms ConditionalSurprise.Automaton.hamming7_refutation_witness

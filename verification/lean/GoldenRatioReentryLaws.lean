@@ -3,16 +3,16 @@
   ===========================
   Pure Lean 4.37.1 (zero Mathlib, zero `import`s, zero `sorry`, zero `admit`,
   zero `axiom`, zero `unsafe`, zero `partial`, zero `opaque`, zero `native_decide`,
-  standard axioms only!) formal mechanization of Paper 11 Rev. 2 (`ag/67D` +
-  Claude Wave 2 Target 2 + `ag/66C` `Z6-3B` transfer):
+  standard axioms only!) formal mechanization of Paper 11 Sections 3–4
+  (Top-Level Re-Entry `S4⁺` Laws and Crossing-Depth Golden-Ratio Transfer):
 
-    1. **`thm_s4plus_all_k_exact_ceiling`** (`Theorem W2-S.3-ALL-k` — CROWN JEWEL):
+    1. **`thm_s4plus_all_k_exact_ceiling`** (Paper 11 Theorem 3.9 -- Exact All-`k` Ceiling):
        Exact operational `S4⁺` stack-machine (`Line` = stack of blocks + `Reach`/`Det`
        kernel, rules `Split z`, `Elim g`, `ReEntry g` with arbitrary tax `θ ≥ 0`),
        multi-block potential `μ_s` satisfying (I0)–(I3) over all exact rationals `Q`,
        and structural induction over ALL finite rule lists proving NO `S4⁺` proof
        of any length can be accepted whenever `(c + τ) * (c - 1) ≥ 1 + (k - 1) * c`.
-    2. **`thm_s4plus_metallic_mean_convergence`** (`Theorem W2-S.2`):
+    2. **`thm_s4plus_metallic_mean_convergence`** (Paper 11 Theorem 3.8):
        Exact recurrence `a_n^{(j)}`, exact fixed point `a* = (c - 1) / (1 + (k - 1) * c)`,
        threshold equivalence `(c + τ) * a* < 1 ↔ (c + τ) * (c - 1) < 1 + (k - 1) * c`,
        geometric reciprocal convergence, exact constructive watch-block shrinking
@@ -25,14 +25,14 @@
        Kernel-checked literal `S4⁺` proofs for `k = 2` at `c = 11/5` and `c = 23/10`
        (beating `S4`'s `2.00`, approaching Silver Ratio `1 + √2`) and `k = 3` at `c = 3`
        and `c = 13/4` (beating `S4`'s `1 + √3 = 2.7321`, approaching `μ₃ = 3.3028`).
-    5. **`thm_s4plus_positive_e_sat_exact`** (`Theorem W2-S.3+`):
+    5. **`thm_s4plus_positive_e_sat_exact`** (Paper 11 Theorem 3.10):
        Exact necessary and sufficient characterization for `k = 1` over ALL exact
        rationals `c > 1, τ ≥ 0, e ≥ 0, θ ≥ 0`: accepted `S4⁺` proof exists iff
        `c * e < 1 ∧ ∃ h, min(c*(c + τ + h*e), c + τ + (θ*c + h)*e) < D_h(c)`
-       (using `#35G`'s repaired smallest minimizer `h_r` per round), plus certified
+       (using the smallest minimizer `h_r` per round), plus certified
        witnesses at `e = 1/10, c = 7/5` and the `tax = 1` crossover at `e = 1/2, c = 9/8`.
-    6. **`thm_z6_3b_depth_D_golden_ratio_transfer`** (`ag/66C` `Z6-3B` RAM vs. 1D):
-       Repeated `Lemma Z6-3.2` RAM-input (`tax = 0`) contraction under `c(c + e - 1) < 1`
+    6. **`thm_depth_D_golden_ratio_transfer`** (Paper 11 Theorem 4.6, RAM vs. 1D):
+       Repeated crossing-depth RAM-input (`tax = 0`) contraction under `c(c + e - 1) < 1`
        (Golden Ratio `φ` at `e = 0`), `Σ_k SAT` (`k ≥ 2`) boundary `c + e ≥ 2`, and
        inductive multi-round 1D sequential-input (`tax = 1`) barrier `m_r ≥ c + e - β_r > 1/c`
        for all `r` whenever `c * (c + e) ≥ 2`.
@@ -1030,10 +1030,10 @@ theorem isAccepted_of_lineEq {k : Nat} {l1 l2 : Line} (hl : LineEq l1 l2) (h : i
   exact ⟨by omega, Q.lt_of_eq_left hmeas h.2⟩
 
 -- ============================================================================
--- Section 3: Flagship Theorem 1 — `Theorem W2-S.3-ALL-k` (All-k Exact Ceiling)
+-- Section 3: Flagship Theorem 1 -- Paper 11 Theorem 3.9 (All-k Exact Ceiling)
 -- ============================================================================
 
-/-- Multi-block potential `μ_s` of Theorem W2-S.3-ALL-k:
+/-- Multi-block potential `μ_s` of Paper 11 Theorem 3.9:
     `(c - 1) / (k + (s - 1)(c - 1))` when `c < k + 1`, and `1 / s` when `c ≥ k + 1`. -/
 def muPot (c : Q) (k s : Nat) : Q :=
   if Q.lt c (Q.ofNat (k + 1)) then
@@ -1311,7 +1311,7 @@ def PopOrStayBound (c τ e θ : Q) (k : Nat) (y : Q) (rest : List (Q × Q))
      1 ≤ g ∧ g ≤ k ∧ top.length + 1 ≤ g ∧ g + 1 ≤ midLine.stk.length ∧
      Q.le (Q.max y (B (top.length + 1))) (popValue midLine g))
 
-/-- Inner child-re-entry loop lemma for `Theorem W2-S.3-ALL-k`:
+/-- Inner child-re-entry loop lemma for Paper 11 Theorem 3.9:
     given the strong IH for all rule lists of length `< n`, if block `Q` sits immediately
     on top of `P = (aP, yP)` (`rest` below `P`) with `max(y, z) ≤ yP` and `t - z ≤ tQ`,
     then `P` satisfies `PopOrStayBound` with bound `r ↦ μ_r * t` across `rs` (`rs.length < n`). -/
@@ -1494,7 +1494,7 @@ private theorem child_loop_bound {c τ e θ : Q} {k : Nat}
           · exact Or.inr ⟨post2, mid2, next2, top2, a2, y2, g2, r2, by omega, hr2_or,
                           hnn2, hstep2, hex2, hstk2, hy2, hg2_1, hg2_k, htop2, hlen2, hpop2⟩
 
-/-- Main structural induction of `Theorem W2-S.3-ALL-k` over ALL finite `rules : List S4Rule`. -/
+/-- Main structural induction of Paper 11 Theorem 3.9 over ALL finite `rules : List S4Rule`. -/
 theorem block_pop_or_stay_bound {c τ e θ : Q} {k : Nat}
     (hk : 1 ≤ k) (hc1 : Q.lt Q.one c) (hτ : Q.le Q.zero τ) (he : Q.le Q.zero e) (hθ : Q.le Q.zero θ)
     (hcurve : Q.le (Q.add Q.one (Q.mul (Q.ofNat (k - 1)) c)) (Q.mul (Q.add c τ) (Q.sub c Q.one))) :
@@ -1573,7 +1573,7 @@ theorem block_pop_or_stay_bound {c τ e θ : Q} {k : Nat}
             Q.le_trans (Q.le_max_left t s) (popValue_ge_kern hg.2.2)
           exact Q.max_le hb_pop (Q.le_trans hμ1le ht_pop)
 
-/-- Top-level watch-block induction for `Theorem W2-S.3-ALL-k`. -/
+/-- Top-level watch-block induction for Paper 11 Theorem 3.9. -/
 private theorem top_level_loop_bound {c τ e θ : Q} {k : Nat}
     (hk : 1 ≤ k) (hc1 : Q.lt Q.one c) (hτ : Q.le Q.zero τ) (he : Q.le Q.zero e) (hθ : Q.le Q.zero θ)
     (hcurve : Q.le (Q.add Q.one (Q.mul (Q.ofNat (k - 1)) c)) (Q.mul (Q.add c τ) (Q.sub c Q.one))) :
@@ -1660,7 +1660,7 @@ private theorem top_level_loop_bound {c τ e θ : Q} {k : Nat}
         rw [← hnext_eq] at hnn_next hexm
         exact ih post.length (by omega) post rfl _ _ _ _ _ _ finalLine hnn_next ht2_ge hexm hfin_k
 
-/-- **Flagship Theorem 1 (`thm_s4plus_all_k_exact_ceiling` — `Theorem W2-S.3-ALL-k`, CROWN JEWEL):**
+/-- **Flagship Theorem 1 (`thm_s4plus_all_k_exact_ceiling` -- Paper 11 Theorem 3.9):**
     For ALL `k ≥ 1`, ALL exact rationals `c ≥ 1, τ ≥ 0, e ≥ 0, θ ≥ 0` satisfying
     `(c + τ) * (c - 1) ≥ 1 + (k - 1) * c`:
       (1) `c > 1` holds automatically and the multi-block potential `muPot c k` satisfies all
@@ -1703,10 +1703,10 @@ theorem thm_s4plus_all_k_exact_ceiling
   exact Q.not_lt_of_le hge hlt
 
 -- ============================================================================
--- Section 4: Flagship Theorem 2 — `Theorem W2-S.2` Metallic-Mean Convergence
+-- Section 4: Flagship Theorem 2 -- Paper 11 Theorem 3.8 Metallic-Mean Convergence
 -- ============================================================================
 
-/-- Exact `S4⁺` shrinking recurrence `a_n^{(j)}` of Theorem W2-S.2. -/
+/-- Exact `S4⁺` shrinking recurrence `a_n^{(j)}` of Paper 11 Theorem 3.8. -/
 def aCoeff (c : Q) (k : Nat) : Nat → Nat → Q
   | 0, _ => Q.one
   | n + 1, j =>
@@ -1718,7 +1718,7 @@ def aCoeff (c : Q) (k : Nat) : Nat → Nat → Q
         Q.min Q.one (Q.div p (Q.add Q.one p))
       else Q.one
 
-/-- Closed-form fixed point `a* = (c - 1) / (1 + (k - 1) * c)` of Theorem W2-S.2. -/
+/-- Closed-form fixed point `a* = (c - 1) / (1 + (k - 1) * c)` of Paper 11 Theorem 3.8. -/
 def aStar (c : Q) (k : Nat) : Q :=
   Q.div (Q.sub c Q.one) (Q.add Q.one (Q.mul (Q.ofNat (k - 1)) c))
 
@@ -2121,7 +2121,7 @@ theorem aCoeff_converges_below_inv {c τ : Q} {k : Nat}
       exact Q.lt_of_sub_pos (Q.lt_of_eq_right hpos heq)
     exact (Q.lt_div_iff (aCoeff_pos_le_one k hc0 (m * k) 1).1).mp hgt
 
-/-- Constructive watch-block processing schedule of `Theorem W2-S.2`:
+/-- Constructive watch-block processing schedule of Paper 11 Theorem 3.8:
     returns `(rules, g)` where `g` blocks remain above `rest` with all exponents `≤ aCoeff c k n j * t`. -/
 def buildShrink (c : Q) (k : Nat) : Nat → Nat → Q → List S4Rule × Nat
   | 0, _, _ => ([], 1)
@@ -2463,7 +2463,7 @@ theorem s4plus_e0_constructive_accept {c τ θ : Q} {k : Nat}
   rcases hloop R (Q.add c τ) (Q.le_of_lt hct0) hR with ⟨rules, fl, hex, hacc⟩
   exact ⟨rules, fl, hex, hacc⟩
 
-/-- **Flagship Theorem 2 (`thm_s4plus_metallic_mean_convergence` — `Theorem W2-S.2`):**
+/-- **Flagship Theorem 2 (`thm_s4plus_metallic_mean_convergence` -- Paper 11 Theorem 3.8):**
     For ALL `k ≥ 1`, `c ≥ 1`, `τ ≥ 0`, `θ ≥ 0`:
       (1) The recurrence `aCoeff c k n j` is positive, `≤ 1`, and antitone in `n`;
       (2) For `1 < c < k + 1`, `aStarJ c k j` (with `aStar c k = aStarJ c k 1 = (c - 1)/(1 + (k - 1)c)`)
@@ -2471,7 +2471,7 @@ theorem s4plus_e0_constructive_accept {c τ θ : Q} {k : Nat}
       (3) `(c + τ) * aStar c k < 1 ↔ (c + τ) * (c - 1) < 1 + (k - 1) * c`;
       (4) Constructive block-processing: `buildShrink c k n 1 t` shrinks any `(0, 0)` watch block
           with `R[t; 0]` to `g ≤ k` blocks with every exponent `≤ aCoeff c k n 1 * t`;
-      (5) Full `e = 0` threshold iff (combining `W2-S.2` + `W2-S.3-ALL-k`):
+      (5) Full `e = 0` threshold iff (combining Theorems 3.8 and 3.9):
           `(∃ rules, s4Accepted c τ Q.zero θ k rules) ↔ (c + τ) * (c - 1) < 1 + (k - 1) * c`! -/
 theorem thm_s4plus_metallic_mean_convergence
     {k : Nat} {c τ θ : Q}
@@ -2513,7 +2513,7 @@ theorem thm_s4plus_metallic_mean_convergence
   · exact s4plus_e0_constructive_accept hk hc hτ hθ
 
 -- ============================================================================
--- Section 5: Flagship Theorems 3 & 4 — Certified Literal `S4⁺` Refutations
+-- Section 5: Flagship Theorems 3 & 4 -- Certified Literal `S4⁺` Refutations
 -- ============================================================================
 
 /-- Multiply every rational exponent in a block list, kernel, line, or rule list by `α`. -/
@@ -2983,7 +2983,7 @@ def tr_s3_13_4 : List (List S4Rule × Line) := [
   ([S4Rule.ReEntry 3], Line.mk [(Q.zero, Q.zero), (Q.zero, Q.zero)] (Kernel.Reach (q 63713 64000) Q.zero))
 ]
 
-/-- **Flagship Theorem 3 (`thm_s4plus_literal_sat_beats_supergolden` — `SAT` Literal `S4⁺`):**
+/-- **Flagship Theorem 3 (`thm_s4plus_literal_sat_beats_supergolden` -- `SAT` Literal `S4⁺`):**
     Kernel-certified literal `S4⁺` refutations on the exact operational stack machine for
     `k = 1, e = 0, τ = 0, θ = 1` at BOTH `c = 3/2` (`1.50 > ψ = 1.4656`) AND `c = 8/5`
     (`1.60 > ψ = 1.4656`, approaching Golden Ratio `φ = 1.618034`):
@@ -3004,7 +3004,7 @@ theorem thm_s4plus_literal_sat_beats_supergolden :
      (Nat.le_refl 1) (by decide) (by decide) (by decide) (by decide) (by decide),
    by decide, by decide, by decide⟩
 
-/-- **Flagship Theorem 4 (`thm_s4plus_literal_ph_beats_s4` — `Σ₂SAT` & `Σ₃SAT` Literal `S4⁺`):**
+/-- **Flagship Theorem 4 (`thm_s4plus_literal_ph_beats_s4` -- `Σ₂SAT` & `Σ₃SAT` Literal `S4⁺`):**
     Kernel-certified literal `S4⁺` refutations on the exact operational stack machine for
     `e = 0, τ = 0, θ = 1`:
       - `k = 2` (`Σ₂SAT`): `c = 11/5` (`2.20`), `c = 23/10` (`2.30`), AND `c = 12/5` (`2.40`),
@@ -3042,7 +3042,7 @@ theorem thm_s4plus_literal_ph_beats_s4 :
    by decide, by decide⟩
 
 -- ============================================================================
--- Section 6: Flagship Theorem 5 — `Theorem W2-S.3+` Exact Positive-e SAT Iff
+-- Section 6: Flagship Theorem 5 -- Paper 11 Theorem 3.10 Exact Positive-e SAT Iff
 -- ============================================================================
 
 /-- Exact rational denominator `D_h(c) = c^{-h} + ∑_{i=1}^h c^{-i}` defined via its
@@ -3310,7 +3310,7 @@ theorem ce_le_measure_of_k1 {c τ e θ : Q} (hc0 : Q.le Q.zero c) :
                       · cases hs2
             · cases hstep
 
-/-- Key inductive predicate for `Theorem W2-S.3+` necessity at `k = 1`:
+/-- Key inductive predicate for Paper 11 Theorem 3.10 necessity at `k = 1`:
     either `∃ h, t + h * s ≤ m * D_h(c)` or `1 ≤ c * m`. -/
 def GoodPop (c t s m : Q) : Prop :=
   (∃ h : Nat, Q.le (Q.add t (Q.mul (Q.ofNat h) s)) (Q.mul m (Dh c h))) ∨ Q.le Q.one (Q.mul c m)
@@ -3643,7 +3643,7 @@ private theorem posE_pop_bound {c τ e θ : Q}
             Q.eq_trans (Q.add_eq_add (Q.eq_refl t) (Q.zero_mul_eq s)) (Q.add_zero_eq t)
           exact Q.le_of_eq_left hL (Q.le_of_eq_right ht_pop (Q.eq_symm (Q.mul_one_eq _)))
 
-/-- Necessity direction of `Theorem W2-S.3+` (over ALL exact rationals `c > 1, τ ≥ 0, e ≥ 0, θ ≥ 0`
+/-- Necessity direction of Paper 11 Theorem 3.10 (over ALL exact rationals `c > 1, τ ≥ 0, e ≥ 0, θ ≥ 0`
     and ALL finite `S4⁺` derivations, including arbitrary mixed split depths across rounds!). -/
 theorem s4plus_posE_necessary {c τ e θ : Q}
     (hc1 : Q.lt Q.one c) (hτ : Q.le Q.zero τ) (he : Q.le Q.zero e) (hθ : Q.le Q.zero θ)
@@ -3748,7 +3748,7 @@ theorem s4plus_posE_necessary {c τ e θ : Q}
 def phiPos (c t s : Q) (j : Nat) : Q :=
   Q.div (Q.add t (Q.mul (Q.ofNat j) s)) (Dh c j)
 
-/-- Smallest minimizer `h_r ∈ {0, ..., H}` of `phiPos c t s j` (`#35G` repaired sufficiency!). -/
+/-- Smallest minimizer `h_r ∈ {0, ..., H}` of `phiPos c t s j` (constructive sufficiency). -/
 def bestH (c t s : Q) : Nat → Nat
   | 0 => 0
   | H + 1 =>
@@ -3805,7 +3805,7 @@ theorem Dh_ge_succ_div_pow {c : Q} (hc1 : Q.lt Q.one c) :
     unfold Dh
     exact Q.le_of_eq_left (Q.eq_symm (div_pow_succ_eq hc0 h)) (Q.div_le_div_of_pos_right hc0 hsum)
 
-/-- `#35G` Legality Lemma + `c(2 - c) = 1 - (c - 1)² < 1`:
+/-- Legality Lemma + `c(2 - c) = 1 - (c - 1)² < 1`:
     At the smallest minimizer `h = bestH c t s H ≥ 1`, whenever `c > 1, t > 0, 0 ≤ s, 0 ≤ e ≤ c * s`,
     BOTH `s < m / c^h` (guaranteeing every split `z_i > 0`) AND `e < m / c^h` hold! -/
 theorem bestH_legal_splits {c t s e : Q} {H : Nat}
@@ -4198,7 +4198,7 @@ private theorem posE_oneRound_step {c τ e θ t s : Q} {H : Nat}
     rcases hm_top_re hm_le1 with ⟨lf_r, hex_r, hleq_r⟩
     exact ⟨buildPosEChain c s h m ++ [S4Rule.ReEntry 1], lf_r, s4Exec_append hex_ch hex_r, hleq_r⟩
 
-/-- Sufficiency direction of `Theorem W2-S.3+` (using `#35G`'s repaired smallest minimizer `bestH` per round!). -/
+/-- Sufficiency direction of Paper 11 Theorem 3.10 (using the smallest minimizer `bestH` per round). -/
 theorem s4plus_posE_sufficient {c τ e θ : Q}
     (hc1 : Q.lt Q.one c) (hτ : Q.le Q.zero τ) (he0 : Q.le Q.zero e) (hθ : Q.le Q.zero θ)
     (hce : Q.lt (Q.mul c e) Q.one)
@@ -4458,7 +4458,7 @@ theorem reentry_fails_9_8_e1_2 :
       unfold Q.le Q.ofNat; dsimp; omega
     exact Q.le_trans (Q.le_of_lt hlt) hge
 
-/-- **Flagship Theorem 5 (`thm_s4plus_positive_e_sat_exact` — `Theorem W2-S.3+`):**
+/-- **Flagship Theorem 5 (`thm_s4plus_positive_e_sat_exact` -- Paper 11 Theorem 3.10):**
     Exact necessary and sufficient characterization of `S4⁺` for `SAT` (`k = 1`) over ALL exact
     rationals `c > 1, τ ≥ 0, e ≥ 0, θ ≥ 0`:
       (1) `Dh c h = c^{-h} + ∑_{i=1}^h c^{-i}` for all `h : Nat`;
@@ -4486,39 +4486,39 @@ theorem thm_s4plus_positive_e_sat_exact :
    ⟨s4Accepted_of_chunkTrace (by decide) (by decide), reentry_fails_9_8_e1_2⟩⟩
 
 -- ============================================================================
--- Section 7: Flagship Theorem 6 — `ag/66C` `Z6-3B` Golden-Ratio Transfer
+-- Section 7: Flagship Theorem 6 -- Paper 11 Theorem 4.6 Golden-Ratio Transfer
 -- ============================================================================
 
-/-- Repeated `Lemma Z6-3.2` re-entry recurrence under Random-Access Read-Only Input (`tax = 0`):
+/-- Repeated crossing-depth re-entry recurrence under Random-Access Read-Only Input (`tax = 0`):
     `m_0 = max(z, c + e - z)`, `m_{r+1} = max(z, (c + e) * m_r - z)`. -/
-def z6RamIter (c e z : Q) : Nat → Q
+def ramReentryIter (c e z : Q) : Nat → Q
   | 0 => Q.max z (Q.sub (Q.add c e) z)
-  | r + 1 => Q.max z (Q.sub (Q.mul (Q.add c e) (z6RamIter c e z r)) z)
+  | r + 1 => Q.max z (Q.sub (Q.mul (Q.add c e) (ramReentryIter c e z r)) z)
 
-/-- Cumulative witness-input exponent `β_r = max_{i ≤ r} w_i` for a literal 1D `Z6-3B` schedule `w`. -/
-def z6Beta (w : Nat → Q) : Nat → Q
+/-- Cumulative witness-input exponent `β_r = max_{i ≤ r} w_i` for a literal 1D schedule `w`. -/
+def seqWitnessBeta (w : Nat → Q) : Nat → Q
   | 0 => w 0
-  | r + 1 => Q.max (z6Beta w r) (w (r + 1))
+  | r + 1 => Q.max (seqWitnessBeta w r) (w (r + 1))
 
-/-- Repeated `Lemma Z6-3.2` re-entry recurrence under Literal 1D Sequential Input (`tax = 1`):
+/-- Repeated crossing-depth re-entry recurrence under Literal 1D Sequential Input (`tax = 1`):
     `m_0 = max(w_0, c + e - w_0)`, `m_{r+1} = max(β_{r+1}, (c + e) * m_r + β_r - w_{r+1})`. -/
-def z6OneDIter (c e : Q) (w : Nat → Q) : Nat → Q
+def seq1DReentryIter (c e : Q) (w : Nat → Q) : Nat → Q
   | 0 => Q.max (w 0) (Q.sub (Q.add c e) (w 0))
-  | r + 1 => Q.max (z6Beta w (r + 1))
-               (Q.sub (Q.add (Q.mul (Q.add c e) (z6OneDIter c e w r)) (z6Beta w r)) (w (r + 1)))
+  | r + 1 => Q.max (seqWitnessBeta w (r + 1))
+               (Q.sub (Q.add (Q.mul (Q.add c e) (seq1DReentryIter c e w r)) (seqWitnessBeta w r)) (w (r + 1)))
 
-/-- RAM-input (`tax = 0`) Golden-Ratio Transfer for `Z6-3B` Plain `SAT`:
+/-- RAM-input (`tax = 0`) Golden-Ratio Transfer for Crossing-Depth Plain `SAT`:
     whenever `c ≥ 1, 0 ≤ e < 1` and `c * (c + e - 1) < 1`, choosing `z = ((c + e - 1) + 1/c) / 2`
     yields strictly positive splits `z_r = z - e * m_r > 0` at every round and contracts
-    `z6RamIter c e z R = z < 1 / c` in finitely many rounds! -/
-theorem z6_ram_sat_contracts {c e : Q}
+    `ramReentryIter c e z R = z < 1 / c` in finitely many rounds! -/
+theorem ram_sat_reentry_contracts {c e : Q}
     (hc : Q.le Q.one c) (he0 : Q.le Q.zero e)
     (hgr : Q.lt (Q.mul c (Q.sub (Q.add c e) Q.one)) Q.one) :
     let z := Q.div (Q.add (Q.sub (Q.add c e) Q.one) (Q.div Q.one c)) (Q.ofNat 2)
     Q.lt (Q.sub (Q.add c e) Q.one) z ∧ Q.lt (Q.mul c z) Q.one ∧
-    (∀ r : Nat, Q.le z (z6RamIter c e z r) ∧ Q.lt (z6RamIter c e z r) Q.one ∧
-                Q.lt Q.zero (Q.sub z (Q.mul e (z6RamIter c e z r)))) ∧
-    (∃ R : Nat, Q.eq (z6RamIter c e z R) z ∧ Q.lt (Q.mul c (z6RamIter c e z R)) Q.one) := by
+    (∀ r : Nat, Q.le z (ramReentryIter c e z r) ∧ Q.lt (ramReentryIter c e z r) Q.one ∧
+                Q.lt Q.zero (Q.sub z (Q.mul e (ramReentryIter c e z r)))) ∧
+    (∃ R : Nat, Q.eq (ramReentryIter c e z R) z ∧ Q.lt (Q.mul c (ramReentryIter c e z R)) Q.one) := by
   have hc0 : Q.lt Q.zero c := Q.lt_of_lt_of_le Q.zero_lt_one hc
   have h2pos : Q.lt Q.zero (Q.ofNat 2) := Q.zero_lt_ofNat (by decide)
   let u := Q.sub (Q.add c e) Q.one
@@ -4546,10 +4546,10 @@ theorem z6_ram_sat_contracts {c e : Q}
       (Q.mul_le_mul_of_nonneg_right (Q.le_trans hu_nn (Q.le_of_lt hu_lt_z)) hc)) hcz_lt1
   let δ := Q.sub z u
   have hδ_pos : Q.lt Q.zero δ := Q.sub_pos_of_lt hu_lt_z
-  have hinv_le1 : ∀ r : Nat, Q.le z (z6RamIter c e z r) ∧ Q.lt (z6RamIter c e z r) Q.one := by
+  have hinv_le1 : ∀ r : Nat, Q.le z (ramReentryIter c e z r) ∧ Q.lt (ramReentryIter c e z r) Q.one := by
     intro r; induction r with
     | zero =>
-      unfold z6RamIter
+      unfold ramReentryIter
       have hsub_lt1 : Q.lt (Q.sub (Q.add c e) z) Q.one := by
         have hpos := Q.sub_pos_of_lt hu_lt_z
         have heq : Q.eq (Q.sub z u) (Q.sub Q.one (Q.sub (Q.add c e) z)) := by
@@ -4559,58 +4559,58 @@ theorem z6_ram_sat_contracts {c e : Q}
         exact Q.lt_of_sub_pos (Q.lt_of_eq_right hpos heq)
       exact ⟨Q.le_max_left _ _, Q.max_lt hz_lt1 hsub_lt1⟩
     | succ r ih =>
-      unfold z6RamIter
-      have hstep_le : Q.le (Q.sub (Q.mul (Q.add c e) (z6RamIter c e z r)) z) (Q.sub (z6RamIter c e z r) δ) := by
-        have h1 : Q.le (Q.mul u (z6RamIter c e z r)) u :=
+      unfold ramReentryIter
+      have hstep_le : Q.le (Q.sub (Q.mul (Q.add c e) (ramReentryIter c e z r)) z) (Q.sub (ramReentryIter c e z r) δ) := by
+        have h1 : Q.le (Q.mul u (ramReentryIter c e z r)) u :=
           Q.le_of_eq_right (Q.mul_le_mul_of_nonneg_left hu_nn (Q.le_of_lt ih.2)) (Q.mul_one_eq u)
         have hpos := Q.sub_nonneg_of_le h1
-        have heq : Q.eq (Q.sub u (Q.mul u (z6RamIter c e z r)))
-                        (Q.sub (Q.sub (z6RamIter c e z r) δ) (Q.sub (Q.mul (Q.add c e) (z6RamIter c e z r)) z)) := by
-          dsimp only [δ, u]; generalize Q.add c e = ce; generalize z6RamIter c e z r = m
+        have heq : Q.eq (Q.sub u (Q.mul u (ramReentryIter c e z r)))
+                        (Q.sub (Q.sub (ramReentryIter c e z r) δ) (Q.sub (Q.mul (Q.add c e) (ramReentryIter c e z r)) z)) := by
+          dsimp only [δ, u]; generalize Q.add c e = ce; generalize ramReentryIter c e z r = m
           have hcm : ∀ a b : Nat, ((a * b : Nat) : Int) = (a : Int) * (b : Int) := fun _ _ => rfl
           unfold Q.eq Q.sub Q.mul Q.one; simp only [hcm]; grind
         exact Q.le_of_sub_nonneg (Q.le_of_eq_right hpos heq)
-      have hlt_m : Q.lt (Q.sub (z6RamIter c e z r) δ) (z6RamIter c e z r) := by
-        have heq : Q.eq δ (Q.sub (z6RamIter c e z r) (Q.sub (z6RamIter c e z r) δ)) := by
+      have hlt_m : Q.lt (Q.sub (ramReentryIter c e z r) δ) (ramReentryIter c e z r) := by
+        have heq : Q.eq δ (Q.sub (ramReentryIter c e z r) (Q.sub (ramReentryIter c e z r) δ)) := by
           have hcm : ∀ a b : Nat, ((a * b : Nat) : Int) = (a : Int) * (b : Int) := fun _ _ => rfl
           unfold Q.eq Q.sub; simp only [hcm]; grind
         exact Q.lt_of_sub_pos (Q.lt_of_eq_right hδ_pos heq)
       exact ⟨Q.le_max_left _ _, Q.max_lt hz_lt1 (Q.lt_of_le_of_lt hstep_le (Q.lt_trans hlt_m ih.2))⟩
-  have hbound : ∀ r : Nat, Q.le (z6RamIter c e z r) (Q.max z (Q.sub (z6RamIter c e z 0) (Q.mul (Q.ofNat r) δ))) := by
+  have hbound : ∀ r : Nat, Q.le (ramReentryIter c e z r) (Q.max z (Q.sub (ramReentryIter c e z 0) (Q.mul (Q.ofNat r) δ))) := by
     intro r; induction r with
     | zero =>
-      have h0 : Q.eq (Q.sub (z6RamIter c e z 0) (Q.mul (Q.ofNat 0) δ)) (z6RamIter c e z 0) :=
+      have h0 : Q.eq (Q.sub (ramReentryIter c e z 0) (Q.mul (Q.ofNat 0) δ)) (ramReentryIter c e z 0) :=
         Q.eq_trans (Q.sub_eq_sub (Q.eq_refl _) (Q.zero_mul_eq δ)) (Q.sub_zero_eq _)
       exact Q.le_trans (Q.le_of_eq (Q.eq_symm h0)) (Q.le_max_right _ _)
     | succ r ih =>
-      unfold z6RamIter
+      unfold ramReentryIter
       have hih_lt := (hinv_le1 r).2
-      have hstep_le : Q.le (Q.sub (Q.mul (Q.add c e) (z6RamIter c e z r)) z) (Q.sub (z6RamIter c e z r) δ) := by
-        have h1 : Q.le (Q.mul u (z6RamIter c e z r)) u :=
+      have hstep_le : Q.le (Q.sub (Q.mul (Q.add c e) (ramReentryIter c e z r)) z) (Q.sub (ramReentryIter c e z r) δ) := by
+        have h1 : Q.le (Q.mul u (ramReentryIter c e z r)) u :=
           Q.le_of_eq_right (Q.mul_le_mul_of_nonneg_left hu_nn (Q.le_of_lt hih_lt)) (Q.mul_one_eq u)
-        have heq : Q.eq (Q.sub u (Q.mul u (z6RamIter c e z r)))
-                        (Q.sub (Q.sub (z6RamIter c e z r) δ) (Q.sub (Q.mul (Q.add c e) (z6RamIter c e z r)) z)) := by
-          dsimp only [δ, u]; generalize Q.add c e = ce; generalize z6RamIter c e z r = m
+        have heq : Q.eq (Q.sub u (Q.mul u (ramReentryIter c e z r)))
+                        (Q.sub (Q.sub (ramReentryIter c e z r) δ) (Q.sub (Q.mul (Q.add c e) (ramReentryIter c e z r)) z)) := by
+          dsimp only [δ, u]; generalize Q.add c e = ce; generalize ramReentryIter c e z r = m
           have hcm : ∀ a b : Nat, ((a * b : Nat) : Int) = (a : Int) * (b : Int) := fun _ _ => rfl
           unfold Q.eq Q.sub Q.mul Q.one; simp only [hcm]; grind
         exact Q.le_of_sub_nonneg (Q.le_of_eq_right (Q.sub_nonneg_of_le h1) heq)
       apply Q.max_le (Q.le_max_left _ _)
-      have hsub_ih : Q.le (Q.sub (z6RamIter c e z r) δ)
-                          (Q.sub (Q.max z (Q.sub (z6RamIter c e z 0) (Q.mul (Q.ofNat r) δ))) δ) :=
+      have hsub_ih : Q.le (Q.sub (ramReentryIter c e z r) δ)
+                          (Q.sub (Q.max z (Q.sub (ramReentryIter c e z 0) (Q.mul (Q.ofNat r) δ))) δ) :=
         Q.sub_le_sub ih (Q.le_refl δ)
-      cases Q.le_total z (Q.sub (z6RamIter c e z 0) (Q.mul (Q.ofNat r) δ)) with
+      cases Q.le_total z (Q.sub (ramReentryIter c e z 0) (Q.mul (Q.ofNat r) δ)) with
       | inl hle =>
-        have hmx : Q.eq (Q.max z (Q.sub (z6RamIter c e z 0) (Q.mul (Q.ofNat r) δ)))
-                        (Q.sub (z6RamIter c e z 0) (Q.mul (Q.ofNat r) δ)) := Q.max_eq_right hle
-        have hre : Q.eq (Q.sub (Q.sub (z6RamIter c e z 0) (Q.mul (Q.ofNat r) δ)) δ)
-                        (Q.sub (z6RamIter c e z 0) (Q.mul (Q.ofNat (r + 1)) δ)) := by
+        have hmx : Q.eq (Q.max z (Q.sub (ramReentryIter c e z 0) (Q.mul (Q.ofNat r) δ)))
+                        (Q.sub (ramReentryIter c e z 0) (Q.mul (Q.ofNat r) δ)) := Q.max_eq_right hle
+        have hre : Q.eq (Q.sub (Q.sub (ramReentryIter c e z 0) (Q.mul (Q.ofNat r) δ)) δ)
+                        (Q.sub (ramReentryIter c e z 0) (Q.mul (Q.ofNat (r + 1)) δ)) := by
           have hr1 : ((r + 1 : Nat) : Int) = (r : Int) + 1 := by omega
           have hcm : ∀ a b : Nat, ((a * b : Nat) : Int) = (a : Int) * (b : Int) := fun _ _ => rfl
           unfold Q.eq Q.sub Q.mul Q.ofNat; simp only [hcm]; rw [hr1]; grind
         exact Q.le_trans hstep_le (Q.le_trans hsub_ih
           (Q.le_of_eq_left (Q.eq_trans (Q.sub_eq_sub hmx (Q.eq_refl δ)) hre) (Q.le_max_right _ _)))
       | inr hge =>
-        have hmx : Q.eq (Q.max z (Q.sub (z6RamIter c e z 0) (Q.mul (Q.ofNat r) δ))) z := Q.max_eq_left hge
+        have hmx : Q.eq (Q.max z (Q.sub (ramReentryIter c e z 0) (Q.mul (Q.ofNat r) δ))) z := Q.max_eq_left hge
         have hzδ : Q.le (Q.sub z δ) z := Q.le_of_sub_nonneg (Q.le_of_eq_right (Q.le_of_lt hδ_pos)
           (by have hcm : ∀ a b : Nat, ((a * b : Nat) : Int) = (a : Int) * (b : Int) := fun _ _ => rfl
               unfold Q.eq Q.sub; simp only [hcm]; grind))
@@ -4625,30 +4625,30 @@ theorem z6_ram_sat_contracts {c e : Q}
         have hcm : ∀ a b : Nat, ((a * b : Nat) : Int) = (a : Int) * (b : Int) := fun _ _ => rfl
         unfold Q.eq Q.sub Q.add Q.one; simp only [hcm]; grind
       exact Q.le_of_sub_nonneg (Q.le_of_eq_right hpos heq)
-    have hem_lt_z : Q.lt (Q.mul e (z6RamIter c e z r)) z :=
+    have hem_lt_z : Q.lt (Q.mul e (ramReentryIter c e z r)) z :=
       Q.lt_of_le_of_lt (Q.le_of_eq_right (Q.mul_le_mul_of_nonneg_left he0 (Q.le_of_lt h2)) (Q.mul_one_eq e))
         (Q.lt_of_le_of_lt he_le_u hu_lt_z)
     exact ⟨h1, h2, Q.sub_pos_of_lt hem_lt_z⟩
-  · rcases Q.exists_nat_mul_gt (B := Q.sub (z6RamIter c e z 0) z) hδ_pos with ⟨R, hR⟩
-    have hsub_le_z : Q.le (Q.sub (z6RamIter c e z 0) (Q.mul (Q.ofNat R) δ)) z := by
+  · rcases Q.exists_nat_mul_gt (B := Q.sub (ramReentryIter c e z 0) z) hδ_pos with ⟨R, hR⟩
+    have hsub_le_z : Q.le (Q.sub (ramReentryIter c e z 0) (Q.mul (Q.ofNat R) δ)) z := by
       have hpos := Q.sub_pos_of_lt hR
-      have heq : Q.eq (Q.sub (Q.mul (Q.ofNat R) δ) (Q.sub (z6RamIter c e z 0) z))
-                      (Q.sub z (Q.sub (z6RamIter c e z 0) (Q.mul (Q.ofNat R) δ))) := by
+      have heq : Q.eq (Q.sub (Q.mul (Q.ofNat R) δ) (Q.sub (ramReentryIter c e z 0) z))
+                      (Q.sub z (Q.sub (ramReentryIter c e z 0) (Q.mul (Q.ofNat R) δ))) := by
         have hcm : ∀ a b : Nat, ((a * b : Nat) : Int) = (a : Int) * (b : Int) := fun _ _ => rfl
         unfold Q.eq Q.sub; simp only [hcm]; grind
       exact Q.le_of_lt (Q.lt_of_sub_pos (Q.lt_of_eq_right hpos heq))
-    have hle_z : Q.le (z6RamIter c e z R) z :=
+    have hle_z : Q.le (ramReentryIter c e z R) z :=
       Q.le_trans (hbound R) (Q.max_le (Q.le_refl z) hsub_le_z)
-    have heq_z : Q.eq (z6RamIter c e z R) z := Q.le_antisymm_eq hle_z (hinv_le1 R).1
+    have heq_z : Q.eq (ramReentryIter c e z R) z := Q.le_antisymm_eq hle_z (hinv_le1 R).1
     exact ⟨R, heq_z, Q.lt_of_eq_left (Q.mul_eq_mul (Q.eq_refl c) heq_z) hcz_lt1⟩
 
-/-- `Z6-3B` `Σ_k SAT` (`k ≥ 2`) honest boundary: when `2 ≤ c + e` and `z < 1`,
-    `z6RamIter c e z r > 1` for EVERY round `r : Nat` (even at `tax = 0`)! -/
-theorem z6_ram_sigma_k_barrier {c e z : Q}
+/-- Crossing-depth `Σ_k SAT` (`k ≥ 2`) exact boundary: when `2 ≤ c + e` and `z < 1`,
+    `ramReentryIter c e z r > 1` for EVERY round `r : Nat` (even at `tax = 0`)! -/
+theorem ram_sigma_k_reentry_barrier {c e z : Q}
     (hce2 : Q.le (Q.ofNat 2) (Q.add c e)) (hz1 : Q.lt z Q.one) :
-    ∀ r : Nat, Q.lt Q.one (z6RamIter c e z r)
+    ∀ r : Nat, Q.lt Q.one (ramReentryIter c e z r)
   | 0 => by
-    unfold z6RamIter
+    unfold ramReentryIter
     have h1 : Q.lt Q.one (Q.sub (Q.add c e) z) := by
       have hpos := Q.sub_pos_of_lt hz1
       have h2 : Q.le (Q.sub Q.one z) (Q.sub (Q.sub (Q.add c e) z) Q.one) := by
@@ -4661,41 +4661,41 @@ theorem z6_ram_sigma_k_barrier {c e z : Q}
       exact Q.lt_of_sub_pos (Q.lt_of_lt_of_le hpos h2)
     exact Q.lt_of_lt_of_le h1 (Q.le_max_right _ _)
   | r + 1 => by
-    unfold z6RamIter
-    have ih := z6_ram_sigma_k_barrier hce2 hz1 r
-    have h2m : Q.lt (Q.ofNat 2) (Q.mul (Q.add c e) (z6RamIter c e z r)) :=
+    unfold ramReentryIter
+    have ih := ram_sigma_k_reentry_barrier hce2 hz1 r
+    have h2m : Q.lt (Q.ofNat 2) (Q.mul (Q.add c e) (ramReentryIter c e z r)) :=
       Q.lt_of_le_of_lt (Q.le_of_eq_right hce2 (Q.eq_symm (Q.mul_one_eq _)))
         (Q.mul_lt_mul_of_pos_left (Q.lt_of_lt_of_le (Q.zero_lt_ofNat (by decide)) hce2) ih)
-    have h1 : Q.lt Q.one (Q.sub (Q.mul (Q.add c e) (z6RamIter c e z r)) z) := by
+    have h1 : Q.lt Q.one (Q.sub (Q.mul (Q.add c e) (ramReentryIter c e z r)) z) := by
       have h1' : Q.lt (Q.add Q.one z) (Q.ofNat 2) := by
         have h2eq : Q.eq (Q.add Q.one Q.one) (Q.ofNat 2) := by unfold Q.eq Q.add Q.one Q.ofNat; decide
         exact Q.lt_of_eq_right (Q.add_lt_add_of_le_of_lt (Q.le_refl Q.one) hz1) h2eq
       have h2' := Q.lt_trans h1' h2m
       have hpos := Q.sub_pos_of_lt h2'
-      have heq : Q.eq (Q.sub (Q.mul (Q.add c e) (z6RamIter c e z r)) (Q.add Q.one z))
-                      (Q.sub (Q.sub (Q.mul (Q.add c e) (z6RamIter c e z r)) z) Q.one) := by
+      have heq : Q.eq (Q.sub (Q.mul (Q.add c e) (ramReentryIter c e z r)) (Q.add Q.one z))
+                      (Q.sub (Q.sub (Q.mul (Q.add c e) (ramReentryIter c e z r)) z) Q.one) := by
         have hcm : ∀ a b : Nat, ((a * b : Nat) : Int) = (a : Int) * (b : Int) := fun _ _ => rfl
         unfold Q.eq Q.sub Q.add Q.one; simp only [hcm]; grind
       exact Q.lt_of_sub_pos (Q.lt_of_eq_right hpos heq)
     exact Q.lt_of_lt_of_le h1 (Q.le_max_right _ _)
 
-/-- Literal 1D Sequential-Input (`tax = 1`) Multi-Round Barrier for `Z6-3B` (`REFEREE_AUDIT_67D` M2):
+/-- Literal 1D Sequential-Input (`tax = 1`) Multi-Round Barrier (Paper 11 Theorem 4.6):
     whenever `c ≥ 1, e ≥ 0, c * (c + e) ≥ 2`, for ANY schedule `w : Nat → Q`:
       (a) if `β_r < 1 / c` (all `w_i < 1 / c` for `i ≤ r`), then `m_r ≥ c + e - β_r > 1 / c`;
       (b) unconditionally for ALL `r : Nat` and ALL `w`, `1 ≤ c * max(β_r, m_r)`! -/
-theorem z6_1d_tax1_barrier {c e : Q} (w : Nat → Q)
+theorem ram_1d_tax1_barrier {c e : Q} (w : Nat → Q)
     (hc : Q.le Q.one c) (he0 : Q.le Q.zero e)
     (hbar : Q.le (Q.ofNat 2) (Q.mul c (Q.add c e))) :
-    (∀ r : Nat, Q.lt (z6Beta w r) (Q.div Q.one c) →
-      Q.le (Q.sub (Q.add c e) (z6Beta w r)) (z6OneDIter c e w r) ∧
-      Q.lt (Q.div Q.one c) (z6OneDIter c e w r)) ∧
-    (∀ r : Nat, Q.le Q.one (Q.mul c (Q.max (z6Beta w r) (z6OneDIter c e w r)))) := by
+    (∀ r : Nat, Q.lt (seqWitnessBeta w r) (Q.div Q.one c) →
+      Q.le (Q.sub (Q.add c e) (seqWitnessBeta w r)) (seq1DReentryIter c e w r) ∧
+      Q.lt (Q.div Q.one c) (seq1DReentryIter c e w r)) ∧
+    (∀ r : Nat, Q.le Q.one (Q.mul c (Q.max (seqWitnessBeta w r) (seq1DReentryIter c e w r)))) := by
   have hc0 : Q.lt Q.zero c := Q.lt_of_lt_of_le Q.zero_lt_one hc
   let u := Q.add c e
   have hu_ge1 : Q.le Q.one u :=
     Q.le_trans hc (Q.le_of_eq_left (Q.eq_symm (Q.add_zero_eq c)) (Q.add_le_add (Q.le_refl c) he0))
-  have hmain : ∀ r : Nat, Q.lt (z6Beta w r) (Q.div Q.one c) →
-      Q.le (Q.sub u (z6Beta w r)) (z6OneDIter c e w r) ∧ Q.lt (Q.div Q.one c) (z6OneDIter c e w r) := by
+  have hmain : ∀ r : Nat, Q.lt (seqWitnessBeta w r) (Q.div Q.one c) →
+      Q.le (Q.sub u (seqWitnessBeta w r)) (seq1DReentryIter c e w r) ∧ Q.lt (Q.div Q.one c) (seq1DReentryIter c e w r) := by
     intro r
     have hge_invc : ∀ β : Q, Q.lt β (Q.div Q.one c) → Q.lt (Q.div Q.one c) (Q.sub u β) := by
       intro β hβ
@@ -4714,81 +4714,81 @@ theorem z6_1d_tax1_barrier {c e : Q} (w : Nat → Q)
     induction r with
     | zero =>
       intro hβ0
-      have h1 : Q.le (Q.sub u (z6Beta w 0)) (z6OneDIter c e w 0) := Q.le_max_right _ _
+      have h1 : Q.le (Q.sub u (seqWitnessBeta w 0)) (seq1DReentryIter c e w 0) := Q.le_max_right _ _
       exact ⟨h1, Q.lt_of_lt_of_le (hge_invc _ hβ0) h1⟩
     | succ r ih =>
       intro hβ1
-      have hβ0_le : Q.le (z6Beta w r) (z6Beta w (r + 1)) := Q.le_max_left _ _
-      have hw1_le : Q.le (w (r + 1)) (z6Beta w (r + 1)) := Q.le_max_right _ _
-      have hβ0_lt : Q.lt (z6Beta w r) (Q.div Q.one c) := Q.lt_of_le_of_lt hβ0_le hβ1
+      have hβ0_le : Q.le (seqWitnessBeta w r) (seqWitnessBeta w (r + 1)) := Q.le_max_left _ _
+      have hw1_le : Q.le (w (r + 1)) (seqWitnessBeta w (r + 1)) := Q.le_max_right _ _
+      have hβ0_lt : Q.lt (seqWitnessBeta w r) (Q.div Q.one c) := Q.lt_of_le_of_lt hβ0_le hβ1
       have ⟨hm0_ge, _⟩ := ih hβ0_lt
       -- Key factorization: `u * (u - β_r) + β_r - u = (u - 1) * (u - β_r) ≥ 0`!
-      have hstep_ge_u : Q.le u (Q.add (Q.mul u (z6OneDIter c e w r)) (z6Beta w r)) := by
-        have h1 : Q.le (Q.add (Q.mul u (Q.sub u (z6Beta w r))) (z6Beta w r))
-                       (Q.add (Q.mul u (z6OneDIter c e w r)) (z6Beta w r)) :=
+      have hstep_ge_u : Q.le u (Q.add (Q.mul u (seq1DReentryIter c e w r)) (seqWitnessBeta w r)) := by
+        have h1 : Q.le (Q.add (Q.mul u (Q.sub u (seqWitnessBeta w r))) (seqWitnessBeta w r))
+                       (Q.add (Q.mul u (seq1DReentryIter c e w r)) (seqWitnessBeta w r)) :=
           Q.add_le_add (Q.mul_le_mul_of_nonneg_left (Q.le_trans Q.zero_le_one hu_ge1) hm0_ge) (Q.le_refl _)
-        have hu_sub_β : Q.le Q.zero (Q.sub u (z6Beta w r)) :=
+        have hu_sub_β : Q.le Q.zero (Q.sub u (seqWitnessBeta w r)) :=
           Q.le_of_lt (Q.lt_trans (Q.div_pos Q.zero_lt_one hc0) (hge_invc _ hβ0_lt))
-        have hprod : Q.le Q.zero (Q.mul (Q.sub u Q.one) (Q.sub u (z6Beta w r))) :=
+        have hprod : Q.le Q.zero (Q.mul (Q.sub u Q.one) (Q.sub u (seqWitnessBeta w r))) :=
           Q.mul_nonneg (Q.sub_nonneg_of_le hu_ge1) hu_sub_β
-        have hfact : Q.eq (Q.mul (Q.sub u Q.one) (Q.sub u (z6Beta w r)))
-                          (Q.sub (Q.add (Q.mul u (Q.sub u (z6Beta w r))) (z6Beta w r)) u) := by
+        have hfact : Q.eq (Q.mul (Q.sub u Q.one) (Q.sub u (seqWitnessBeta w r)))
+                          (Q.sub (Q.add (Q.mul u (Q.sub u (seqWitnessBeta w r))) (seqWitnessBeta w r)) u) := by
           have hcm : ∀ a b : Nat, ((a * b : Nat) : Int) = (a : Int) * (b : Int) := fun _ _ => rfl
           unfold Q.eq Q.mul Q.sub Q.add Q.one; simp only [hcm]; grind
         exact Q.le_trans (Q.le_of_sub_nonneg (Q.le_of_eq_right hprod hfact)) h1
-      have h1 : Q.le (Q.sub u (z6Beta w (r + 1))) (z6OneDIter c e w (r + 1)) :=
+      have h1 : Q.le (Q.sub u (seqWitnessBeta w (r + 1))) (seq1DReentryIter c e w (r + 1)) :=
         Q.le_trans (Q.sub_le_sub hstep_ge_u hw1_le) (Q.le_max_right _ _)
       exact ⟨h1, Q.lt_of_lt_of_le (hge_invc _ hβ1) h1⟩
   refine ⟨hmain, fun r => ?_⟩
-  cases Q.lt_or_ge (z6Beta w r) (Q.div Q.one c) with
+  cases Q.lt_or_ge (seqWitnessBeta w r) (Q.div Q.one c) with
   | inl hlt =>
     have hm_gt := (hmain r hlt).2
-    have hcm_gt1 : Q.lt Q.one (Q.mul c (z6OneDIter c e w r)) :=
+    have hcm_gt1 : Q.lt Q.one (Q.mul c (seq1DReentryIter c e w r)) :=
       Q.lt_of_eq_right ((Q.div_lt_iff hc0).mp hm_gt) (Q.mul_comm_eq _ c)
     exact Q.le_of_lt (Q.lt_of_lt_of_le hcm_gt1
       (Q.mul_le_mul_of_nonneg_left (Q.le_of_lt hc0) (Q.le_max_right _ _)))
   | inr hge =>
-    have hcβ_ge1 : Q.le Q.one (Q.mul c (z6Beta w r)) :=
+    have hcβ_ge1 : Q.le Q.one (Q.mul c (seqWitnessBeta w r)) :=
       Q.le_of_eq_right ((Q.div_le_iff hc0).mp hge) (Q.mul_comm_eq _ c)
     exact Q.le_trans hcβ_ge1 (Q.mul_le_mul_of_nonneg_left (Q.le_of_lt hc0) (Q.le_max_left _ _))
 
-/-- **Flagship Theorem 6 (`thm_z6_3b_depth_D_golden_ratio_transfer` — `ag/66C` `Z6-3B`):**
+/-- **Flagship Theorem 6 (`thm_depth_D_golden_ratio_transfer` -- Paper 11 Theorem 4.6):**
     Complete formalization of the sharp `2 × 2` RAM-input (`tax = 0`) vs. Literal 1D (`tax = 1`)
-    Golden-Ratio Transfer boundary for unlimited-contact `p`-stack crossing-depth-`D` `Z6-3B`:
+    Golden-Ratio Transfer boundary for unlimited-contact `p`-stack crossing-depth-`D` machines:
       (1) **RAM-input (`tax = 0`) Plain `SAT`:** whenever `c ≥ 1, e ≥ 0` and `c * (c + e - 1) < 1`
           (reaching Golden Ratio `φ = 1.618034` at `e = 0` for all `p ≥ 2, D ≥ 1`!), repeated
-          `Lemma Z6-3.2` re-entry keeps every split `z_r > 0` and contracts `m_R < 1 / c`;
+          crossing-depth re-entry keeps every split `z_r > 0` and contracts `m_R < 1 / c`;
       (2) **RAM-input `Σ_k SAT` (`k ≥ 2`) boundary:** whenever `c + e ≥ 2` and `z < 1`,
-          `z6RamIter c e z r > 1` for EVERY round `r : Nat`;
+          `ramReentryIter c e z r > 1` for EVERY round `r : Nat`;
       (3) **Literal 1D (`tax = 1`) multi-round barrier:** whenever `c ≥ 1, e ≥ 0` and `c * (c + e) ≥ 2`,
           for ANY schedule `w` with `β_r < 1 / c`, `m_r ≥ c + e - β_r > 1 / c` holds inductively for
           ALL `r : Nat`, forcing `1 ≤ c * max(β_r, m_r)` unconditionally;
       (4) **Concrete strict separation witness (`e = 0, c = 8/5 = 1.60`):** `c * (c - 1) = 24/25 < 1`
           (RAM-input contracts to `< 1/c`) while `c² = 64/25 > 2` (1D `tax = 1` barrier blocks ALL `r`)! -/
-theorem thm_z6_3b_depth_D_golden_ratio_transfer :
+theorem thm_depth_D_golden_ratio_transfer :
     (∀ c e : Q, Q.le Q.one c → Q.le Q.zero e → Q.lt (Q.mul c (Q.sub (Q.add c e) Q.one)) Q.one →
       let z := Q.div (Q.add (Q.sub (Q.add c e) Q.one) (Q.div Q.one c)) (Q.ofNat 2)
-      (∀ r : Nat, Q.le z (z6RamIter c e z r) ∧ Q.lt (z6RamIter c e z r) Q.one ∧
-                  Q.lt Q.zero (Q.sub z (Q.mul e (z6RamIter c e z r)))) ∧
-      (∃ R : Nat, Q.eq (z6RamIter c e z R) z ∧ Q.lt (Q.mul c (z6RamIter c e z R)) Q.one)) ∧
+      (∀ r : Nat, Q.le z (ramReentryIter c e z r) ∧ Q.lt (ramReentryIter c e z r) Q.one ∧
+                  Q.lt Q.zero (Q.sub z (Q.mul e (ramReentryIter c e z r)))) ∧
+      (∃ R : Nat, Q.eq (ramReentryIter c e z R) z ∧ Q.lt (Q.mul c (ramReentryIter c e z R)) Q.one)) ∧
     (∀ c e z : Q, Q.le (Q.ofNat 2) (Q.add c e) → Q.lt z Q.one →
-      ∀ r : Nat, Q.lt Q.one (z6RamIter c e z r)) ∧
+      ∀ r : Nat, Q.lt Q.one (ramReentryIter c e z r)) ∧
     (∀ (c e : Q) (w : Nat → Q), Q.le Q.one c → Q.le Q.zero e → Q.le (Q.ofNat 2) (Q.mul c (Q.add c e)) →
-      (∀ r : Nat, Q.lt (z6Beta w r) (Q.div Q.one c) →
-        Q.le (Q.sub (Q.add c e) (z6Beta w r)) (z6OneDIter c e w r) ∧
-        Q.lt (Q.div Q.one c) (z6OneDIter c e w r)) ∧
-      (∀ r : Nat, Q.le Q.one (Q.mul c (Q.max (z6Beta w r) (z6OneDIter c e w r))))) ∧
+      (∀ r : Nat, Q.lt (seqWitnessBeta w r) (Q.div Q.one c) →
+        Q.le (Q.sub (Q.add c e) (seqWitnessBeta w r)) (seq1DReentryIter c e w r) ∧
+        Q.lt (Q.div Q.one c) (seq1DReentryIter c e w r)) ∧
+      (∀ r : Nat, Q.le Q.one (Q.mul c (Q.max (seqWitnessBeta w r) (seq1DReentryIter c e w r))))) ∧
     (Q.lt (Q.mul (q 8 5) (Q.sub (Q.add (q 8 5) Q.zero) Q.one)) Q.one ∧
      Q.le (Q.ofNat 2) (Q.mul (q 8 5) (Q.add (q 8 5) Q.zero))) :=
-  ⟨fun _ _ hc he hgr => let ⟨_, _, h1, h2⟩ := z6_ram_sat_contracts hc he hgr; ⟨h1, h2⟩,
-   fun _ _ _ hce2 hz1 => z6_ram_sigma_k_barrier hce2 hz1,
-   fun _ _ w hc he hbar => z6_1d_tax1_barrier w hc he hbar,
+  ⟨fun _ _ hc he hgr => let ⟨_, _, h1, h2⟩ := ram_sat_reentry_contracts hc he hgr; ⟨h1, h2⟩,
+   fun _ _ _ hce2 hz1 => ram_sigma_k_reentry_barrier hce2 hz1,
+   fun _ _ w hc he hbar => ram_1d_tax1_barrier w hc he hbar,
    ⟨by decide, by decide⟩⟩
 
 end GoldenRatioReentryLaws
 
 -- ============================================================================
--- Section 8: Kernel Axiom Audit (ALL 6 Flagship Theorems — Standard Axioms Only)
+-- Section 8: Kernel Axiom Audit (ALL 6 Flagship Theorems -- Standard Axioms Only)
 -- ============================================================================
 
 #print axioms GoldenRatioReentryLaws.thm_s4plus_all_k_exact_ceiling
@@ -4796,4 +4796,4 @@ end GoldenRatioReentryLaws
 #print axioms GoldenRatioReentryLaws.thm_s4plus_literal_sat_beats_supergolden
 #print axioms GoldenRatioReentryLaws.thm_s4plus_literal_ph_beats_s4
 #print axioms GoldenRatioReentryLaws.thm_s4plus_positive_e_sat_exact
-#print axioms GoldenRatioReentryLaws.thm_z6_3b_depth_D_golden_ratio_transfer
+#print axioms GoldenRatioReentryLaws.thm_depth_D_golden_ratio_transfer

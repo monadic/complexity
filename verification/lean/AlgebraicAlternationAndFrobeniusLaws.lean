@@ -7,7 +7,7 @@
   modular-arithmetic, combinatorial, and polynomial-certificate results
   of Paper 17 (Sections 2–5):
 
-  HONEST SCOPE STATEMENT:
+  SCOPE STATEMENT:
     This module mechanizes the exact parametric algebraic, bit-submask,
     recurrence, and rational polynomial-certificate theorems underlying
     Paper 17 (Theorem 2.3, Theorem 3.3, Theorem 3.4, Lemma 4.1, Theorem 4.2,
@@ -24,7 +24,7 @@
        rotation lower bound `x ≤ 2^s * rot k s x`, AND full iff characterization:
        `Val_min(E) ≤ 2^k - 2` iff NO nonempty bit-submask of `E` sums to
        `0 (mod 2^k - 1)` (proved via binary interval coverage `[0, P_k]`).
-    2. `lucas_fibonacci_gen_ru5_recombination_law` (Paper 17 Theorem 5.5):
+    2. `lucas_fibonacci_rhalf_recombination_law` (Paper 17 Theorem 5.5):
        Exact Lucas-Fibonacci identity `lucas n = fib (n - 1) + fib (n + 1)`
        (`n ≥ 1`), plain `all_A` weight `∑_{q=0}^m fib(m + 1 - q) = fib(m + 3) - 1`,
        exact `R_half` single-halving recombination degree reduction from
@@ -333,10 +333,10 @@ end Q
 end ExactRationals
 
 -- ============================================================================
--- Section 1: Paper 17 Thm. 5.3 & Cor. 5.4 — Cyclic-Value Modular Reduction & 2-Adic Rotation
+-- Section 1: Paper 17 Thm. 5.3 & Cor. 5.4 -- Cyclic-Value Modular Reduction & 2-Adic Rotation
 -- ============================================================================
 
-section FrobeniusF71
+section FrobeniusCyclicLaw
 
 /-- Modulus `n = 2^k - 1` for the multiplicative group of `F_{2^k}`. -/
 def modN (k : Nat) : Nat := 2 ^ k - 1
@@ -952,7 +952,7 @@ theorem exists_submask_of_digit_le {k : Nat} (hk : 1 ≤ k) (E : List Nat) :
     rw [← Nat.add_mul, hadd]
 
 /-- Sufficiency of Paper 17 Thm. 5.3: if `Val_min k E ≤ 2^k - 2`, no nonempty bit-submask sums to `0 (mod 2^k - 1)`. -/
-theorem F71_sufficiency {k : Nat} (hk : 1 ≤ k) (E : List Nat) (hval : Val_min k E ≤ 2 ^ k - 2) :
+theorem frobenius_cyclic_sufficiency {k : Nat} (hk : 1 ≤ k) (E : List Nat) (hval : Val_min k E ≤ 2 ^ k - 2) :
     ∀ M : List Nat, ForallSubmask k M (E.map (red k)) →
       0 < M.sum → M.sum % modN k ≠ 0 := by
   obtain ⟨s, hs, hmin⟩ := exists_minRange hk (fun s => V_rot k s E)
@@ -997,7 +997,7 @@ theorem F71_sufficiency {k : Nat} (hk : 1 ≤ k) (E : List Nat) (hval : Val_min 
   omega
 
 /-- Necessity of Paper 17 Thm. 5.3: if `Val_min k E ≥ 2^k - 1`, some nonempty bit-submask sums to `0 (mod 2^k - 1)`. -/
-theorem F71_necessity {k : Nat} (hk : 1 ≤ k) (E : List Nat) (hval : modN k ≤ Val_min k E) :
+theorem frobenius_cyclic_necessity {k : Nat} (hk : 1 ≤ k) (E : List Nat) (hval : modN k ≤ Val_min k E) :
     ∃ M : List Nat, ForallSubmask k M (E.map (red k)) ∧
       0 < M.sum ∧ M.sum % modN k = 0 := by
   obtain ⟨s0, hs0, hmin⟩ := exists_minRange hk (fun s => V_rot k s E)
@@ -1105,21 +1105,21 @@ theorem frobenius_cyclic_value_and_rotation_law :
   · exact fun k s x hk hs hx => two_adic_rotation_lower_bound hk hs (Nat.le_of_lt hx)
   · intro k hk E
     constructor
-    · exact F71_sufficiency hk E
+    · exact frobenius_cyclic_sufficiency hk E
     · intro hno
       by_cases hle : Val_min k E ≤ 2 ^ k - 2
       · exact hle
       · have hge : modN k ≤ Val_min k E := by unfold modN; omega
-        obtain ⟨M, hM, hpos, hmod⟩ := F71_necessity hk E hge
+        obtain ⟨M, hM, hpos, hmod⟩ := frobenius_cyclic_necessity hk E hge
         exact False.elim (hno M hM hpos hmod)
 
-end FrobeniusF71
+end FrobeniusCyclicLaw
 
 -- ============================================================================
--- Section 2: Paper 17 Theorem 5.5 — Closed-Form Lucas-Fibonacci Recurrence (`R_half`)
+-- Section 2: Paper 17 Theorem 5.5 -- Closed-Form Lucas-Fibonacci Recurrence (`R_half`)
 -- ============================================================================
 
-section LucasFibonacciF72
+section LucasFibonacciRecombination
 
 /-- Standard Fibonacci sequence `fib 0 = 0, fib 1 = 1, fib (n + 2) = fib (n + 1) + fib n`. -/
 def fib : Nat → Nat
@@ -1202,8 +1202,8 @@ theorem plain_allA_row_weight (m : Nat) :
     apply sumRange_congr; intro q hq; congr 1; omega
   rw [hcongr, sumRange_rev (m + 1) (fun i => fib (i + 1)), sumRange_fib]
 
-/-- Exact `GEN_RU5` single-halving row `L = r - 1` rotated weight: `2*(F_{r+2}-1) - (F_{r+1}-1) = L_{r+1} - 1`. -/
-theorem gen_ru5_row_L_weight {r : Nat} (hr : 1 ≤ r) :
+/-- Exact `R_half` single-halving row `L = r - 1` rotated weight: `2*(F_{r+2}-1) - (F_{r+1}-1) = L_{r+1} - 1`. -/
+theorem r_half_row_L_weight {r : Nat} (hr : 1 ≤ r) :
     2 * (fib (r + 2) - 1) - (fib (r + 1) - 1) = lucas (r + 1) - 1 := by
   have hL := lucas_succ_eq_fib_add r
   have hrec : fib (r + 2) = fib (r + 1) + fib r := rfl
@@ -1211,7 +1211,7 @@ theorem gen_ru5_row_L_weight {r : Nat} (hr : 1 ≤ r) :
   have h2 : 1 ≤ fib (r + 2) := fib_pos (by omega)
   omega
 
-/-- Exact `GEN_RU5` recombination gap: `lucas (r + 1) + fib (r - 1) = fib (r + 3)` for all `r ≥ 1`. -/
+/-- Exact `R_half` recombination gap: `lucas (r + 1) + fib (r - 1) = fib (r + 3)` for all `r ≥ 1`. -/
 theorem fib_sub_lucas_eq {r : Nat} (hr : 1 ≤ r) :
     lucas (r + 1) + fib (r - 1) = fib (r + 3) := by
   cases r with
@@ -1223,8 +1223,8 @@ theorem fib_sub_lucas_eq {r : Nat} (hr : 1 ≤ r) :
     change lucas (m + 2) + fib m = fib (m + 4)
     omega
 
-/-- Strict `GEN_RU5` degree advantage over plain `all_A` for EVERY `r ≥ 5`: `lucas (r + 1) + 1 < fib (r + 3) - 1`. -/
-theorem gen_ru5_strictly_beats_plain {r : Nat} (hr : 5 ≤ r) :
+/-- Strict `R_half` degree advantage over plain `all_A` for EVERY `r ≥ 5`: `lucas (r + 1) + 1 < fib (r + 3) - 1`. -/
+theorem r_half_strictly_beats_plain {r : Nat} (hr : 5 ≤ r) :
     lucas (r + 1) + 1 < fib (r + 3) - 1 := by
   have hgap := fib_sub_lucas_eq (by omega : 1 ≤ r)
   have hf4 : 3 ≤ fib (r - 1) := by
@@ -1233,7 +1233,7 @@ theorem gen_ru5_strictly_beats_plain {r : Nat} (hr : 5 ≤ r) :
   omega
 
 /-- Dirty-history degree bound for `R_half` (Paper 17 Theorem 5.5): `2 * ((r + 2) / 2) ≤ lucas (r + 1) + 1`. -/
-theorem gen_ru5_dirty_history_bound : ∀ r : Nat, 1 ≤ r → 2 * ((r + 2) / 2) ≤ lucas (r + 1) + 1 := by
+theorem r_half_dirty_history_bound : ∀ r : Nat, 1 ≤ r → 2 * ((r + 2) / 2) ≤ lucas (r + 1) + 1 := by
   intro r hr
   have hlin : ∀ n : Nat, n + 2 ≤ lucas (n + 1) + 1 := by
     intro n
@@ -1258,12 +1258,12 @@ theorem gen_ru5_dirty_history_bound : ∀ r : Nat, 1 ≤ r → 2 * ((r + 2) / 2)
     `R_half` single-halving recombination bound `≤ lucas (r + 1) + 1`, strict
     improvement over `fib (r + 3) - 1` for EVERY `r ≥ 5`, pure dirty-history
     safety, and explicit positive-density winners at `k = 5, 7, 12`. -/
-theorem lucas_fibonacci_gen_ru5_recombination_law :
+theorem lucas_fibonacci_rhalf_recombination_law :
     -- (1) Exact closed-form Lucas-Fibonacci identity for all `n ≥ 1`
     (∀ n : Nat, 1 ≤ n → lucas n = fib (n - 1) + fib (n + 1)) ∧
     -- (2) Plain `all_A` row `m` total weight `∑_{q=0}^m fib(m + 1 - q) = fib(m + 3) - 1`
     (∀ m : Nat, sumRange (m + 1) (fun q => fib (m + 1 - q)) = fib (m + 3) - 1) ∧
-    -- (3) Exact `GEN_RU5` single-halving recombination across ALL 4 branches at row `L = r - 1` & `L + 1 = r`
+    -- (3) Exact `R_half` single-halving recombination across ALL 4 branches at row `L = r - 1` & `L + 1 = r`
     (∀ r : Nat, 1 ≤ r →
       -- Row L rotated weight
       2 * (fib (r + 2) - 1) - (fib (r + 1) - 1) = lucas (r + 1) - 1 ∧
@@ -1279,27 +1279,27 @@ theorem lucas_fibonacci_gen_ru5_recombination_law :
       2 * ((r + 2) / 2) ≤ lucas (r + 1) + 1) ∧
     -- (4) Strict degree reduction `lucas (r + 1) + 1 < fib (r + 3) - 1` for EVERY `r ≥ 5`
     (∀ r : Nat, 5 ≤ r → lucas (r + 1) + 1 < fib (r + 3) - 1) ∧
-    -- (5) Concrete `GEN_RU5` winners beating plain `r*(k)` at `k = 5 (r=6), k = 7 (r=9), k = 12 (r=16)`
+    -- (5) Concrete `R_half` winners beating plain `r*(k)` at `k = 5 (r=6), k = 7 (r=9), k = 12 (r=16)`
     ((lucas 7 + 1 ≤ 2 ^ 5 - 2 ∧ 2 ^ 5 - 2 < fib 9 - 1) ∧
      (lucas 10 + 1 ≤ 2 ^ 7 - 2 ∧ 2 ^ 7 - 2 < fib 12 - 1) ∧
      (lucas 17 + 1 ≤ 2 ^ 12 - 2 ∧ 2 ^ 12 - 2 < fib 19 - 1)) := by
   refine ⟨fun n hn => lucas_eq_fib_pred_add_succ hn, plain_allA_row_weight, ?_,
-          fun r hr => gen_ru5_strictly_beats_plain hr, by decide⟩
+          fun r hr => r_half_strictly_beats_plain hr, by decide⟩
   intro r hr
   have hL := lucas_succ_eq_fib_add r
   have hrec : fib (r + 2) = fib (r + 1) + fib r := rfl
   have hf_r : 1 ≤ fib r := fib_pos hr
   have hf1 : 1 ≤ fib (r + 1) := fib_pos (by omega)
   have hf2 : 1 ≤ fib (r + 2) := fib_pos (by omega)
-  refine ⟨gen_ru5_row_L_weight hr, ?_, ?_, ?_, ?_, gen_ru5_dirty_history_bound r hr⟩ <;> omega
+  refine ⟨r_half_row_L_weight hr, ?_, ?_, ?_, ?_, r_half_dirty_history_bound r hr⟩ <;> omega
 
-end LucasFibonacciF72
+end LucasFibonacciRecombination
 
 -- ============================================================================
--- Section 3: Paper 17 Theorem 5.6 — Unconditional Non-Wrapping Composed-Round Barrier
+-- Section 3: Paper 17 Theorem 5.6 -- Unconditional Non-Wrapping Composed-Round Barrier
 -- ============================================================================
 
-section NonWrappingBarrierF73
+section NonWrappingFrobeniusBarrier
 
 /-- Exact 4x-per-3-steps Fibonacci growth: `4 * fib (m + 2) ≤ fib (m + 5)` for EVERY `m : Nat`. -/
 theorem fib_step_four (m : Nat) : 4 * fib (m + 2) ≤ fib (m + 5) := by
@@ -1499,7 +1499,7 @@ theorem nonwrapping_frobenius_composed_round_barrier :
     obtain ⟨h1, h2, h3, h4⟩ := fib_barrier_implies_round_bounds hk hbound
     exact ⟨hbound, h1, h2, h3, h4⟩
 
-end NonWrappingBarrierF73
+end NonWrappingFrobeniusBarrier
 
 -- ============================================================================
 -- Section 4: `S4+` `k = 3` Shortened Algebraic Closure & Sub-case 2c Certificate
@@ -1823,7 +1823,7 @@ theorem s4plus_k3_shortened_and_subcase2c_closure :
 end S4PlusK3
 
 -- ============================================================================
--- Section 5: Theorem `S4+-ALL-K5` — Exact Onset Polynomial & Miracle Identities
+-- Section 5: Paper 17 Theorem 4.2 -- Exact Onset Polynomial & Miracle Identities
 -- ============================================================================
 
 section S4PlusAllK5
@@ -1974,7 +1974,7 @@ theorem k5_nine_positive_certificates (k : Int) (hk : 5 ≤ k) :
   · rw [h9]; have := int_pos_poly4 (a0:=52115) (a1:=11008) (a2:=101) (a3:=0) (a4:=0) (d:=d)
       (by omega) (by omega) (by omega) (by omega) (by omega) hd; omega
 
-/-- Exact rational `c = 101 / 100` for the universal `S4+-ALL-K5` family. -/
+/-- Exact rational `c = 101 / 100` for the universal `k ≥ 5` family (Paper 17 Thm 4.2). -/
 def c_k5 : Q := Q.mkPos 101 100 (by omega)
 
 /-- Exact rational `e = 100*(101*k - 1) / (10201*k)` for `k ≥ 5`. -/
@@ -2121,7 +2121,7 @@ theorem s4plus_all_k5_onset_and_miracle_identities :
 end S4PlusAllK5
 
 -- ============================================================================
--- Section 6: `S4+-TAU0-THETA0` Dichotomy & `B.1+` Universal Cubic Positivity
+-- Section 6: `τ = θ = 0` Dichotomy & `B_1+` Universal Cubic Positivity (Paper 17 Thms 2.3 & 3.4)
 -- ============================================================================
 
 section Tau0Theta0AndB1PlusCubic
@@ -2471,7 +2471,7 @@ theorem P_b1_endpoints_and_bracket (δ : Q) (k : Nat) (hδ : Q.lt Q.zero δ)
     (4) Universal strict monotonicity & root uniqueness on `[β, ∞)` for EVERY `δ > 0, β ≥ 1`,
         plus Section 2 standing assumptions `0 < c - δβ < 1 ∧ β < c*(c - δβ)`. -/
 theorem s4plus_tau0_theta0_and_b1plus_cubic_law :
-    -- (1) `S4+-TAU0-THETA0` dichotomy for ALL `k ≥ 2`
+    -- (1) Exact `τ = θ = 0` dichotomy for ALL `k ≥ 2` (Paper 17 Theorem 3.4)
     (∀ (k : Nat), 2 ≤ k → ∀ (c e : Q), Q.lt Q.one c →
       (Q.lt (e *q c) Q.one → Q.le (Q.ofNat k -q Q.ofNat (k - 1) *q e) c) →
       Q.le Q.one (e *q c) ∨ Q.le (Q.ofNat (k - 1)) c) ∧
@@ -2493,7 +2493,7 @@ theorem s4plus_tau0_theta0_and_b1plus_cubic_law :
       (Q.eqv (P_b1 δ β β) (Q.neg (Q.pow δ k *q β *q β)) ∧ Q.lt (P_b1 δ β β) Q.zero) ∧
       (Q.eqv (P_b1 δ β (Q.one +q δ *q β)) (Q.pow δ k) ∧ Q.lt Q.zero (P_b1 δ β (Q.one +q δ *q β))) ∧
       Q.lt Q.zero (P_b1 δ β (β +q Q.one))) ∧
-    -- (4) Universal strict monotonicity, root uniqueness, & §8.1 standing assumptions for ALL `δ > 0, β ≥ 1`
+    -- (4) Universal strict monotonicity, root uniqueness, & Section 2 standing assumptions for ALL `δ > 0, β ≥ 1`
     (∀ (δ β c₁ c₂ : Q), Q.lt Q.zero δ → Q.le Q.one β → Q.le β c₁ →
       Q.le Q.zero (P_b1 δ β c₁) → Q.lt c₁ c₂ →
       Q.lt Q.zero (c₁ -q δ *q β) ∧ Q.lt Q.zero (P_b1_deriv δ β c₁) ∧
@@ -2543,11 +2543,11 @@ end Tau0Theta0AndB1PlusCubic
 end AlgebraicAlternationAndFrobeniusLaws
 
 -- ============================================================================
--- Section 7: Kernel Axiom Audit (ALL 6 Flagship Theorems — Standard Axioms Only)
+-- Section 7: Kernel Axiom Audit (ALL 6 Flagship Theorems -- Standard Axioms Only)
 -- ============================================================================
 
 #print axioms AlgebraicAlternationAndFrobeniusLaws.frobenius_cyclic_value_and_rotation_law
-#print axioms AlgebraicAlternationAndFrobeniusLaws.lucas_fibonacci_gen_ru5_recombination_law
+#print axioms AlgebraicAlternationAndFrobeniusLaws.lucas_fibonacci_rhalf_recombination_law
 #print axioms AlgebraicAlternationAndFrobeniusLaws.nonwrapping_frobenius_composed_round_barrier
 #print axioms AlgebraicAlternationAndFrobeniusLaws.s4plus_k3_shortened_and_subcase2c_closure
 #print axioms AlgebraicAlternationAndFrobeniusLaws.s4plus_all_k5_onset_and_miracle_identities

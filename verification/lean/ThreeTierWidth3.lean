@@ -3,7 +3,7 @@
   ====================
   Pure Lean 4 (zero Mathlib, zero `sorry`, constructive: 4 of 5 flagship theorems use
   ZERO axioms and `three_tier_correct_all` uses only `[propext]`, zero `Classical.choice`/`Quot.sound`)
-  formal mechanization of Wave 2 (`ag/31`) Flagship Theorem W3-3b & W3-4(b):
+  formal mechanization of Paper 6 Theorem 5.3 & Theorem 5.4:
   the **Three-Tier `(T, S, D)` Minimal-Width (`w = 3`, `s = 1, c = 2`) Strictly
   Bilinear Catalytic Compiler** breaking `log₂ 3` over EVERY commutative ring `R`
   (including `F_2`)!
@@ -15,15 +15,15 @@
        evaluating to `L * R + c`).
     3. Mutually recursive 3-register strictly bilinear catalytic interpreters
        `evalT`, `evalS`, `evalD` (using ONLY `±1` / `±ε` register MACs and leaf
-       additions — zero squaring, zero field-size requirements, valid over `F_2`!).
+       additions -- zero squaring, zero field-size requirements, valid over `F_2`!).
     4. Full structural-induction correctness & 100% catalytic restoration proof:
          `evalT t D A B ε = (D + ε * t.eval, A, B)`
          `evalS t A B D ε = (A + ε * t.eval, B, D + ε * t.shiftQ)`
          `evalD t A B D ε = (A + ε * t.eval, B + ε * t.shiftR, D + ε * t.shiftQ)`
        for EVERY tree `t`, EVERY initial dirty state `(A, B, D)`, EVERY scalar
-       `ε`, and EVERY commutative ring `R` — constructively (`[propext]` only,
+       `ε`, and EVERY commutative ring `R` -- constructively (`[propext]` only,
        zero `Classical.choice`, zero `Quot.sound`)!
-    5. Exact MAC-count recurrences matching `ag/31` Theorem W3-3b & W3-4(b)
+    5. Exact MAC-count recurrences matching Paper 6 Theorem 5.3 & Theorem 5.4
        (including exact verification `macT (balanced 3) = 68` for `F_3`!).
 -/
 
@@ -132,7 +132,7 @@ theorem sub_neg (a b : R) : r.sub a (r.neg b) = r.add a b := by
 
 end CRing
 
-/-! ## Section 2: Exact Single-Step Three-Tier Algebraic Identities (`ag/31` Thm W3-3b) -/
+/-! ## Section 2: Exact Single-Step Three-Tier Algebraic Identities (Paper 6 Thm 5.3) -/
 
 /-- **Identity 1 (`D`-Block Step):**
     Given two `S`-specifications `(u, Qu)` and `(v, Qv)`, the 7-step `D`-block
@@ -539,7 +539,7 @@ def fullBinTree : Nat → ExprTree Nat
   | 0 => .leaf 0
   | h + 1 => .prod (fullBinTree h) (fullBinTree h) 0
 
-/-- Exact verified MAC counts on complete binary trees `F_h` (`ag/31` Thm W3-4(b)):
+/-- Exact verified MAC counts on complete binary trees `F_h` (Paper 6 Thm 5.4):
     `F_1 = 4`, `F_2 = 20`, `F_3 = 68` (< Ben-Or–Cleve's `84`), `F_4 = 220` (< `340`)! -/
 theorem macT_fullBinTree_values :
     macT (fullBinTree 1) = 4 ∧

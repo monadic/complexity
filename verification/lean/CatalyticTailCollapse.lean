@@ -2,8 +2,8 @@
   CatalyticTailCollapse.lean
   ==========================
   Pure Lean 4 (zero Mathlib, zero `sorry`, standard axioms only) formal
-  mechanization of our core Catalytic Algebraic Pebbling Theorems (`ag/27`
-  Lemma 1.1 & Theorem P3d(3)):
+  mechanization of our core Catalytic Algebraic Pebbling Theorems (Paper 6
+  Lemma 2.1 & Lemma 6.1):
 
     1. Abstract Graded Algebra (`GradedAlg`): any additive/multiplicative
        coefficient domain with `0 * x = 0`, `x * 0 = 0`, `0 + x = x`, `x + 0 = x`
@@ -16,7 +16,7 @@
          (a) every register vanishes in degrees `[2 * L + 1, U]` BEFORE the MAC;
          (b) the MAC injects IDENTICALLY ZERO into degree `U + 1` whenever
              `2 * L + 1 ≤ U + 1` (i.e. `2 * L ≤ U`).
-    3. Full Inductive **Homogeneous Tail-Collapse Theorem (`ag/27` Thm P3d(3))**:
+    3. Full Inductive **Homogeneous Tail-Collapse Theorem (Paper 6 Lemma 6.1)**:
        Starting from any restored final state `R_T` whose homogeneous degrees
        `2 ≤ k ≤ d - 1` all vanish across all `w = 1 + c` registers, across ANY
        sequence of `b` trailing MACs separated by arbitrary invertible affine
@@ -113,7 +113,7 @@ def RegZeroAt {α : Type} (G : GradedAlg α) {w : Nat} (R : RegState α w) (k : 
   ∀ r : Fin w, R k r = G.zero
 
 /-- One MAC step `(i, j, k')` with `j ≠ i` and `k' ≠ i` (in `J_t⁻¹`-aligned
-    coordinates, `ag/27` Lemma 1.1(3)) plus an arbitrary invertible affine gap
+    coordinates, Paper 6 Lemma 2.1) plus an arbitrary invertible affine gap
     preserving degree-wise zero vectors! -/
 structure MacStep {α : Type} (G : GradedAlg α) (w : Nat) where
   before     : RegState α w
@@ -179,7 +179,7 @@ structure MacProgram {α : Type} (G : GradedAlg α) (w m : Nat) where
   hlink : ∀ (t : Nat) (ht : t + 1 < m),
     (steps ⟨t, by omega⟩).afterGap = (steps ⟨t + 1, ht⟩).before
 
-/-- **Theorem 2 (Inductive Homogeneous Tail-Collapse Lemma — `ag/27` Thm P3d(3)):**
+/-- **Theorem 2 (Inductive Homogeneous Tail-Collapse Lemma -- Paper 6 Lemma 6.1):**
     Suppose a catalytic MAC program `P` of length `m` ends with
     `∀ k ∈ [2, d - 1], RegZeroAt G (endState) k`.
     Then for EVERY `b` (`1 ≤ b ≤ m`):
@@ -328,5 +328,6 @@ end CatalyticTailCollapse
 
 #print axioms CatalyticTailCollapse.MacStep.backward_collapse
 #print axioms CatalyticTailCollapse.MacProgram.homogeneous_tail_collapse
+#print axioms CatalyticTailCollapse.MacStep.forward_doubling
 #print axioms CatalyticTailCollapse.MacProgram.forward_degree_doubling
 #print axioms CatalyticTailCollapse.MacProgram.front_and_tail_zero_for_deg_ge3

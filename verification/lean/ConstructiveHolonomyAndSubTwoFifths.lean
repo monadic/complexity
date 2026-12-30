@@ -6,7 +6,7 @@
   standard Lean axioms only!) formal mechanization of the core algebraic,
   combinatorial, and LP-dual kernels of Papers 13 and 14:
 
-  HONEST SCOPE STATEMENT:
+  SCOPE STATEMENT:
     This module mechanizes the exact finite, algebraic, group-theoretic,
     combinatorial, graph-theoretic, and telescoping LP-dual kernels underlying
     Paper 13 (Theorems 5.1, 6.1, 6.2; Proposition 2.4) and Paper 14 (Theorems
@@ -256,7 +256,7 @@ theorem flat_foliation_explicit_section
   cases (xor x.1 (φ x.2 (invF x.2 h))) <;> cases (xor x'.1 (φ x'.2 (invF x'.2 h))) <;>
     cases y.1 <;> cases y'.1 <;> rfl
 
-/-- **Flagship Theorem 1 (`holonomy_gauge_invariance_and_flat_iff_section` — Paper 13, Thm. 5.1):**
+/-- **Flagship Theorem 1 (`holonomy_gauge_invariance_and_flat_iff_section` -- Paper 13, Thm. 5.1):**
     Complete parametric mechanization of the algebraic holonomy kernel:
     (1) Strict 0-cochain gauge invariance of 4-cycle holonomy `hol4` for all `C, α, β`;
     (2) Strict 0-cochain gauge invariance of arbitrary closed bipartite walk holonomy `walkHol`;
@@ -303,7 +303,7 @@ end HolonomyZ2
 --            1-Bit Joint-Oracle Summary Kernel (Paper 13, Prop. 2.4 & Thm. 6.1)
 -- ============================================================================
 
-section GroupTheoryAndZ20_1
+section GroupTheoryAndHolonomyGauge
 
 /-- Pure-core group structure (zero Mathlib). -/
 structure Grp (α : Type u) where
@@ -487,7 +487,7 @@ theorem orbit_transport_holonomy_and_sections
   rw [hX x, hY y] at h
   exact h
 
-/-- **Flagship Theorem 2 (`joint_oracle_one_bit_summary_flatness_and_orbit_transport` — Paper 13, Prop. 2.4 & Thm. 6.1):**
+/-- **Flagship Theorem 2 (`joint_oracle_one_bit_summary_flatness_and_orbit_transport` -- Paper 13, Prop. 2.4 & Thm. 6.1):**
     (1) On `Y(x1, P1, A; y1, Q1, B) = x1 ⊕ y1 ⊕ b(ω(A, B))`, the 1-bit joint summary
         `M₀ = b(P1) ⊕ b(Q1) ⊕ b(ω(A, B))` admits exact 1-bit local sections and zero
         4-cycle holonomy on BOTH fibers `s = false` and `s = true`;
@@ -533,7 +533,7 @@ theorem joint_oracle_one_bit_summary_flatness_and_orbit_transport :
        fun pairs => φ.map_commProd_eq_one_of_abelian hab pairs,
        fun hperf g => φ.map_eq_one_of_perfect_to_abelian hperf hab g⟩⟩
 
-end GroupTheoryAndZ20_1
+end GroupTheoryAndHolonomyGauge
 
 -- ============================================================================
 -- Section 3: Separating-Index Commutator Identity for ALL Groups, ALL `r ≥ 2`,
@@ -541,7 +541,7 @@ end GroupTheoryAndZ20_1
 --            (Paper 13, Theorem 6.2)
 -- ============================================================================
 
-section SeparatingIndexZ20_2
+section SeparatingIndexCommutator
 
 /-- Explicit permutation (bijection) of `Fin r`. -/
 structure Perm (r : Nat) where
@@ -843,7 +843,7 @@ theorem case2_diffs_eq_comm {α : Type u} (G : Grp α) {r : Nat} (hr : 2 ≤ r) 
     exact hp1
   exact ⟨hp1, hp2⟩
 
-/-- **Flagship Theorem 3 (`separating_index_commutator_identity_all_groups` — Paper 13, Thm. 6.2):**
+/-- **Flagship Theorem 3 (`separating_index_commutator_identity_all_groups` -- Paper 13, Thm. 6.2):**
     Parametrically for EVERY group `G`, EVERY `r ≥ 2`, EVERY permutation `σ : Perm r`,
     EVERY pair of prescribed parent products `(A, B) ∈ G²`, and EVERY `(x0, z) ∈ G²`:
     (1) Both child assignments preserve the exact parent products `∏ x_i = A` and `∏ y_j = B`;
@@ -874,14 +874,14 @@ theorem separating_index_commutator_identity_all_groups
   · have ⟨hp1, hp2⟩ := case2_diffs_eq_comm G hr σ h2 A B x0 z
     exact ⟨interleaveH_case2 G hr σ h2 A B x0 z, hp1, hp2⟩
 
-end SeparatingIndexZ20_2
+end SeparatingIndexCommutator
 
 -- ============================================================================
 -- Section 4: Universal k-Level Telescoping LP Dual Conservation Law
 --            (Paper 14, Theorem 4.2)
 -- ============================================================================
 
-section TelescopingDualP68_2
+section TelescopingDualConservation
 
 /-- Sum of `f(a) + f(a + 1) + ... + f(a + len - 1)`. -/
 def sumSlice (f : Nat → Nat) (a : Nat) : Nat → Nat
@@ -1578,7 +1578,7 @@ theorem k_level_multiplicative_conservation
   rw [hLeftEq, hRightEq] at hPadded
   exact nat_le_of_pow_le_pow (Nat.mul_pos (by omega) (Nat.pow_pos (by omega))) hPadded
 
-/-- **Flagship Theorem 4 (`k_level_telescoping_dual_conservation` — Paper 14, Thm. 4.2):**
+/-- **Flagship Theorem 4 (`k_level_telescoping_dual_conservation` -- Paper 14, Thm. 4.2):**
     Parametrically for EVERY nesting depth `k ≥ 1` and EVERY rational separator exponent
     `γ = p / q ∈ (0, 1)` (`0 < p < q`):
     (1) Exact cancellation of all intermediate scales `s_1, ..., s_{k-1}`, the leaf scale `s_k`,
@@ -1635,14 +1635,14 @@ theorem k_level_telescoping_dual_conservation
     rw [hsumw, hsumHalf, hLHS]
     constructor <;> grind
 
-end TelescopingDualP68_2
+end TelescopingDualConservation
 
 -- ============================================================================
 -- Section 5: Hamiltonian-Path DAG Quotient Acyclicity ↔ Contiguous Intervals
 --            (Paper 14, Theorem 4.3)
 -- ============================================================================
 
-section HamiltonianIntervalsP68_3C
+section HamiltonianIntervals
 
 /-- Nonempty directed reachability (transitive closure of a relation `R`). -/
 inductive DirReach {α : Type u} (R : α → α → Prop) : α → α → Prop where
@@ -1868,7 +1868,7 @@ theorem fibersConvex_iff_explicitIntervals {T m : Nat} (π : Fin T → Fin m) :
     have ⟨_, hwb⟩ := (hab w).mp huw.symm
     exact (hab v).mpr ⟨Nat.le_trans hau huv, Nat.le_trans hvw hwb⟩
 
-/-- **Flagship Theorem 5 (`hamiltonian_acyclic_region_iff_interval` — Paper 14, Thm. 4.3):**
+/-- **Flagship Theorem 5 (`hamiltonian_acyclic_region_iff_interval` -- Paper 14, Thm. 4.3):**
     For ANY finite DAG `(Fin T, adj)` containing the Hamiltonian directed path `0 → 1 → ... → T - 1`
     and ANY region partition `π : Fin T → Fin m`:
     (1) Every edge of `adj` goes strictly forward (`u.val < v.val`);
@@ -1932,14 +1932,14 @@ theorem hamiltonian_acyclic_region_iff_interval
       exact Nat.lt_irrefl x.val (hsep x x hx hx)
   exact ⟨hfwd, hiff, hiff.trans (fibersConvex_iff_explicitIntervals π)⟩
 
-end HamiltonianIntervalsP68_3C
+end HamiltonianIntervals
 
 -- ============================================================================
 -- Section 6: Blocker-Graph Greedy Sweep & Exact Pathwidth `pw(H) ≤ h - 1`
 --            for Proper `h`-Level Planar Graphs (Paper 14, Lemma 4.5)
 -- ============================================================================
 
-section BlockerGraphP68_4_1
+section BlockerGraphPathwidth
 
 /-- Vertex of a proper `h`-level graph with layer widths `w : Fin h → Nat`. -/
 abbrev LVertex {h : Nat} (w : Fin h → Nat) := (t : Fin h) × Fin (w t)
@@ -2624,7 +2624,7 @@ theorem frontierList_nodup {h : Nat} (w : Fin h → Nat) (c : Fin h → Nat) :
     ListNodup (frontierList w c) :=
   frontierListPrefix_nodup w c h (Nat.le_refl h)
 
-/-- **Flagship Theorem 6 (`blocker_graph_greedy_sweep_pathwidth` — Paper 14, Lemma 4.5):**
+/-- **Flagship Theorem 6 (`blocker_graph_greedy_sweep_pathwidth` -- Paper 14, Lemma 4.5):**
     Parametrically for EVERY `h ≥ 1`, EVERY layer-width function `w : Fin h → Nat`, and EVERY
     proper `h`-level planar (non-crossing) graph `adj`:
     (1) **No 2-cycles:** the Blocker Graph never blocks `t → t+1` and `t+1 → t` simultaneously;
@@ -2806,12 +2806,12 @@ theorem blocker_graph_greedy_sweep_pathwidth
       | cons _ _ => simp
     exact ⟨hsum, by omega⟩
 
-end BlockerGraphP68_4_1
+end BlockerGraphPathwidth
 
 end ConstructiveHolonomyAndSubTwoFifths
 
 -- ============================================================================
--- Section 7: Kernel Axiom Audit (ALL 6 Flagship Theorems — Standard Axioms Only)
+-- Section 7: Kernel Axiom Audit (ALL 6 Flagship Theorems -- Standard Axioms Only)
 -- ============================================================================
 
 #print axioms ConstructiveHolonomyAndSubTwoFifths.holonomy_gauge_invariance_and_flat_iff_section

@@ -65,9 +65,9 @@ and Frobenius-Power Composed Catalytic Rounds}}
 \maketitle
 
 \begin{abstract}
-Two foundational questions in time--space complexity and catalytic computation turn on exact algebraic thresholds: first, what sharp polynomial equations and phase transitions govern windowed alternation-trading calculi with unbounded nesting or re-entry across general alternation depths $k$; second, how many composed rounds of a two-tile catalytic evaluator can share a single interpolation variable over $\F_{2^k}$ before polynomial summation loses exactness? We establish complete, self-contained algebraic characterizations for both questions and mechanize all six core parametric theorems in pure zero-Mathlib Lean~4.37.1.
+Two foundational questions in time--space complexity and catalytic computation turn on exact algebraic thresholds: first, what sharp polynomial equations and phase transitions govern windowed alternation-trading calculi with unbounded nesting or re-entry across general alternation depths $k$; second, how many composed rounds of a two-tile catalytic evaluator can share a single interpolation variable over $\F_{2^k}$ before polynomial summation loses exactness? We establish complete, self-contained algebraic characterizations for both questions, supported by pure zero-Mathlib Lean~4.37.1 mechanizations of six core parametric theorems and exact-rational verification suites.
 
-In the first part, we resolve the exact algebraic phase map of two alternation-trading proof calculi. For the unbounded-nesting calculus $\mathcal{B}_1^+$ parameterized by alternation depth $k \ge 1$ and space-retention exponent $\gamma \in [0, 1)$ (with $\delta := 1 - \gamma$ and $\beta_k := \sum_{i=0}^{k-1} \delta^i$), we prove a complete literal stack-machine bijection to typed recursion trees, establish line-by-line equivalence with the classical system $\mathrm{R0}$--$\mathrm{R2}$ at $\gamma = 0$, and prove that a contradiction exists if and only if $c < c_k^+(\gamma)$, the unique root in $(\beta_k, 1 + \delta\beta_k)$ of the universal cubic $P_k(c) = c^3 - \delta\beta_k c^2 - (1 + \delta)\beta_k c + \delta\beta_k^2 = 0$ (recovering $2\cos(\pi/7)$ via the cyclotomic identity at $k = 1, \gamma = 0$). For the re-entry alternation calculus $\mathcal{S}_4^+$ with parameters $(c, \tau, e, \theta, k)$, we correct an unscaled measure-$m$ normalization obstruction via a universal $m$-valid $\zeta$-dichotomy, completely close $k = 3$ for every $(c, e, \tau, \theta) \in (1, \infty) \times (0, 1) \times [0, \infty)^2$ using a shortened $h \ge 2$ identity and the exact $h = 1$ Sub-case~2c certificate $(4c + 5)^2 \varphi(e_1) = -t(135 + 803t + 616t^2 + 48t^3)$, and unconditionally close both $c \ge k - 1$ and the zero-overhead zero-tax slice $\tau = \theta = 0$ for every $k \ge 2$. Unexpectedly, the top-level threshold conjecture for $\mathcal{S}_4^+$ turns out to be literally false for every integer $k \ge 5$: feeding one inner re-entry inside self-shrinking top-level rounds yields an exact sharp onset polynomial $\Phi(k, j) = k^2 j - k j^2 + 2 k j - j^2 - 2 k^2$ (strictly negative for all $j \in \Z$ at $k = 4$ via $5\Phi(4, j) = -(5j - 12)^2 - 16$, versus $\Phi(k, 3) = (k - 5)(k + 2) + 1 \ge 1$ for every $k \ge 5$), a uniform miracle identity $T_0 - T_1 = 1/10201$ at $c = 101/100$, and nine strictly positive polynomial certificates in $d = k - 5 \ge 0$ producing literal accepted proofs for every $k \ge 5$ (explicitly replayed on $k \in \{5, \dots, 15, 20\}$), together with full-standard-tax ($\theta = 1$) accepted refutations at $k = 15$ ($44$ rules) and $k = 20$ ($58$ rules). This leaves $k = 4$ as the unique remaining open integer.
+In the first part, we completely resolve the algebraic phase map of two alternation-trading proof calculi. For the unbounded-nesting calculus $\mathcal{B}_1^+$ parameterized by alternation depth $k \ge 1$ and space-retention exponent $\gamma \in [0, 1)$ (with $\delta := 1 - \gamma$ and $\beta_k := \sum_{i=0}^{k-1} \delta^i$), we prove a complete literal stack-machine bijection to typed recursion trees, establish line-by-line equivalence with the classical system $\mathrm{R0}$--$\mathrm{R2}$ at $\gamma = 0$, and prove that a contradiction exists if and only if $c < c_k^+(\gamma)$, the unique root in $(\beta_k, 1 + \delta\beta_k)$ of the universal cubic $P_k(c) = c^3 - \delta\beta_k c^2 - (1 + \delta)\beta_k c + \delta\beta_k^2 = 0$ (recovering $2\cos(\pi/7)$ via the cyclotomic identity at $k = 1, \gamma = 0$). For the re-entry alternation calculus $\mathcal{S}_4^+$ with parameters $(c, \tau, e, \theta, k)$, we resolve an unscaled measure-$m$ normalization obstruction via a universal $m$-valid $\zeta$-dichotomy and a universal $s$-elimination lemma, completely closing both $k = 3$ and $k = 4$ across every $(c, e, \tau, \theta) \in (1, \infty) \times (0, 1) \times [0, \infty)^2$ (using explicit polynomial certificates and bivariate Taylor expansions across all four $k = 4$ sub-cases). We also prove three universal closure theorems: the classical top-level law $(F1)$--$(F3)$ / $(H1)$--$(H3)$ holds unconditionally whenever $c \ge k - 2$ ($k \ge 5$), whenever $\tau = 0$ at any boundary tax $\theta \ge 0$ (every $k \ge 2$), and whenever $(c + \tau)(c - 1) \ge 1 + (k - 1)c$ (the classical $e \to 0^+$ ceiling, unbreakable even under arbitrary inner re-entry for every $k \ge 2$). Conversely, feeding one inner re-entry inside self-shrinking top-level rounds yields an exact sharp onset polynomial $\Phi(k, j) = k^2 j - k j^2 + 2 k j - j^2 - 2 k^2$ (strictly negative for all $j \in \Z$ at $k = 4$, yet $\Phi(k, 3) = (k - 5)(k + 2) + 1 \ge 1$ for every $k \ge 5$), a uniform miracle identity $T_0 - T_1 = 1/10201$ at $c = 101/100$, and nine strictly positive polynomial certificates in $d = k - 5 \ge 0$ producing literal accepted proofs for every integer $k \ge 5$. Together these results establish an exact, gap-free all-$k$ classification: the classical top-level law of $\mathcal{S}_4^+$ is exact across all $(c, e, \tau, \theta)$ if and only if $k \in \{2, 3, 4\}$, fails (even at $\theta = 0$) for every integer $k \ge 5$, and can be beaten by inner re-entry only when $k \ge 5$, $\tau > 0$, and $e > 0$ hold simultaneously. Under full standard boundary tax $\theta = 1$, explicit literal proofs lower the refutation onset sharply to $k_{\min}(1) = 13$ ($65$ rules at $k = 13$, $41$ at $k = 14$, $44$ at $k = 15$), while global optimization and $2{,}174$ exact-rational stress checks show no Claim~$A_j$ violation for $k = 5, \dots, 12$ ($\theta_A(12) \approx 0.9278 < 1$). Exploiting exact degree-$1$ homogeneity of $\mathcal{S}_4^+$, we construct the least fixed-point capacity envelope $\widehat{\mathcal{P}}$ yielding an exact, no-gap universal if-and-only-if law $(\widehat{H1}) \land (\widehat{H2}) \land (\widehat{H3})$ for all $k \ge 2$. Along the large-$k$, large-$c$ ridge ($1 \ll c \ll k$, $e = (1 - o(1))/c$), we prove that $r = 2$ chained inner re-entries are globally optimal over every $r \ge 1$ ($r \ge 3$ strictly loses by concavity and $24 < 25$), achieving the exact asymptotic exponent boost $2 - \sqrt{2/3} \approx 1.183503419$ (versus $4 - 2\sqrt{2} \approx 1.171573$ for $r = 1$), separated at finite $k = 2500$ and demonstrated by ten literal proofs strictly exceeding the classical exponent $c_{\mathrm{top}}$.
 
 In the second part, we analyze Frobenius-power composed-round catalytic evaluation over $\F_{2^k}$. For plain direct-read evaluators on the two-tile $\AND$-chain, Zeckendorf's theorem yields an exact necessity threshold $2^k > F_{R+2}$ (requiring $\kappa \ge \log_2 \varphi \approx 0.6942$ field bits per composed round). For evaluators permitted to apply free in-place Frobenius powers $x \mapsto x^{2^t}$ on read cells, we prove an exact cyclic-value characterization: a reduced monomial $\prod_v (1 + \lambda \tau_v)^{E_v}$ is exact for all bank contents if and only if a single global Frobenius rotation reduces its integer degree to at most $2^k - 2$, namely $\Valmin(E) := \min_{s \in \Z_k} \sum_v \red_k(2^{-s} E_v) \le 2^k - 2$. This yields an $O(k^2)$ exact safety oracle (replacing $O(2^k)$ bit-submask dynamic programming) and the $2$-adic rotation inequality $2^s \red_k(2^{k-s} x) \ge x$. We construct an explicit closed-form single-halving Frobenius recombination rule whose degree is governed by Lucas numbers $L_m = F_{m-1} + F_{m+1}$, proving strict improvement over the plain evaluator across an asymptotic natural density $2 - \log_\varphi\sqrt{5} \approx 32.77\%$ of all integers $k \ge 5$ (such as $k = 5, 7, 12, 14, 16, 21, \dots$) against all clean-history absorb/replace/ignore gate schedules and pure dirty-history interference (and, under the $1$-tighter threshold $L_{r^*(k)+1} + 2 \le 2^k - 2$, even against simultaneously dirty content and history cells across the same $32.77\%$ density, i.e., every winner $k \ge 7$ in $[5, 100]$). Finally, we prove an unconditional non-wrapping upper bound $F_{R+2} - 1 \le 2^{k-1}(2^k - 2)$ (giving $R < 2.885 k + 1$, and pure-integer bounds $R < 3k$ and $9R \le 26k + 87$), isolating genuine modular wrap-around modulo $2^k - 1$ as the sole remaining route to super-logarithmic composed rounds.
 \end{abstract}
@@ -77,26 +77,71 @@ In the second part, we analyze Frobenius-power composed-round catalytic evaluati
 
 \section{Introduction and Overview}\label{sec:intro}
 
-Algebraic thresholds frequently separate what a proof calculus or simulation architecture can accomplish from what requires genuinely new mechanisms. In time--space lower bounds for satisfiability and quantified Boolean formulas, the alternation-trading method introduced by Kannan~\cite{Kannan1984}, Lipton and Viglas~\cite{LiptonViglas1999}, and Fortnow and Van Melkebeek~\cite{FortnowVanMelkebeek2000}, and systematically sharpened by Diehl and Van Melkebeek~\cite{DiehlVanMelkebeek2006}, Williams~\cite{Williams2006,Williams2008,Williams2010}, and Buss and Williams~\cite{BussWilliams2015}, converts hypothetical small-space deterministic simulations into finite chains of alternating speedup and slowdown inequalities. In catalytic and tree-evaluation simulations, the breakthrough tree-evaluation algorithm of Cook and Mertz~\cite{CookMertz2024} and the square-root-space time simulation of Williams~\cite{Williams2025} rely on exact low-degree polynomial interpolation over finite fields $\F_{2^k}$, where the sum $\sum_{\lambda \in \F_{2^k}} Q(\lambda)$ cancels dirty bank contents while preserving $Q(0)$.
+Exact algebraic thresholds often mark the precise boundary where a proof calculus or simulation architecture exhausts its existing mechanisms and demands genuinely new ideas. Two landmark research programs in computational complexity illustrate this phenomenon. In time--space lower bounds for satisfiability and quantified Boolean formulas, the alternation-trading method pioneered by Kannan~\cite{Kannan1984}, Lipton and Viglas~\cite{LiptonViglas1999}, and Fortnow and Van Melkebeek~\cite{FortnowVanMelkebeek2000}, and brought to extraordinary sharpness by Diehl and Van Melkebeek~\cite{DiehlVanMelkebeek2006}, Williams~\cite{Williams2006,Williams2008,Williams2010}, and Buss and Williams~\cite{BussWilliams2015}, converts hypothetical small-space deterministic simulations into finite chains of alternating speedup and slowdown inequalities. In catalytic and tree-evaluation simulations, the breakthrough tree-evaluation algorithm of Cook and Mertz~\cite{CookMertz2024} and the square-root-space time simulation of Williams~\cite{Williams2025} harness exact low-degree polynomial interpolation over finite fields $\F_{2^k}$, where summing $\sum_{\lambda \in \F_{2^k}} Q(\lambda)$ cancels dirty bank contents while isolating $Q(0)$.
 
-This paper develops exact algebraic phase maps for both settings. In each case, seemingly minor structural features turn out to govern sharp mathematical transitions:
-\begin{enumerate}[leftmargin=1.8em,itemsep=3pt]
-  \item \textbf{Unbounded-nesting alternation trading ($\mathcal{B}_1^+$).} Extending the classical small-space alternation-trading rules $\mathrm{R0}$--$\mathrm{R2}$~\cite{BussWilliams2015} to arbitrary alternation depth $k \ge 1$ and arbitrary space-retention exponent $\gamma \in [0, 1)$ (where $\delta := 1 - \gamma$ and $\beta_k := \sum_{i=0}^{k-1} \delta^i$) yields a single universal cubic law $P_k(c) = c^3 - \delta\beta_k c^2 - (1 + \delta)\beta_k c + \delta\beta_k^2 = 0$ governing the exact contradiction threshold $c_k^+(\gamma)$ across the entire parameter domain (Section~\ref{sec:b1plus}). At $k = 1, \gamma = 0$, this recovers the celebrated $2\cos(\pi/7)$ optimum of Buss and Williams~\cite{BussWilliams2015}; for general $k \ge 2$ at $\gamma = 0$, it matches the polynomial $c^3/k - c^2 - 2c + k$ of Williams~\cite{Williams2010} and establishes exactness for the literal calculus $\mathcal{B}_1^+$.
-  \item \textbf{Re-entry alternation trading ($\mathcal{S}_4^+$) and the $k = 4$ / $k = 5$ phase transition.} Adding an explicit re-entry rule $X$ with witness fraction $e \in (0, 1)$, overhead $\tau \ge 0$, and boundary tax $\theta \ge 0$ produces a richer calculus $\mathcal{S}_4^+$ whose natural top-level threshold is captured by three explicit conditions $(F1)$--$(F3)$ (and their exact complement $(H1)$--$(H3)$). We prove that this top-level law is completely exact at $k = 3$ for every $(c, e, \tau, \theta)$ (closing the low-exponent regime $1 < c < \sqrt{2}$ while correcting an unscaled measure-$m$ normalization pitfall), and unconditionally exact for every $k \ge 2$ whenever $c \ge k - 1$ or $\tau = \theta = 0$ (Section~\ref{sec:s4plus-closure}). Then, unexpectedly, we prove that the top-level threshold conjecture is literally false for \emph{every} integer $k \ge 5$: an inner re-entry inside self-shrinking top-level rounds triggers a sharp quadratic phase transition governed by $\Phi(k, j) = k^2 j - k j^2 + 2 k j - j^2 - 2 k^2$, which stays strictly negative for all $j$ at $k = 4$ yet turns positive at $j = 3$ for every $k \ge 5$ (Section~\ref{sec:s4plus-refutation}). Even under full standard tax $\theta = 1$, explicit short literal proofs are accepted under $(H1)$--$(H3)$ at $k = 15$ and $k = 20$. The integer $k = 4$ thus stands out as the unique remaining open alternation depth.
-  \item \textbf{Frobenius-power composed catalytic rounds over $\F_{2^k}$.} Composing $R$ rounds of a two-tile serpentine circuit under one interpolation variable $\lambda \in \F_{2^k}$ forces Fibonacci degree growth $F_{R+2} - 1$ on an all-$\AND$ chain. We first prove via Zeckendorf's theorem that for plain direct-read evaluators, the degree bound is strictly necessary ($2^k > F_{R+2}$, i.e., $\kappa \ge \log_2 \varphi \approx 0.6942$ bits per round). Because $x \mapsto x^{2^t}$ is a zero-space $\F_2$-linear bijection fixing $\{0, 1\}$, evaluators permitted to apply Frobenius powers on read cells escape the plain all-$\AND$ degree obstruction. We classify exactness of any monomial under arbitrary Frobenius powers via a single global Frobenius rotation ($\Valmin(E) \le 2^k - 2$), derive an $O(k^2)$ exact safety oracle and $2$-adic rotation lower bound, construct a closed-form Lucas-number single-halving rule strictly improving upon plain evaluation across $32.77\%$ of all field dimensions $k \ge 5$, and prove an unconditional non-wrapping upper bound $R < 2.885 k + 1$ ($R < 3k$ and $9R \le 26k + 87$ in pure integer arithmetic), isolating genuine modular wrap-around modulo $2^k - 1$ as the only remaining mechanism for super-logarithmic round composition (Section~\ref{sec:frobenius}).
-\end{enumerate}
+\subsection{The Narrative Arc: From First Instincts to Sharp Phase Transitions}\label{sec:narrative}
 
-All six core parametric algebraic, modular-arithmetic, combinatorial, and rational polynomial certificate theorems are mechanized in pure zero-Mathlib Lean~4.37.1 (\texttt{Algebraic\allowbreak{}Alternation\allowbreak{}And\allowbreak{}Frobenius\allowbreak{}Laws.lean}, $2{,}554$ lines, $118$ theorems and lemmas, zero external imports, zero \texttt{sorry}, relying solely on the standard Lean core axioms \texttt{propext}, \texttt{Classical.\allowbreak{}choice}, and \texttt{Quot.\allowbreak{}sound}), accompanied by standalone zero-dependency exact-rational Python~3 verification suites (Section~\ref{sec:verification}).
+Both settings begin with the same inviting puzzle: when a structured recursion permits richer internal moves (unbounded quantifier nesting, interior re-entries inside a round, or free Frobenius powers on read registers), does the natural top-level algebraic threshold still tell the whole story, or can internal mechanisms strictly surpass it?
 
-\subsection{Summary of Main Results}\label{sec:summary-table}
+\paragraph{First instinct confirmed: the universal cubic of $\mathcal{B}_1^+$.}
+In Section~\ref{sec:b1plus}, we analyze the unbounded-nesting alternation-trading calculus $\mathcal{B}_1^+$ across every alternation depth $k \ge 1$ and every space-retention exponent $\gamma \in [0, 1)$ (putting $\delta := 1 - \gamma$ and $\beta_k := \sum_{i=0}^{k-1} \delta^i$). At first sight, allowing arbitrary nested speedups and multi-block slowdowns on a stack with persistent space retention looks far more tangled than the classical single-level system $\mathrm{R0}$--$\mathrm{R2}$ analyzed by Buss and Williams~\cite{BussWilliams2015}. Yet an exact structural bijection to typed recursion trees (Lemma~\ref{lem:b1plus-bridge}), governed by a two-sided invariant~\eqref{eq:inv-H}, shows that multi-block joins contribute only a single base capacity $\beta_k$, after which the entire dynamics collapses to rescaled single-level chains. The exact contradiction threshold $c_k^+(\gamma)$ is therefore controlled everywhere by a single universal cubic,
+\[
+  P_k(c) \;=\; c^3 - \delta\beta_k c^2 - (1 + \delta)\beta_k c + \delta\beta_k^2 \;=\; 0
+\]
+(Theorem~\ref{thm:b1plus-cubic}), smoothly uniting the $2\cos(\pi/7)$ optimality theorem of Buss and Williams~\cite{BussWilliams2015} at $k = 1, \gamma = 0$ with the general-$k$ polynomial of Williams~\cite{Williams2010} and extending both to every $\gamma \in [0, 1)$.
 
-Table~\ref{tab:overview} lists every formal theorem, proposition, lemma, and corollary established in this paper alongside its matching control or structural limit.
+\paragraph{First instinct tested and broken: the sharp $k = 4$ / $k = 5$ cliff of $\mathcal{S}_4^+$.}
+Sections~\ref{sec:s4plus-closure} and~\ref{sec:s4plus-refutation} ask the same question for the re-entry alternation calculus $\mathcal{S}_4^+$, which introduces a re-entry rule $X$ carrying witness fraction $e \in (0, 1)$, overhead $\tau \ge 0$, and boundary tax $\theta \ge 0$. Here, top-level-only re-entry rounds yield a clean three-branch floor $(F1)$--$(F3)$ and complementary ceiling $(H1)$--$(H3)$. At small depths, the natural conjecture that $(H1) \land (H2) \land (H3)$ rules out all accepted proofs holds up against every obstacle: after fixing an unscaled measure-$m$ normalization pitfall via a universal $m$-valid $\zeta$-dichotomy (Lemma~\ref{lem:zeta-dichotomy}) and introducing a universal $s$-elimination lemma (Lemma~\ref{lem:s-elim}), we prove unconditionally that the classical top-level law is exact at $k = 3$ (Theorem~\ref{thm:s4plus-k3}) and at $k = 4$ (Theorem~\ref{thm:s4plus-k4}) across the entire parameter domain $(1, \infty) \times (0, 1) \times [0, \infty)^2$. It also holds unconditionally for every $k \ge 5$ whenever $c \ge k - 2$ (Theorem~\ref{thm:s4plus-c-km2}), and for every $k \ge 2$ on all zero-overhead models $\tau = 0$ at arbitrary boundary tax $\theta \ge 0$ (Theorem~\ref{thm:s4plus-tau0}).
 
-\begin{table}[ht]
+Then comes the surprise. Right across the integer boundary from $k = 4$ to $k = 5$, the top-level conjecture fails for \emph{every} integer $k \ge 5$. Placing a single inner re-entry at interior position $j$ inside self-shrinking top-level rounds produces a quadratic onset polynomial $\Phi(k, j) = k^2 j - k j^2 + 2 k j - j^2 - 2 k^2$ (Lemma~\ref{lem:onset-phi}) that stays strictly negative at $k = 4$ ($5\Phi(4, j) = -(5j - 12)^2 - 16 \le -16$) yet turns strictly positive at $j = 3$ for every $k \ge 5$ ($\Phi(k, 3) = (k - 5)(k + 2) + 1 \ge 1$), yielding literal accepted proofs under $(H1) \land (H2) \land (H3)$ for all $k \ge 5$ via nine positive polynomial certificates at $c = 101/100$ (Theorem~\ref{thm:s4plus-all-k5}). Combining our $k = 4$ closure with this universal $k \ge 5$ refutation closes the entire integer spectrum with zero gaps left: the classical top-level law is exact across all $(c, e, \tau, \theta)$ \emph{if and only if $k \in \{2, 3, 4\}$} (Corollary~\ref{cor:s4plus-all-k-dichotomy}). Tracking the sharp depth-$0$/depth-$1$ crossing ridges further maps the full critical-tax curves $\theta_A(k)$ and $\theta_{\mathrm{acc}}(k)$ across $k = 4, \dots, 15$ and lowers the full-standard-tax ($\theta = 1$) refutation onset sharply to $k_{\min}(1) = 13$ (Proposition~\ref{prop:s4plus-full-tax} and Table~\ref{tab:s4plus-theta-curve}), while global optimization and $2{,}174$ exact-rational stress checks show no Claim~$A_j$ violation for $k = 5, \dots, 12$ at $\theta = 1$.
+
+\paragraph{The true universal law and optimal inner re-entry.}
+Once inner re-entry breaks the classical top-level law at $k \ge 5$, two natural questions follow: what exact law replaces $(H1)$--$(H3)$, and how much stronger can the resulting time lower-bound exponent $c$ become? Exploiting the exact degree-$1$ homogeneity of $\mathcal{S}_4^+$ in its state variables, we construct the least fixed-point capacity envelope $\widehat{\mathcal{P}}$ closed under base, split, elimination, and inner re-entry, proving a complete, no-gap if-and-only-if criterion $(\widehat{H1}) \land (\widehat{H2}) \land (\widehat{H3})$ valid for every $k \ge 2$ (Theorem~\ref{thm:s4plus-universal-law}). From this envelope we prove directly that the classical $e \to 0^+$ ceiling $(c + \tau)(c - 1) \ge 1 + (k - 1)c$ is completely unbreakable even under arbitrary nested inner re-entry (Theorem~\ref{thm:s4plus-zero-e-ceiling}). Consequently, inner re-entry can improve upon the classical top-level exponent only when $k \ge 5$, $\tau > 0$, and $e > 0$ hold simultaneously. In that active regime, we exhibit ten literal proofs strictly beating $c_{\mathrm{top}}$ (Table~\ref{tab:s4plus-gains}) and solve the exact $r$-chained inner-re-entry optimization problem along the large-$k$, large-$c$ ridge ($1 \ll c \ll k$, $e = (1 - o(1))/c$): remarkably, $r = 2$ chained inner re-entries attain the exact global supremum $c_{\mathrm{true}}/c_{\mathrm{top}} \to 2 - \sqrt{2/3} \approx 1.183503419$, whereas every $r \ge 3$ strictly loses by concavity and the elementary inequality $24 < 25$ (Theorem~\ref{thm:s4plus-asymptotic-gain}).
+
+\paragraph{A parallel phase map in Frobenius-power catalytic rounds.}
+Section~\ref{sec:frobenius} uncovers a strikingly parallel threshold structure in two-tile composed-round catalytic evaluation over $\F_{2^k}$, motivated by the finite-field interpolation frameworks of Cook and Mertz~\cite{CookMertz2024} and Williams~\cite{Williams2025}. For plain direct-read evaluators on an all-$\AND$ chain, Zeckendorf's theorem forces the exact necessity threshold $2^k > F_{R+2}$ ($\kappa \ge \log_2 \varphi \approx 0.6942$ field bits per round; Theorem~\ref{thm:plain-zeckendorf}). Permitting free zero-space Frobenius powers $x \mapsto x^{2^t}$ on read cells breaks the plain all-$\AND$ degree barrier, yet remains governed by an exact cyclic-value characterization: a reduced monomial sums to zero for all bank contents if and only if a single global Frobenius rotation reduces its integer degree to at most $2^k - 2$, i.e., $\Valmin(E) \le 2^k - 2$ (Theorem~\ref{thm:frob-cyclic}), yielding an $O(k^2)$ safety oracle and the $2$-adic rotation inequality $2^s \red_k(2^{k-s} x) \ge x$ (Corollary~\ref{cor:frob-oracle}). Guided by this law, a closed-form single-halving recombination rule governed by Lucas numbers strictly outperforms plain evaluation across an asymptotic natural density $2 - \log_\varphi\sqrt{5} \approx 32.77\%$ of all field dimensions $k \ge 5$ (Theorem~\ref{thm:lucas-family}). Finally, passing to a relay-flat gauge yields an unconditional non-wrapping upper bound $F_{R+2} - 1 \le 2^{k-1}(2^k - 2)$ ($R < 2.885 k + 1$, and pure-integer bounds $R < 3k$ and $9R \le 26k + 87$; Theorem~\ref{thm:nonwrapping-bound}), pinpointing genuine modular wrap-around modulo $2^k - 1$ as the sole remaining route to super-logarithmic round composition.
+
+\paragraph{Open frontiers and formal verification.}
+Three concrete questions remain open (Section~\ref{sec:open-problems}): symbolic algebraic proofs ruling out full-tax ($\theta = 1$) refutations for $k = 5, \dots, 12$; determining whether multi-depth ($h \ge 2$) or non-chain branching derivations in $\widehat{\mathcal{P}}$ can exceed $2 - \sqrt{2/3}$ when $e \ll 1/c$; and establishing whether arbitrary modular-wrapping Frobenius rules over $\F_{2^k}$ obey an $O(k)$ round barrier across all \texttt{AX} schedules. Six core parametric theorems of this paper are formally mechanized in pure zero-Mathlib Lean~4.37.1 (\texttt{Algebraic\allowbreak{}Alternation\allowbreak{}And\allowbreak{}Frobenius\allowbreak{}Laws.lean}, $2{,}554$ lines, $118$ theorems and lemmas, zero external imports, zero \texttt{sorry}, standard Lean core axioms only), and every finite identity, polynomial certificate, and literal machine replay (including all newly proved $k = 4$, full-tax $k = 13$, universal-envelope, and asymptotic results) is verified by standalone zero-dependency exact-rational Python~3 suites (Section~\ref{sec:verification}).
+
+\subsection{Comparison with Prior Work and Summary of Main Results}\label{sec:summary-table}
+
+Table~\ref{tab:prior-vs-new} contrasts the prior state of the art with the exact classifications established here; Table~\ref{tab:overview} lists every formal theorem, proposition, lemma, and corollary alongside its matching control or structural limit.
+
+\begin{table}[htbp]
 \centering
 \footnotesize
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.55cm}>{\raggedright\arraybackslash}p{7.75cm}>{\raggedright\arraybackslash}p{4.8cm}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{5.4cm}>{\raggedright\arraybackslash}p{6.7cm}@{}}
+\toprule
+Topic & Prior State of the Art & New Results in This Paper \\
+\midrule
+Unbounded-nesting alternation trading ($\mathcal{B}_1^+$) &
+Exact $2\cos(\pi/7)$ optimality for $\mathrm{R0}$--$\mathrm{R2}$ at $k = 1, \gamma = 0$~\cite{BussWilliams2015}; $\QBF_k$ cubic $c^3/k - c^2 - 2c + k$ at $\gamma = 0$~\cite{Williams2010}. &
+Exact stack-to-tree bijection via Invariant~$(H)$ and single universal cubic $P_k(c) = c^3 - \delta\beta_k c^2 - (1+\delta)\beta_k c + \delta\beta_k^2 = 0$ across \emph{all} $k \ge 1$ and $\gamma \in [0, 1)$ (Lem.~\ref{lem:b1plus-bridge}, Prop.~\ref{prop:b1plus-r0r2}, Thm.~\ref{thm:b1plus-cubic}). \\
+\midrule
+Classical top-level law of re-entry calculus $\mathcal{S}_4^+$ &
+Top-level $(F1)$--$(F3)$ / $(H1)$--$(H3)$ conjecture unresolved across general $k$; naive measure-$m$ scaling failed on $m < 1$ witnesses. &
+Complete all-$k$ dichotomy (zero open integers): exact across all $(c, e, \tau, \theta)$ \emph{iff} $k \in \{2, 3, 4\}$ (Thms.~\ref{thm:s4plus-k3}, \ref{thm:s4plus-k4}, \ref{thm:s4plus-all-k5}, Cor.~\ref{cor:s4plus-all-k-dichotomy}); universal closures for $c \ge k - 2$, $\tau = 0$ at any $\theta \ge 0$, and the $e \to 0^+$ ceiling (Thms.~\ref{thm:s4plus-c-km2}, \ref{thm:s4plus-tau0}, \ref{thm:s4plus-zero-e-ceiling}). \\
+\midrule
+Inner re-entry at full tax ($\theta = 1$) &
+General inner-re-entry law unknown; full-tax onset and maximum exponent gain unknown. &
+Sharp full-tax onset $k_{\min}(1) = 13$ ($65$ rules) with full $\theta_A(k)/\theta_{\mathrm{acc}}(k)$ curve ($k = 4 \dots 15$); exact universal iff law $(\widehat{H1})$--$(\widehat{H3})$ via $\widehat{\mathcal{P}}$; exact ridge supremum $2 - \sqrt{2/3} \approx 1.183503$ uniquely achieved at $r = 2$ chained inner re-entries (Prop.~\ref{prop:s4plus-full-tax}, Thms.~\ref{thm:s4plus-universal-law}, \ref{thm:s4plus-asymptotic-gain}). \\
+\midrule
+Composed catalytic rounds over $\F_{2^k}$ &
+Single-frame finite-field interpolation~\cite{CookMertz2024,Williams2025}; exponential $O(2^k)$ submask checks for monomial exactness. &
+Exact plain necessity $2^k > F_{R+2}$ via Zeckendorf's theorem; exact cyclic-value iff law $\Valmin(E) \le 2^k - 2$ and $O(k^2)$ safety oracle; closed-form Lucas-number Frobenius rule winning on $32.77\%$ of $k \ge 5$; unconditional non-wrapping barrier $R < 2.885 k + 1$ (Thms.~\ref{thm:plain-zeckendorf}, \ref{thm:frob-cyclic}, \ref{thm:lucas-family}, \ref{thm:nonwrapping-bound}). \\
+\bottomrule
+\end{tabular}
+\caption{Headline comparison between prior work and the exact characterizations established in this paper.}
+\label{tab:prior-vs-new}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.45cm}>{\raggedright\arraybackslash}p{7.85cm}>{\raggedright\arraybackslash}p{4.8cm}@{}}
 \toprule
 Result & Main Mathematical Statement & Tight Control / Structural Limit \\
 \midrule
@@ -108,17 +153,21 @@ Thm.~\ref{thm:b1plus-cubic} &
 Universal cubic law for $\mathcal{B}_1^+$ across all $k \ge 1, \gamma \in [0, 1)$: contradiction iff $c < c_k^+(\gamma)$, unique root of $P_k(c) = c^3 - \delta\beta_k c^2 - (1+\delta)\beta_k c + \delta\beta_k^2$ in $(\beta_k, 1 + \delta\beta_k)$. &
 Cyclotomic identity recovers $2\cos(\pi/7)$ at $k = 1, \gamma = 0$; $c_k^+(\gamma) \to 1/\gamma$ as $k \to \infty$; tight two-stage family matches concave polygon ceiling. \\
 \midrule
-Prop.~\ref{prop:s4plus-general}, Lem.~\ref{lem:zeta-dichotomy} &
-General-$k$ $\mathcal{S}_4^+$ floor, exact $(F)$/$(H)$ complementarity, unconditional ceiling for $c \ge k - 1$ (all $k \ge 2$); exact $m$-valid $\zeta$-dichotomy $\nu/m \le \max(L_g, M_g)$ fixing the unscaled measure-$m$ obstruction. &
+Prop.~\ref{prop:s4plus-general}, Lems.~\ref{lem:zeta-dichotomy}, \ref{lem:s-elim} &
+General-$k$ $\mathcal{S}_4^+$ floor, exact $(F)$/$(H)$ complementarity, unconditional ceiling for $c \ge k - 1$; exact $m$-valid $\zeta$-dichotomy $\nu/m \le \max(L_g, M_g)$ and universal $s$-elimination lemma reducing $0 \le h' < h$ to $h' = h - 1$. &
 Resolves the $k = 5$ naive-relaxation witness (slack $-1/50$ becomes $+467/4150$); $B_h > 0$ universally at $g = h$ for all $k \ge 3, m < 1$. \\
 \midrule
-Thms.~\ref{thm:s4plus-k3}, \ref{thm:s4plus-tau0} &
-Complete algebraic closure of $\mathcal{S}_4^+$ at $k = 3$ for every $(c, e, \tau, \theta)$ (shortened $h \ge 2$ identity; exact $h = 1$ Sub-case~2c certificate); complete closure on the $\tau = \theta = 0$ slice for every $k \ge 2$. &
-Exact certificate $(4c+5)^2\varphi(e_1) = -t(135 + 803t + 616t^2 + 48t^3) < 0$ forces $M_1 < 1/c$; depth-$0$ $(H3)$ at $\tau = \theta = 0$ forces $ec \ge 1$ or $c \ge k - 1$. \\
+Thms.~\ref{thm:s4plus-k3}, \ref{thm:s4plus-k4}, \ref{thm:s4plus-c-km2}, \ref{thm:s4plus-tau0} &
+Complete algebraic closure of $\mathcal{S}_4^+$ at $k = 3$ and $k = 4$ for every $(c, e, \tau, \theta)$; unconditional closure for $c \ge k - 2$ ($k \ge 5$) and all zero-overhead models $\tau = 0$ at arbitrary tax $\theta \ge 0$ ($k \ge 2$). &
+$k = 3$ certificate $-t(135 + 803t + 616t^2 + 48t^3)$; $k = 4$ $G_h$-canceling proof and exact bivariate Taylor certificates $P_L, P_M > 0$; depth-$0$ $(H1)$ at $\tau = 0$ forces $c > k - 2$. \\
 \midrule
-Lem.~\ref{lem:onset-phi}, Thm.~\ref{thm:s4plus-all-k5}, Prop.~\ref{prop:s4plus-full-tax} &
-Universal zero-tax refutation of the $\mathcal{S}_4^+$ top-level conjecture for every integer $k \ge 5$ via inner $X$ at $j = 3$ inside self-shrinking top-level rounds ($c = 101/100$, miracle $T_0 - T_1 = 1/10201$, nine positive polynomials in $d = k - 5$); full-tax ($\theta = 1$) refutation at $k = 15$ ($44$ rules) and $k = 20$ ($58$ rules). &
-Sharp onset $\Phi(4, j) \le -16/5 < 0$ for all $j \in \Z$ versus $\Phi(k, 3) = (k-5)(k+2) + 1 \ge 1$ for $k \ge 5$; literal accepted proofs replayed for $k \in \{5..15, 20\}$; $k = 4$ is the unique open integer. \\
+Lem.~\ref{lem:onset-phi}, Thm.~\ref{thm:s4plus-all-k5}, Cor.~\ref{cor:s4plus-all-k-dichotomy}, Prop.~\ref{prop:s4plus-full-tax} &
+Universal zero-tax refutation of $\mathcal{S}_4^+$ for every $k \ge 5$ ($c = 101/100$, $T_0 - T_1 = 1/10201$, nine positive polynomials in $d = k - 5$); exact all-$k$ dichotomy (top-level law exact iff $k \in \{2, 3, 4\}$); full-tax ($\theta = 1$) onset $k_{\min}(1) = 13$ ($65$ rules) and complete $\theta_A(k)/\theta_{\mathrm{acc}}(k)$ curve ($k = 4 \dots 15$). &
+Sharp onset $\Phi(4, j) \le -16/5 < 0$ vs.\ $\Phi(k, 3) = (k-5)(k+2)+1 \ge 1$; $11$ literal proofs across $k = 5 \dots 15$; $0/2{,}174$ Case~(c) violations at $\theta = 1$ for $k = 5 \dots 12$. \\
+\midrule
+Thms.~\ref{thm:s4plus-universal-law}, \ref{thm:s4plus-zero-e-ceiling}, \ref{thm:s4plus-asymptotic-gain} &
+Exact universal iff law $(\widehat{H1}) \land (\widehat{H2}) \land (\widehat{H3})$ via least fixed-point envelope $\widehat{\mathcal{P}}$ (all $k \ge 2$); unbreakability of the $e \to 0^+$ ceiling $(c + \tau)(c - 1) \ge 1 + (k - 1)c$; exact ridge supremum $c_{\mathrm{true}}/c_{\mathrm{top}} \to 2 - \sqrt{2/3} \approx 1.183503$ uniquely achieved by $r = 2$ chained inner re-entries. &
+Inner re-entry beats $(H1)$--$(H3)$ only when $k \ge 5, \tau > 0, e > 0$; $r \ge 3$ strictly loses by concavity and $24 < 25$; $10$ literal proofs beat $c_{\mathrm{top}}$; finite $k = 2500$ $2X$-vs-$1X$ separation. \\
 \midrule
 Lem.~\ref{lem:frob-exactness}, Thm.~\ref{thm:plain-zeckendorf} &
 Bit-submask exactness criterion over $\F_{2^k}$; exact plain direct-read necessity $2^k > F_{R+2}$ ($\kappa \ge \log_2\varphi \approx 0.6942$) on the two-tile $\AND$-chain via Zeckendorf's theorem. &
@@ -341,7 +390,7 @@ Hence Step~A yields $V_1(t; 1, 0) \ge c/X_\infty \ge 1$ for every root tree $t$.
 \end{enumerate}
 \end{proof}
 
-\begin{table}[ht]
+\begin{table}[htbp]
 \centering
 \footnotesize
 \setlength{\tabcolsep}{5pt}
@@ -363,7 +412,7 @@ $6$ & $6.980277906996817$ & $6$ & $1.079190884201469$ & $1.154561411723305$ & $1
 \label{tab:b1plus-roots}
 \end{table}
 
-\section{Algebraic Closure of the Re-Entry Alternation Calculus at \texorpdfstring{$k = 3$}{k = 3}, \texorpdfstring{$c \ge k - 1$}{c >= k - 1}, and \texorpdfstring{$\tau = \theta = 0$}{tau = theta = 0}}\label{sec:s4plus-closure}
+\section{Algebraic Closure of the Re-Entry Alternation Calculus at \texorpdfstring{$k \in \{2, 3, 4\}$}{k in \{2, 3, 4\}}, \texorpdfstring{$c \ge k - 2$}{c >= k - 2}, and \texorpdfstring{$\tau = 0$}{tau = 0}}\label{sec:s4plus-closure}
 
 We next study the re-entry alternation-trading calculus $\mathcal{S}_4^+$, which models bounded-alternation proofs that may repeatedly re-enter a deterministic simulation with overhead $\tau \ge 0$, witness fraction $e \in (0, 1)$, and boundary tax $\theta \ge 0$.
 
@@ -498,7 +547,7 @@ since $1 + c(k - 2) > 1 + (k - 2) = k - 1 > (k - 1)e$. Thus $(H3)$ holds. Monoto
 \emph{Top level (every $k \ge 2$):} Let $P_1, \dots, P_r$ be the watch-block chain above $B_0$ ($P_1$ is block~$1$, born $(C, e, e)$). Suppose for contradiction an accepted proof ends with $\le k$ blocks and measure $X < 1$. If $P_r$ is removed by $E$, then $c m_r \le X < 1$, so $(\mathrm{B})$ gives $m_1 \le m_r < 1/c \le \zeta$; $(\mathrm{A}_1)$ for $P_1$ yields $C \le m_1 A_1(h) - N_1(h)e < A_1(h)/c - N_1(h)e$ with $e c^{h+1} \le c m_1 < 1$, and $[A_2(h + 1) - N_2(h + 1)e] - [A_1(h)/c - N_1(h)e] = (k - 2) + 1/c - (k - 1)e > (k - 2)(1 - 1/c) \ge 0$ (since $e < 1/c$), giving $C < \Gamma$, contradicting $(H1)$. If instead $P_r$ stays in position~$2$ of the final line: for $r = 1$, $(\mathrm{A}_2)$ gives $C \le \CapOp_2(X; e, e) < \Gamma$, contradicting $(H1)$; for $r \ge 2$, $(\mathrm{A}_2)$ for $P_r$ gives $\nu(C + N_2(h)e) \le X A_2(h) - \theta e < A_2(h) - \theta e$ for some $h$ with $e c^h \le X < 1$, forcing $\nu < \mu_F$, whence $m_1 \le \nu < \mu_F$ by $(\mathrm{B})$ and $(\mathrm{A}_1)$ for $P_1$ yields $C < \mu_F A_1(h') - N_1(h')e$ with $e c^{h'} < \mu_F$, contradicting $(H2)$.
 \end{proof}
 
-\subsection{The Unscaled Measure-\texorpdfstring{$m$}{m} Obstruction and Complete Closure at \texorpdfstring{$k = 3$}{k = 3} and \texorpdfstring{$\tau = \theta = 0$}{tau = theta = 0}}\label{sec:s4plus-k3}
+\subsection{The Unscaled Measure-\texorpdfstring{$m$}{m} Obstruction, Complete Closure at \texorpdfstring{$k = 3$}{k = 3} and \texorpdfstring{$k = 4$}{k = 4}, and Universal Closures}\label{sec:s4plus-k3}
 
 By Proposition~\ref{prop:s4plus-general}(3), the sole remaining step of the ceiling induction at any $k \ge 3$ is the Case~(c) hard sub-case at interior positions $2 \le j \le k - 1$ with $1 < c < k - 1$ and $c^h < k - j + 1$. A subtle normalization pitfall arises if one divides all measures by $m < 1$ and writes $(\mathrm{Loc})$ at depths $g \ge h$ whenever $e c^g \le \nu/m$: because the witness fraction $e \in (0, 1)$ is dimensionless and does \emph{not} scale with $m$, the true legality condition $e c^g \le \nu = m(\nu/m)$ is strictly tighter when $m < 1$ (indeed, at the legal boundary $m = e c^h < 1$, $(\mathrm{Loc})$ at $(\nu, h)$ never applies). Conversely, imposing only $e c^g \le \nu$ overlooks $(\mathrm{Loc}^+)$ in~\eqref{eq:loc-plus}, which remains valid whenever $e c^g < \zeta$ even if $\nu < e c^g < \zeta$. The next lemma resolves both halves simultaneously while keeping $m \in (0, 1)$ fully explicit.
 
@@ -593,25 +642,174 @@ since $3c^2 + 4c - 5 = 2 + 10(c - 1) + 3(c - 1)^2 > 0$. Therefore $\nu' \le \fra
 \end{itemize}
 \end{proof}
 
-Before turning to the $k \ge 5$ refutation, we record one further exact boundary where the top-level threshold holds for \emph{every} $k \ge 2$.
+Before turning to the $k \ge 5$ refutation, we prove a universal $s$-elimination reduction valid for every $k \ge 3$, use it together with Lemma~\ref{lem:zeta-dichotomy} to close $k = 4$ completely across all parameter tuples, upgrade the unconditional large-$c$ closure to $c \ge k - 2$ for every $k \ge 5$, and extend zero-overhead closure ($\tau = 0$) from $\theta = 0$ to arbitrary boundary tax $\theta \ge 0$ for every $k \ge 2$.
 
-\begin{theorem}[Complete Closure on the $\tau = \theta = 0$ Slice for Every $k \ge 2$]\label{thm:s4plus-tau0}
-Let $k \ge 2$, $c > 1$, $0 < e < 1$, and set $\tau = \theta = 0$ (so $C = c$). Under $(H1) \land (H2) \land (H3)$, no proof is accepted in $\mathcal{S}_4^+$; hence on the zero-overhead zero-tax slice $\tau = \theta = 0$, an $\mathcal{S}_4^+$ proof is accepted if and only if $(F1) \lor (F2) \lor (F3)$ holds for every $k \ge 2$.
-\end{theorem}
+\begin{lemma}[Universal $s$-Elimination and Monotonicity to $h' = h - 1$]\label{lem:s-elim}
+Let $k \ge 3$, $2 \le j \le k - 1$, $1 < c \le k + 1$, and assume the Case~(c) hard sub-case of Proposition~\ref{prop:s4plus-general}(3) holds with $m \in (0, 1)$, $0 \le h' < h$, $u := c^{-h}$, $z + s \le mu$, and $t \le z + \nu A_1(h') - N_1(h') s$. Then:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item Weighting term $h'$ of $\CapOp_j(m; s, y) - t$ by $k - j$ and term $h' + 1$ by $j$ cancels $s$ identically and yields
+  \[
+    k\bigl(\CapOp_j(m; s, y) - t\bigr) \;\ge\; m\Bigl[\bigl((k - j) + j/c\bigr)\bigl(A_1(h') + 1\bigr) - k u\Bigr] - k\nu A_1(h').
+  \]
+  Hence $t \le \CapOp_j(m; s, y)$ follows whenever
+  \[
+    \frac{\nu}{m} \;\le\; \nu_{\mathrm{req}}(h, h') \;:=\; \frac{\bigl((k - j) + j/c\bigr)\bigl(A_1(h') + 1\bigr) - k u}{k A_1(h')}.
+  \]
+  \item For every $h \ge 1$, $(k - j) + j/c - k u \ge (k - j)(1 - 1/c) > 0$ (and for $h \ge 2$, $(k - j) + j/c - k u \ge (c - 1)((k - j)c + k)/c^2 > 0$), so $\nu_{\mathrm{req}}(h, h')$ is nonincreasing in $h' \in \{0, \dots, h - 1\}$ and attains its minimum at $h' = h - 1$:
+  \[
+    \nu_{\mathrm{req}}(h, h - 1) \;=\; \frac{\bigl((k - j) c + j\bigr) G_h - k u}{k(c G_h - 1)}.
+  \]
+\end{enumerate}
+\end{lemma}
 
-\emph{Conceptual insight.} With zero overhead ($\tau = 0$) and zero tax ($\theta = 0$), the depth-$0$ $(H3)$ condition forces $c \ge T_0 = k - (k - 1)e$ whenever $ec < 1$, which algebraically prohibits $c$ from falling below $k - 1$ while keeping $ec < 1$. Thus every parameter point with $\tau = \theta = 0$ either has $ec \ge 1$ (so no depth $h \ge 1$ is ever legal below measure $1$) or satisfies $c \ge k - 1$ (already closed unconditionally by Proposition~\ref{prop:s4plus-general}(3)).
+\emph{Conceptual insight.} In the hard sub-case, the step variable $s$ enters depth $h'$ of $\CapOp_j(m) - t$ with positive coefficient $+j$ and depth $h' + 1$ with negative coefficient $j - k$. Forming the convex combination $(k - j)(\text{term } h') + j(\text{term } h' + 1)$ eliminates $s$ completely across every depth $k \ge 3$ and every interior position $j$, generalizing the $D_0 + 2 D_1$ step of Theorem~\ref{thm:s4plus-k3} and reducing the entire range $0 \le h' < h$ to a single explicit rational ceiling $\nu_{\mathrm{req}}(h, h - 1)$.
 
 \begin{proof}
-Suppose $(H1) \land (H2) \land (H3)$ hold with $\tau = \theta = 0$. If $ec \ge 1$, then for every measure $m < 1$ and every block $b$-entry $y \ge e$, $yc \ge ec \ge 1 > m$, so only depth $h = 0$ can occur in $\CapOp_j(m; s, y)$; thus no Case~(c) hard sub-case with $h \ge 1$ ever arises, and the proof of Proposition~\ref{prop:s4plus-general}(3) closes every claim unconditionally. Suppose instead that $ec < 1$. Then $e < 1/c \le \zeta$, so $(H3)$ at depth $h = 0$ with $\theta = 0$ gives $T_0 \le C = c$, i.e., $k - (k - 1)e \le c$. Observe the exact rational identity
+(1) Since $h' + 1 \le h$ and $y c^h \le y_r c^h \le m$, both depths $h'$ and $h' + 1$ are legal in $\CapOp_j(m; s, y)$. Using $z \le mu - s$, $N_1(h') - N_j(h') = j - 1$, and $N_1(h') - N_j(h' + 1) = j - 1 - k$, the two depth margins satisfy
+\begin{align*}
+  D_0 &\;:=\; \CapOp_j(m; s, y) - t \;\ge\; m\bigl(A_j(h') - u\bigr) - \nu A_1(h') + j s, \\
+  D_1 &\;:=\; \CapOp_j(m; s, y) - t \;\ge\; m\bigl(A_j(h' + 1) - u\bigr) - \nu A_1(h') - (k - j) s.
+\end{align*}
+Taking $(k - j) D_0 + j D_1$ cancels $s$ identically. Writing $A_j(h') = A_1(h') - (j - 1)$ and $A_j(h' + 1) = (k - j) + G_{h'+1} = (k - j) + (k + G_{h'})/c = (k - j) + (A_1(h') + 1)/c$ gives
 \[
-  c\bigl(c - (k - (k - 1)e)\bigr) + (c - 1)(k - 1 - c) + (k - 1)(1 - ec) \;=\; 0.
+  (k - j) A_j(h') + j A_j(h' + 1) - k u \;=\; \bigl((k - j) + j/c\bigr)\bigl(A_1(h') + 1\bigr) - k u,
 \]
-The first term is nonnegative (since $c > 0$ and $c \ge T_0$), and the third term is strictly positive (since $k \ge 2$ and $ec < 1$). Therefore $(c - 1)(k - 1 - c) < 0$; since $c > 1$, this forces $c > k - 1$, which is closed unconditionally for every $k \ge 2$ by Proposition~\ref{prop:s4plus-general}(3).
+yielding both displayed bounds.
+
+(2) Dividing the numerator of $\nu_{\mathrm{req}}(h, h')$ by $k A_1(h')$ gives $\frac{(k - j) + j/c}{k} + \frac{(k - j) + j/c - k u}{k A_1(h')}$. Since $u = c^{-h} \le 1/c$ and $j \le k - 1$, $(k - j) + j/c - k u \ge (k - j)(1 - 1/c) > 0$ (and for $h \ge 2$, $u \le c^{-2}$ sharpens this to $(c - 1)((k - j)c + k)/c^2 > 0$). Because $1 < c \le k + 1$, $G_{g+1} - G_g = (k + 1 - c)c^{-(g+1)} \ge 0$, so $A_1(h')$ is nondecreasing in $h'$. Thus $\nu_{\mathrm{req}}(h, h') \ge \nu_{\mathrm{req}}(h, h - 1)$, and substituting $A_1(h - 1) = c G_h - 1$ (so $A_1(h - 1) + 1 = c G_h$) gives the stated closed form.
 \end{proof}
 
-\section{Universal Refutation of the Top-Level \texorpdfstring{$\mathcal{S}_4^+$}{S\_4\^{}+} Conjecture for Every \texorpdfstring{$k \ge 5$}{k >= 5} and Complete Phase Map}\label{sec:s4plus-refutation}
+\begin{theorem}[Complete Algebraic Closure of $\mathcal{S}_4^+$ at $k = 4$]\label{thm:s4plus-k4}
+Let $k = 4$, $c > 1$, $0 < e < 1$, $\tau \ge 0$, and $\theta \ge 0$. Under $(H1) \land (H2) \land (H3)$, no proof is accepted in $\mathcal{S}_4^+$. Combined with Proposition~\ref{prop:s4plus-general}(1)--(2), for $k = 4$ and every $(c, e, \tau, \theta) \in (1, \infty) \times (0, 1) \times [0, \infty)^2$, an $\mathcal{S}_4^+$ proof is accepted if and only if $(F1) \lor (F2) \lor (F3)$ holds.
+\end{theorem}
 
-Since Theorem~\ref{thm:s4plus-k3} completely closes $k = 3$ (matching $k = 2$) and Proposition~\ref{prop:s4plus-general} and Theorem~\ref{thm:s4plus-tau0} close $c \ge k - 1$ and $\tau = \theta = 0$ for every $k \ge 2$, it was natural to conjecture that $(H1) \land (H2) \land (H3)$ excludes accepted proofs in $\mathcal{S}_4^+$ for every $k \ge 2$. In fact, this conjecture is literally false for \emph{every} integer $k \ge 5$.
+\emph{Conceptual insight.} At $k = 4$, every open interior configuration $(j, h) \in \{2, 3\} \times \Z_{\ge 1}$ with $1 < c < 3$ falls to Lemma~\ref{lem:s-elim} paired with Lemma~\ref{lem:zeta-dichotomy}. At $(j = 3, h \ge 2)$, adding $2\times(\heartsuit_3) + (\spadesuit_3)$ cancels $e$, cancels constants, and cancels $G_h$ identically to give $\nu/m \le 3/(2c + 1)$ in three lines. At $h = 1$ ($j \in \{2, 3\}$), splitting at the exact $(\heartsuit_j)$ cutoff $e_1$ produces strictly positive univariate certificates in $t_c = c - 1$ for both branches of the $\zeta$-dichotomy. The subtlest regime $(j = 2, h \ge 2)$ forces $2 c^2 + c - 7 < 0$ ($0 < t_c < 0.6375 < 1$), where bivariate Taylor expansions in $(t_c, \delta) = (c - 1, c^{-2} - u)$ certify strict positivity for both $L_h$ and $M_h$ simultaneously across all $h \ge 2$ and all $m \in (0, 1)$.
+
+\begin{proof}
+By Proposition~\ref{prop:s4plus-general}(3), it suffices to prove $t \le \CapOp_j(m; s, y)$ in the Case~(c) hard sub-case at $k = 4$ for $1 < c < 3$, $j \in \{2, 3\}$, $h \ge 1$, $0 \le h' < h$, $m \in [e c^h, 1)$, and $u := c^{-h}$. Put $t_c := c - 1 > 0$ (we write $t_c$ for $c - 1$ to avoid confusion with the kernel exponent $t$), and recall that at $k = 4$, $(c - 1) G_h = 4 - (5 - c) u$, $A_1(h - 1) = c G_h - 1$, and~\eqref{eq:heart-j} rearranges identically to
+\[
+  (\heartsuit_j) \qquad \nu\bigl(c G_h - 1 + (4 - j) e\bigr) \;\le\; m A_{j+1}(h),
+\]
+while~\eqref{eq:spade-j} gives $\nu(A_{j+1}(h) + (j - 1)(1 - e)) \le m A_{j+1}(h)$, and Lemma~\ref{lem:zeta-dichotomy} at $g = h$ gives $\nu/m \le \max(L_h, M_h)$ with
+\[
+  L_h \;=\; \frac{A_{j+1}(h)}{A_1(h) - j e}, \qquad
+  M_h \;=\; \frac{e c^h A_{j+1}(h)}{A_{j+1}(h) + (j - 1)(1 - e^2 c^h)} \;<\; \frac{e}{u}.
+\]
+By Lemma~\ref{lem:s-elim}, it suffices in every sub-case to show $\nu/m \le \nu_{\mathrm{req}}(h, h - 1) = \frac{((4 - j)c + j) G_h - 4 u}{4(c G_h - 1)}$ (or to derive a contradiction with $\nu/m > 1/c$).
+
+\emph{Sub-case~I ($j = 3, h \ge 2$).} Adding $2\times(\heartsuit_3)$ ($\nu(c G_h - 1 + e) \le m G_h$) and $1\times(\spadesuit_3)$ ($\nu(G_h + 2 - 2 e) \le m G_h$) cancels $e$, cancels $-2 + 2$, and cancels $G_h$ identically:
+\[
+  \nu(2 c + 1) G_h \;\le\; 3 m G_h \quad\Longrightarrow\quad \frac{\nu}{m} \;\le\; \frac{3}{2 c + 1}.
+\]
+Comparing against $\nu_{\mathrm{req}}(h, h - 1) = \frac{(c + 3) G_h - 4 u}{4(c G_h - 1)}$ via $(c - 1) G_h = 4 - (5 - c) u$:
+\[
+  \bigl((c + 3) G_h - 4 u\bigr)(2 c + 1) - 12(c G_h - 1)
+  \;=\; (c - 1)(2 c - 3) G_h + 12 - 4(2 c + 1) u
+  \;=\; 8 c + (2 c^2 - 21 c + 11) u.
+\]
+Since $2 c^2 - 21 c + 11 = 2 t_c^2 - 17 t_c - 8 < 0$ for every $c \in (1, 3)$ and $u \le c^{-2}$ (as $h \ge 2$), minimizing at $u = c^{-2}$ gives
+\[
+  c^2\bigl[8 c + (2 c^2 - 21 c + 11) u\bigr] \;\ge\; 8 c^3 + 2 c^2 - 21 c + 11 \;=\; t_c(7 + 26 t_c + 8 t_c^2) \;>\; 0,
+\]
+proving $\nu/m \le 3/(2c + 1) < \nu_{\mathrm{req}}(h, h - 1)$.
+
+\emph{Sub-case~II ($j = 3, h = 1, h' = 0$).} Here $G_0 = 1$, $G_1 = 5/c$, $u = 1/c$, and $\nu_{\mathrm{req}}(1, 0) = \frac{5 c + 11}{16 c}$. Define $e_1 := \frac{36 - 20 c}{5 c + 11}$.
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+  \item \emph{If $e \ge e_1$ (automatic for $c \ge 9/5$):} $(\heartsuit_3)$ gives $\frac{\nu}{m} \le \frac{5}{c(4 + e)} \le \frac{5}{c(4 + e_1)} = \frac{5 c + 11}{16 c} = \nu_{\mathrm{req}}(1, 0)$.
+  \item \emph{If $e < e_1$ (forcing $0 < t_c < 4/5$) and $e c < \zeta$:} Lemma~\ref{lem:zeta-dichotomy} gives $\frac{\nu}{m} \le L_1 = \frac{5}{3 c + 5 - 3 c e} < \frac{5 c + 11}{16 c}$ because
+  \[
+    (5 c + 11)(3 c + 5) - 3 c(36 - 20 c) - 80 c \;=\; t_c(20 + 75 t_c) \;>\; 0 \qquad (\forall\, t_c > 0).
+  \]
+  \item \emph{If $e < e_1$ and $e c \ge \zeta$:} Lemma~\ref{lem:zeta-dichotomy} gives $\frac{\nu}{m} \le M_1 = \frac{5 e c}{5 + 2 c - 2 e^2 c^2}$, which is strictly increasing in $e \in (0, 1/c)$. Evaluating $2 e^2 c^2 + 5 e c^2 - (5 + 2 c)$ at $e = e_1$ gives
+  \[
+    (5 c + 11)^2\bigl(2 e_1^2 c^2 + 5 e_1 c^2 - (5 + 2 c)\bigr) \;=\; -t_c\bigl(528 + 3363 t_c + t_c^2(1930 - 300 t_c)\bigr) \;<\; 0
+  \]
+  for every $t_c \in (0, 4/5)$ (as $1930 - 300(4/5) = 1690 > 0$). Thus $\nu/m \le M_1 < 1/c$, contradicting $\nu > m/c$.
+\end{itemize}
+
+\emph{Sub-case~III ($j = 2, h = 1, h' = 0$).} Here $A_3(1) = (c + 5)/c$ and $\nu_{\mathrm{req}}(1, 0) = \frac{5 c + 3}{8 c}$. Define $e_1 := \frac{14 - 6 c}{5 c + 3}$.
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+  \item \emph{If $e \ge e_1$ (automatic for $c \ge 7/3$):} $(\heartsuit_2)$ gives $\frac{\nu}{m} \le \frac{c + 5}{c(4 + 2 e)} \le \frac{c + 5}{c(4 + 2 e_1)} = \frac{5 c + 3}{8 c} = \nu_{\mathrm{req}}(1, 0)$.
+  \item \emph{If $e < e_1$ and $e c < \zeta$:} Lemma~\ref{lem:zeta-dichotomy} gives $\frac{\nu}{m} \le L_1 = \frac{c + 5}{3 c + 5 - 2 c e} < \frac{5 c + 3}{8 c}$ because
+  \[
+    (5 c + 3)(3 c + 5) - 2 c(14 - 6 c) - 8 c(c + 5) \;=\; t_c(4 + 19 t_c) \;>\; 0 \qquad (\forall\, t_c > 0).
+  \]
+  \item \emph{If $e < e_1$ and $e c \ge \zeta$:} Lemma~\ref{lem:zeta-dichotomy} gives $\frac{\nu}{m} \le M_1 = \frac{e c(c + 5)}{2 c + 5 - e^2 c^2} < \frac{5 c + 3}{8 c} = \nu_{\mathrm{req}}(1, 0)$ because at $e = e_1$,
+  \begin{align*}
+    &(5 c + 3)^2\bigl[(5 c + 3) e_1^2 c^2 + 8 c^2(c + 5) e_1 - (5 c + 3)(2 c + 5)\bigr] \\
+    &\qquad \;=\; -t_c\bigl(896 + 4872 t_c + 5847 t_c^2 + 2066 t_c^3 + 60 t_c^4\bigr) \;<\; 0
+  \end{align*}
+  for every $t_c > 0$.
+\end{itemize}
+
+\emph{Sub-case~IV ($j = 2, h \ge 2$).} Here $\nu_{\mathrm{req}}(h, h - 1) = \frac{(c + 1) G_h - 2 u}{2(c G_h - 1)}$. Equating $(\heartsuit_2)$'s bound $\frac{1 + G_h}{c G_h - 1 + 2 e}$ to $\nu_{\mathrm{req}}(h, h - 1)$ and substituting $(c - 1) G_h = 4 - (5 - c) u$ defines the exact cutoff
+\[
+  e_h \;:=\; \frac{(c G_h - 1)\bigl((7 - c) u - 2\bigr)}{2\bigl((c + 1) G_h - 2 u\bigr)}.
+\]
+If $e \ge e_h$ (which covers all $(7 - c) u \le 2$, and in particular all $c \ge 2$ since $(7 - c)/c^2 \le 5/4 < 2$), then $(\heartsuit_2)$ immediately gives $\frac{\nu}{m} \le \frac{1 + G_h}{c G_h - 1 + 2 e} \le \nu_{\mathrm{req}}(h, h - 1)$.
+
+Assume now that $e < e_h$. Since $e > 0$ and both $(c G_h - 1)$ and $((c + 1) G_h - 2 u)$ are positive, this forces $(7 - c) u > 2$; combined with $u \le c^{-2}$, we obtain $2 c^2 + c - 7 < 0$, so $0 < t_c < \frac{-5 + \sqrt{57}}{4} \approx 0.6375 < 1$. Set $\delta := c^{-2} - u \ge 0$, $g := (c - 1) G_h = 4 - (5 - c) u$, $A := (c - 1)(c G_h - 1) = c g - (c - 1) > 0$, and $B := (c - 1)((c + 1) G_h - 2 u) = (c + 1) g - 2(c - 1) u > 0$, so that $e_h = \frac{A((7 - c) u - 2)}{2 B}$ and $\nu_{\mathrm{req}}(h, h - 1) = \frac{B}{2 A}$.
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+  \item \emph{If $e c^h < \zeta$:} Since $L_h(e) = \frac{1 + G_h}{3 + G_h - 2 e}$ increases in $e$ and $\nu_{\mathrm{req}}(h, h - 1) = \frac{1 + G_h}{c G_h - 1 + 2 e_h}$, we have $L_h(e) < L_h(e_h) < \nu_{\mathrm{req}}(h, h - 1)$ whenever $3 + G_h - 2 e_h > c G_h - 1 + 2 e_h$, i.e., $4 e_h < 4 - (c - 1) G_h = (5 - c) u$. Clearing $B > 0$, this is equivalent to $P_L(c, u) := (5 - c) u B - 2 A((7 - c) u - 2) > 0$. Expanding $c^4 P_L(1 + t_c, c^{-2} - \delta)$ in powers of $\delta \ge 0$ gives the exact identity
+  \begin{align*}
+    c^4 P_L(1 + t_c, c^{-2} - \delta)
+    &\;=\; t_c^2(44 + 117 t_c + 70 t_c^2 + 12 t_c^3) \\
+    &\quad {}+ t_c\bigl(56 + 222 t_c + 294 t_c^2 + 140 t_c^3 + 6 t_c^4(1 - t_c)\bigr)\delta \\
+    &\quad {}+ \bigl(16 + 84 t_c + 166 t_c^2 + 145 t_c^3 + t_c^4(40 - 14 t_c - 6 t_c^2 + t_c^3)\bigr)\delta^2 \;>\; 0
+  \end{align*}
+  for all $t_c \in (0, 1)$ and $\delta \ge 0$ (since $40 - 14 - 6 = 20 > 0$).
+  \item \emph{If $e c^h \ge \zeta$:} Lemma~\ref{lem:zeta-dichotomy} gives $\frac{\nu}{m} \le M_h(e) < \frac{e}{u} < \frac{e_h}{u}$. Comparing $\frac{e_h}{u} < \frac{B}{2 A}$ is equivalent to $P_M(c, u) := u B^2 - A^2((7 - c) u - 2) > 0$. Expanding $c^6 P_M(1 + t_c, c^{-2} - \delta)$ in powers of $\delta \ge 0$ gives
+  \begin{align*}
+    &c^6 P_M(1 + t_c, c^{-2} - \delta) \\
+    &\quad \;=\; t_c^3(160 + 749 t_c + 1069 t_c^2 + 648 t_c^3 + 177 t_c^4 + 18 t_c^5) \\
+    &\qquad {}+ t_c^2\bigl(304 + 1736 t_c + 3637 t_c^2 + 3517 t_c^3 \\
+    &\qquad\qquad {}+ t_c^4(1481 + 82 t_c - 108 t_c^2 - 21 t_c^3)\bigr)\delta \\
+    &\qquad {}+ t_c\bigl(176 + 1204 t_c + 3265 t_c^2 + 4413 t_c^3 \\
+    &\qquad\qquad {}+ t_c^4(2891 + 458 t_c - 453 t_c^2 - 203 t_c^3 + t_c^4 + 8 t_c^5)\bigr)\delta^2 \\
+    &\qquad {}+ \bigl(32 + 256 t_c + 846 t_c^2 + 1463 t_c^3 \\
+    &\qquad\qquad {}+ t_c^4(1327 + 422 t_c - 275 t_c^2 - 274 t_c^3 - 47 t_c^4 + 22 t_c^5 + 5 t_c^6 - t_c^7)\bigr)\delta^3 \\
+    &\quad \;>\; 0
+  \end{align*}
+  for all $t_c \in (0, 1)$ and $\delta \ge 0$ (as $1481 - 129 > 0$, $2891 - 656 > 0$, and $1327 - 597 > 0$). \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{theorem}[Unconditional Closure for $c \ge k - 2$ at All $k \ge 5$]\label{thm:s4plus-c-km2}
+For every integer $k \ge 5$, every $c \ge k - 2$, $0 < e < 1$, $\tau \ge 0$, and $\theta \ge 0$, $(H1) \land (H2) \land (H3)$ implies that no proof is accepted in $\mathcal{S}_4^+$.
+\end{theorem}
+
+\emph{Conceptual insight.} Proposition~\ref{prop:s4plus-general}(3) already closed every $(j, h)$ with $c^h \ge k - j + 1$. Lowering $c$ from $k - 1$ to $k - 2$ leaves only the single corner $(j = 2, h = 1, h' = 0)$, where Lemma~\ref{lem:s-elim} and $(\heartsuit_2)$ alone clear the gap by $(2k - 2)c - k^2 + 2 \ge k^2 - 6k + 6 \ge 1$. This one-unit lowering is precisely what unlocks complete closure of all zero-overhead models ($\tau = 0$) regardless of $\theta$.
+
+\begin{proof}
+By Proposition~\ref{prop:s4plus-general}(3), we may assume $k - 2 \le c < k - 1$ (so $1 < c < k + 1$). For any $h \ge 2$ and $2 \le j \le k - 1$, we have $c^h \ge (k - 2)^2 = (k - 1) + (k^2 - 5k + 5) \ge k + 4 > k - j + 1$; for $h = 1$ and $j \ge 3$, $c \ge k - 2 \ge k - j + 1$. Both ranges are already closed by the $c^h \ge k - j + 1$ criterion of Proposition~\ref{prop:s4plus-general}(3). The sole remaining case is $j = 2, h = 1, h' = 0$. Here Lemma~\ref{lem:s-elim} gives
+\[
+  \nu_{\mathrm{req}}(1, 0) \;=\; \frac{((k - 2)c + 2)(k + 1)/c - k/c}{k^2} \;=\; \frac{(k - 2)(k + 1)c + k + 2}{k^2 c},
+\]
+whereas $(\heartsuit_2)$ at $h = 1$ ($\nu(k + (k - 2)e) \le m A_3(1) = m((k - 3)c + k + 1)/c$) gives $\frac{\nu}{m} < \frac{(k - 3)c + k + 1}{k c}$. Subtracting numerators yields
+\begin{align*}
+  &\bigl[(k - 2)(k + 1)c + k + 2\bigr] - k\bigl[(k - 3)c + k + 1\bigr] \\
+  &\qquad \;=\; (2k - 2)c - k^2 + 2 \;\ge\; k^2 - 6k + 6 \;=\; (k - 5)(k - 1) + 1 \;\ge\; 1 \;>\; 0
+\end{align*}
+for every $k \ge 5$, so $\nu/m < \nu_{\mathrm{req}}(1, 0)$, completing the induction.
+\end{proof}
+
+\begin{theorem}[Complete Closure of All Zero-Overhead Models $\tau = 0$ at Arbitrary Tax $\theta \ge 0$]\label{thm:s4plus-tau0}
+Let $k \ge 2$, $c > 1$, $0 < e < 1$, $\tau = 0$ (so $C = c$), and let $\theta \ge 0$ be arbitrary (including full standard tax $\theta = 1$). Under $(H1) \land (H2) \land (H3)$, no proof is accepted in $\mathcal{S}_4^+$; hence for every zero-overhead model $\tau = 0$ and every $k \ge 2$, an $\mathcal{S}_4^+$ proof is accepted if and only if $(F1) \lor (F2) \lor (F3)$ holds.
+\end{theorem}
+
+\emph{Conceptual insight.} Unlike $(H3)$, the depth-$0$ ceiling condition $(H1)$ does not involve the boundary tax $\theta$ at all. When $\tau = 0$ and $ec < 1$, $(H1)$ at depth~$0$ immediately forces $c > k - 2$, landing inside Theorem~\ref{thm:s4plus-c-km2} for every $k \ge 5$ and closing every zero-overhead model at arbitrary tax $\theta \ge 0$. (On the special zero-tax slice $\tau = \theta = 0$, depth-$0$ $(H3)$ already forces the stronger inequality $c > k - 1$ via $c(c - T_0) + (c - 1)(k - 1 - c) + (k - 1)(1 - ec) = 0$.)
+
+\begin{proof}
+The depths $k \in \{2, 3, 4\}$ are closed unconditionally for all $(c, e, \tau, \theta)$ by Proposition~\ref{prop:s4plus-general}(3), Theorem~\ref{thm:s4plus-k3}, and Theorem~\ref{thm:s4plus-k4}. Let $k \ge 5$ and assume $(H1) \land (H2) \land (H3)$ with $\tau = 0$. If $ec \ge 1$, then for every measure $m < 1$ and every block $b$-entry $y \ge e$, $yc \ge ec \ge 1 > m$, so only depth $h = 0$ can occur in $\CapOp_j(m; s, y)$; thus no Case~(c) hard sub-case with $h \ge 1$ ever arises, and the proof of Proposition~\ref{prop:s4plus-general}(3) closes every claim unconditionally. Suppose instead that $ec < 1$. Then depth $h = 0$ enters $\Gamma$, so $(H1)$ at depth~$0$ gives
+\[
+  c \;=\; C \;\ge\; A_2(0) - N_2(0) e \;=\; (k - 1) - (k - 2) e \;>\; (k - 1) - \frac{k - 2}{c}.
+\]
+Multiplying by $c > 0$ yields $c^2 - (k - 1)c + (k - 2) = (c - 1)(c - (k - 2)) > 0$; since $c > 1$, this forces $c > k - 2$, which is closed unconditionally for every $k \ge 5$ by Theorem~\ref{thm:s4plus-c-km2}. (In the special case $\theta = 0$, depth-$0$ $(H3)$ gives $c \ge T_0 = k - (k - 1)e$, and the exact identity $c(c - T_0) + (c - 1)(k - 1 - c) + (k - 1)(1 - ec) = 0$ yields the stronger bound $c > k - 1$ directly.)
+\end{proof}
+
+\section{Universal \texorpdfstring{$k \ge 5$}{k >= 5} Refutation, Sharp Full-Tax Onset, Exact Universal Envelope, and Asymptotic Inner-Re-Entry Frontier}\label{sec:s4plus-refutation}
+
+Since Theorems~\ref{thm:s4plus-k3} and~\ref{thm:s4plus-k4} completely close $k = 3$ and $k = 4$ (matching $k = 2$) and Theorems~\ref{thm:s4plus-c-km2} and~\ref{thm:s4plus-tau0} close $c \ge k - 2$ and all zero-overhead models $\tau = 0$ at arbitrary tax $\theta \ge 0$, it was natural to expect $(H1) \land (H2) \land (H3)$ to remain exact for every $k \ge 2$. In fact, right across the integer cliff from $k = 4$ to $k = 5$, the top-level threshold conjecture fails for \emph{every} integer $k \ge 5$.
 
 \subsection{Self-Shrinking Top-Level Rounds and the Sharp Onset Polynomial \texorpdfstring{$\Phi(k, j)$}{Phi(k, j)}}\label{sec:s4plus-onset}
 
@@ -670,7 +868,7 @@ whose ratio expands to $\nu_{\mathrm{norm}} = 1 - \frac{(j + 1)(k - 1)}{k(2k - j
 (3) Direct expansion gives $5\Phi(4, j) = 5(16 j - 4 j^2 + 8 j - j^2 - 32) = -25 j^2 + 120 j - 160 = -(5j - 12)^2 - 16 \le -16 < 0$ for all $j \in \Z$, with $\Phi(4, 2) = -4$ and $\Phi(4, 3) = -5$. At $j = 3$, $\Phi(k, 3) = 3k^2 - 9k + 6k - 9 - 2k^2 = k^2 - 3k - 9 = (k - 5)(k + 2) + 1 \ge 1$ for every $k \ge 5$.
 \end{proof}
 
-\subsection{Universal All-\texorpdfstring{$k \ge 5$}{k >= 5} Zero-Tax Refutation and Full-Tax Refutations}\label{sec:s4plus-all-k5}
+\subsection{Universal All-\texorpdfstring{$k \ge 5$}{k >= 5} Zero-Tax Refutation and Complete All-\texorpdfstring{$k$}{k} Dichotomy}\label{sec:s4plus-all-k5}
 
 The single fixed slowdown constant $c = 101/100$ ($\varepsilon = 1/100$) turns Lemma~\ref{lem:onset-phi} into an exact, non-asymptotic refutation valid uniformly for every integer $k \ge 5$.
 
@@ -725,7 +923,7 @@ so that $e = \frac{N_e(k)}{10201 k}$, $C = T_0 = \frac{N_{T_0}(k)}{10201 k}$, $\
 Within at most $R \le \lceil \log(\mu_1)/\log(\rho) \rceil$ rounds, $m_{\mathrm{actual}}$ drops into $(ec, \mu_1)$. Selecting any $X_{\mathrm{final}} \in (\max(e c, m_{\mathrm{actual}}/\mu_1), 1)$ and invoking the position-$2$ builder at depth~$1$ with budget $X_{\mathrm{final}}$, we have $m_{\mathrm{actual}} > ec > \mu_0 > \mu_0 X_{\mathrm{final}}$ (so $C m_{\mathrm{actual}} - (k - 2)(X_{\mathrm{final}} - m_{\mathrm{actual}} e) > X_{\mathrm{final}}$, preventing early depth-$0$ termination); hence the builder reaches $j = k$, splits at budget $X_{\mathrm{final}}/c$, and terminates with an elimination $E(g)$ leaving exactly $k$ blocks, deterministic kernel $D[X_{\mathrm{final}}]$, and measure $X_{\mathrm{final}} < 1$.
 \end{proof}
 
-\begin{table}[ht]
+\begin{table}[htbp]
 \centering
 \footnotesize
 \setlength{\tabcolsep}{4pt}
@@ -749,26 +947,82 @@ Within at most $R \le \lceil \log(\mu_1)/\log(\rho) \rceil$ rounds, $m_{\mathrm{
 \label{tab:k5-certs}
 \end{table}
 
-\begin{proposition}[Full-Standard-Tax $\theta = 1$ Refutation at $k = 15$ and $k = 20$]\label{prop:s4plus-full-tax}
-Even under full standard boundary tax $\theta = 1$, $(H1) \land (H2) \land (H3)$ does not preclude accepted proofs in $\mathcal{S}_4^+$: at $c = 9/5$, $e = 19/36$, $\theta = 1$, both
-\[
-  (k, \tau, j) = \Bigl(15,\, \frac{26971}{5000},\, 9\Bigr) \qquad\text{and}\qquad (k, \tau, j) = \Bigl(20,\, \frac{4884}{625},\, 11\Bigr)
-\]
-satisfy $(H1) \land (H2) \land (H3)$, yet admit single-group literal accepted proofs (of $44$ and $58$ rules, respectively) ending with $k$ blocks, deterministic kernel $D[9999/10000]$, and measure $9999/10000 < 1$.
-\end{proposition}
+\begin{corollary}[Complete All-$k$ Classification of Classical $\mathcal{S}_4^+$]\label{cor:s4plus-all-k-dichotomy}
+The classical top-level law $(F1) \lor (F2) \lor (F3)$ vs.\ $(H1) \land (H2) \land (H3)$ for $\mathcal{S}_4^+$ is exact across all $(c, e, \tau, \theta) \in (1, \infty) \times (0, 1) \times [0, \infty)^2$ \emph{if and only if} $k \in \{2, 3, 4\}$, and fails (with literal accepted proofs, even at $\theta = 0$) for \emph{every} integer $k \ge 5$.
+\end{corollary}
 
-\emph{Conceptual insight.} At large alternation depth $k$, a single inner re-entry placed near the midpoint $j \approx k/2$ of the final group gains enough extra capacity over $\CapOp_2(m; e, e)$ to overcome even full boundary tax $\theta = 1$ directly in one group, without needing multi-round contraction.
+\emph{Conceptual insight.} With $k = 4$ closed algebraically by Theorem~\ref{thm:s4plus-k4}, zero open alternation depths remain: the sign flip of the sharp onset quadratic $\Phi(k, j)$ between $k = 4$ and $k = 5$ is not merely a heuristic boundary for one proof family, but the exact integer dichotomy for the entire calculus $\mathcal{S}_4^+$.
 
 \begin{proof}
-At $c = 9/5$ and $e = 19/36$, we have $ec = 19/20 < 1 < 171/100 = ec^2$, so only depths $h \in \{0, 1\}$ satisfy $e c^h < 1$. Direct exact-rational evaluation gives:
-\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
-  \item At $k = 15, \tau = 26971/5000$ ($C = 7.1942$): $T_0 = 7.6111\dots$, $T_1 = 7.5833\dots$, $\Gamma = 7.1388\dots < C$, $\mu_F = \zeta \approx 0.972198 < 1$, $\mu_F A_1(h) - N_1(h)e < C$ for $h \in \{0, 1\}$, and $\zeta(T_0 - C) \approx 0.4053 < 19/36 = \theta e$ (and $T_1 < T_0$), verifying $(H1) \land (H2) \land (H3)$.
-  \item At $k = 20, \tau = 4884/625$ ($C = 9.6144$): $T_0 = 9.9722\dots$, $T_1 = 10.0833\dots$, $\Gamma = 9.6111\dots < C$, $\mu_F = \zeta \approx 0.982101 < 1$, $\mu_F A_1(h) - N_1(h)e < C$ for $h \in \{0, 1\}$, and $\zeta(T_1 - C) \approx 0.4605 < 19/36 = \theta e$, verifying $(H1) \land (H2) \land (H3)$.
-\end{itemize}
-In each case, setting $m = 9999/10000$ and executing $j - 2$ splits of $m - e$, one split of $m/c - e$, processing the child in position~$1$ at depth~$0$ with budget $\nu = (m A_{j+1}(1) - m/c)/(C + N_{j+1}(1)e)$ (giving $t_{\mathrm{rem}} \approx 3.8616 < 3.8777 \approx \CapOp_1(\nu; e, e)$ at $k = 15$, and $t_{\mathrm{rem}} \approx 5.3376 < 5.6405 \approx \CapOp_1(\nu; e, e)$ at $k = 20$), applying one inner $X$, and finishing the inner watch block in position $j + 1$ at depth~$1$ with budget $m$ yields a legal proof of $44$ rules ($k = 15$) or $58$ rules ($k = 20$) ending with $k$ blocks and kernel $D[9999/10000]$.
+Exactness for $k \in \{2, 3, 4\}$ is established by Proposition~\ref{prop:s4plus-general}(3) ($k = 2$, where no interior position $2 \le j \le k - 1$ exists), Theorem~\ref{thm:s4plus-k3} ($k = 3$), and Theorem~\ref{thm:s4plus-k4} ($k = 4$). Refutation for every integer $k \ge 5$ is Theorem~\ref{thm:s4plus-all-k5}.
 \end{proof}
 
-\begin{table}[ht]
+\subsection{Sharp Full-Tax (\texorpdfstring{$\theta = 1$}{theta = 1}) Onset \texorpdfstring{$k_{\min}(1) = 13$}{k\_min(1) = 13} and Critical Tax Curve}\label{sec:s4plus-full-tax}
+
+Why do coarse parameter grids miss the sharpest full-tax inner-re-entry proofs? Because the minimum overhead $C$ satisfying $(H1) \land (H2) \land (H3)$ forms a narrow valley along the exact depth-$0$/depth-$1$ crossing ridges
+\[
+  e_{\mathrm{H1/H3}}(k, c) \;=\; \frac{k + 1 - c}{k c}, \qquad
+  e_{\mathrm{H2}}(k, c) \;=\; \mu_F \cdot \frac{k + 1 - c}{k c}.
+\]
+Tracking the $e_{\mathrm{H2}}$ ridge lowers the full-standard-tax ($\theta = 1$) refutation threshold down to $k = 13$.
+
+\begin{proposition}[Full-Standard-Tax $\theta = 1$ Refutations at $k = 13, 14, 15, 20$]\label{prop:s4plus-full-tax}
+Under full standard boundary tax $\theta = 1$, $(H1) \land (H2) \land (H3)$ holds while explicit short literal proofs are accepted in $\mathcal{S}_4^+$ at $k = 13, 14, 15, 20$:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{$k = 13$ (one top-level inner-$X$ round, $j = 6$):} $(c, e, \tau, \theta) = \bigl(\tfrac{37}{20}, \tfrac{4919}{10000}, \tfrac{4914707}{1000000}, 1\bigr)$ admits a $65$-rule accepted proof ending with $13$ blocks, deterministic kernel $D[99999/100000]$, and measure $99999/100000 < 1$.
+  \item \emph{$k = 14$ (single-group inner $X$, $j = 7$):} $(c, e, \tau, \theta) = \bigl(\tfrac{8}{5}, \tfrac{597}{1000}, \tfrac{4253}{1000}, 1\bigr)$ admits a $41$-rule accepted proof ending with $14$ blocks and kernel $D[99999/100000]$.
+  \item \emph{$k = 15$ and $k = 20$ (single-group inner $X$):} $(k, c, e, \tau, j) = \bigl(15, \tfrac{8}{5}, \tfrac{3}{5}, \tfrac{4605319}{1000000}, 8\bigr)$ admits a $44$-rule accepted proof (kernel $D[99999/100000]$); likewise at $c = 9/5, e = 19/36, \theta = 1$, both $(k, \tau, j) = (15, 26971/5000, 9)$ ($44$ rules) and $(20, 4884/625, 11)$ ($58$ rules) admit accepted proofs with kernel $D[9999/10000]$.
+\end{itemize}
+\end{proposition}
+
+\emph{Conceptual insight.} At $k = 14$ and $k = 15$, a single inner re-entry placed near the midpoint $j \approx k/2$ of the final group already overcomes full boundary tax $\theta = 1$ in one step. At $k = 13$, single-group finishing barely falls short under $(H1)$--$(H3)$, yet locking onto the $e_{\mathrm{H2}}$ ridge allows one top-level inner-$X$ round to drop the measure below $\mu_F$ and finish cleanly in $65$ rules.
+
+\begin{proof}
+At every listed tuple, direct exact-rational evaluation verifies $ec < 1 < ec^2$, so only depths $h \in \{0, 1\}$ satisfy $e c^h < 1$:
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+  \item At $k = 13$: $ec = 910015/10^6 < 1 < 168352775/10^8 = ec^2$, and exact rational evaluation confirms $C \ge \Gamma$, $\mu_F A_1(h) - N_1(h)e \le C$ for $e c^h < \mu_F$, and $\zeta(T_h - C) \le e$ for $e c^h < \zeta$ (all three of $(H1)$--$(H3)$ hold). Setting budget $m = \mu_F - 1/20000$, executing $5$ splits of $m - e$ and one split of $m/c - e$, processing the child in position~$1$ at depth~$0$ with budget $m\nu_{\mathrm{norm}}$ where $\nu_{\mathrm{norm}} = \min(1, 1/(ec), (A_7(1) - 1/c)/(C + N_7(1)e))$, applying one inner $X$, finishing the inner watch block in position~$7$ at depth~$1$ with budget $m$, applying the top-level $X$ (dropping the measure below $\mu_F$), and finishing in position~$2$ at budget $99999/100000$ produces a legal $65$-rule proof ending with $13$ blocks and kernel $D[99999/100000]$.
+  \item At $k = 14$ ($ec = 0.9552 < 1 < 1.52832 = ec^2$) and $k = 15$ ($ec = 0.96 < 1 < 1.536 = ec^2$, or $c = 9/5, e = 19/36$ with $ec = 19/20 < 1 < 171/100 = ec^2$, and likewise $k = 20$), exact-rational evaluation verifies $(H1) \land (H2) \land (H3)$, and executing $j - 2$ splits of $m - e$, one split of $m/c - e$, depth-$0$ position-$1$ processing at budget $m\nu_{\mathrm{norm}}$, one inner $X$, and depth-$1$ position-$(j + 1)$ processing at budget $m$ produces the stated accepted proofs of $41$, $44$, and $58$ rules. \qedhere
+\end{itemize}
+\end{proof}
+
+To map the entire boundary between $k = 4$ and $k = 15$, define two critical tax thresholds for each $k \ge 4$:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item $\theta_A(k)$ (Claim~$A_j$ / Case~(c) threshold): the supremum of $\theta \ge 0$ for which some valid Case~(c) tuple $(c, e, j, h, h', s, \beta)$ under $(H1) \land (H2) \land (H3)$ violates $t \le \CapOp_j(m; s, y)$. Whenever $\theta > \theta_A(k)$, Claim~$A_j$ holds unconditionally and no $\mathcal{S}_4^+$ proof of any nesting depth is accepted.
+  \item $\theta_{\mathrm{acc}}(k)$ (full acceptance threshold): the supremum of $\theta \ge 0$ for which an accepted $\mathcal{S}_4^+$ proof exists under $(H1) \land (H2) \land (H3)$.
+\end{itemize}
+Table~\ref{tab:s4plus-theta-curve} displays both curves across $k = 4, \dots, 15$ together with $11$ explicit literal accepted proofs (one for every integer $k = 5, \dots, 15$ close to $\theta_{\mathrm{acc}}(k)$).
+
+\begin{remark}[Scope Distinction for $k = 5, \dots, 12$ at Full Tax $\theta = 1$]\label{rem:theta1-scope}
+Our classification distinguishes rigorously between algebraic proofs and numerical/exact-grid verification. At $k = 4$, impossibility for all $\theta \ge 0$ is proved purely algebraically (Theorem~\ref{thm:s4plus-k4}). At $k = 13, 14, 15, 20$, refutation at $\theta = 1$ is proved unconditionally via literal accepted proofs (Proposition~\ref{prop:s4plus-full-tax}). For $k = 5, \dots, 12$ at $\theta = 1$, multi-peak global optimization over $h = 1, \dots, 20$ finds $\theta_A(12) \approx 0.9278 < 1$ with minimum Case~(c) slack $+0.0235 > 0$ at $k = 12$ (rising to $+0.3451$ at $k = 5$), and an exact-rational stress grid of $2{,}174$ Case~(c) configurations records $0$ violations across $k = 5, \dots, 12$ (minimum grid slack $+0.030377$ at $k = 12$, contrasted with a negative control of $-0.024131 < 0$ at $k = 13$). Constructing per-$k$ symbolic polynomial certificates closing $k = 5, \dots, 12$ at $\theta = 1$ remains an open problem (Section~\ref{sec:open-problems}).
+\end{remark}
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{}rrrlrl@{}}
+\toprule
+$k$ & $\theta_A(k)$ & $\theta_{\mathrm{acc}}(k)$ & Literal Accepted Witness $(c, e, \tau, \theta; \text{mode}, j)$ & Rules & Full Tax $\theta = 1$ Status \\
+\midrule
+$4$ & $0$ (proved) & $0$ (proved) & Impossible (Theorem~\ref{thm:s4plus-k4}) & n/a & Proved exact \\
+$5$ & $0.013733$ & $0.013593$ & $(51/50, 97647/10^5, 0.061396, 13/1000;\, F3, 3)$ & $1{,}305$ & Unbroken (slack $+0.3451$) \\
+$6$ & $0.095741$ & $0.087756$ & $(28/25, 4371/5000, 0.438582, 17/200;\, F3, 3)$ & $1{,}873$ & Unbroken (slack $+0.3134$) \\
+$7$ & $0.232618$ & $0.231777$ & $(33/25, 1807/2500, 1.181205, 11/50;\, F3, 4)$ & $1{,}421$ & Unbroken (slack $+0.2588$) \\
+$8$ & $0.346974$ & $0.317785$ & $(7/5, 423/625, 1.661308, 31/100;\, F3, 4)$ & $365$ & Unbroken (slack $+0.2188$) \\
+$9$ & $0.472453$ & $0.449906$ & $(39/25, 5993/10^4, 2.390586, 11/25;\, F3, 5)$ & $1{,}193$ & Unbroken (slack $+0.1665$) \\
+$10$ & $0.622484$ & $0.582639$ & $(43/25, 1077/2000, 3.127064, 57/100;\, F3, 5)$ & $577$ & Unbroken (slack $+0.1211$) \\
+$11$ & $0.761760$ & $0.710440$ & $(469/250, 49/100, 3.876227, 7/10;\, F3, 6)$ & $1{,}245$ & Unbroken (slack $+0.0727$) \\
+$12$ & $0.927808$ & $0.867731$ & $(171/100, 5387/10^4, 4.047672, 17/20;\, F2, 6)$ & $60$ & Unbroken (slack $+0.0235$) \\
+$13$ & $1.081870$ & $1.049670$ & $(37/20, 4919/10^4, 4.914707, 1;\, F2, 6)$ & $65$ & \textbf{Refuted ($k_{\min}(1) = 13$)} \\
+$14$ & $1.240779$ & $1.162971$ & $(8/5, 597/1000, 4.253000, 1;\, F1, 7)$ & $41$ & \textbf{Refuted} \\
+$15$ & $1.420438$ & $1.349219$ & $(8/5, 3/5, 4.605319, 1;\, F1, 8)$ & $44$ & \textbf{Refuted} \\
+\bottomrule
+\end{tabular}
+\caption{Critical tax curves $\theta_A(k)$ (Claim~$A_j$ onset) and $\theta_{\mathrm{acc}}(k)$ (full acceptance onset) for $k = 4, \dots, 15$, together with $11$ exact-rational literal accepted proofs (every $\tau$ exact to $10^{-6}$, final measure $99999/100000 < 1$, $k$ blocks, deterministic kernel $D$). Minimum Case~(c) slacks at $\theta = 1$ for $k = 5, \dots, 12$ come from multi-peak global optimization (Remark~\ref{rem:theta1-scope}).}
+\label{tab:s4plus-theta-curve}
+\end{table}
+
+\begin{table}[htbp]
 \centering
 \scriptsize
 \setlength{\tabcolsep}{2.2pt}
@@ -782,34 +1036,231 @@ $6$ & $(27/25, 31/100, 11/12, 8/275)$ & Single inner $X$ ($A_4$) & $4$ & $25$ & 
 $9$ & $(109/100, 34679/54500, 903/1000, 97/903)$ & Single-group inner $X$ & $5$ & $26$ & $9999/10^4$ & Acc.\ ($9$ blk, $D$) \\
 $10$ & $(11/10, 79/100, 179/200, 21/179)$ & Single-group inner $X$ & $6$ & $29$ & $999/1000$ & Acc.\ ($10$ blk, $D$) \\
 $12$ & $(51/50, 533/2500, 2447/2500, 0)$ & Single-group inner $X$ & $7$ & $35$ & $9999/10^4$ & Acc.\ ($12$ blk, $D$) \\
+$13$ & $(37/20, 4914707/10^6, 4919/10^4, 1)$ & $F2$ inner $X$, $\theta = 1$ & $6$ & $65$ & $99999/10^5$ & Acc.\ ($13$ blk, $D$) \\
+$14$ & $(8/5, 4253/10^3, 597/10^3, 1)$ & Single-group, $\theta = 1$ & $7$ & $41$ & $99999/10^5$ & Acc.\ ($14$ blk, $D$) \\
 $15$ & $(9/5, 26971/5000, 19/36, 1)$ & Single-group, $\theta = 1$ & $9$ & $44$ & $9999/10^4$ & Acc.\ ($15$ blk, $D$) \\
 $20$ & $(9/5, 4884/625, 19/36, 1)$ & Single-group, $\theta = 1$ & $11$ & $58$ & $9999/10^4$ & Acc.\ ($20$ blk, $D$) \\
 \bottomrule
 \end{tabular}
-\caption{Exact rational witnesses where $(H1) \land (H2) \land (H3)$ all hold and $(F1)$--$(F3)$ all fail, replayed verbatim on fresh exact-rational $\mathcal{S}_4^+$ machines. Every accepted proof ends with exactly $k$ blocks, deterministic kernel $D[m]$, and $m < 1$.}
+\caption{Representative exact-rational witnesses where $(H1) \land (H2) \land (H3)$ all hold and $(F1)$--$(F3)$ all fail, replayed verbatim on fresh exact-rational $\mathcal{S}_4^+$ machines. Every accepted proof ends with exactly $k$ blocks, deterministic kernel $D[m]$, and $m < 1$.}
 \label{tab:s4plus-proofs}
 \end{table}
 
+\subsection{Exact Universal Inner-Re-Entry Law and Unbreakability of the \texorpdfstring{$e \to 0^+$}{e -> 0+} Ceiling}\label{sec:s4plus-universal}
+
+Every transition rule of $\mathcal{S}_4^+$ in Definition~\ref{def:s4plus} is exact degree-$1$ homogeneous in the state variables $(t, s, y, z, m)$: scaling every block entry, kernel value, and split size by any $\lambda > 0$ scales every subsequent measure by $\lambda$ identically (only the start line $(C, e, e)$ and acceptance test $m < 1$ fix the scale). Consequently, the exact capacity permitting arbitrarily nested inner re-entries is generated by piecewise-linear triples $(A, N, Y)$ representing the affine bound $m A - N s$ valid for $y \le m Y$.
+
+\begin{definition}[Exact Inner-Re-Entry Capacity Envelope $\widehat{\mathcal{P}}$]\label{def:s4plus-envelope}
+Fix $(k, c, e, \tau, \theta)$ with $k \ge 2$, $c > 1$, $e \in (0, 1)$, $\tau, \theta \ge 0$, and $C := c + \tau$. Define $\widehat{\mathcal{P}} = (\widehat{\mathcal{P}}_1, \dots, \widehat{\mathcal{P}}_k)$ as the least family of sets of triples $(A, N, Y) \in \R_{>0} \times \R_{\ge 0} \times (0, 1]$ closed under:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{Base:} $(1, 0, 1) \in \widehat{\mathcal{P}}_j$ for every $1 \le j \le k$.
+  \item \emph{Rule~(a) (Split):} $(A, N, Y) \in \widehat{\mathcal{P}}_{j+1} \implies (A + 1, N + 1, Y) \in \widehat{\mathcal{P}}_j$ ($1 \le j \le k - 1$).
+  \item \emph{Rule~(b) ($E$-Elimination):} $(A, N, Y) \in \widehat{\mathcal{P}}_1 \implies \bigl(\frac{1 + A}{c}, 1 + N, \frac{Y}{c}\bigr) \in \widehat{\mathcal{P}}_k$.
+  \item \emph{Rule~(c) (Inner $X$):} For $1 \le j \le k - 1$, $(A_w, N_w, Y_w) \in \widehat{\mathcal{P}}_{j+1}$, $(A_1, N_1, Y_1) \in \widehat{\mathcal{P}}_1$, and $\beta \in (0, Y_w]$ with $\nu^* := \min\bigl(1,\, \frac{Y_w}{e},\, \frac{A_w - \theta\beta}{C + N_w e}\bigr) \ge \beta$,
+  \[
+    \bigl(\beta + \nu^* A_1,\; 1 + N_1,\; \min(\beta, \nu^* Y_1)\bigr) \;\in\; \widehat{\mathcal{P}}_j.
+  \]
+\end{itemize}
+(Omitting Rule~(c) recovers the classical depth-$h$ capacities $\{(A_j(h), N_j(h), c^{-h}) : h \ge 0\}$ identically.) Define
+\[
+  \widehat{\Gamma} \;:=\; \sup_{\substack{(A, N, Y) \in \widehat{\mathcal{P}}_2 \\ e < Y}} (A - N e), \qquad
+  \widehat{\mu}_F \;:=\; \sup_{\substack{(A, N, Y) \in \widehat{\mathcal{P}}_2 \\ e < Y}} \frac{A - \theta e}{C + N e}, \qquad
+  \widehat{\zeta} \;:=\; \max\!\left(\frac{1}{c},\; \widehat{\mu}_F\right),
+\]
+and the generalized ceiling and floor conditions:
+\begin{align*}
+  (\widehat{\mathrm{H1}}) &\quad C \ge \widehat{\Gamma}, &
+  (\widehat{\mathrm{F1}}) &\quad C < \widehat{\Gamma}, \\
+  (\widehat{\mathrm{H2}}) &\quad \forall (A, N, Y) \in \widehat{\mathcal{P}}_1\ (e < \widehat{\mu}_F Y):\ \widehat{\mu}_F A - N e \le C, \\
+  (\widehat{\mathrm{F2}}) &\quad \exists (A, N, Y) \in \widehat{\mathcal{P}}_1\ (e < \widehat{\mu}_F Y):\ \widehat{\mu}_F A - N e > C, \\
+  (\widehat{\mathrm{H3}}) &\quad \forall (A, N, Y) \in \widehat{\mathcal{P}}_1\ (e < \widehat{\zeta} Y):\ \widehat{\zeta}(A - N e - C) \le \theta e, \\
+  (\widehat{\mathrm{F3}}) &\quad \exists (A, N, Y) \in \widehat{\mathcal{P}}_1\ (e < \widehat{\mu}_F Y):\ A - N e > C \land \theta e < \widehat{\mu}_F(A - N e - C).
+\end{align*}
+\end{definition}
+
+\begin{theorem}[Exact Universal Law of $\mathcal{S}_4^+$ Across All $k \ge 2$]\label{thm:s4plus-universal-law}
+For every integer $k \ge 2$ and every parameter tuple $(c, e, \tau, \theta) \in (1, \infty) \times (0, 1) \times [0, \infty)^2$:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{(Exact universal ceiling):} If $(\widehat{\mathrm{H1}}) \land (\widehat{\mathrm{H2}}) \land (\widehat{\mathrm{H3}})$ holds, then no proof is accepted in $\mathcal{S}_4^+$.
+  \item \emph{(Exact universal floor):} If $(\widehat{\mathrm{F1}}) \lor (\widehat{\mathrm{F2}}) \lor (\widehat{\mathrm{F3}})$ holds, then an explicit finite literal proof is accepted in $\mathcal{S}_4^+$.
+  \item \emph{(Exact no-gap dichotomy):} At every parameter tuple, exactly one of $(\widehat{\mathrm{F1}}) \lor (\widehat{\mathrm{F2}}) \lor (\widehat{\mathrm{F3}})$ and $(\widehat{\mathrm{H1}}) \land (\widehat{\mathrm{H2}}) \land (\widehat{\mathrm{H3}})$ holds.
+\end{enumerate}
+\end{theorem}
+
+\emph{Conceptual insight.} The classical law $(H1)$--$(H3)$ fails for $k \ge 5$ only because the classical capacity $\CapOp_j$ is closed under splits (Rule~(a)) and eliminations (Rule~(b)) but not under inner re-entries (Rule~(c)). Closing the piecewise-linear capacity triples under all three transition rules restores an exact, gap-free induction with zero attainment issues: every block in the ceiling proof realizes an explicit triple in $\widehat{\mathcal{P}}_j$, and every finite derivation tree in $\widehat{\mathcal{P}}_j$ compiles directly into a literal $\mathcal{S}_4^+$ proof.
+
+\begin{proof}
+(1) Assume $(\widehat{\mathrm{H1}}) \land (\widehat{\mathrm{H2}}) \land (\widehat{\mathrm{H3}})$ (which imply $\widehat{\mu}_F \le 1$ and $\widehat{\zeta} \le 1$). We prove by induction on the number of steps after the birth of any block $P$ born $(t, s, y)$ the existential-attainment claims:
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt]
+  \item \emph{$(\widehat{\mathrm{A}}_1)$:} If $P$ is removed in position~$1$ with measure $m < \widehat{\zeta}$, then there exists $(A, N, Y) \in \widehat{\mathcal{P}}_1$ with $y \le m Y$ and $t \le m A - N s$.
+  \item \emph{$(\widehat{\mathrm{A}}_j)$ ($2 \le j \le k$):} If $P$ is removed in position~$j$ with measure $m < 1$, or sits in position~$j$ of a final line of at most $k$ blocks and measure $m < 1$, then there exists $(A, N, Y) \in \widehat{\mathcal{P}}_j$ with $y \le m Y$ and $t \le m A - N s$.
+  \item \emph{$(\widehat{\mathrm{B}})$:} If $P$ is a watch block created by $X$ of measure $\mu$ and removed in position~$1$ with measure $m < \widehat{\zeta}$, then $m \ge \mu$.
+\end{itemize}
+\emph{Claim~$(\widehat{\mathrm{B}})$ from $(\widehat{\mathrm{A}}_1)$:} By $(\widehat{\mathrm{A}}_1)$, some $(A, N, Y) \in \widehat{\mathcal{P}}_1$ satisfies $e \le y \le m Y < \widehat{\zeta} Y$ and $C\mu + \theta e \le m A - N\mu e = m(A - N e) - N e(\mu - m)$. By $(\widehat{\mathrm{H3}})$ and $m < \widehat{\zeta}$, $m(A - N e - C) \le \theta e$, whence $(\mu - m)(C + N e) \le 0$ and $\mu \le m$.
+
+\emph{Claims~$(\widehat{\mathrm{A}}_j)$:} If $P$ is never split, $(1, 0, 1) \in \widehat{\mathcal{P}}_j$ works immediately. Otherwise $P$ is split by $S(z)$, creating a chain $P_1, \dots, P_r$ above $P$ connected by re-entries of measures $m_1, \dots, m_{r-1}$:
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+  \item \emph{Case~(a) ($r = 1$, $P_1$ removed with $P$ in position $j + 1 \le k$):} $(\widehat{\mathrm{A}}_{j+1})$ gives $(A, N, Y) \in \widehat{\mathcal{P}}_{j+1}$ with $y \le m Y$ and $t - z \le m A - N s$; since $z + s \le m$, $t \le m(A + 1) - (N + 1) s$, and $(A + 1, N + 1, Y) \in \widehat{\mathcal{P}}_j$ by Rule~(a).
+  \item \emph{Case~(b) ($P_r$ removed by $E$ while $P$ stays):} By~(P2) and $(\widehat{\mathrm{B}})$, $m_1 \le m_r \le m/c < 1/c \le \widehat{\zeta}$. By $(\widehat{\mathrm{A}}_1)$ for $P_1$, some $(A, N, Y) \in \widehat{\mathcal{P}}_1$ satisfies $y \le (m/c) Y$ and $t \le (m/c - s) + (m/c) A - N s = m\frac{1 + A}{c} - (1 + N) s$. Applying Rule~(b) once and Rule~(a) $(k - j)$ times yields $\bigl((k - j) + \frac{1 + A}{c}, (k - j) + 1 + N, \frac{Y}{c}\bigr) \in \widehat{\mathcal{P}}_j$, which bounds $t$ since $s \le y \le m$.
+  \item \emph{Case~(c) ($r \ge 2$, watch block $P_r$ removed with $P$ in position $j + 1$, $1 \le j \le k - 1$):} Put $\nu := m_{r-1}$. Block $P_r$ is born $(C\nu + \theta\beta_r, \nu e, y_r)$ with $\beta_r \ge \max(y, z + s, e)$, $y_r = \max(\beta_r, \nu e)$, and $\nu \ge \beta_r$ (by definition of measure in $X$). By $(\widehat{\mathrm{A}}_{j+1})$ for $P_r$, some $(A_w, N_w, Y_w) \in \widehat{\mathcal{P}}_{j+1}$ satisfies $y_r \le m Y_w$ and $C\nu + \theta e \le C\nu + \theta\beta_r \le m A_w - N_w\nu e$.
+  If $j = 1$ ($m < \widehat{\zeta}$), Rule~(a) gives $(A_w + 1, N_w + 1, Y_w) \in \widehat{\mathcal{P}}_1$ with $e \le m Y_w < \widehat{\zeta} Y_w$; assuming $\nu \ge m$ gives $C m + \theta e \le m((A_w + 1) - (N_w + 1)e) - m(1 - e) \le m C + \theta e - m(1 - e)$ by $(\widehat{\mathrm{H3}})$, contradiction. If $j \ge 2$ ($m < 1$), applying Rule~(a) $(j - 1)$ times yields $(A_w + j - 1, N_w + j - 1, Y_w) \in \widehat{\mathcal{P}}_2$ with $e < Y_w$, so $(\widehat{\mathrm{H1}})$ forces $C + N_w e \ge A_w + (j - 1)(1 - e) > A_w$, whence $\nu < m$ and $\nu < \frac{A_w - \theta e}{C + N_w e} \le \frac{A_w + j - 1 - \theta e}{C + (N_w + j - 1)e} \le \widehat{\mu}_F \le \widehat{\zeta}$.
+  Next, $(\widehat{\mathrm{B}})$ along $P_{r-1}, \dots, P_2$ gives $m_1 \le \nu < \widehat{\zeta}$, so $(\widehat{\mathrm{A}}_1)$ for $P_1$ yields $(A_1, N_1, Y_1) \in \widehat{\mathcal{P}}_1$ with $y \le \nu Y_1$ and $t - z \le \nu A_1 - N_1 s$. Setting $\tilde{\beta} := \beta_r / m \in (0, Y_w]$ and $\tilde{\nu} := \nu / m$, we have $\tilde{\beta} \le \tilde{\nu} \le \min(1, Y_w/e, (A_w - \theta\tilde{\beta})/(C + N_w e)) =: \nu^*$. By Rule~(c), $(A', N', Y') := (\tilde{\beta} + \nu^* A_1, 1 + N_1, \min(\tilde{\beta}, \nu^* Y_1)) \in \widehat{\mathcal{P}}_j$, and $y \le \min(m\tilde{\beta}, m\nu^* Y_1) = m Y'$, $t \le (m\tilde{\beta} - s) + m\nu^* A_1 - N_1 s = m A' - N' s$.
+\end{itemize}
+\emph{Top level:} Suppose an accepted proof ends with $\le k$ blocks and measure $X < 1$, with watch-block chain $P_1, \dots, P_r$ above $B_0$. If $P_r$ is removed by $E$, then $m_1 \le m_r < 1/c \le \widehat{\zeta}$, so $(\widehat{\mathrm{A}}_1)$ yields $(A, N, Y) \in \widehat{\mathcal{P}}_1$ with $e < Y/c$ and $C < A/c - N e$. Applying Rule~(b) and $(k - 2)$ times Rule~(a) puts $((k - 2) + (1 + A)/c, k - 1 + N, Y/c) \in \widehat{\mathcal{P}}_2$, which exceeds $A/c - N e$ by $(k - 2) + 1/c - (k - 1)e > (k - 2)(1 - 1/c) \ge 0$, contradicting $(\widehat{\mathrm{H1}})$. If $P_r$ stays in position~$2$, then $r = 1$ gives $C < \widehat{\Gamma}$ (contradicting $(\widehat{\mathrm{H1}})$) and $r \ge 2$ gives $\nu < \widehat{\mu}_F$ and $C < \widehat{\mu}_F A_1 - N_1 e$ with $e < \widehat{\mu}_F Y_1$ (contradicting $(\widehat{\mathrm{H2}})$).
+
+(2) \emph{Generalized builder lemma:} By structural induction on the finite derivation tree of any triple $(A, N, Y) \in \widehat{\mathcal{P}}_j$, whenever the top block $Q$ has $b(Q) = y$ under kernel $R[t; s]$ with $s \le y < m Y$ and $t < m A - N s$, there is a finite legal sequence of $S, E, X$ leaving all blocks below $Q$ untouched, leaving $Q$ followed by at most $k - j$ blocks, and bounding all entries of $Q$ and its descendants and the kernel by $m$:
+\begin{itemize}[leftmargin=1.6em,itemsep=1pt]
+  \item \emph{Base $(1, 0, 1)$:} $t < m$, so $0$ steps suffice.
+  \item \emph{Rule~(a) ($(A + 1, N + 1, Y) \in \widehat{\mathcal{P}}_j$):} If $t \le m$, done; else $0 < m - s < m < t$ (as $s \le y < m Y \le m$), apply $S(m - s)$, and invoke the induction hypothesis for $(A, N, Y) \in \widehat{\mathcal{P}}_{j+1}$ with budget $m$.
+  \item \emph{Rule~(b) ($(\frac{1 + A}{c}, 1 + N, \frac{Y}{c}) \in \widehat{\mathcal{P}}_k$):} If $t \le m/c$, done; else $0 < m/c - s < m/c < t$, apply $S(m/c - s)$, invoke the induction hypothesis for $(A, N, Y) \in \widehat{\mathcal{P}}_1$ at budget $m/c$, and apply $E(g)$ ($1 \le g \le k$) to reach $D[d]$ with $d \le m$.
+  \item \emph{Rule~(c) ($(\beta + \nu^* A_1, 1 + N_1, \min(\beta, \nu^* Y_1)) \in \widehat{\mathcal{P}}_j$):} If $t \le m$, done. Otherwise, since $s \le y < m\min(\beta, \nu^* Y_1)$ and $t < m(\beta + \nu^* A_1) - (1 + N_1)s$, pick $\beta' < \beta$ and $\nu' \in (\beta', \nu^*)$ sufficiently close to $\beta$ and $\nu^*$ that $y < m\beta'$, $y < (m\nu') Y_1$, and $t - (m\beta' - s) < (m\nu') A_1 - N_1 s$. Applying $S(m\beta' - s)$ (legal since $0 < m\beta' - s < m < t$), invoking the induction hypothesis for $(A_1, N_1, Y_1)$ at budget $m\nu'$, and applying inner $X(g)$ ($1 \le g \le k$) yields actual measure $\mu_{\mathrm{act}} \in [m\beta', m\nu']$ and spawns watch block $W$ with $y_W = \max(m\beta', \mu_{\mathrm{act}} e) < m Y_w$ and $t_W = C\mu_{\mathrm{act}} + \theta(m\beta') < m A_w - N_w(\mu_{\mathrm{act}} e)$. Invoking the induction hypothesis for $(A_w, N_w, Y_w) \in \widehat{\mathcal{P}}_{j+1}$ on $W$ at budget $m$ finishes with at most $k - j$ blocks above $Q$ and measure $\le m$.
+\end{itemize}
+Given this builder, $(\widehat{\mathrm{F1}})$, $(\widehat{\mathrm{F2}})$, and $(\widehat{\mathrm{F3}})$ produce explicit accepted proofs verbatim as in Proposition~\ref{prop:s4plus-general}(1) (selecting a finite-derivation triple in $\widehat{\mathcal{P}}_2$ whose ratio $\mu_2$ approximates $\widehat{\mu}_F$ closely enough to preserve strict inequalities).
+
+(3) Exactly as in Proposition~\ref{prop:s4plus-general}(2): if $(\widehat{\mathrm{F1}})$--$(\widehat{\mathrm{F3}})$ all fail and $\widehat{\mu}_F < 1/c$, then for any $(A, N, Y) \in \widehat{\mathcal{P}}_1$ with $e < Y/c$, Rule~(b) followed by $(k - 2)$ applications of Rule~(a) places $((k - 2) + (1 + A)/c, k - 1 + N, Y/c) \in \widehat{\mathcal{P}}_2$, forcing $\frac{(k - 2) + (1 + A)/c - \theta e}{C + (k - 1 + N) e} \le \widehat{\mu}_F < \frac{1}{c}$ and hence $\frac{1}{c}(A - N e - C) < \theta e - \frac{1 + c(k - 2) - (k - 1) e}{c} < \theta e$, establishing $(\widehat{\mathrm{H3}})$.
+\end{proof}
+
+\begin{theorem}[Unbreakability of the Classical $e \to 0^+$ Ceiling]\label{thm:s4plus-zero-e-ceiling}
+For every integer $k \ge 2$, every $c > 1$, $e \in (0, 1)$, $\tau \ge 0$, and $\theta \ge 0$, if
+\[
+  (c + \tau)(c - 1) \;\ge\; 1 + (k - 1) c
+\]
+(equivalently $C \ge A_1(\infty) := (k - 1) + \frac{k}{c - 1}$), then setting $G^* := \max\bigl(1, \frac{k}{c - 1}\bigr)$ and $A_j^* := (k - j) + G^*$, every triple $(A, N, Y) \in \widehat{\mathcal{P}}_j$ satisfies $A \le A_j^*$, and \emph{no} $\mathcal{S}_4^+$ proof (with arbitrary inner re-entry) is accepted. In particular, inner re-entry can improve upon the classical top-level law $(H1)$--$(H3)$ only when $k \ge 5$, $\tau > 0$, and $e > 0$ hold simultaneously.
+\end{theorem}
+
+\emph{Conceptual insight.} In the limit $e \to 0^+$, the geometric capacities converge to $A_j(\infty) = (k - j) + \frac{k}{c - 1}$ (when $1 < c \le k + 1$). Remarkably, the fixed-point vector $A_j^*$ is invariant not only under splits and eliminations, but also under Rule~(c) (inner re-entry) whenever $C \ge A_1^*$, so no amount of inner-re-entry nesting can push past the classical zero-$e$ ceiling.
+
+\begin{proof}
+First observe that $C \ge A_1^*$: for $1 < c \le k + 1$, $G^* = \frac{k}{c - 1}$ and $A_1^* = \frac{1 + (k - 1)c}{c - 1} \le C$ by hypothesis; for $c > k + 1$, $G^* = 1$ and $C = c + \tau \ge c > k + 1 > k = A_1^*$ automatically. We verify $A \le A_j^*$ by induction on the rules generating $\widehat{\mathcal{P}}$:
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item \emph{Base:} $1 \le G^* \le (k - j) + G^* = A_j^*$.
+  \item \emph{Rule~(a):} $1 + A_{j+1}^* = 1 + (k - j - 1) + G^* = A_j^*$.
+  \item \emph{Rule~(b):} $\frac{1 + A_1^*}{c} = \frac{k + G^*}{c}$, which equals $\frac{k}{c - 1} = G^* = A_k^*$ when $1 < c \le k + 1$, and $\frac{k + 1}{c} < 1 = G^* = A_k^*$ when $c > k + 1$.
+  \item \emph{Rule~(c):} For any $\beta \in (0, Y_w] \subseteq (0, 1]$, since $\theta\beta \ge 0$, $N_w e \ge 0$, and $C \ge A_1^*$, we have $\nu^* \le \frac{A_w - \theta\beta}{C + N_w e} \le \frac{A_{j+1}^*}{A_1^*}$, whence $\beta + \nu^* A_1 \le 1 + \frac{A_{j+1}^*}{A_1^*} A_1^* = 1 + A_{j+1}^* = A_j^*$.
+\end{enumerate}
+Consequently, every $(A, N, Y) \in \widehat{\mathcal{P}}_2$ satisfies $A - N e \le A_2^* = A_1^* - 1 < C$ (giving $(\widehat{\mathrm{H1}})$) and $\frac{A - \theta e}{C + N e} \le \frac{A_2^*}{C} \le 1 - \frac{1}{A_1^*} < 1$ (so $\widehat{\mu}_F < 1$). Every $(A, N, Y) \in \widehat{\mathcal{P}}_1$ satisfies $A - N e \le A_1^* \le C$, establishing $(\widehat{\mathrm{H2}})$ and $(\widehat{\mathrm{H3}})$. By Theorem~\ref{thm:s4plus-universal-law}(1), no $\mathcal{S}_4^+$ proof is accepted. Combining this with Corollary~\ref{cor:s4plus-all-k-dichotomy} and Theorem~\ref{thm:s4plus-tau0} shows that inner re-entry can outperform $(H1)$--$(H3)$ only when $k \ge 5$, $\tau > 0$, and $e > 0$ hold simultaneously.
+\end{proof}
+
+\subsection{Concrete Exponent Gains and Exact Asymptotic Supremum \texorpdfstring{$2 - \sqrt{2/3}$}{2 - sqrt(2/3)}}\label{sec:s4plus-asymptotics}
+
+Whenever $k \ge 5$, $\tau > 0$, and $e > 0$, inner re-entry genuinely raises the refutable exponent $c_{\mathrm{true}}(k, e, \tau, \theta)$ strictly above the classical top-level ceiling $c_{\mathrm{top}}(k, e, \tau, \theta)$. Table~\ref{tab:s4plus-gains} lists ten literal accepted proofs replayed on fresh exact-rational $\mathcal{S}_4^+$ machines strictly exceeding $c_{\mathrm{top}}$ at fixed $(\tau, e, \theta)$, reaching $+0.070$ ($+2.92\%$) at $k = 20, \theta = 0$ and $+0.060$ ($+2.50\%$) at $k = 20, \theta = 1$. (At $k = 50$, the universal envelope raises $c_{\mathrm{top}} = 5.50$ to $c_{\mathrm{true}} = 5.754$ [$+0.254$] at $\theta = 0$, and $c_{\mathrm{top}} = 4.00$ to $c_{\mathrm{true}} = 4.243$ [$+0.243$, $+6.08\%$] at $\theta = 1$.)
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}rrrrrrrrl@{}}
+\toprule
+$k$ & $\theta$ & Fixed $\tau$ & Fixed $e$ & Classical $c_{\mathrm{top}}$ & Verified $c_{\mathrm{beat}}$ & Gain $\Delta c$ & Rel.\ Gain & Literal Machine Replay ($k$ blk, $D$) \\
+\midrule
+$6$ & $0$ & $0.6110$ & $0.8478$ & $1.150025$ & $1.150700$ & $+0.000675$ & $+0.06\%$ & $F3$, $j = 3$, $1{,}949$ rules \\
+$8$ & $0$ & $1.5173$ & $0.7404$ & $1.299965$ & $1.307500$ & $+0.007535$ & $+0.58\%$ & $F3$, $j = 4$, $1{,}790$ rules \\
+$10$ & $0$ & $2.8000$ & $0.6333$ & $1.500300$ & $1.518000$ & $+0.017700$ & $+1.18\%$ & $F3$, $j = 5$, $2{,}654$ rules \\
+$12$ & $0$ & $4.3570$ & $0.5357$ & $1.750300$ & $1.779000$ & $+0.028700$ & $+1.64\%$ & $F3$, $j = 6$, $2{,}428$ rules \\
+$15$ & $0$ & $6.4670$ & $0.4667$ & $1.999741$ & $2.050000$ & $+0.050259$ & $+2.51\%$ & $F3$, $j = 8$, $4{,}077$ rules \\
+$20$ & $0$ & $10.3350$ & $0.3850$ & $2.400000$ & $2.470000$ & $+0.070000$ & $+2.92\%$ & $F3$, $j = 10$, $1{,}381$ rules \\
+$13$ & $1$ & $4.9150$ & $0.4919$ & $1.849943$ & $1.850000$ & $+0.000057$ & $+0.003\%$ & $F2$, $j = 6$, $65$ rules \\
+$14$ & $1$ & $4.2530$ & $0.5970$ & $1.600000$ & $1.602000$ & $+0.002000$ & $+0.13\%$ & $F1$, $j = 7$, $41$ rules \\
+$15$ & $1$ & $6.1450$ & $0.4620$ & $2.000140$ & $2.010000$ & $+0.009860$ & $+0.49\%$ & $F3$, $j = 7$, $305$ rules \\
+$20$ & $1$ & $9.8410$ & $0.3875$ & $2.400121$ & $2.460000$ & $+0.059879$ & $+2.50\%$ & $F3$, $j = 9$, $1{,}808$ rules \\
+\bottomrule
+\end{tabular}
+\caption{Ten exact-rational literal accepted proofs strictly surpassing the classical top-level exponent $c_{\mathrm{top}}$ at fixed $(k, \tau, e, \theta)$, all verified on fresh $\mathcal{S}_4^+$ machines with final measure $99999/100000 < 1$.}
+\label{tab:s4plus-gains}
+\end{table}
+
+How large can the multiplicative exponent gain $c_{\mathrm{true}}/c_{\mathrm{top}}$ grow at large $k$? Along the depth-$0$/depth-$1$ crossing ridge ($1 \ll c \ll k$, $e = (1 - o(1))/c$), chaining $r$ inner re-entries inside one top-level round leads to a clean discrete variational problem whose global optimum is reached at $r = 2$, not $r \to \infty$.
+
+\begin{theorem}[Exact Ridge Supremum $2 - \sqrt{2/3}$ and Global Optimality of $r = 2$ Chained Inner Re-Entries]\label{thm:s4plus-asymptotic-gain}
+Consider the large-$k$, large-$c$ ($1 \ll c \ll k$) depth-$0$/depth-$1$ ridge scaling with fixed $\theta \ge 0$, $e = (1 - o(1))/c$, and $C/k = 1 - \frac{1 - \delta}{c} + o(c^{-1})$ ($\delta \in (0, 1)$, so at fixed $\tau = C - c$ and fixed $e$, the classical depth-$1$ threshold $T_1(c_{\mathrm{top}}) = C$ satisfies $c / c_{\mathrm{top}} \to 1 + \delta$). Among all $r$-chained depth-$1$ inner-re-entry strategies ($r \ge 1$) placing inner re-entries at slot fractions $0 < \alpha_1 < \dots < \alpha_r < 1$ (putting $x_i := 1 - \alpha_i$, $1 = x_0 > x_1 > \dots > x_r > x_{r+1} = 0$):
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{(Exact $r$-chain threshold):} An $r$-chain beats $C$ asymptotically if and only if
+  \[
+    \delta \;<\; \delta_r(x_1, \dots, x_r) \;:=\; \frac{\sum_{i=1}^{r} x_i(x_{i-1} - x_i)}{1 + \sum_{i=1}^{r} x_i}.
+  \]
+  \item \emph{(Single inner re-entry, $r = 1$):} $\delta_1(x) = \frac{x(1 - x)}{1 + x}$ is uniquely maximized at $x_1^* = \sqrt{2} - 1$ ($\alpha_1^* = 2 - \sqrt{2} \approx 0.5858$), achieving
+  \[
+    \delta_1^* \;=\; 3 - 2\sqrt{2} \;\approx\; 0.171572875, \qquad
+    \lim_{1 \ll c \ll k} \frac{c_{1X}}{c_{\mathrm{top}}} \;=\; 4 - 2\sqrt{2} \;\approx\; 1.171572875.
+  \]
+  \item \emph{(Global optimality of $r = 2$ over every $r \ge 1$):} For $r = 2$, $\delta_2(x_1, x_2)$ is uniquely maximized at $x_1^* = \sqrt{2/3} - \frac{1}{3}$ ($\alpha_1^* = \frac{4}{3} - \sqrt{2/3} \approx 0.5168$) and $x_2^* = \sqrt{2/3} - \frac{2}{3}$ ($\alpha_2^* = \frac{5}{3} - \sqrt{2/3} \approx 0.8502$), achieving
+  \[
+    \delta_2^* \;=\; 1 - \sqrt{\frac{2}{3}} \;\approx\; 0.183503419, \qquad
+    \lim_{1 \ll c \ll k} \frac{c_{2X}}{c_{\mathrm{top}}} \;=\; 2 - \sqrt{\frac{2}{3}} \;\approx\; 1.183503419.
+  \]
+  Moreover, $\delta_r(x_1, \dots, x_r) \le \delta_2^*$ for \emph{every} $r \ge 1$ and every $x \in \R_{\ge 0}^r$, with equality if and only if $(x_1, x_2, x_3, \dots, x_r) = (x_1^*, x_2^*, 0, \dots, 0)$: every $r \ge 3$ strictly loses because $x_2^* < \delta_2^*$ (equivalently $24 < 25$).
+  \item \emph{(Finite-$k$ separation of $r = 2$ over $r = 1$):} At $k = 2500$, $c = 10$, $e = 999/10000$, $\theta = 0$, and $C = 22850124/10000$, $(H1) \land (H2) \land (H3)$ holds and \emph{all} $2{,}498$ single-inner-$X$ positions strictly fail ($\max_j T_{1X} < C$), whereas the $2$-inner-$X$ chain at $(j_1, j_2) = (1292, 2125)$ strictly succeeds with $T_{2X} - C > +1.2838 > 0$.
+\end{enumerate}
+\end{theorem}
+
+\emph{Conceptual insight.} Each additional chained inner re-entry at slot fraction $1 - x_i$ harvests extra quadratic savings $x_i(x_{i-1} - x_i)$ in the numerator, but simultaneously adds $x_i$ to the denominator weight $1 + \sum x_i$ that multiplies $\delta$. At the optimal two-re-entry balance $\delta_2^* = 1 - \sqrt{2/3}$, the second remaining fraction $x_2^* = \sqrt{2/3} - 2/3 \approx 0.1498$ already falls strictly below $\delta_2^* \approx 0.1835$ (since $(2\sqrt{2/3})^2 = 24/9 < 25/9 = (5/3)^2$), so any third re-entry costs more in denominator tax than it can possibly return in numerator gain.
+
+\begin{proof}
+First verify the exponent ratio $c/c_{\mathrm{top}} \to 1 + \delta$ at fixed $\tau = C - c$ and fixed $e = (1 - o(1))/c$. Since $C/k = 1 - (1 - \delta)/c + o(c^{-1})$ exceeds $T_0/k = 1 - 1/c + o(c^{-1})$, classical top-level acceptance at $c_{\mathrm{top}} < c$ is governed by depth~$1$:
+\[
+  \frac{T_1(c_{\mathrm{top}})}{k} \;=\; 1 + \frac{1}{c_{\mathrm{top}}} - \frac{2}{c} + o(c^{-1}) \;=\; \frac{C}{k} \;=\; 1 - \frac{1 - \delta}{c} + o(c^{-1}),
+\]
+which rearranges directly to $1/c_{\mathrm{top}} = (1 + \delta)/c + o(c^{-1})$, i.e., $c/c_{\mathrm{top}} \to 1 + \delta$.
+
+(1) Place $r$ chained inner re-entries via Rule~(c) of Definition~\ref{def:s4plus-envelope} at positions $j_i = \lfloor (1 - x_i) k \rfloor$ ($1 = x_0 > x_1 > \dots > x_r > 0$), each combining a watch triple $(A_w^{(i)}, N_w^{(i)}, 1/c) \in \widehat{\mathcal{P}}_{j_i + 1}$ with the depth-$0$ triple $(k, k - 1, 1) \in \widehat{\mathcal{P}}_1$ at $\beta = 1/c$ (where $\theta\beta/k = O(1/(kc))$ vanishes in the $1 \ll c \ll k$ limit). At $i = r$, the watch triple is classical depth~$1$: $A_w^{(r)}/k = x_r + 1/c + O(1/k)$ and $N_w^{(r)}/k = 1 + x_r + O(1/k)$. Thus
+\[
+  \nu_r \;=\; \frac{A_w^{(r)}}{C + N_w^{(r)} e} \;=\; \frac{x_r + 1/c}{1 + (x_r + \delta)/c} + O(c^{-2}) \;=\; x_r + \frac{1 - x_r^2 - \delta x_r}{c} + O(c^{-2}).
+\]
+For $i = r, r - 1, \dots, 2$, Rule~(c) gives $(A^{(i)}, N^{(i)}, Y^{(i)}) = (1/c + k\nu_i, k, 1/c) \in \widehat{\mathcal{P}}_{j_i}$ (since $\nu_i \sim x_i \gg 1/c$), and applying Rule~(a) exactly $j_i - j_{i-1} - 1 \sim k(x_{i-1} - x_i)$ times gives $A_w^{(i-1)}/k = (x_{i-1} - x_i) + \nu_i + O(1/k)$ and $N_w^{(i-1)}/k = 1 + x_{i-1} - x_i + O(1/k)$. By backward induction on $i = r, \dots, 1$,
+\[
+  \nu_i \;=\; x_i + \frac{1 - x_i^2 + \sum_{m=i+1}^{r} x_m(x_{m-1} - x_m) - \delta\sum_{m=i}^{r} x_m}{c} + O(c^{-2});
+\]
+indeed, dividing $A_w^{(i-1)}/k$ by $(C + N_w^{(i-1)} e)/k = 1 + (x_{i-1} - x_i + \delta)/c + O(c^{-2})$ subtracts $x_{i-1}(x_{i-1} - x_i + \delta)$ from the $1/c$ numerator, turning $-x_i^2 - x_{i-1}^2 + x_{i-1} x_i$ into $-x_{i-1}^2 + x_i(x_{i-1} - x_i)$ and appending $-\delta x_{i-1}$. Finally, applying Rule~(a) $j_1 - 1 \sim k(1 - x_1)$ times to $(1/c + k\nu_1, k, 1/c) \in \widehat{\mathcal{P}}_{j_1}$ gives effective position-$1$ value
+\[
+  \frac{T_{rX}}{k} \;=\; (1 - x_1) + \nu_1 - \frac{2 - x_1}{c} + O(c^{-2})
+  \;=\; 1 - \frac{1 - \sum_{m=1}^{r} x_m(x_{m-1} - x_m) + \delta\sum_{m=1}^{r} x_m}{c} + O(c^{-2}).
+\]
+Comparing $T_{rX}/k > C/k = 1 - (1 - \delta)/c + o(c^{-1})$ yields $\delta(1 + \sum_{m=1}^{r} x_m) < \sum_{m=1}^{r} x_m(x_{m-1} - x_m)$, proving~(1).
+
+(2)--(3) For any $r \ge 1$ and $\delta > 0$, define the quadratic form
+\[
+  Q_r(x_1, \dots, x_r; \delta) \;:=\; \sum_{i=1}^{r} x_i(x_{i-1} - x_i) - \delta\Bigl(1 + \sum_{i=1}^{r} x_i\Bigr) \qquad (x_0 := 1,\ x_{r+1} := 0).
+\]
+Its negative homogeneous quadratic part equals $\frac{1}{2} x_1^2 + \frac{1}{2}\sum_{i=2}^{r} (x_{i-1} - x_i)^2 + \frac{1}{2} x_r^2 > 0$ for all $x \neq 0$, so $Q_r(\cdot; \delta)$ is strictly concave on $\R^r$ with partial derivatives $\frac{\partial Q_r}{\partial x_i} = x_{i-1} - 2 x_i + x_{i+1} - \delta$.
+For $r = 1$, $Q_1(x; \delta_1^*) = x(1 - x) - (3 - 2\sqrt{2})(1 + x) = -(x - (\sqrt{2} - 1))^2 \le 0$ with unique zero at $x_1^* = \sqrt{2} - 1$, proving~(2).
+For $r = 2$, the stationary equations $1 - 2 x_1 + x_2 = \delta$ and $x_1 - 2 x_2 = \delta$ yield $x_1 = \frac{2}{3} - \delta$ and $x_2 = \frac{1}{3} - \delta$, substituting into $Q_2$ to give $Q_2 = \delta^2 - 2\delta + \frac{1}{3} = (1 - \delta)^2 - \frac{2}{3}$. Its unique root in $(0, 1)$ is $\delta_2^* = 1 - \sqrt{2/3}$, giving $x_1^* = \sqrt{2/3} - \frac{1}{3} > x_2^* = \sqrt{2/3} - \frac{2}{3} > 0$ and $Q_2(x_1^*, x_2^*; \delta_2^*) = 0$.
+Now fix any $r \ge 1$ and evaluate $\nabla Q_r(x^*; \delta_2^*)$ at $x^* := (x_1^*, x_2^*, 0, \dots, 0) \in \R_{\ge 0}^r$:
+\[
+  \frac{\partial Q_r}{\partial x_1}(x^*) = 0, \qquad
+  \frac{\partial Q_r}{\partial x_2}(x^*) = 0, \qquad
+  \frac{\partial Q_r}{\partial x_3}(x^*) = x_2^* - \delta_2^* = 2\sqrt{\frac{2}{3}} - \frac{5}{3} < 0,
+\]
+since $(2\sqrt{2/3})^2 = 24/9 < 25/9 = (5/3)^2$, and $\frac{\partial Q_r}{\partial x_i}(x^*) = -\delta_2^* < 0$ for all $i \ge 4$. By strict concavity of $Q_r(\cdot; \delta_2^*)$, for every $x = (x_1, \dots, x_r) \in \R_{\ge 0}^r$,
+\[
+  Q_r(x; \delta_2^*) \;\le\; Q_r(x^*; \delta_2^*) + \nabla Q_r(x^*; \delta_2^*)\cdot(x - x^*)
+  \;=\; (x_2^* - \delta_2^*) x_3 - \delta_2^* \sum_{i=4}^{r} x_i \;\le\; 0,
+\]
+with equality if and only if $x = x^*$. Hence $\delta_r(x_1, \dots, x_r) \le \delta_2^*$ for every $r \ge 1$, with strict inequality whenever any $x_i > 0$ ($i \ge 3$).
+
+(4) At $k = 2500, c = 10, e = 999/10000, \theta = 0, C = 22850124/10000$, exact rational arithmetic confirms $(H1) \land (H2) \land (H3)$, confirms $(j - 1) + 1/c + k\nu_1(j) - (j + k - 1)e < C$ for every $j \in \{2, \dots, 2499\}$, and confirms that the $2$-chain at $(j_1, j_2) = (1292, 2125)$ satisfies $e < \min(1/c, \nu_2) < \nu_1$ and $T_{2X} - C > +1.2838 > 0$, triggering $(\widehat{\mathrm{F3}})$ of Theorem~\ref{thm:s4plus-universal-law}.
+\end{proof}
+
 \subsection{Complete Updated Phase Map of \texorpdfstring{$\mathcal{S}_4^+$}{S\_4\^{}+}}\label{sec:s4plus-phasemap}
 
-Combining Proposition~\ref{prop:s4plus-general}, Theorems~\ref{thm:s4plus-k3}, \ref{thm:s4plus-tau0}, and~\ref{thm:s4plus-all-k5}, and Proposition~\ref{prop:s4plus-full-tax} yields the complete phase map of $\mathcal{S}_4^+$ in Table~\ref{tab:s4plus-phasemap}, pinpointing $k = 4$ ($1 < c < 3, e < 1/c, (\tau, \theta) \neq (0, 0)$) as the unique remaining open alternation depth.
+Combining Proposition~\ref{prop:s4plus-general}, Theorems~\ref{thm:s4plus-k3}, \ref{thm:s4plus-k4}, \ref{thm:s4plus-c-km2}, \ref{thm:s4plus-tau0}, \ref{thm:s4plus-all-k5}, \ref{thm:s4plus-universal-law}, \ref{thm:s4plus-zero-e-ceiling}, and~\ref{thm:s4plus-asymptotic-gain}, Corollary~\ref{cor:s4plus-all-k-dichotomy}, and Proposition~\ref{prop:s4plus-full-tax} yields the complete all-$k$ phase map of $\mathcal{S}_4^+$ in Table~\ref{tab:s4plus-phasemap}, with zero open integers remaining.
 
-\begin{table}[ht]
+\begin{table}[htbp]
 \centering
 \footnotesize
 \setlength{\tabcolsep}{4.5pt}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{10.8cm}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{10.6cm}@{}}
 \toprule
-Parameter Slice / Value of $k$ & Exact Status of the Top-Level Threshold Law $(F1)\lor(F2)\lor(F3)$ vs.\ $(H1)\land(H2)\land(H3)$ \\
+Parameter Slice / Value of $k$ & Exact Status of Classical $(F1)$--$(F3)$ / $(H1)$--$(H3)$ vs.\ Universal Law $(\widehat{H1})$--$(\widehat{H3})$ \\
 \midrule
-$k = 2$ (all $c, e, \tau, \theta$) & \textbf{Completely closed} (Proposition~\ref{prop:s4plus-general}(3) covers $c \ge 1$ directly at $k = 2$, since no interior position $2 \le j \le k - 1$ exists). \\
-$k = 3$ (all $c, e, \tau, \theta$) & \textbf{Completely closed} (Theorem~\ref{thm:s4plus-k3}, $m$-explicit proof for all $c > 1, h \ge 1$). \\
-All $k \ge 2$ with $c \ge k - 1$, $ec \ge 1$, or $\tau = \theta = 0$ & \textbf{Completely closed} (Proposition~\ref{prop:s4plus-general}(3) and Theorem~\ref{thm:s4plus-tau0}). \\
-$k = 4$ ($1 < c < 3, e < 1/c, (\tau, \theta) \neq (0, 0)$) & \textbf{Unique remaining open integer.} Exact onset polynomial satisfies $\Phi(4, j) \le -16/5 < 0$ for all $j \in \Z$ (Lemma~\ref{lem:onset-phi}(3)), and $0$ violations appear across $16{,}874$ exact grid tests; an unconditional algebraic proof remains open. \\
-Every integer $k \ge 5$ & \textbf{Literally refuted for every $k \ge 5$} at $\theta = 0$ (Theorem~\ref{thm:s4plus-all-k5}, explicitly replayed on $k \in \{5..15, 20\}$), and \textbf{refuted even at full standard tax $\theta = 1$} at $k = 15, 20$ (Proposition~\ref{prop:s4plus-full-tax}). \\
+$k \in \{2, 3, 4\}$ (all $c, e, \tau, \theta$) & \textbf{Unconditionally exact (proved).} Classical top-level law is exact across the entire domain (Proposition~\ref{prop:s4plus-general}(3), Theorems~\ref{thm:s4plus-k3} and~\ref{thm:s4plus-k4}). \\
+All $k \ge 2$ with $\tau = 0$ (any $\theta \ge 0$) & \textbf{Unconditionally exact (proved).} Zero-overhead models obey classical $(H1)$--$(H3)$ at arbitrary boundary tax $\theta \ge 0$ (Theorem~\ref{thm:s4plus-tau0}). \\
+All $k \ge 5$ with $c \ge k - 2$, $ec \ge 1$, or $C \ge A_1(\infty)$ & \textbf{Unconditionally exact (proved).} Classical $e \to 0^+$ ceiling and $c \ge k - 2$ are unbreakable even under arbitrary inner re-entry (Theorems~\ref{thm:s4plus-c-km2} and~\ref{thm:s4plus-zero-e-ceiling}). \\
+Every $k \ge 5$ ($\theta = 0$, $\tau > 0, ec < 1, c < k - 2$) & \textbf{Literally refuted for every $k \ge 5$} (Theorem~\ref{thm:s4plus-all-k5}, Corollary~\ref{cor:s4plus-all-k-dichotomy}). Governed exactly by $(\widehat{H1})$--$(\widehat{H3})$ (Theorem~\ref{thm:s4plus-universal-law}). \\
+$k = 5, \dots, 12$ at full tax $\theta = 1$ & \textbf{Unbroken numerically and on exact grids.} $\theta_A(12) \approx 0.9278 < 1$, minimum Case~(c) slack $+0.0235 > 0$, $0/2{,}174$ exact-grid violations; per-$k$ symbolic certificates remain open (Remark~\ref{rem:theta1-scope}). \\
+$k \ge 13$ at full tax $\theta = 1$ & \textbf{Literally refuted ($k_{\min}(1) = 13$).} Explicit $65$-rule ($k = 13$), $41$-rule ($k = 14$), $44$-rule ($k = 15$), and $58$-rule ($k = 20$) accepted proofs (Proposition~\ref{prop:s4plus-full-tax}); ridge exponent boost up to $2 - \sqrt{2/3} \approx 1.1835\times$ achieved uniquely at $r = 2$ chained inner re-entries (Theorem~\ref{thm:s4plus-asymptotic-gain}). \\
 \bottomrule
 \end{tabular}
-\caption{Complete algebraic phase map of the re-entry alternation calculus $\mathcal{S}_4^+$ across all alternation depths $k \ge 2$ and parameter regimes $(c, e, \tau, \theta)$.}
+\caption{Complete all-$k$ algebraic phase map of the re-entry alternation calculus $\mathcal{S}_4^+$ across all alternation depths $k \ge 2$ and parameter regimes $(c, e, \tau, \theta)$.}
 \label{tab:s4plus-phasemap}
 \end{table}
 
@@ -1038,7 +1489,7 @@ Since $k \ge 2$, $2^k \ge 4 > 1$, so $F_{R+2} \le 2^{2k-1} - 2^k + 1 < 2^{2k-1}$
 Theorem~\ref{thm:nonwrapping-bound} traps every non-wrapping Frobenius rule (including the plain evaluator, all per-row re-encodings, and the Lucas-number family $\mathcal{R}_{\mathrm{half}}$) strictly below $2.881\,k$ rounds. Empirical beam searches on the $(R + 1)$-instance prefix schedule family $\texttt{X}^*\texttt{A}^*$ up to $k = 10$ yield maximum surviving row counts $[4, 5, 7, 8, 9, 11, 12, 14]$ for $k = 3, \dots, 10$ (within $+1$ of plain $r^*(k)$), and high-row wrapping Toeplitz rules ($14$ rows on $\{\texttt{A}, \texttt{X}\}$ at $k = 6$, $17$ rows at $k = 7$) fail immediately at rows $5$ and $6$ on $\texttt{X}^*\texttt{A}^*$. Establishing an unconditional $O(k)$ upper bound for \emph{arbitrary} modular-wrapping rules against \texttt{AX} schedules remains an open problem (Section~\ref{sec:open-problems}).
 \end{remark}
 
-\begin{table}[ht]
+\begin{table}[htbp]
 \centering
 \footnotesize
 \setlength{\tabcolsep}{5pt}
@@ -1066,12 +1517,13 @@ $21$ & $2{,}097{,}150$ & $29$ & $2{,}178{,}308$ & $1{,}860{,}499$ & $30$ ($+1$) 
 All six core parametric algebraic, modular-arithmetic, combinatorial, and rational polynomial-certificate theorems of this paper are formally mechanized in pure zero-Mathlib Lean~4.37.1 inside the standalone module \texttt{Algebraic\allowbreak{}Alternation\allowbreak{}AndFrobenius\allowbreak{}Laws.lean} ($2{,}554$ lines total, $118$ theorems and lemmas; zero external imports, zero Mathlib, zero \texttt{sorry}, zero \texttt{admit}, zero \texttt{axiom}, zero \texttt{unsafe}, zero \texttt{partial}, zero \texttt{opaque}, zero \texttt{native\_decide}, compiling cleanly with $0$ errors and $0$ warnings under the strictly standard Lean core axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound} only):
 \begin{enumerate}[leftmargin=1.8em,itemsep=3pt]
   \item \texttt{frobenius\_\allowbreak{}cyclic\_\allowbreak{}value\_\allowbreak{}and\_\allowbreak{}rotation\_\allowbreak{}law} (Theorem~\ref{thm:frob-cyclic} and Corollary~\ref{cor:frob-oracle}): For every $k \ge 1$ ($n = 2^k - 1$), mechanizes exact modular reduction \texttt{red k}, cyclic rotation \texttt{rot k s x}, exact congruence $2^s \rot_k(s, x) \equiv x \pmod n$, list prefix scaling identity $2^r V_r(E) = V_0(E) + n P_r(E)$, $2$-adic rotation inequality $x \le 2^s \rot_k(s, x)$, and the full equivalence $\Valmin(E) \le 2^k - 2$ if and only if no nonempty bit-submask of $E$ sums to $0 \pmod n$ (via mechanized binary interval coverage \texttt{binary\_interval\_coverage}).
-  \item \texttt{lucas\_\allowbreak{}fibonacci\_\allowbreak{}gen\_\allowbreak{}ru5\_\allowbreak{}recombination\_\allowbreak{}law} (Theorem~\ref{thm:lucas-family}): Mechanizes the exact Lucas--Fibonacci identity $L_n = F_{n-1} + F_{n+1}$ ($n \ge 1$), plain $\AND$-chain total weight $\sum_{q=0}^m F_{m+1-q} = F_{m+3} - 1$, all four \texttt{AXI} branch bounds and dirty-history bound for the single-halving recombination rule $\mathcal{R}_{\mathrm{half}}$ ($\le L_{r+1} + 1$), strict degree reduction $L_{r+1} + 1 < F_{r+3} - 1$ for every $r \ge 5$, and concrete winners at $k = 5, 7, 12$.
+  \item \texttt{lucas\_\allowbreak{}fibonacci\_\allowbreak{}rhalf\_\allowbreak{}recombination\_\allowbreak{}law} (Theorem~\ref{thm:lucas-family}): Mechanizes the exact Lucas--Fibonacci identity $L_n = F_{n-1} + F_{n+1}$ ($n \ge 1$), plain $\AND$-chain total weight $\sum_{q=0}^m F_{m+1-q} = F_{m+3} - 1$, all four \texttt{AXI} branch bounds and dirty-history bound for the single-halving recombination rule $\mathcal{R}_{\mathrm{half}}$ ($\le L_{r+1} + 1$), strict degree reduction $L_{r+1} + 1 < F_{r+3} - 1$ for every $r \ge 5$, and concrete winners at $k = 5, 7, 12$.
   \item \texttt{nonwrapping\_\allowbreak{}frobenius\_\allowbreak{}composed\_\allowbreak{}round\_\allowbreak{}barrier} (Theorem~\ref{thm:nonwrapping-bound}): Mechanizes the pure-integer Fibonacci exponential lower bounds $2^{2k} \le F_{3k+2}$ and $3\cdot 2^{9q} \le F_{13q+4}$, the relay-flat $\AND$-chain recurrence lower bound $\sum_{q=0}^r E(r, q) \ge F_{r+3} - 1$, and the unconditional non-wrapping upper bound for every $k \ge 2$: $\Valmin(E) \le 2^k - 2$ forces $F_{R+2} - 1 \le 2^{k-1}(2^k - 2)$, $F_{R+2} < 2^{2k-1}$, $R < 3k$, and $9R \le 26k + 87$.
   \item \texttt{s4plus\_\allowbreak{}k3\_\allowbreak{}shortened\_\allowbreak{}and\_\allowbreak{}subcase2c\_\allowbreak{}closure} (Theorem~\ref{thm:s4plus-k3}): Over exact rationals \texttt{Q}, mechanizes the $(G_3)$ recurrence identity, the shortened $h \ge 2$ identity $(c + 1)(G(c + 2) - 3u) - 6(cG - 1) = 3c + u(c^2 - 9c + 5) > 0$ for all $c > 1, 0 < u \le c^{-2}$, the exact $h = 1$ Sub-case~2c certificate $(4c + 5)^2\varphi(e_1) = -t(135 + 803t + 616t^2 + 48t^3) < 0$ forcing $M_1 < 1/c$ for all $0 < e \le e_1$, and Sub-cases~2a and~2b.
   \item \texttt{s4plus\_\allowbreak{}all\_\allowbreak{}k5\_\allowbreak{}onset\_\allowbreak{}and\_\allowbreak{}miracle\_\allowbreak{}identities} (Lemma~\ref{lem:onset-phi} and Theorem~\ref{thm:s4plus-all-k5}): Mechanizes the exact sharp onset polynomial $\Phi(k, j)$ ($\Phi(4, 2) = -4$, $\Phi(4, 3) = -5$, $\Phi(4, j) < 0$ for all $j \in \Z$, and $\Phi(k, 3) = (k - 5)(k + 2) + 1 \ge 1$ for every $k \ge 5$), the universal miracle identity $c^2(T_0 - T_1) = \varepsilon^2$ and $T_0 - T_1 = 1/10201$ at $c = 101/100$, all nine positive polynomial certificates in $d = k - 5 \ge 0$ (Table~\ref{tab:k5-certs}), and the resulting exact rational inequalities $\tau > 0$, $ec < 1 < ec^2$, $1/c < \nu_{\mathrm{norm}} < 1$, $ec < \rho_{\min} < 1$, and $ec < \mu_1$ for every $k \ge 5$.
-  \item \texttt{s4plus\_\allowbreak{}tau0\_\allowbreak{}theta0\_\allowbreak{}and\_\allowbreak{}b1plus\_\allowbreak{}cubic\_\allowbreak{}law} (Theorems~\ref{thm:s4plus-tau0} and~\ref{thm:b1plus-cubic}(1)--(2)): Mechanizes (a) the exact $\tau = \theta = 0$ dichotomy $ec \ge 1 \lor c \ge k - 1$ for every $k \ge 2$ and rational $c > 1$, and (b) the universal $\mathcal{B}_1^+$ cubic law: exact factorizations~\eqref{eq:b1plus-fac}, the $2\cos(\pi/7)$ cyclotomic identity and bracket $(18019/10000, 18020/10000)$, exact endpoint signs $P_k(0) = \delta\beta_k^2 > 0$, $P_k(\beta_k) = -\delta^k\beta_k^2 < 0$, $P_k(1 + \delta\beta_k) = \delta^k > 0$, universal strict monotonicity and root uniqueness on $[\beta, \infty)$ for all $\delta > 0, \beta \ge 1$, and the standing assumptions $0 < c - \delta\beta < 1$ and $\beta < c(c - \delta\beta)$.
+  \item \texttt{s4plus\_\allowbreak{}tau0\_\allowbreak{}theta0\_\allowbreak{}and\_\allowbreak{}b1plus\_\allowbreak{}cubic\_\allowbreak{}law} (the $\tau = \theta = 0$ specialization of Theorem~\ref{thm:s4plus-tau0} and Theorem~\ref{thm:b1plus-cubic}(1)--(2)): Mechanizes (a) the exact $\tau = \theta = 0$ dichotomy $ec \ge 1 \lor c \ge k - 1$ for every $k \ge 2$ and rational $c > 1$, and (b) the universal $\mathcal{B}_1^+$ cubic law: exact factorizations~\eqref{eq:b1plus-fac}, the $2\cos(\pi/7)$ cyclotomic identity and bracket $(18019/10000, 18020/10000)$, exact endpoint signs $P_k(0) = \delta\beta_k^2 > 0$, $P_k(\beta_k) = -\delta^k\beta_k^2 < 0$, $P_k(1 + \delta\beta_k) = \delta^k > 0$, universal strict monotonicity and root uniqueness on $[\beta, \infty)$ for all $\delta > 0, \beta \ge 1$, and the standing assumptions $0 < c - \delta\beta < 1$ and $\beta < c(c - \delta\beta)$.
 \end{enumerate}
+The subsequent algebraic additions in Sections~\ref{sec:s4plus-closure} and~\ref{sec:s4plus-refutation} (Theorems~\ref{thm:s4plus-k4}, \ref{thm:s4plus-c-km2}, the arbitrary-$\theta$ upgrade of Theorem~\ref{thm:s4plus-tau0}, and Theorems~\ref{thm:s4plus-universal-law}, \ref{thm:s4plus-zero-e-ceiling}, and~\ref{thm:s4plus-asymptotic-gain}) are verified by exact-rational polynomial and fresh-machine suites (Section~\ref{sec:suites}) and are earmarked for a follow-up Lean~4 extension.
 \par\endgroup
 
 \subsection{Standalone Executable Python~3 Verification}\label{sec:suites}
@@ -1079,20 +1531,20 @@ All six core parametric algebraic, modular-arithmetic, combinatorial, and ration
 Every finite identity, literal stack-machine and $\mathcal{S}_4^+$ machine replay, exhaustive small-field Frobenius search, and finite-field evaluation is independently checked by zero-dependency exact-rational Python~3 suites (all run under \texttt{python3 -B} with exit status $0$):
 \begin{itemize}[leftmargin=1.8em,itemsep=2pt]
   \item \emph{Unbounded-nesting $\mathcal{B}_1^+$ bridge and cubic verification:} Exact agreement between the literal stack machine and typed tree recursion across $54{,}420$ $(\text{tree}, \gamma)$ pairs and all $5{,}718$ legal empty-to-empty lists up to lengths $7$--$9$ ($k = 1, \dots, 4$); $760$ line-by-line $\mathrm{R0}$--$\mathrm{R2}$ checks at $\gamma = 0$; $10^{-15}$ enclosures of all Table~\ref{tab:b1plus-roots} roots; and literal proofs reaching $c_k^+(\gamma) - 10^{-6}$ ($1{,}415{,}315$ checks).
-  \item \emph{Re-entry $\mathcal{S}_4^+$ closure and universal refutation verification:} Exact polynomial verification of Theorem~\ref{thm:s4plus-k3} ($54{,}664$ $m$-explicit checks across $21{,}786$ lattice points), general-$k$ Position~$1$ and Top-Level identities ($50{,}017$ checks), $0$ violations across $16{,}874$ exact $k = 4$ grid points, exact verification of all nine certificates in Table~\ref{tab:k5-certs}, fresh-machine replay of all literal accepted proofs in Table~\ref{tab:s4plus-proofs} ($k \in \{5, \dots, 15, 20\}$, single-group $k \in \{9, 10, 12\}$, and full-tax $\theta = 1$ at $k \in \{15, 20\}$), and $300$ random exact $\tau = \theta = 0$ checks.
+  \item \emph{Re-entry $\mathcal{S}_4^+$ closure, universal refutation, and inner-re-entry frontier verification:} Exact polynomial verification of Theorem~\ref{thm:s4plus-k3} ($54{,}664$ $m$-explicit checks across $21{,}786$ lattice points), general-$k$ Position~$1$ and Top-Level identities ($50{,}017$ checks), exact verification of all nine certificates in Table~\ref{tab:k5-certs}, fresh-machine replay of all literal accepted proofs in Tables~\ref{tab:s4plus-theta-curve}, \ref{tab:s4plus-proofs}, and~\ref{tab:s4plus-gains}, and a dedicated $31{,}130$-assertion exact-rational suite certifying: (i) all four symbolic polynomial and bivariate Taylor certificates of Theorem~\ref{thm:s4plus-k4} plus $2{,}245$ exact $k = 4$ stress points and $360$ live $k = 4$ random and inner-re-entry machine runs ($8{,}408$ checks); (ii) all $11$ literal fresh-machine proofs across $k = 5, \dots, 15$ including $\theta = 1$ at $k = 13$ ($65$ rules), $k = 14$ ($41$ rules), and $k = 15$ ($44$ rules), together with $2{,}174$ exact-rational Case~(c) checks at $\theta = 1$ for $k = 5, \dots, 12$ ($0$ violations, minimum grid slack $+0.030377$, negative control $-0.024131$ at $k = 13$; $3{,}284$ checks); (iii) Theorems~\ref{thm:s4plus-zero-e-ceiling}, \ref{thm:s4plus-c-km2}, \ref{thm:s4plus-tau0}, exact degree-$1$ homogeneity of $\mathcal{S}_4^+$ transitions, and generalized top-level and no-gap identities of Theorem~\ref{thm:s4plus-universal-law} ($15{,}420$ checks); and (iv) all $10$ literal fresh-machine proofs strictly beating $c_{\mathrm{top}}$ in Table~\ref{tab:s4plus-gains}, exact $\Q[\sqrt{2}]$ and $\Q[\sqrt{6}]$ optimality proofs of $4 - 2\sqrt{2}$ and $2 - \sqrt{2/3}$ ($24 < 25$), and the exact-rational $k = 2500$ $2$-inner-$X$ separation ($3{,}989$ checks).
   \item \emph{Frobenius composed-round verification:} Exhaustive agreement between $\Valmin(E) \le 2^k - 2$ and bit-submask exactness for $k = 2, 3, 4$ plus $2{,}450$ random tests ($k = 2, \dots, 8$); exhaustive small-field rule searches ($k = 2, 3, 4$: $2, 3, 5$ rows); live $\F_{2^k}$ Zeckendorf evaluations ($k = 2, \dots, 12$); exhaustive $\mathcal{R}_{\mathrm{half}}$ verification across all $2^7 = 128$ \texttt{AX} and $3^7 = 2{,}187$ \texttt{AXI} schedules plus live $\F_{32}$ sums at $k = 5$, all $2^{10} = 1{,}024$ \texttt{AX} schedules at $k = 7$, and dirty-history checks ($14{,}633$ checks); and exact verification of Theorem~\ref{thm:nonwrapping-bound} for $k = 2, \dots, 100$.
 \end{itemize}
 
-\subsection{Scope Limits}\label{sec:scope}
+\subsection{Scope and Limitations}\label{sec:scope}
 
-The theorems of Sections~\ref{sec:b1plus}--\ref{sec:s4plus-refutation} establish exact laws for the formal alternation-trading calculi $\mathcal{B}_1^+$ and $\mathcal{S}_4^+$; machine-level soundness of $\mathcal{B}_1^+$ at $\gamma = 0$ follows from classical speedup and slowdown lemmas (Proposition~\ref{prop:b1plus-r0r2}(3)), while machine-level soundness for $\gamma > 0$ or for $\mathcal{S}_4^+$ lies outside the scope of this paper. Likewise, \texttt{AlgebraicAlternationAndFrobeniusLaws.lean} mechanizes the exact parametric algebraic, bit-submask, recurrence, and rational polynomial-certificate laws listed in Section~\ref{sec:lean}, and does not claim to mechanize Turing-machine semantics, continuous real roots, or finite-field catalytic evaluators. In Section~\ref{sec:frobenius}, Theorem~\ref{thm:nonwrapping-bound} proves an unconditional $O(k)$ round upper bound for every non-wrapping Frobenius rule; the status of arbitrary modular-wrapping rules against \texttt{AX} schedules remains open (Remark~\ref{rem:wrapping-status}).
+The theorems of Sections~\ref{sec:b1plus}--\ref{sec:s4plus-refutation} establish exact laws for the formal alternation-trading calculi $\mathcal{B}_1^+$ and $\mathcal{S}_4^+$; machine-level soundness of $\mathcal{B}_1^+$ at $\gamma = 0$ follows from classical speedup and slowdown lemmas (Proposition~\ref{prop:b1plus-r0r2}(3)), while machine-level soundness for $\gamma > 0$ or for $\mathcal{S}_4^+$ lies outside the scope of this paper. Within $\mathcal{S}_4^+$, exactness of the classical top-level law for $k \in \{2, 3, 4\}$ and failure for $k \ge 5$ ($\theta = 0$) and $k \ge 13$ ($\theta = 1$) are proved algebraically and by literal replays, whereas exactness for $k = 5, \dots, 12$ at full tax $\theta = 1$ is supported by global optimization and exact-rational stress grids rather than per-$k$ symbolic polynomials (Remark~\ref{rem:theta1-scope}). Likewise, \texttt{AlgebraicAlternationAndFrobeniusLaws.lean} mechanizes the six core parametric theorems listed in Section~\ref{sec:lean}, and does not claim to mechanize Turing-machine semantics, continuous real roots, finite-field catalytic evaluators, or the newer $k = 4$ and inner-re-entry envelope theorems. In Section~\ref{sec:frobenius}, Theorem~\ref{thm:nonwrapping-bound} proves an unconditional $O(k)$ round upper bound for every non-wrapping Frobenius rule; the status of arbitrary modular-wrapping rules against \texttt{AX} schedules remains open (Remark~\ref{rem:wrapping-status}).
 
 \subsection{Open Frontiers}\label{sec:open-problems}
 
-Three sharp open problems emerge directly from our phase maps:
+Three sharp open problems emerge directly from our completed phase maps:
 \begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
-  \item \textbf{The unique remaining open integer $k = 4$ for $\mathcal{S}_4^+$.} For $k = 4$ with $1 < c < 3$, $ec < 1$, and $(\tau, \theta) \neq (0, 0)$, the sharp onset polynomial satisfies $\Phi(4, j) \le -16/5 < 0$ for all $j \in \Z$ and no violation occurs across $16{,}874$ exact grid points. Does $(H1) \land (H2) \land (H3)$ unconditionally preclude accepted $\mathcal{S}_4^+$ proofs at $k = 4$?
-  \item \textbf{Exact inner-re-entry threshold law for $\mathcal{S}_4^+$ at $k \ge 5$.} Theorem~\ref{thm:s4plus-all-k5} and Proposition~\ref{prop:s4plus-full-tax} show that inner re-entries strictly surpass top-level-only re-entries for every $k \ge 5$ (and even under full tax $\theta = 1$ at $k \ge 15$). What exact algebraic law characterizes acceptance in $\mathcal{S}_4^+$ when arbitrary inner re-entries are permitted, and what is the smallest $k \ge 5$ admitting a full-tax ($\theta = 1$) refutation under $(H1)$--$(H3)$?
+  \item \textbf{Symbolic algebraic proof of full-tax ($\theta = 1$) exactness for $k = 5, \dots, 12$.} Theorem~\ref{thm:s4plus-k4} closes $k = 4$ symbolically for all $\theta \ge 0$, Proposition~\ref{prop:s4plus-full-tax} refutes $k = 13, 14, 15, 20$ at $\theta = 1$, and global optimization together with $2{,}174$ exact-rational stress checks indicate $\theta_A(12) \approx 0.9278 < 1$ with strict positive Case~(c) slack for every $k \in \{5, \dots, 12\}$. Can one construct explicit symbolic polynomial certificates proving that $(H1) \land (H2) \land (H3)$ unconditionally precludes accepted $\mathcal{S}_4^+$ proofs at $\theta = 1$ for every $k \in \{5, \dots, 12\}$?
+  \item \textbf{Global supremum of $c_{\mathrm{true}}/c_{\mathrm{top}}$ beyond the depth-$0$/depth-$1$ ridge.} Theorem~\ref{thm:s4plus-asymptotic-gain} proves that among all $r$-chained depth-$1$ inner-re-entry strategies along the $e = (1 - o(1))/c$ ridge ($1 \ll c \ll k$), $r = 2$ achieves the exact limit $2 - \sqrt{2/3} \approx 1.183503419$ and every $r \ge 3$ strictly loses. Can multi-depth ($h \ge 2$) or non-chain branching derivations in the universal envelope $\widehat{\mathcal{P}}$ strictly exceed $2 - \sqrt{2/3}$ in deeper regimes $e \ll 1/c$, or is $2 - \sqrt{2/3}$ the global supremum of $c_{\mathrm{true}}/c_{\mathrm{top}}$ across the entire parameter domain?
   \item \textbf{General modular-wrapping Frobenius rules over $\F_{2^k}$.} Does there exist a universal constant $C > 0$ such that every Frobenius-power read rule (including arbitrary modular wrap-around $\widetilde{E}_{r, q} \ge 2^k - 1$ in the relay-flat gauge) fails on some \texttt{AX} (or non-monotone \texttt{XOR}/\texttt{NOT}) instance within $C k$ rounds, or can genuine modular wrap-around sustain super-logarithmic composed rounds across all instances?
 \end{enumerate}
 
@@ -1100,7 +1552,7 @@ Three sharp open problems emerge directly from our phase maps:
 \begingroup\raggedright All exact-rational algebraic checks, literal machine replays, exhaustive small-field searches, and live $\F_{2^k}$ evaluations are verified by standalone zero-dependency Python~3 suites, accompanied by the pure zero-Mathlib Lean~4.37.1 module \texttt{Algebraic\allowbreak{}Alternation\allowbreak{}AndFrobenius\allowbreak{}Laws.lean} ($2{,}554$ lines, $118$ theorems and lemmas, compiling with $0$ errors and $0$ warnings under standard Lean core axioms only). A versioned archive of the reviewed sources is pending final public staging.\par\endgroup
 
 \section*{Acknowledgments and AI-Assistance Disclosure}
-This work was conducted in collaboration with multiple large language model systems. The models assisted with proof exploration, reciprocal proof auditing, bug identification (including the unscaled measure-$m$ normalization obstruction and the Sub-case~2c certificate refinement at $k = 3$), counterexample construction (the universal $k \ge 5$ self-shrinking inner-re-entry family and full-tax $k = 15, 20$ refutations), the cyclic-value characterization, Lucas-number single-halving family, and non-wrapping upper bound for Frobenius composed rounds, manuscript drafting, and preparation of the standalone Python~3 verification suites and pure Lean~4.37.1 mechanization documented in Section~\ref{sec:verification}. Final independent human author review, attestation, and public archive staging remain pending in this technical review copy.
+This work was conducted in collaboration with multiple large language model systems. The models assisted with proof exploration, reciprocal proof auditing, bug identification (including the unscaled measure-$m$ normalization obstruction and the Sub-case~2c certificate refinement at $k = 3$), complete algebraic closure of $k = 4$ and the universal closures ($c \ge k - 2$, arbitrary-$\theta$ $\tau = 0$, and the $e \to 0^+$ ceiling), counterexample and onset construction (the universal $k \ge 5$ self-shrinking inner-re-entry family, the sharp full-tax onset $k_{\min}(1) = 13$, the exact universal capacity envelope $\widehat{\mathcal{P}}$, and the exact $2 - \sqrt{2/3}$ two-chain ridge optimum), the cyclic-value characterization, Lucas-number single-halving family, and non-wrapping upper bound for Frobenius composed rounds, manuscript drafting, and preparation of the standalone Python~3 verification suites and pure Lean~4.37.1 mechanization documented in Section~\ref{sec:verification}. Final independent human author review, attestation, and public archive staging remain pending in this technical review copy.
 
 \begin{thebibliography}{15}\raggedright
 \bibitem{Bennett1989}

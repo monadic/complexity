@@ -102,9 +102,13 @@ Sixth, we show that literal three-tape tagged-merge-sort pointer doubling plus a
 
 \section{Introduction and Summary of Results}\label{sec:intro}
 
-Non-abelian finite simple groups occupy a singular position in computational complexity theory. Following Barrington's theorem~\cite{Barrington1989} showing that width-$5$ permutation branching programs over $A_5$ capture all of $\NC^1$ while solvable permutation groups collapse by derived length, and classical polynomial-degree and multiparty communication lower bounds by Razborov~\cite{Razborov1987}, Smolensky~\cite{Smolensky1987}, and Babai, Nisan, and Szegedy~\cite{BNS1992}, non-abelian commutator composition has emerged as a clean lens for separating algebraic hardness, statistical forecasting, adaptive round complexity, and sequential Turing-machine motion. Recent advances in catalytic computation and time-to-space simulation by Cook and Mertz~\cite{CookMertz2024} and Williams~\cite{Williams2025}, together with non-abelian mixing bounds of Gowers and Viola~\cite{GowersViola2019} and classical tape-geometry analyses of Hennie and Stearns~\cite{HennieStearns1966}, Paterson~\cite{Paterson1972}, Paul, Pippenger, Szemer\'{e}di, and Trotter~\cite{PPST1983}, and Maass~\cite{Maass1985}, sharpen a recurring question: when an explicit non-abelian instance resists coarse summaries and bounded-round parity probing, which algorithmic shortcuts still succeed, and which exact conservation laws govern the remaining computational cost?
+Non-abelian finite simple groups occupy a singular position in computational complexity theory. Building on Barrington's theorem~\cite{Barrington1989} showing that width-$5$ permutation branching programs over $A_5$ capture all of $\NC^1$ while solvable permutation groups collapse by derived length, alongside foundational polynomial-degree, reliability, and multiparty communication results by Moore and Shannon~\cite{MooreShannon1956}, Razborov~\cite{Razborov1987}, Smolensky~\cite{Smolensky1987}, and Babai, Nisan, and Szegedy~\cite{BNS1992}, non-abelian commutator composition offers a sharp lens connecting algebraic hardness, Bayesian forecasting, adaptive round complexity, and sequential Turing-machine motion. Recent advances in catalytic computation and time-to-space simulation by Cook and Mertz~\cite{CookMertz2024} and Williams~\cite{Williams2025}, together with non-abelian mixing bounds of Gowers and Viola~\cite{GowersViola2019}, noisy search bounds of Feige, Peleg, Raghavan, and Upfal~\cite{FPRU1994}, and classical tape-geometry analyses of Hennie and Stearns~\cite{HennieStearns1966}, Paterson~\cite{Paterson1972}, Paul, Pippenger, Szemer\'{e}di, and Trotter~\cite{PPST1983}, and Maass~\cite{Maass1985}, motivate a concrete puzzle: when an explicit non-abelian computation hides its Boolean output behind cancelling block products and resists bounded-round parity probing, how much information can a forecaster harvest before accuracy moves at all, how many adaptive rounds are needed to skip redundant subtrees, and what separates an easy sequential shortcut from a genuinely hard multi-tape walk?
 
-This paper develops a unified mathematical analysis of six closely connected facets of that question, pairing every lower bound with its matching algorithmic escape or tight control:
+A natural first instinct runs in two opposite directions, and both fail cleanly. One might expect that adding nonlinear $\AND$ or quadratic follow-up certificates shatters parity-query blindness, or that overlapping sibling rounds on a skip tree compresses round complexity from polynomial to logarithmic. Conversely, one might expect that any non-abelian $A_5$ table walk automatically resists fast multi-tape simulation, or that any higher-arity $A_5$ tree widens zero-accuracy-gain plateaus.
+
+The conceptual turning point across all six sections of this paper is that every mechanism here obeys an exact conservation law paired with a sharp algorithmic escape (summarized in Table~\ref{tab:overview}). Basis-leaving $5$-cycle conjugation escapes every proper subgroup of $A_5$ while forcing solvable groups into finite-time extinction strictly by derived length. Deterministic Heavy-First renewal and signed-propagation automata lift the unmodified $A_5$ binary-tree plateau exponent from fair-coin random-order $0.4150$ to $0.720955576$ (and all the way to $\gamma = 1$ via block-holonomy and $\F_{2^n}$ multi-inner-products), while a sharp Universal Bias-Threshold Law caps every Boolean function by its prior bias. One-input topological $\AND$-splitting fractures any $g$-$\AND$ follow-up certificate into affine subcells of additional codimension at most $g + r$, ruling out nonlinear follow-up escapes while pinpointing witness-identity side channels. A five-line submartingale potential proves that even arbitrarily overlapping skip-tree schedules require polynomial rounds $R \ge s^{\ln k/\ln(1/(1-p))}$, yet asymmetric H\"{o}lder phase allocation slashes the certified $L = 22$ literal $A_5$ upper bound by a factor of $62{,}800$ in the exponent down to $O(s^{201.85})$, within $6.6\%$ of the lower bound. On recursive selectors, overlapped tree schedules conserve $Q(T) + |B(T)| \ge 2L$ while mixer-free binary trees suffer an exponential ROBP collapse unless protected by a physical cut. Finally, literal three-tape pointer doubling collapses every static table walk, prompting basis-leaving self-modifying hub walks $\HubMutWalk_{A_5}$ that close both collision-epoch doubling and Four-Russians tree-batching while exposing a sparse-write space transition and locating the exact open frontiers for unrestricted adaptive skip trees, $d \ge 3$ global-parity conservation, the unmodified $A_5$ binary-tree plateau optimum, and offline two-tape complexity.
+
+We develop these six cohesive groups of theorems in Sections~\ref{sec:basis-leaving}--\ref{sec:mutwalk}, pairing every lower bound with its matching algorithmic escape or tight control:
 
 \begin{enumerate}[leftmargin=1.8em,itemsep=3pt]
   \item \textbf{Basis-leaving $A_5$ conjugation on two-offset commutator rings (Section~\ref{sec:basis-leaving}):} Elementary two-offset commutator dynamics obey an exact derived-length extinction ladder across all ring sizes $N \ge 4$, terminating at $t_{\mathrm{col}} = 1, 2, 2, 3, 4$ for $C_2, S_3, A_4, S_4, \GL_2(\F_3)$ and persisting indefinitely for $A_5$ (Theorem~\ref{thm:derived-ladder}). Using the Sylow two-$5$-cycle escape lemma (Lemma~\ref{lem:sylow-escape}), we construct a literal two-offset constant-background $5$-cycle quartet recursion $\mathcal{Q}_c(D)$ hitting simultaneous multilinear degree $2^D$ over $\F_2, \F_3, \F_5, \Q$ while keeping every aligned four-letter and coarser block product equal to $e$, classify all $3{,}481$ two-level backgrounds and $7{,}080$ homogeneous ring recurrences (Theorem~\ref{thm:basis-leaving-closure}), and prove exact width-$60$ read-once branching program separation ($60 > |S_4| = 24$) and cross-cut one-pass reread-surprise bounds alongside exact $O(n)$ aligned carry-stack evaluation and dynamically routed multitape benchmarks (Theorem~\ref{thm:robp-and-multitape}).
@@ -120,54 +124,64 @@ Table~\ref{tab:overview} summarizes all formal results together with their match
 \begin{table}[p]
 \centering
 \scriptsize
-\renewcommand{\arraystretch}{0.96}
-\setlength{\tabcolsep}{3.0pt}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.30cm}>{\raggedright\arraybackslash}p{6.95cm}>{\raggedright\arraybackslash}p{5.75cm}@{}}
+\renewcommand{\arraystretch}{0.95}
+\setlength{\tabcolsep}{2.7pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.00cm}>{\raggedright\arraybackslash}p{2.45cm}>{\raggedright\arraybackslash}p{5.50cm}>{\raggedright\arraybackslash}p{4.85cm}@{}}
 \toprule
-Result & Core Mathematical Statement & Tight Control / Structural Limit \\
+Result & Prior Benchmark & New Bound / Structural Result & Tight Control \& Scope \\
 \midrule
 Thm.~\ref{thm:derived-ladder}, Lem.~\ref{lem:sylow-escape} &
+Barrington derived-length depth \cite{Barrington1989} &
 Exact derived-length extinction $C_2, \Z/60\Z\,(1) < S_3, A_4\,(2) < S_4\,(3) < \GL_2(\F_3)\,(4) < A_5\,(\infty)$ on all $N \ge 4$; Sylow two-$5$-cycle escape ($50/60$ conjugators). &
 Degenerate $t_{\mathrm{col}}(G, 2) = 1$; finite $A_5$ survival caps $18$ ($N=4$) and $24$ ($N=6$). \\
 \midrule
 Thms.~\ref{thm:basis-leaving-closure}--\ref{thm:robp-and-multitape} &
-Literal constant-$c=(2\,3\,4)$ $5$-cycle closure $\mathcal{Q}_c(D)$ (degree $2^D$ over $\F_2, \F_3, \F_5, \Q$, all coarser products $= e$); exhaustive $3{,}481$/$7{,}080$ background classification; exact ROBP width $60 > |S_4| = 24$; cross-cut $E_o = \Omega(m/(p\log(p|\Gamma|T)))$. &
-Aligned fixed chains and trees collapse to $O(n)$ one-pass TMs ($6$ bits / $O(\log n)$ carry stack, $E_o=0$); serial cut leaks in $6$ bits; two-way $E_o = 0$; $3$-tape adaptive $O(dn)$ and $O(dM\log^2 M)$. \\
+Width-$4$ ($S_4$) / aligned carry-stack $O(n)$ &
+Constant-$c=(2\,3\,4)$ $5$-cycle closure $\mathcal{Q}_c(D)$ (degree $2^D$ over $\F_2, \F_3, \F_5, \Q$, coarser products $= e$); $3{,}481$/$7{,}080$ classification; exact ROBP width $60 > |S_4|$; cross-cut $E_o = \Omega(\frac{m}{p\log T})$. &
+Aligned chains/trees run in $O(n)$ one-pass ($E_o=0$); serial cut leaks in $6$ bits; two-way $E_o = 0$; $3$-tape adaptive $O(dn)$ / $O(dM\log^2 M)$. \\
 \midrule
 Thm.~\ref{thm:heavy-first-renewal}, Prop.~\ref{prop:higher-arity-boolean} &
-Deterministic Heavy-First tree renewal raises $A_5$ zero-gain exponent $0.4150 \to 0.6341$ ($M=3$) and $0.6376$ ($M=5$); $15$-state rational automaton certifies $\gamma_{15} = 0.720955576$; $1$-bit non-monotone \texttt{1-of-3} Boolean attractor reaches $\gamma = 0.5858$. &
-Random-order $L\to\infty$ cap $0.4216$; $k=4$ binary-subtree trap ($0.4955 < 0.6007$); monotone \texttt{Maj}$_3$ repeller; $27$-state leading-\texttt{D} saturation $0.721129$. \\
+Fair-coin random-order $\log_2(4/3)\approx 0.4150$ &
+Heavy-First renewal lifts $A_5$ zero-gain exponent to $0.6341$ ($M=3$) and $0.6376$ ($M=5$); $15$-state rational automaton certifies $\gamma_{15} = 0.720955576$; $1$-bit \texttt{1-of-3} Boolean attractor reaches $\gamma = 0.5858$. &
+Random-order $L\to\infty$ cap $0.4216$; $k=4$ binary-subtree trap ($0.4955 < 0.6007$); monotone \texttt{Maj}$_3$ repeller; $27$-state saturation $0.721129$. \\
 \midrule
 Thm.~\ref{thm:linear-plateau-and-bias-law} &
-Height-$3$ $A_5$ block-holonomy ($\gamma = 1$, $\Omega(m/\log m)$); $\F_{2^n}$ multi-IP logarithm-free $\Omega(m)$; Universal Bias-Threshold Law $B \le \log_2((\delta 2^m + 1)/(1+\delta))$ for all Boolean $f$. &
-Exact integer sharpness on $\AND_m$ ($B = m-1$); strict $1$-bit $x_0$ entropy drop with zero accuracy gain; constant $\delta$ incurs only an additive offset. \\
+Sublinear plateau $\gamma < 1$ &
+Height-$3$ $A_5$ block-holonomy ($\gamma = 1$, $\Omega(m/\log m)$); $\F_{2^n}$ multi-IP logarithm-free $\Omega(m)$; Universal Bias-Threshold Law $B \le \log_2((\delta 2^m + 1)/(1+\delta))$. &
+Exact integer sharpness on $\AND_m$ ($B = m-1$); strict $1$-bit $x_0$ entropy drop with zero accuracy gain. \\
 \midrule
 Thm.~\ref{thm:and-splitting}, Prop.~\ref{prop:prefix-suffix-asymmetry} &
-One-input topological $\AND$-splitting partitions every nonempty $g$-$\AND$ ($r$-output) fiber into disjoint affine subcells of codim $\le g+r$, precluding $g$-$\AND$ and rank-$2k$ Dickson quadratic follow-up certificates ($2^{-c_R U}$ tail). &
-Witness-identity side channel leaks $Y$ at $g=1$ with intrinsic $\TV = 0$; nonlinear $g$-$\AND$ prefix collapses $1$-equation mass to $(2^g+1)^{-1} \ll 1/2$. \\
+Naive $2g+r$ gate splitting; parity-only suffixes &
+One-input topological $\AND$-splitting into disjoint affine subcells of codim $\le g+r$, precluding $g$-$\AND$ and rank-$2k$ Dickson quadratic follow-up certificates ($2^{-c_R U}$ tail). &
+Witness-identity side channel leaks $Y$ at $g=1$ with intrinsic $\TV = 0$; nonlinear $g$-$\AND$ prefix collapses $1$-equation mass to $(2^g+1)^{-1}$. \\
 \midrule
 Thms.~\ref{thm:multi-subtree-bellman}--\ref{thm:linear-r-infty} &
-First-batch lower bound $R > \frac{1}{39}(\log_2(m/q)-\frac{1}{\kappa}\log_2(1+k_0)-C_1)$; direct-sum local-marginal cap ($R=\infty$); zero-double-charging Bellman $\E[K] \le O_{\epsilon,R}((q/n_M)(1+k_0)^{1/\kappa})$; height-$5$ $A_5$ ($\rho_5=0.5136 < 0.562$) and $\F_{2^n}$ multi-IP reach $\gamma=1, \kappa=\infty, R=\infty$. &
-Resettable non-associative tree admits sublinear $O(m^{0.999998})$ lazy readers; $\F_{2^n}$ multi-IP has zero exception probability for $q < m/2$ and collapses to $U = t$ at $q = m/2$; $O(\log(m/q))$ upper match open. \\
+Bounded-round $R < \infty$, $\gamma < 1$ bounds &
+First-batch $R > \frac{1}{39}(\log_2\frac{m}{q}-\frac{1}{\kappa}\log_2(1+k_0)-C_1)$; direct-sum local-marginal cap ($R=\infty$); zero-double-charging Bellman; height-$5$ $A_5$ ($\rho_5=0.5136$) and $\F_{2^n}$ multi-IP hit $\gamma=1,\kappa=\infty,R=\infty$. &
+Resettable non-associative tree admits $O(m^{0.999998})$ lazy readers; $\F_{2^n}$ multi-IP has $0$ exception prob.\ for $q < m/2$ and drops to $U=t$ at $q=m/2$. \\
 \midrule
 Thm.~\ref{thm:skip-submartingale}, Prop.~\ref{prop:early-completion}, Thm.~\ref{thm:asymmetric-holder} &
-Five-line potential $\Psi(e) = (\sum k^{e_j})^{-\gamma}$ proves $R \ge s^{\ln k/\ln(1/(1-p))}$ for arbitrary overlapping sibling schedules; $1$-round $q(v)\le c(v)$ and depth-$2$ identity; asymmetric H\"{o}lder split on $L=22$ bands cuts $s^{12{,}674{,}691} \to O(s^{201.85})$. &
-Strict small-$k$ overlap gain $17/32 < 9/16$ ($k=2, p=1/2, r=R=4$); early completion is $O(10^{-1235})$ at $L=8$; $O(s^{201.85})$ sits within $6.6\%$ of $L=22$ lower bound $s^{189.40}$. \\
+Balanced $(R/2, R/2)$ split: $s^{12{,}674{,}691}$ at $L=8$ &
+Five-line potential $\Psi(e) = (\sum k^{e_j})^{-\gamma}$ proves $R \ge s^{\ln k/\ln(1/(1-p))}$ for arbitrary overlapping schedules; asymmetric H\"{o}lder split on $L=22$ cuts $s^{12{,}674{,}691} \to O(s^{201.85})$ ($62{,}800\times$). &
+Strict small-$k$ overlap gain $17/32 < 9/16$ ($k=2, p=1/2, r=R=4$); early completion $O(10^{-1235})$ at $L=8$; $O(s^{201.85})$ within $6.6\%$ of $L=22$ lower bound $s^{189.40}$. \\
 \midrule
 Lem.~\ref{lem:d2-affine-promise}, Thms.~\ref{thm:s2-slope1}--\ref{thm:overlapped-tree-bound} &
-Unconditional $R+Q \ge 2L - 2c$ for $d \le 2$; exact slope $1$ for $s=2$ extra queries at all $d \ge 2$; five-line overlapped tree-schedule bound $Q(T)+|B(T)|\ge 2L$ paired with pipelined coordinate equality down to $R_{\min}(d)/L \to 0$. &
-Residual $d=3$ global-parity frontier narrowed to $\{(2,\le 13),(3,\le 12),(4,\le 11)\}$; explicit $d=3$ pipelined witness $(R=3, Q=13)$ surpassing $s \le L/2$. \\
+Naive non-overlapped tree schedules &
+Unconditional $R+Q \ge 2L - 2c$ for $d \le 2$; exact slope $1$ for $s=2$ at all $d \ge 2$; five-line overlapped tree-schedule bound $Q(T)+|B(T)|\ge 2L$ + pipelined equality down to $R_{\min}(d)/L \to 0$. &
+Residual $d=3$ global-parity frontier narrowed to $\{(2,\le 13),(3,\le 12),(4,\le 11)\}$; explicit $d=3$ witness $(R=3, Q=13)$. \\
 \midrule
 Thm.~\ref{thm:mixer-free-dissection} &
-Three-regime mixer-free binary second-wrap dissection: fair-ring $T\equiv 0$ collapse; switch-promise bit-reversed binary-tree ROBP collapse $2^{\Omega(N/\log N)} \to O(N^3)$ ($O(N)$ fixed $l,r$); separated cut $a \mid R$ retains full cross rank $m$ on $50\%$ of all $l$ uniformly over all $s\in\{0,1\}^m$. &
-Half-cut shared count equals $1$ (max prefix $k-5$) in bit-reversed order; adaptive parities drop $m-1 \to 2$; physical cut $a \mid R$ preserves $\Omega(N^2/s_{\mathrm{space}})$ one-head two-way time. \\
+Fixed-order $2^{\Omega(N/\log N)}$ ROBP bound &
+Three-regime mixer-free binary second-wrap dissection: fair-ring $T\equiv 0$; bit-reversed binary-tree ROBP collapse $2^{\Omega(N/\log N)} \to O(N^3)$ ($O(N)$ fixed $l,r$); physical cut $a \mid R$ retains rank $m$ on $50\%$ of $l$. &
+Half-cut shared count $= 1$ (max prefix $k-5$) in bit-reversed order; adaptive parities drop $m-1 \to 2$; physical cut preserves $\Omega(N^2/s_{\mathrm{space}})$. \\
 \midrule
 Thms.~\ref{thm:three-tape-pd}--\ref{thm:mutwalk-lower-bounds} &
-Literal $3$-tape tagged-merge-sort pointer doubling + weighted self-loop $F_v$ cycle shortcut collapses all static walks; basis-leaving $\MutWalk_{A_5}$ eliminates the $C_5$ trap; $\HubMutWalk_{A_5}$ precludes \texttt{Coll-Epoch-PD} and \texttt{SpecTree}; sparse-write space $O(\sqrt{n}\log n)$ vs.\ $O(n^{2/3}\log^{1/3} n)$; $20$-sweep $3$-tape Fibonacci $F_1 = 0$ relay; single-constant $\IP_2$/$\GIP_p$ $1$-tape, $h$-head, and $1$-pass lower bounds. &
-Uniform \texttt{Coll-Epoch-PD} achieves $O((n+d\sqrt{n})\log^3 n)$; \texttt{SpecTree} achieves $O(dn/\log n)$; Sweep $21$ forces $F_r \ge m-r$; offline unrestricted $2$-tape $\Omega(n^{1+\epsilon})$ entails separating $\DTIME_{\mathrm{RAM}}(T)$ from $\DTIME_{\text{2-tape}}(T^{1+\epsilon})$. \\
+Naive $O(dn)$ static walk; $C_5$-trapped mutation &
+Literal $3$-tape pointer doubling collapses all static walks; basis-leaving $\MutWalk_{A_5}$ and $\HubMutWalk_{A_5}$ defeat \texttt{Coll-Epoch-PD} and \texttt{SpecTree}; space $O(\sqrt{n}\log n)\to O(n^{2/3}\log^{1/3} n)$; $20$-sweep $F_1=0$ relay; single-constant $\IP_2$/$\GIP_p$ bounds. &
+Uniform \texttt{Coll-Epoch-PD} $O((n+d\sqrt{n})\log^3 n)$; \texttt{SpecTree} $O(dn/\log n)$; Sweep $21$ forces $F_r \ge m-r$; offline $2$-tape $\Omega(n^{1+\epsilon})$ hits $\DTIME_{\mathrm{RAM}}$ threshold. \\
 \bottomrule
 \end{tabular}
-\caption{Summary of main theorems, propositions, and lemmas together with their matching tight controls and structural limits.}
+\caption{Headline results across Sections~\ref{sec:basis-leaving}--\ref{sec:mutwalk}, contrasting prior benchmarks against our new bounds and their exact tight controls.}
 \label{tab:overview}
 \end{table}
 \clearpage
@@ -1142,7 +1156,7 @@ Offline unrestricted $2$-tape & $O(n\polylog n)$ (collapsed) & $\DTIME_{\mathrm{
 \begingroup\raggedright
 Three core parametric discrete, algebraic, and potential-function theorems established in this paper are formally mechanized in pure zero-Mathlib Lean~4.37.1 inside the standalone module \texttt{NonOblivious\allowbreak{}OneTape\allowbreak{}AndBayesian\allowbreak{}Laws.lean} ($2{,}159$ lines total; zero external imports, zero Mathlib, zero \texttt{sorry}, zero \texttt{admit}, zero \texttt{axiom}, zero \texttt{unsafe}, zero \texttt{partial}, zero \texttt{opaque}, zero \texttt{native\_decide}, compiling cleanly with $0$ errors and $0$ warnings under standard Lean core axioms only):
 \begin{enumerate}[leftmargin=1.8em,itemsep=3pt]
-  \item \texttt{overlapped\_\allowbreak{}tree\_\allowbreak{}schedule\_\allowbreak{}batch\_\allowbreak{}bound} (Theorem~\ref{thm:overlapped-tree-bound}(1)): For every finite binary schedule tree $T : \texttt{BatchTree}$ and every batch-time assignment, proves (a) the universal conservation inequality $2\cdot \texttt{T.leaves} \le \texttt{T.cost} + \texttt{T.batches.length}$, (b) exact duplicate-free membership of the distinct batch list \texttt{T.batches}, and (c) the complete depth-$d$ specialization $2\cdot 2^d \le Q(T) + |B(T)|$. The proof formalizes \texttt{costUnder} weight-doubling invariance (\texttt{costUnder\_swap}, \texttt{costUnder\_cons}), list inclusion--exclusion (\texttt{unionList\_interList\_length}), and the monotone timestamp injection bound \texttt{batches\_filter\_le\_costLeUnder}.
+  \item \texttt{overlapped\_\allowbreak{}tree\_\allowbreak{}schedule\_\allowbreak{}batch\_\allowbreak{}bound} (Theorem~\ref{thm:overlapped-tree-bound}(1)): For every finite binary schedule tree $T : \texttt{BatchTree}$ and every batch-time assignment, proves (a) the universal conservation inequality $2\cdot \texttt{T.leaves} \le \texttt{T.cost} + \texttt{T.batches.length}$, (b) exact duplicate-free membership of the distinct batch list \texttt{T.batches}, and (c) the complete depth-$d$ specialization $2\cdot 2^d \le Q(T) + |B(T)|$. The proof formalizes \texttt{costUnder} weight-doubling invariance (\texttt{BatchTree.\allowbreak{}costUnder\_\allowbreak{}swap}, \texttt{BatchTree.\allowbreak{}costUnder\_\allowbreak{}cons}), list inclusion--exclusion (\texttt{unionList\_\allowbreak{}interList\_\allowbreak{}length}), and the monotone timestamp injection bound \texttt{BatchTree.\allowbreak{}batches\_\allowbreak{}filter\_\allowbreak{}le\_\allowbreak{}costLeUnder}.
   \item \texttt{and\_\allowbreak{}splitting\_\allowbreak{}affine\_\allowbreak{}fiber\_\allowbreak{}partition} (Theorem~\ref{thm:and-splitting}(1)): For every input dimension $n$, gate count $g$, output count $r$, Boolean circuit $C : \texttt{AndCircuit}\ n\ g\ r$ with arbitrary $\F_2$-affine wiring, and target output $y : \texttt{Fin}\ r \to \texttt{Bool}$, constructs explicitly via one-input topological splitting (\texttt{splitGates}, \texttt{fiberCells}) a $2^g$-cell pairwise disjoint affine partition of $\{x : C(x) = y\}$ where every cell is defined by $g + r$ affine equations, extracts the filtered nonempty-cell decomposition (codimension $\le g + r$), and proves weighted-average convexity conservation (\texttt{sumCells\_le\_mul}) across arbitrary subcell partitions.
   \item \texttt{skip\_\allowbreak{}tree\_\allowbreak{}submartingale\_\allowbreak{}and\_\allowbreak{}dp\_\allowbreak{}lower\_\allowbreak{}bound} (Theorem~\ref{thm:skip-submartingale}): Formalizes the overlapping-sibling dynamic program \texttt{skipDP} over exact positive rationals \texttt{QPos} and proves the submartingale lower bound for \emph{every} arity $k \ge 1$, \emph{every} rational exponent $\gamma = m/n$ ($m, n \ge 1$), \emph{every} skip-survival rational $q = 1 - p$ satisfying $q^n k^m \ge 1$, \emph{every} band depth $r$, and \emph{every} round cap $R \ge 1$:
   \[

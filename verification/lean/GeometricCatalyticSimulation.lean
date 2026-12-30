@@ -3,9 +3,9 @@
   =================================
   Pure Lean 4.37.1 (zero Mathlib, zero `import`s, zero `sorry`, zero custom
   axioms, zero warnings, standard Lean axioms only) formal mechanization of
-  the core mathematical identities and theorems of Paper 10 (`ag/65A`, `ag/67B`
-  `M2-1, M2-2A, M2-2B`, Claude `A.1-A.8`, `ag/67C` `A.4`, and Astra
-  `strike1.md`/`audit.md`/`bank.md`):
+  the core mathematical identities and theorems of Paper 10 (Sections 1–4:
+  Planar/Bounded-Genus Circuit Evaluation, Sparse-Epoch Multidimensional/RAM
+  Simulation, Directed Boundaries, and Tree–Cotree Planarization):
 
     1. `thm_char2_catalytic_extraction`: Explicit field `F_16 = F_2[x]/(x^4+x+1)`,
        all field axioms, primitive element of order 15, `mem_units_iff`, universal
@@ -17,11 +17,11 @@
        `evalRound3WithScalar` actively scrambling/restoring the 3rd bank `tmp`)
        and composed 1-bank evaluation (`evalCleanScalar1` + `evalDisjointRound1Full`
        interleaving full-bank scalar extraction over a partially accumulated single
-       bank plus post-loop unscaled `H_prev` prefix install, Astra `bank.md` §3).
-    3. `thm_m2_2a_degree_bound`: Exact M2-2A degree safety inequality
+       bank plus post-loop unscaled `H_prev` prefix install, Paper 10 Remark 4.4).
+    3. `thm_sparse_epoch_degree_bound`: Exact sparse-epoch degree safety inequality
        `K * m * (2^w - 1) + 1 < 2^(2*w) - 1` (and 1-bank `(K+1)*m*(2^w-1) < 2^(2*w)-1`).
     4. `thm_five_vertex_directed_boundary`: Graph-theoretic formalization of
-       Astra's 5-vertex planar DAG (`0->2, 1->3, 2->3, 2->4, 3->4`, Paper 10 Ex. 2.2),
+       the 5-vertex planar DAG (`0->2, 1->3, 2->3, 2->4, 3->4`, Paper 10 Ex. 2.2),
        proving the naive undirected boundary `{0,3,4}` misses `1` and admits a
        Boolean collision, while the directed incoming boundary `D(3) = {0,1}`
        uniquely determines `val(3)` across all `2^2` inputs and all gate families.
@@ -34,15 +34,15 @@
     6. `thm_exponent_dominance_hierarchy`: Universal exact-rational exponent
        inequalities across all `d : Nat` (`2/5 < 1/2`, `2d/(3d+2) < 2/3`,
        `2d/(3d+2) < d/(d+1)`, `2/3 < d/(d+1)` for `d ≥ 3`, `d = 2` log shave,
-       and `Z1-3B` threshold `2γ/(2+γ) < 1/2 ↔ γ < 2/3`).
+       and separator-to-space threshold `2γ/(2+γ) < 1/2 ↔ γ < 2/3`).
     7. `thm_saddle_balance`: Universal AM-GM product lower bounds for ALL `T, L : Nat`,
-       exact 3-term saddle-point equalization for M2-2A Bit-RAM / d-D TM, Word-RAM,
+       exact 3-term saddle-point equalization for Bit-RAM / d-D TM, Word-RAM,
        and Planar-CVP, and unique exponent-system solution.
     8. `thm_euler_genus_planarization_bound`: Finite tree–cotree edge-partition
-       counting (`A.1`: `|X| = g̃`, `χ(N) = 1 - g̃`, `χ(M) = 1` forcing `g̃_M = 0`
-       and `b = 1` under cellular Euler arithmetic), `ceilSqrt` & BFS light-level
+       counting (`|X| = g̃`, `χ(N) = 1 - g̃`, `χ(M) = 1` forcing `g̃_M = 0`
+       and `b = 1` under Euler-characteristic arithmetic), `ceilSqrt` & BFS light-level
        pigeonhole wired directly into separator existence bounds `(10 + 8g)⌈√m⌉`,
-       `(10 + 4g̃)⌈√m⌉`, and strict `< 8⌈√m⌉` (`A.2`, Paper 10 Lemma 3.3).
+       `(10 + 4g̃)⌈√m⌉`, and strict `< 8⌈√m⌉` (Paper 10 Lemmas 3.3–3.4).
 -/
 
 namespace GeometricCatalyticSimulation
@@ -724,7 +724,7 @@ theorem thm_char2_catalytic_extraction :
 
 -- ----------------------------------------------------------------------------
 -- Section 1C: 3-Bank & 1-Bank Catalytic Restoration (`thm_three_bank_restoration`)
---             and M2-2A Degree Safety Bound (`thm_m2_2a_degree_bound`)
+--             and Sparse-Epoch Degree Safety Bound (`thm_sparse_epoch_degree_bound`)
 -- ----------------------------------------------------------------------------
 
 abbrev Bank3 (m : Nat) := Fin 3 → Fin m → F16
@@ -858,7 +858,7 @@ private theorem runRound3_spec {m : Nat} (l : List F16) (hl : ∀ lam ∈ l, lam
       simp only [runRound3]
       rw [ih_other bk q hbd, hst'_other bk q hbd]
 
-/-- Single dirty bank (`Bank1 m`, Astra `multi-world/bank.md` §3):
+/-- Single dirty bank (`Bank1 m`, Paper 10 Remark 4.4):
     clean scalar extraction and disjoint-slot round append. -/
 def evalCleanScalar1 {m : Nat} (H : Fin m → F16) (P : MVPoly m) (D : Fin m → F16) :
     (Fin m → F16) × F16 :=
@@ -945,7 +945,7 @@ private theorem runDisjointAppend1_spec {m : Nat} (l : List F16)
     intro i hi
     rw [hD'_ear i hi]
 
-/-- Composed 3-bank `EvalHistoryRound` step (`ag/67B` §2.2 / Paper 10 §4.3):
+/-- Composed 3-bank `EvalHistoryRound` step (Paper 10 Section 4):
     inside EVERY `λ`-iteration while `dst` holds partial sums and `h_bk` holds
     `H_prev + λ·D_h`, actively invokes inner `evalCleanScalar3` on the 3rd bank
     `tmp` (scrambling & restoring `tmp` across all 15 units of `F_16^×`) to
@@ -994,7 +994,7 @@ private theorem roundStep3WithScalar_eq {m : Nat} (dst h_bk tmp : Fin 3)
     rw [evalCleanScalar3, h2, F16.zero_add, mvpoly_catalytic_extract P_scalar hP H_earlier]
   rw [he1, he2]
 
-/-- Composed 1-bank round step (Astra `bank.md` §3 / Paper 10 Remark 4.4):
+/-- Composed 1-bank round step (Paper 10 Remark 4.4):
     inside EVERY `λ`-iteration while `!isEarlier` holds intermediate partial sums
     and `isEarlier` holds `H_prev + λ·D_0`, actively interleaves an inner full-bank
     `evalCleanScalar1` over ALL `m` slots of the single bank, then feeds the extracted
@@ -1023,7 +1023,7 @@ def runDisjointRound1WithScalar {m : Nat} (l : List F16) (isEarlier : Fin m → 
       (disjointRoundStep1WithScalar isEarlier H_prev H_earlier P_scalar G D lam)
 
 /-- Full 1-bank round `Add(e, r)` = interleaved inner-scalar `λ`-loop + final unscaled
-    `Add(e, r-1)` install of `H_prev` on `isEarlier` slots (`bank.md` §3). -/
+    `Add(e, r-1)` install of `H_prev` on `isEarlier` slots (Paper 10 Remark 4.4). -/
 def evalDisjointRound1Full {m : Nat} (isEarlier : Fin m → Bool)
     (H_prev H_earlier : Fin m → F16) (P_scalar : MVPoly m) (G : F16 → Fin m → MVPoly m)
     (D : Fin m → F16) : Fin m → F16 :=
@@ -1050,8 +1050,8 @@ private theorem disjointRoundStep1WithScalar_eq {m : Nat} (isEarlier : Fin m →
 
 /-- **Flagship Theorem 2 (`thm_three_bank_restoration`):**
     Exact bit-for-bit bank restoration and clean extraction for BOTH the composed
-    3-bank (`Thm M2-2A`: `EvalCleanScalar` + nested `EvalHistoryRound` actively
-    scrambling/restoring the 3rd bank `tmp`) and composed 1-bank (Astra `bank.md` §3 /
+    3-bank (Paper 10 Thm 1.3: `EvalCleanScalar` + nested `EvalHistoryRound` actively
+    scrambling/restoring the 3rd bank `tmp`) and composed 1-bank (Paper 10
     Paper 10 Remark 4.4: single-bank scalar extraction + interleaved inner-scalar
     disjoint-slot append + post-loop unscaled `H_prev` prefix install) over `F_16`,
     for arbitrary dirty bank contents `st` / `D` and every polynomial of degree `≤ 14`. -/
@@ -1071,12 +1071,12 @@ theorem thm_three_bank_restoration {m : Nat} :
           F16.add (st dst q) ((G (P_scalar.eval H_earlier) q).eval H_prev)) ∧
         (∀ bk q, bk ≠ dst →
           evalRound3WithScalar dst h_bk tmp H_prev H_earlier P_scalar G st bk q = st bk q)) ∧
-    -- (3) 1-bank scalar extraction (Astra `bank.md` §3)
+    -- (3) 1-bank scalar extraction (Paper 10 Remark 4.4)
     (∀ (H : Fin m → F16) (P : MVPoly m), P.deg ≤ 14 →
       ∀ (D : Fin m → F16),
         (evalCleanScalar1 H P D).1 = D ∧ (evalCleanScalar1 H P D).2 = P.eval H) ∧
     -- (4) Composed 1-bank round with interleaved full-bank `evalCleanScalar1` over partially
-    --     accumulated bank + post-loop unscaled `H_prev` install (`bank.md` §3 / Remark 4.4)
+    --     accumulated bank + post-loop unscaled `H_prev` install (Paper 10 Remark 4.4)
     (∀ (isEarlier : Fin m → Bool) (H_prev H_earlier : Fin m → F16)
       (P_scalar : MVPoly m) (G : F16 → Fin m → MVPoly m),
       P_scalar.deg ≤ 14 →
@@ -1148,12 +1148,12 @@ theorem thm_three_bank_restoration {m : Nat} :
     · simp [hLoopT q hq]
     · simp [hLoopE q hq]
 
-/-- **Flagship Theorem 3 (`thm_m2_2a_degree_bound`):**
-    Exact M2-2A polynomial-degree safety inequality over `F_{2^{2w}}`:
+/-- **Flagship Theorem 3 (`thm_sparse_epoch_degree_bound`):**
+    Exact sparse-epoch polynomial-degree safety inequality over `F_{2^{2w}}`:
     For ALL `K : Nat`, `B ≥ 1`, `w ≥ 1` with `2 * (K + 2) * B ≤ 2 ^ w` and `m ≤ B`:
-      (1) `K * m * (2 ^ w - 1) + 1 < 2 ^ (2 * w) - 1` (3-bank M2-2A round-update degree), AND
-      (2) `(K + 1) * m * (2 ^ w - 1) < 2 ^ (2 * w) - 1` (1-bank / Z1-3B degree bound). -/
-theorem thm_m2_2a_degree_bound (K B w m : Nat)
+      (1) `K * m * (2 ^ w - 1) + 1 < 2 ^ (2 * w) - 1` (3-bank sparse-epoch round-update degree), AND
+      (2) `(K + 1) * m * (2 ^ w - 1) < 2 ^ (2 * w) - 1` (1-bank / separator-epoch degree bound). -/
+theorem thm_sparse_epoch_degree_bound (K B w m : Nat)
     (hB : 1 ≤ B) (hw : 1 ≤ w)
     (hQ : 2 * (K + 2) * B ≤ 2 ^ w) (hm : m ≤ B) :
     K * m * (2 ^ w - 1) + 1 < 2 ^ (2 * w) - 1 ∧
@@ -1201,10 +1201,10 @@ theorem thm_m2_2a_degree_bound (K B w m : Nat)
 
 -- ============================================================================
 -- Section 2: Exact Directed-Boundary `D(v)` 5-Vertex Witness & Fix
---            (Astra `strike1.md §1`, `ag/67B` §1.3)
+--            (Paper 10 Example 2.2)
 -- ============================================================================
 
-/-- Astra's 5-vertex planar DAG (`0->2, 1->3, 2->3, 2->4, 3->4`). -/
+/-- The 5-vertex planar DAG (`0->2, 1->3, 2->3, 2->4, 3->4`, Paper 10 Ex. 2.2). -/
 def edge5 (u v : Fin 5) : Bool :=
   (u.val == 0 && v.val == 2) ||
   (u.val == 1 && v.val == 3) ||
@@ -1248,10 +1248,10 @@ def evalDag5 (g2 : Bool → Bool) (g3 g4 : Bool → Bool → Bool) (x0 x1 : Bool
   | ⟨4, _⟩ => g4 (g2 x0) (g3 x1 (g2 x0))
 
 /-- **Flagship Theorem 4 (`thm_five_vertex_directed_boundary`):**
-    Formal verification of Astra's 5-vertex planar DAG (`0->2, 1->3, 2->3, 2->4, 3->4`)
+    Formal verification of the 5-vertex planar DAG (`0->2, 1->3, 2->3, 2->4, 3->4`)
     with boundary `∂ = {0, 1, 3, 4}` and interior region `R = {2}` (Paper 10 Example 2.2):
       (1) Acyclicity (`u -> v` implies `u < v`) and `Anc_int(3) = {2}`.
-      (2) Naive undirected boundary of `Anc_int(3)` is `{0, 3, 4}` — missing incoming
+      (2) Naive undirected boundary of `Anc_int(3)` is `{0, 3, 4}` -- missing incoming
           boundary vertex `1` while spuriously including target `3` and future vertex `4`.
       (3) Input-dependent collision witness: NO function of the earlier vertices in the
           naive undirected boundary `{u < 3 | u ∈ ∂_undir(Anc_int(3))} = {0}` determines
@@ -1286,7 +1286,7 @@ theorem thm_five_vertex_directed_boundary :
 
 -- ============================================================================
 -- Section 3: Exact `FL` Planar Fan-Out ≤ 2 Arc-Splitting Size & Degree Bounds
---            (`ag/67B` §1.1, `thm_planar_fanout_size_degree`)
+--            (Paper 10 Lemma 3.1, `thm_planar_fanout_size_degree`)
 -- ============================================================================
 
 /-- Cyclic dart around a vertex in a combinatorial planar embedding `rot_G(v)`. -/
@@ -2173,7 +2173,7 @@ private theorem mem_expandedVerts_iff {n : Nat} (E : List (Fin n × Fin n)) (u :
     exact ⟨u.1, List.mem_finRange u.1, u.2, by omega, rfl⟩
 
 /-- **Flagship Theorem 5 (`thm_planar_fanout_size_degree`):**
-    Exact `FL` planar fan-out-`≤ 2` arc-splitting graph transformation (`ag/67B` §1.1,
+    Exact `FL` planar fan-out-`≤ 2` arc-splitting graph transformation (Paper 10 Lemma 3.1,
     Paper 10 Lemma 3.1):
     For EVERY `n : Nat`, EVERY directed graph `E` on `Fin n` with fan-in `≤ 2`
     (`∀ v, inDeg E v ≤ 2`), and EVERY rotation system `rot` multiset-compatible with `E`
@@ -2392,47 +2392,47 @@ theorem RatNN.lt_trans {p q r : RatNN} (hpq : RatNN.lt p q) (hqr : RatNN.lt q r)
 def expPlanar : RatNN := ⟨2, 5, by omega⟩
 def expLiptonTarjan : RatNN := ⟨1, 2, by omega⟩
 def expSingleHead (d : Nat) : RatNN := ⟨2 * d, 3 * d + 2, by omega⟩
-def expUniversalM22A : RatNN := ⟨2, 3, by omega⟩
+def expSparseEpoch : RatNN := ⟨2, 3, by omega⟩
 def expWilliams (d : Nat) : RatNN := ⟨d, d + 1, by omega⟩
-def expLogM22A : RatNN := ⟨1, 3, by omega⟩
+def expLogSparseEpoch : RatNN := ⟨1, 3, by omega⟩
 def expLogWilliams2D : RatNN := ⟨2, 3, by omega⟩
-def expZ13B (p q : Nat) (hq : 0 < q) : RatNN := ⟨2 * p, 2 * q + p, by omega⟩
+def expSepSpace (p q : Nat) (hq : 0 < q) : RatNN := ⟨2 * p, 2 * q + p, by omega⟩
 
 /-- **Flagship Theorem 6 (`thm_exponent_dominance_hierarchy`):**
     Complete universal exponent-dominance hierarchy across ALL dimensions `d : Nat`:
       (1) Planar / Fixed-Genus (`2/5`) strictly beats Lipton–Tarjan / Williams-1D (`1/2`),
           matching `expSingleHead 1 = 2/5` and `expWilliams 1 = 1/2`.
-      (2) Single-head `d`-D (`2d/(3d+2)`, `Z1-3A`) strictly beats Universal `2/3` (`M2-2A`)
+      (2) Single-head `d`-D (`2d/(3d+2)`, Paper 10 Thm 1.3(1)) strictly beats Universal `2/3`
           for ALL `d : Nat`, strictly beats Williams Thm 1.5 (`d/(d+1)`) for ALL `d ≥ 1`,
           and is strictly increasing in `d`.
-      (3) Universal `2/3` (`Thm M2-2A`) strictly beats Williams Thm 1.5 (`d/(d+1)`) for
+      (3) Universal `2/3` (Paper 10 Thm 1.3(2)) strictly beats Williams Thm 1.5 (`d/(d+1)`) for
           ALL `d ≥ 3`, and at `d = 2` matches `2/3` while strictly shaving `log^(1/3) T`
           (`1/3 < 2/3`).
-      (4) Oblivious `Cor M2-2B` (`1/2`) strictly beats `M2-2A` (`2/3`) and strictly beats
+      (4) Oblivious (Paper 10 Thm 1.4, `1/2`) strictly beats `2/3` and strictly beats
           Williams Thm 1.5 for ALL `d ≥ 2`.
-      (5) Exact `Z1-3B` separator threshold: `2γ/(2+γ) < 1/2 ↔ γ < 2/3` for all `γ = p/q`. -/
+      (5) Exact separator-to-space threshold: `2γ/(2+γ) < 1/2 ↔ γ < 2/3` for all `γ = p/q`. -/
 theorem thm_exponent_dominance_hierarchy :
     (RatNN.lt expPlanar expLiptonTarjan ∧
       RatNN.eq (expSingleHead 1) expPlanar ∧
       RatNN.eq (expWilliams 1) expLiptonTarjan) ∧
-    (∀ d : Nat, RatNN.lt (expSingleHead d) expUniversalM22A) ∧
+    (∀ d : Nat, RatNN.lt (expSingleHead d) expSparseEpoch) ∧
     (∀ d : Nat, 1 ≤ d → RatNN.lt (expSingleHead d) (expWilliams d)) ∧
     (∀ d : Nat, RatNN.lt (expSingleHead d) (expSingleHead (d + 1))) ∧
-    (∀ d : Nat, 3 ≤ d → RatNN.lt expUniversalM22A (expWilliams d)) ∧
-    (RatNN.eq expUniversalM22A (expWilliams 2) ∧ RatNN.lt expLogM22A expLogWilliams2D) ∧
-    (RatNN.lt expLiptonTarjan expUniversalM22A ∧
+    (∀ d : Nat, 3 ≤ d → RatNN.lt expSparseEpoch (expWilliams d)) ∧
+    (RatNN.eq expSparseEpoch (expWilliams 2) ∧ RatNN.lt expLogSparseEpoch expLogWilliams2D) ∧
+    (RatNN.lt expLiptonTarjan expSparseEpoch ∧
       ∀ d : Nat, 2 ≤ d → RatNN.lt expLiptonTarjan (expWilliams d)) ∧
     (∀ (p q : Nat) (hq : 0 < q),
-      RatNN.lt (expZ13B p q hq) expLiptonTarjan ↔ RatNN.lt ⟨p, q, hq⟩ expUniversalM22A) := by
+      RatNN.lt (expSepSpace p q hq) expLiptonTarjan ↔ RatNN.lt ⟨p, q, hq⟩ expSparseEpoch) := by
   refine ⟨⟨by simp [RatNN.lt, expPlanar, expLiptonTarjan],
            by simp [RatNN.eq, expSingleHead, expPlanar],
            by simp [RatNN.eq, expWilliams, expLiptonTarjan]⟩,
           ?_, ?_, ?_, ?_,
-          ⟨by simp [RatNN.eq, expUniversalM22A, expWilliams],
-           by simp [RatNN.lt, expLogM22A, expLogWilliams2D]⟩,
-          ⟨by simp [RatNN.lt, expLiptonTarjan, expUniversalM22A], ?_⟩, ?_⟩
+          ⟨by simp [RatNN.eq, expSparseEpoch, expWilliams],
+           by simp [RatNN.lt, expLogSparseEpoch, expLogWilliams2D]⟩,
+          ⟨by simp [RatNN.lt, expLiptonTarjan, expSparseEpoch], ?_⟩, ?_⟩
   · intro d
-    simp only [RatNN.lt, expSingleHead, expUniversalM22A]
+    simp only [RatNN.lt, expSingleHead, expSparseEpoch]
     omega
   · intro d hd
     simp only [RatNN.lt, expSingleHead, expWilliams]
@@ -2457,13 +2457,13 @@ theorem thm_exponent_dominance_hierarchy :
       omega
     omega
   · intro d hd
-    simp only [RatNN.lt, expUniversalM22A, expWilliams]
+    simp only [RatNN.lt, expSparseEpoch, expWilliams]
     omega
   · intro d hd
     simp only [RatNN.lt, expLiptonTarjan, expWilliams]
     omega
   · intro p q hq
-    simp only [RatNN.lt, expZ13B, expLiptonTarjan, expUniversalM22A]
+    simp only [RatNN.lt, expSepSpace, expLiptonTarjan, expSparseEpoch]
     omega
 
 -- ============================================================================
@@ -2493,13 +2493,13 @@ private theorem nat_le_of_pow_le {a b k : Nat} (hk : 1 ≤ k) (h : a ^ k ≤ b ^
 /-- **Flagship Theorem 7 (`thm_saddle_balance`):**
     Universal product/AM-GM optimality for ALL `T, L : Nat`, exact 3-term saddle-point
     equalization on perfect-power `(T, L)`, and unique exponent-system solution for:
-      (1) M2-2A Bit-RAM / `d`-D TM: universal `T^2 L ≤ M^3` for ALL `T, L`, plus exact
+      (1) Bit-RAM / `d`-D TM (Thm 1.3): universal `T^2 L ≤ M^3` for ALL `T, L`, plus exact
           equalization of `(b, T*L/u, T*u/b)` at `T^(2/3) L^(1/3)`.
-      (2) M2-2A Word-RAM: universal `T^2 L^3 ≤ M^3` for ALL `T, L`, plus exact
+      (2) Word-RAM (Thm 1.3): universal `T^2 L^3 ≤ M^3` for ALL `T, L`, plus exact
           equalization of `(b*L, T*L/u, T*u*L/b)` at `T^(2/3) L`.
-      (3) Planar-CVP (`M2-1`): universal `T^2 L ≤ M^5` for ALL `T, L`, plus exact
+      (3) Planar-CVP (Thm 1.2): universal `T^2 L ≤ M^5` for ALL `T, L`, plus exact
           equalization `B^5 = T^2 L`.
-      (4) Unique solution `(2, 1, 1, 2)` to the 3x-cleared M2-2A exponent balance system. -/
+      (4) Unique solution `(2, 1, 1, 2)` to the 3x-cleared sparse-epoch exponent balance system. -/
 theorem thm_saddle_balance :
     -- (0) Universal product lower bounds for ALL `T, L : Nat` (no perfect-power restriction!)
     ((∀ T L b' u' M : Nat, 1 ≤ b' → 1 ≤ u' →
@@ -2508,7 +2508,7 @@ theorem thm_saddle_balance :
         b' * L ≤ M → T * L ≤ M * u' → T * u' * L ≤ M * b' → T ^ 2 * L ^ 3 ≤ M ^ 3) ∧
      (∀ T L B' M : Nat,
         B' ≤ M → T ^ 2 * L ≤ M ^ 2 * B' ^ 3 → T ^ 2 * L ≤ M ^ 5)) ∧
-    -- (1) M2-2A Bit-RAM / d-D TM exact equalization & cube-root optimality
+    -- (1) Bit-RAM / d-D TM exact equalization & cube-root optimality
     (∀ t ℓ : Nat, 1 ≤ t → 1 ≤ ℓ →
       let T := t ^ 3; let L := ℓ ^ 3
       let b := t ^ 2 * ℓ; let u := t * ℓ ^ 2; let opt := t ^ 2 * ℓ
@@ -2518,7 +2518,7 @@ theorem thm_saddle_balance :
       (∀ b' u' M : Nat, 1 ≤ b' → 1 ≤ u' →
         b' ≤ M → T * L ≤ M * u' → T * u' ≤ M * b' →
         T ^ 2 * L ≤ M ^ 3 ∧ opt ≤ M)) ∧
-    -- (2) M2-2A Word-RAM exact equalization & cube-root optimality
+    -- (2) Word-RAM exact equalization & cube-root optimality
     (∀ t L : Nat, 1 ≤ t → 1 ≤ L →
       let T := t ^ 3; let b := t ^ 2; let u := t; let opt := t ^ 2 * L
       b * L = opt ∧
@@ -2527,13 +2527,13 @@ theorem thm_saddle_balance :
       (∀ b' u' M : Nat, 1 ≤ b' → 1 ≤ u' →
         b' * L ≤ M → T * L ≤ M * u' → T * u' * L ≤ M * b' →
         T ^ 2 * L ^ 3 ≤ M ^ 3 ∧ opt ≤ M)) ∧
-    -- (3) Planar-CVP (M2-1) 2-term balance & 5th-root optimality
+    -- (3) Planar-CVP 2-term balance & 5th-root optimality
     (∀ t ℓ : Nat, 1 ≤ t → 1 ≤ ℓ →
       let T := t ^ 5; let L := ℓ ^ 5; let B := t ^ 2 * ℓ
       B ^ 5 = T ^ 2 * L ∧
       (∀ B' M : Nat, B' ≤ M → T ^ 2 * L ≤ M ^ 2 * B' ^ 3 →
         T ^ 2 * L ≤ M ^ 5 ∧ B ≤ M)) ∧
-    -- (4) Exact uniqueness of 3x-cleared M2-2A exponents `(2/3, 1/3, 1/3, 2/3)`
+    -- (4) Exact uniqueness of 3x-cleared sparse-epoch exponents `(2/3, 1/3, 1/3, 2/3)`
     (∀ βT βL υT υL : Int,
       (βT = 3 - υT ∧ βT = 3 + υT - βT ∧ βL = 3 - υL ∧ βL = υL - βL) ↔
       (βT = 2 ∧ βL = 1 ∧ υT = 1 ∧ υL = 2)) := by
@@ -2615,8 +2615,8 @@ theorem thm_saddle_balance :
   · intro βT βL υT υL; omega
 
 -- ----------------------------------------------------------------------------
--- Section 5B: Bounded-Genus Euler Characteristic Planarization (`A.1`)
---             & Embedding-Free Separator Bounds (`A.2`)
+-- Section 5B: Bounded-Genus Euler Characteristic Planarization (Paper 10 Lem 3.3)
+--             & Embedding-Free Separator Bounds (Paper 10 Lem 3.4)
 -- ----------------------------------------------------------------------------
 
 /-- Exact integer ceiling square root `⌈√m⌉` via pure-core `Nat.sqrt`. -/
@@ -2655,7 +2655,7 @@ theorem ceilSqrt_spec (m : Nat) (hm : 1 ≤ m) :
     rw [hsub]
     exact hstrict
 
-/-- BFS light-level pigeonhole lemma (`A.2` / Lipton–Tarjan):
+/-- BFS light-level pigeonhole lemma (Paper 10 Lemma 3.4 / Lipton–Tarjan):
     If `D ≥ 1` disjoint BFS levels contain at most `m ≤ D^2` vertices in total,
     at least one level has size `≤ D`. -/
 theorem exists_light_level (levels : List Nat) (D m : Nat)
@@ -2712,9 +2712,9 @@ theorem countRole_partition {E : Nat} (role : Fin E → Fin 3) :
   simpa [countRole, List.length_finRange] using hgen (List.finRange E)
 
 /-- **Flagship Theorem 8 (`thm_euler_genus_planarization_bound`):**
-    Exact cellular tree–cotree Euler-characteristic cutting arithmetic (`A.1`) and
-    BFS light-level pigeonhole-derived separator bounds (`A.2`, Paper 10 Lemma 3.3):
-      (1) Finite tree–cotree edge partition & Euler-characteristic arithmetic (`A.1`):
+    Exact tree–cotree Euler-characteristic edge-partition arithmetic (Paper 10 Lem 3.3) and
+    BFS light-level pigeonhole-derived separator bounds (Paper 10 Lemma 3.4):
+      (1) Finite tree–cotree edge partition & Euler-characteristic arithmetic (Lem 3.3):
           Given any finite edge set `Fin E` partitioned by `role : Fin E → Fin 3` into
           spanning tree `T` (`|T| = V - 1`), dual spanning tree `C*` (`|C*| = F - 1`),
           and cotree `X`, satisfying cellular Euler's formula `V - E + F = 2 - g̃`,
@@ -2725,7 +2725,7 @@ theorem countRole_partition {E : Nat} (role : Fin E → Fin 3) :
           surface topology; Lean mechanizes the finite edge-partition counting and
           exact Euler-characteristic cutting arithmetic.)*
       (2) Exact `ceilSqrt` bounds and BFS light-level pigeonhole (`exists_light_level`).
-      (3) Wired BFS light-level separator existence bounds (`A.2` & Paper 10 Lemma 3.3):
+      (3) Wired BFS light-level separator existence bounds (Paper 10 Lemma 3.4):
           For ALL `m ≥ 1` (`D := ⌈√m⌉`) and ANY two BFS level-size windows `winA, winB`
           of length `D` with `∑ winA ≤ m` and `∑ winB ≤ m`, invokes `ceilSqrt_spec` AND
           `exists_light_level` to prove existence of light cut-levels `sa ∈ winA`,
@@ -2734,7 +2734,7 @@ theorem countRole_partition {E : Nat} (role : Fin E → Fin 3) :
             - Euler genus `g̃`:     `sa + sb + r * (2D - 1) + spl ≤ (10 + 4g̃) * ⌈√m⌉`
             - Planar 3-path (`g=0`): **STRICT** `sa + sb + 3 * (2D - 1) < 8 * ⌈√m⌉`! -/
 theorem thm_euler_genus_planarization_bound :
-    -- (1) A.1 Finite tree–cotree edge-partition counting & Euler-characteristic arithmetic
+    -- (1) Finite tree–cotree edge-partition counting & Euler-characteristic arithmetic
     (∀ (V E F gTilde VL gM b : Nat) (role : Fin E → Fin 3),
       1 ≤ V → 1 ≤ F → 1 ≤ VL → 1 ≤ b →
       (V : Int) - (E : Int) + (F : Int) = 2 - (gTilde : Int) →
@@ -2755,7 +2755,7 @@ theorem thm_euler_genus_planarization_bound :
     (∀ (levels : List Nat) (D m : Nat),
       1 ≤ D → levels.length = D → sumNat levels id ≤ m → m ≤ D * D →
       ∃ sz ∈ levels, sz ≤ D) ∧
-    -- (3) A.2 Wired BFS-window separator existence bounds (using `ceilSqrt_spec` + `exists_light_level`!)
+    -- (3) Wired BFS-window separator existence bounds (using `ceilSqrt_spec` + `exists_light_level`!)
     (∀ (m g r spl : Nat) (winA winB : List Nat), 1 ≤ m →
       let D := ceilSqrt m
       winA.length = D → winB.length = D →
@@ -2834,7 +2834,7 @@ end GeometricCatalyticSimulation
 
 #print axioms GeometricCatalyticSimulation.thm_char2_catalytic_extraction
 #print axioms GeometricCatalyticSimulation.thm_three_bank_restoration
-#print axioms GeometricCatalyticSimulation.thm_m2_2a_degree_bound
+#print axioms GeometricCatalyticSimulation.thm_sparse_epoch_degree_bound
 #print axioms GeometricCatalyticSimulation.thm_five_vertex_directed_boundary
 #print axioms GeometricCatalyticSimulation.thm_planar_fanout_size_degree
 #print axioms GeometricCatalyticSimulation.thm_exponent_dominance_hierarchy

@@ -3,41 +3,41 @@
   =============================
   Pure Lean 4.37.1 (zero Mathlib, zero `import`s, zero `sorry`, zero `admit`,
   zero `axiom`, zero `unsafe`, zero `partial`, zero `opaque`, zero `native_decide`,
-  standard axioms only!) formal mechanization of Paper 11 (`ag/66C` Theorems
-  Z6-1B, Z6-3B + `ag/67B` Theorems M2-3A, M2-3B):
+  standard axioms only!) formal mechanization of Paper 11 Sections 4–5
+  (Crossing-Depth SAT/PH Exclusions, Two-Date CBPO, and Stack-Book Phase Transition):
 
-    1. `thm_lifo_noncrossing` (`ag/67B` Thm M2-3A(i)):
+    1. `thm_lifo_noncrossing` (Paper 11 Section 5, 1-Stack Outerplanarity):
        In ANY valid 1-stack LIFO trace, every pop produces a matched arc
        (`arcs.length = popCount ops`), no two matched (push, pop) arcs cross,
-       and distinct arcs are strictly laminar (disjoint or nested) — certifying
+       and distinct arcs are strictly laminar (disjoint or nested) -- certifying
        1-page outerplanarity.
-    2. `thm_two_stack_bipartite_pages` (`ag/67B` Thm M2-3A(ii)):
+    2. `thm_two_stack_bipartite_pages` (Paper 11 Section 5, 2-Page Book):
        In ANY valid 2-stack LIFO trace, all `popCount ops` matched arcs partition
        disjointly into Stack 1 (Page 1) and Stack 2 (Page 2), each pairwise
-       non-crossing and laminar — certifying 2-page planar book embeddability.
-    3. `thm_p3_m8_k33_minor` (`ag/67B` Thm M2-3B(1)):
+       non-crossing and laminar -- certifying 2-page planar book embeddability.
+    3. `thm_p3_m8_k33_minor` (Paper 11 Section 5, 3-Stack K_{3,3} Minor):
        Exact 8-contact 3-stack `BalancedLIFO` schedule with spine + matched arcs
        `{(0,7), (1,4), (2,5), (3,6)}` and verified K_{3,3} minor on branch sets
        `A = [{0,1}, {3}, {5}]`, `B = [{2}, {4}, {6,7}]` (disjoint, connected,
        all 9 bipartite edges present).
-    4. `thm_radix2_three_stack_stable` (`ag/67B` Thm M2-3B(2)):
+    4. `thm_radix2_three_stack_stable` (Paper 11 Section 5, 3-Stack Radix-2):
        LSB-first double-reversal 3-stack radix-2 pass satisfies exact partition
        `L.filter (!bit) ++ L.filter bit`, preserves relative order stably within
        buckets, sorts ANY list of k-bit keys stably in exact `4 * n * k` contacts,
        AND certifies operational `ValidLIFO` against Section 1's `execLIFO`.
-    5. `thm_gg_matching_contact_bound` (`ag/67B` Thm M2-3B(2)):
+    5. `thm_gg_matching_contact_bound` (Paper 11 Section 5, Gabber-Galil Matchings):
        Each of the 4 Gabber-Galil bijections `gg1..gg4` on `Z_{2^r} × Z_{2^r}`
        decomposes into 2 disjoint matchings (with bundled undirected deg <= 1)
        via 2-adic bit-flip bipartition (<= 8 matchings total), each paired at
        consecutive indices `(2i, 2i+1)` by an explicit bijective matching key
        with literal `schedAdj` spine-edge realization and `ValidLIFO` certification.
-    6. `thm_gg_contact_ceiling` (`ag/67B` Thm M2-3B(2)):
+    6. `thm_gg_contact_ceiling` (Paper 11 Section 5, Gabber-Galil Contact Ceiling):
        Explicit composed 8-matching 3-stack Gabber-Galil schedule `ggFullOps r`
        on all `n = 2^(2*r)` vertices of `Z_{2^r} × Z_{2^r}` satisfying `ValidLIFO`,
        covering all 8 matchings with exact contact count
        `8 * (4 * n * (2*r) + 4 * n) + n = 32 * n * (2*r) + 33 * n` (plus the
        general identity `8 * (4 * n * log2n + 4 * n) + n = 32 * n * log2n + 33 * n`).
-    7. `thm_depth_D_exact_two_pow_D_replays` (`ag/66C` Thm Z6-3B):
+    7. `thm_depth_D_exact_two_pow_D_replays` (Paper 11 Section 4, Crossing-Depth Replays):
        Grounded crossing-rank semantics on `execLIFO` (`DirCross` across all `p`
        stacks -> `same_rank_noncrossing` -> non-crossing graph cut bound
        `totalCuts <= k - 2 <= k` -> `D`-round run-cut partition `<= 2^D * q` ->
@@ -45,12 +45,12 @@
        size `<= 2^D`), plus exact recurrences `R(0) = 1, R(D+1) = 2*R(D) = 2^(D+1)`
        and 0-indexed `F(0) = 1, F(D+1) = 1 + sum_{r<=D} F(r) = 2^(D+1)` (`F(D) = 2^D`,
        matching Paper 11's 1-indexed `F_1(1) = 1, F_1(D+1) = 2^D`).
-    8. `thm_depth_D_sat_ph_bounds` (`ag/66C` Thm Z6-3B + `ag/67B` M2-3A(ii)):
+    8. `thm_depth_D_sat_ph_bounds` (Paper 11 Sections 4–5, Crossing-Depth & 2-Stack):
        Cross-multiplied `c(c + e) >= 2` (`c^2 >= 2` at `e = 0`; `c > 1` for all
        rationals `0 <= e < 1`, plus explicit witness `c = (5 - e)/4 > 1` inside
        the excluded region), `Sigma_k SAT` `c >= 2 - e`, and continuous 3-regime
        2-stack boundary matching (`b^{4/5} m^{2/5} L^{1/5} = sqrt(b m L) = b`).
-    9. `thm_two_date_cbpo_lb` (`ag/66C` Thm Z6-1B):
+    9. `thm_two_date_cbpo_lb` (Paper 11 Section 4, Two-Date CBPO Bound):
        Greedy epoch-partition proof (with bundled `SpacedFrom` spacing and unique
        covering witness) of `T_{2-date} >= tau_0 * ceil(M / R)` for every
        `CBPO(R, tau_0)` 2-date schedule.
@@ -326,7 +326,7 @@ theorem execLIFO_valid_arcs_len {p : Nat} (ops : List (StackOp p)) (hvalid : Val
   have h := execLIFOAux_valid_arcs_len ops 0 (initLIFO p) hvalid
   simpa [execLIFO, initLIFO] using h
 
-/-- Flagship Theorem 1 (`ag/67B` Theorem M2-3A(i) — Outerplanar 1-Stack LIFO Non-Crossing):
+/-- Flagship Theorem 1 (Paper 11 Section 5 -- Outerplanar 1-Stack LIFO Non-Crossing):
     In ANY valid 1-stack LIFO trace, EVERY pop produces a matched `(push, pop)` arc
     (`arcs.length = popCount ops`), every arc satisfies `u < t < ops.length`, NO two
     matched arcs cross (`¬ (u1 < u2 < t1 < t2)`), and every pair of arcs is strictly
@@ -349,7 +349,7 @@ theorem thm_lifo_noncrossing (ops : List (StackOp 1)) (hvalid : ValidLIFO ops) :
 def pageArcs (ops : List (StackOp 2)) (pg : Fin 2) : List (MatchedArc 2) :=
   (execLIFO ops).arcs.filter (fun a => decide (a.stack = pg))
 
-/-- Flagship Theorem 2 (`ag/67B` Theorem M2-3A(ii) — 2-Page Planar Book Partition):
+/-- Flagship Theorem 2 (Paper 11 Section 5 -- 2-Page Planar Book Partition):
     In ANY valid 2-stack LIFO trace, the `popCount ops` matched arcs partition disjointly
     into Page 1 (`stack = 0`) and Page 2 (`stack = 1`) with `page1.length + page2.length =
     popCount ops`, and EVERY pair of arcs on Page 1 is non-crossing & laminar AND EVERY
@@ -492,7 +492,7 @@ theorem inducedConnected_pair {α : Type} (adj : α → α → Prop) (x y : α)
   · exact InducedWalk.step (by simp) (by simp) hyx (InducedWalk.refl _ (by simp))
   · exact InducedWalk.refl _ (by simp)
 
-/-- Flagship Theorem 3 (`ag/67B` Theorem M2-3B(1) — Exact p = 3, m = 8 K_{3,3} Minor):
+/-- Flagship Theorem 3 (Paper 11 Section 5 -- Exact p = 3, m = 8 K_{3,3} Minor):
     The explicit 8-contact 3-stack LIFO schedule
     `(push_1, push_0, push_2, push_1, pop_0, pop_2, pop_1, pop_1)` is a valid
     balanced 3-stack LIFO trace with exact matched arcs `{(0,7), (1,4), (2,5), (3,6)}`,
@@ -1185,7 +1185,7 @@ theorem radixSort3From_inv {α : Type} [DecidableEq α] (key : α → Nat) (k : 
   refine ⟨hs1.trans b1, hs2.trans b2, by rw [hs0, bl], by rw [hlen, bo],
           fun a => by rw [hs0, bc a], by rw [hs0]; exact bp, fun r => by rw [hs0, bst r]⟩
 
-/-- Flagship Theorem 4 (`ag/67B` Theorem M2-3B(2) — 3-Stack Double-Reversal Radix-2
+/-- Flagship Theorem 4 (Paper 11 Section 5 -- 3-Stack Double-Reversal Radix-2
     Stability, Full Sorting, Exact `4 * n * k` Contacts & Operational `ValidLIFO`):
     1. A single 3-stack double-reversal pass (`pop S0 -> S1/S2 by bit`, then
        `pour S2 -> S0`, then `pour S1 -> S0`) outputs exact `L.filter (!bit) ++ L.filter bit`,
@@ -2215,7 +2215,7 @@ def ggSchedule3 (r : Nat) : ThreeStack (Fin (2 ^ r) × Fin (2 ^ r)) :=
 def ggFullOps (r : Nat) : List (StackOp 3) :=
   initPushes (2 ^ (2 * r)) ++ (ggSchedule3 r).opsRev.reverse
 
-/-- Flagship Theorem 5 (`ag/67B` Theorem M2-3B(2) — Gabber-Galil Even-Cycle 8-Matching
+/-- Flagship Theorem 5 (Paper 11 Section 5 -- Gabber-Galil Even-Cycle 8-Matching
     Decomposition, Explicit Bijective Pairing Key, Literal Spine Edges & `ValidLIFO`):
     For EVERY `r : Nat` (`q = 2^r`, `n = q^2 = 2^(2*r)`):
     1. All 4 Gabber-Galil bijections `gg1..gg4` on `Z_{2^r} × Z_{2^r}` decompose into
@@ -2260,7 +2260,7 @@ theorem thm_gg_matching_contact_bound (r : Nat) :
   simp only [List.append_nil, initPushes_length] at hu hv hp1 hp2
   exact ⟨hu, hv, hp1, hp2, Or.inl (Or.inl rfl)⟩
 
-/-- Flagship Theorem 6 (`ag/67B` Theorem M2-3B(2) — Composed 8-Matching 3-Stack
+/-- Flagship Theorem 6 (Paper 11 Section 5 -- Composed 8-Matching 3-Stack
     Gabber-Galil Schedule & Exact `32 * n * log2n + 33 * n` Contact Ceiling):
     1. For EVERY `r : Nat` (`n = 2^(2*r)`, `log2n = 2*r`), the actual composed 8-matching
        3-stack schedule `ggFullOps r` on `allGridVerts r` satisfies operational `ValidLIFO`,
@@ -2356,7 +2356,7 @@ theorem sumFin_two_pow (n : Nat) :
     rw [Nat.pow_succ]
     omega
 
-/-- Timestamp-only directed crossing relation across ALL `p` stacks (`ag/66C` Thm Z6-3B):
+/-- Timestamp-only directed crossing relation across ALL `p` stacks (Paper 11 Section 4):
     `(a.pushTime, a.popTime) -> (b.pushTime, b.popTime)` iff
     `a.pushTime < b.pushTime < a.popTime < b.popTime`, independent of `a.stack, b.stack`. -/
 def DirCross {p : Nat} (a b : MatchedArc p) : Prop :=
@@ -2587,7 +2587,7 @@ theorem cutsIn_split_at (H : Nat → Nat → Bool) (lo s2 m : Nat)
   rw [hcnt_split]
   cases H lo (lo + m) <;> simp <;> omega
 
-/-- Genuine Non-Crossing Graph Run-Cut Theorem (`ag/66C` Lemma Z6-3.2 / `rank.md §1`):
+/-- Genuine Non-Crossing Graph Run-Cut Theorem (Paper 11 Section 4):
     For EVERY `len : Nat`, `lo : Nat`, and ANY pairwise non-crossing relation `H` on
     `[lo, lo + len)`, total rank-`r` run cuts satisfy `cutsIn H lo len ≤ len - 2`
     (hence `totalCuts H k ≤ k - 2 ≤ k`, so one refinement round at most DOUBLES blocks!). -/
@@ -2963,7 +2963,7 @@ theorem worstReplayTree_count (D : Nat) :
       simp only [hcongr, sumFin_two_pow]
   exact hall D D (Nat.le_refl D)
 
-/-- Flagship Theorem 7 (`ag/66C` Theorem Z6-3B — Grounded Crossing-Rank Run-Cut Bound,
+/-- Flagship Theorem 7 (Paper 11 Section 4 -- Grounded Crossing-Rank Run-Cut Bound,
     p-Independent Source Uniqueness, Causal Materialized Replay Tree & Exact `2^D`):
     For EVERY stack count `p : Nat`, crossing depth `D : Nat`, and initial block count `q : Nat`:
     1. Exact recurrences: `replayRec D = 2 ^ D`, 0-indexed `replayCumSum D = 2 ^ D` and
@@ -3048,7 +3048,7 @@ theorem pow_pos_of_pos {x : Nat} (hx : 0 < x) (k : Nat) : 0 < x ^ k := by
     rw [Nat.pow_succ]
     exact Nat.mul_pos ih hx
 
-/-- Flagship Theorem 8 (`ag/66C` Thm Z6-3B & `ag/67B` Thm M2-3A(ii) — Crossing-Depth
+/-- Flagship Theorem 8 (Paper 11 Sections 4–5 -- Crossing-Depth
     `SAT`/`PH` Exponent Bounds & Continuous 3-Regime 2-Stack Boundary Matching):
     1. Plain `SAT` at `e = 0`: cross-multiplied `c(c + 0) >= 2` implies exact `c^2 >= 2`
        (`cn^2 >= 2 * cd^2`) and strict numerical bound `c > 1.414213` (`1000000*cn > 1414213*cd`).
@@ -3057,9 +3057,9 @@ theorem pow_pos_of_pos {x : Nat} (hx : 0 < x) (k : Nat) : 0 < x ^ k := by
        `c = (5 - e)/4` satisfies `c > 1`, `c(c + e) < 2`, AND `c + e < 2`.
     4. `Sigma_k SAT` (`k >= 2`): `(c + e)/2 >= 1` (`c >= 2 - e`) gives `c >= 2` at `e = 0`
        and `c > 1` for every rational `0 <= e < 1`.
-    5. Continuous 3-regime 2-stack boundary 1 (`M2-3A(ii)`): exact 10th-power equivalence of
+    5. Continuous 3-regime 2-stack boundary 1 (Paper 11 Section 5): exact 10th-power equivalence of
        `b^{4/5} m^{2/5} L^{1/5} <= sqrt(b m L)` and `= sqrt(b m L)` at `b = m^{1/3} L` (`b^3 = m L^3`).
-    6. Continuous 3-regime 2-stack boundary 2 (`M2-3A(ii)`): exact 2nd-power equivalence of
+    6. Continuous 3-regime 2-stack boundary 2 (Paper 11 Section 5): exact 2nd-power equivalence of
        `b <= sqrt(b m L)` and `sqrt(b m L) = b` at `b = m L`. -/
 theorem thm_depth_D_sat_ph_bounds :
     (∀ cn cd : Nat, 0 < cd →
@@ -3500,7 +3500,7 @@ theorem spacedFrom_unique_cover (τ₀ base u : Nat) (xs : List Nat)
       omega
     · exact ih (x + τ₀) hrest h1' h2'
 
-/-- Flagship Theorem 9 (`ag/66C` Theorem Z6-1B — Exact Two-Date `CBPO(R, tau_0)`
+/-- Flagship Theorem 9 (Paper 11 Section 4 -- Exact Two-Date `CBPO(R, tau_0)`
     Lower-Bound Ceiling Identity `T_{2-date} >= tau_0 * ceil(M / R)`):
     For EVERY sorted sequence `ticks` of `M = ticks.length` public carrier ticks in
     `[tau_0, T]` with `tau_0 > 0` and clean-boundary budget `R > 0`, letting

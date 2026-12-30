@@ -1,6 +1,6 @@
 /-
-  PossibleWorldsPathAndEntropy.lean — Pure Zero-Mathlib Lean 4.37.1 Mechanization (Module 20)
-  ===========================================================================================
+  PossibleWorldsPathAndEntropy.lean -- Pure Zero-Mathlib Lean 4.37.1 Mechanization
+  ===============================================================================
   Formal foundation for Paper 12:
     "Compositional Possible-Worlds Path Calculus, Bayesian Cylinder Concentration,
      Williams-Board Trees, Forward Meetings, and Motion-Entropy Blocker Conservation."
@@ -11,12 +11,12 @@
     * Strictly standard Lean 4 core axioms (`propext`, `Classical.choice`, `Quot.sound` or fewer).
 
   Six Flagship Theorems (`#print axioms` on all 6 at end of file):
-    1. `thm_triangular_rectangle_three_halves`         (`partners/entropy.md` §3)
-    2. `thm_doubled_graph_thinning_and_tightness`      (`discharge/directed.md` §2 + `ag/66J`)
-    3. `thm_path_calculus_monoid_and_lambda`           (`path-calculus/` + `ag/66F`)
-    4. `thm_bayesian_cylinder_and_total_correlation`   (`multi-world/bayes.md`, `discharge/bayes.md`)
-    5. `thm_distance_weighted_tree_reconciliation`     (`nested-worlds/tree.md`, `discharge/reach.md`)
-    6. `thm_williams_board_composition_and_wide_message` (`board-paths/theorem.md` + `ag/66H`)
+    1. `thm_triangular_rectangle_three_halves`         (Paper 12 Thm 5.6)
+    2. `thm_doubled_graph_thinning_and_tightness`      (Paper 12 Thm 5.2)
+    3. `thm_path_calculus_monoid_and_lambda`           (Paper 12 Prop 2.1, Lem 2.2 & Thm 2.3)
+    4. `thm_bayesian_cylinder_and_total_correlation`   (Paper 12 Thm 3.1 & Thm 3.2)
+    5. `thm_distance_weighted_tree_reconciliation`     (Paper 12 Thm 4.3 & Thm 4.4)
+    6. `thm_williams_board_composition_and_wide_message` (Paper 12 Thm 4.1 & Thm 4.2)
 -/
 
 namespace PossibleWorldsPathAndEntropy
@@ -2191,7 +2191,7 @@ theorem thm_doubled_graph_thinning_and_tightness :
 
 /-! ==========================================================================
     SECTION 3: COMPOSITIONAL TM PATH-FRAGMENT MONOID, 1-FREE-RETURN `F_r`,
-    AND GEOMETRIC COST `Lambda` (`path-calculus/` + `ag/66F`)
+    AND GEOMETRIC COST `Lambda` (Paper 12 Section 2)
     ========================================================================== -/
 
 def ceilLog2Aux : Nat → Nat → Nat
@@ -5833,7 +5833,7 @@ theorem thm_distance_weighted_tree_reconciliation :
 
 /-! ==========================================================================
     SECTION 6: WILLIAMS-BOARD TREE COMPOSITION, GLOBAL REFUNDABLE ALLOWANCE
-    SIMULATION, AND WIDE-MESSAGE / SMALL-INTERFACE EXPONENT LAWS (`ag/66H`)
+    SIMULATION, AND WIDE-MESSAGE / SMALL-INTERFACE EXPONENT LAWS (Paper 12 Section 4)
     ========================================================================== -/
 
 mutual

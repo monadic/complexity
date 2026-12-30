@@ -2,31 +2,31 @@
   NondetCatalyticPebbles.lean
   ===========================
   Pure Lean 4 (zero Mathlib, zero `sorry`, zero `admit`, zero `axiom`, zero `unsafe`,
-  standard axioms only!) formal parametric mechanization of Wave A2 (`ag/39`)
-  Flagship Theorems (Theorems N39-1 & N39-2):
+  standard axioms only!) formal parametric mechanization of Paper 8
+  Flagship Theorems (Theorems 2.1 & 3.1):
 
     1. **`hypercube_complement_protocol_exact`** (ALL `N ≥ 2`, ALL `x y : Fin N`,
        ALL `tau : Fin (N - 1) → Bool`):
        Exact soundness & completeness (`out = decide (x = y)`) AND 100% exact YES-restoration
        (`x = y → rest = tau`) for the Hypercube Complement Protocol (`R = 2, s = 1, W = 0, c = N - 1`,
-       Theorem N39-2 Part 2).
+       Paper 8 Theorem 3.1(2)).
     2. **`nondet_catalytic_injectivity_and_cut_bound`** (ALL finite `F, T, M` and ANY witness type `W`):
        Non-Deterministic Catalytic Injectivity Lemma (`C_0 ↦ M_t(f, C_0, w)` is strictly injective
        on every fixed oracle `f` by cut-splicing + sound restoration) AND exact cut-reduction
        fiber-counting bound `countAcc2 E ≤ M * maxOracleAccept` (cancelling `T = 2^{S_cat}`
-       identically when `M = S * T`, Theorem N39-1 Part 2(c)).
+       identically when `M = S * T`, Paper 8 Theorem 2.1(2b)).
     3. **`r15_strong_sound_nondet_packing`** (ALL `X, Y, W_cnt, M, T, alpha_max, rho_num : Nat`,
        ALL `f : Fin X → Fin Y → Bool`, ALL strong-sound `R = 1.5` protocols with `τ`-aware Merlin):
        Exact integer packing inequality `rho_num * countOnes f ≤ W_cnt * M * alpha_max`
-       (cancelling `T = 2^c` identically when `rho_num = T, M = S * T`, Theorem N39-2 Part 1(a)).
+       (cancelling `T = 2^c` identically when `rho_num = T, M = S * T`, Paper 8 Theorem 3.1(1a)).
     4. **`r2_yes_only_nondet_cauchy_schwarz_packing`** (ALL `X, Y, W_cnt, M, T, alpha_max, rho_num : Nat`,
        ALL `f : Fin X → Fin Y → Bool`, ALL YES-only `τ`-aware `R = 2` non-deterministic protocols):
        Exact integer weighted Cauchy–Schwarz collapse
        `(rho_num * countOnes f) ^ 2 ≤ alpha_max * (W_cnt * M) ^ 2 * X * Y`
        (dividing by `(T * X * Y)^2` yields `(ρ · μ(f⁻¹(1)))^2 ≤ α_μ(f) · (2^{W + s})^2`,
-       cancelling `T^2 = 2^{2c}` identically at `c = ∞`, Theorem N39-2 Part 3(a)).
+       cancelling `T^2 = 2^{2c}` identically at `c = ∞`, Paper 8 Theorem 3.1(3)).
     5. **`am_catbwpeb_exact_polynomial_identities`** (ALL `t0 t1 u u1 u2 v1 v2 : Int`):
-       All FOUR exact formal algebraic identities of Theorem N39-1 Part 3 (3-MAC bilinear
+       All FOUR exact formal algebraic identities of Paper 8 Theorem 2.1(3) (3-MAC bilinear
        `CatBWPeb(1, 2)` squaring, 3-MAC `s=1, c=1` squaring, 3-MAC `AM-CatBWPeb(2, 1)` on
        `(x1*y1, x2*y2)`, and 4-MAC `AM-CatBWPeb(1, 2)` on `P_3 = x1*x2*x3`).
 -/
@@ -312,7 +312,7 @@ private theorem nat_weighted_cs {α : Type} (l : List α) (a b : α → Nat) (K 
   omega
 
 
-/-! ## Section 1: Theorem 1 — The Exact Hypercube Complement Protocol (`ag/39` Thm N39-2 Part 2) -/
+/-! ## Section 1: Theorem 1 -- The Exact Hypercube Complement Protocol (Paper 8 Thm 3.1(2)) -/
 
 /-- Insert bit `true` at coordinate `x : Fin N` into an `(N - 1)`-bit catalytic tape `tau`. -/
 def ins1 {N : Nat} (hN : N ≥ 2) (tau : Fin (N - 1) → Bool) (x : Fin N) (i : Fin N) : Bool :=
@@ -347,7 +347,7 @@ def hcOut {N : Nat} (x : Fin N) (m2 : Fin N → Bool) : Bool :=
 def hcRest {N : Nat} (hN : N ≥ 2) (x : Fin N) (m2 : Fin N → Bool) : Fin (N - 1) → Bool :=
   delAt hN (fun i => if i = x then true else !(m2 i)) x
 
-/-- **Theorem 1 (`hypercube_complement_protocol_exact` — Parametric for ALL `N ≥ 2`):**
+/-- **Theorem 1 (`hypercube_complement_protocol_exact` -- Parametric for ALL `N ≥ 2`):**
     The Hypercube Complement Protocol (`R = 2, s = 1, W = 0, c = N - 1`) achieves BOTH:
       (1) 100% Soundness & Completeness: `hcOut x (hcR2 y (hcR1 hN x tau)) = decide (x = y)`, AND
       (2) 100% Exact YES-Restoration: `x = y → hcRest hN x (hcR2 y (hcR1 hN x tau)) = tau`! -/
@@ -388,13 +388,13 @@ theorem hypercube_complement_protocol_exact (N : Nat) (hN : N ≥ 2)
       simp only [hnotlt, hnoteq, ↓reduceDIte, Nat.add_sub_cancel]
 
 
-/-! ## Section 2: Theorem 2 — Non-Deterministic Catalytic Injectivity & Cut Bound (`ag/39` Thm N39-1 Part 2(c)) -/
+/-! ## Section 2: Theorem 2 -- Non-Deterministic Catalytic Injectivity & Cut Bound (Paper 8 Thm 2.1(2b)) -/
 
 /-- Total accepting pairs `(f, c0) ∈ Fin F × Fin T` in an event `E`. -/
 def countAcc2 {F T : Nat} (E : Fin F → Fin T → Bool) : Nat :=
   sumList (List.finRange F) (fun f => countFin (fun c0 => E f c0))
 
-/-- **Theorem 2 (`nondet_catalytic_injectivity_and_cut_bound` — Parametric for ALL finite `F, T, M`):**
+/-- **Theorem 2 (`nondet_catalytic_injectivity_and_cut_bound` -- Parametric for ALL finite `F, T, M`):**
     For ANY non-deterministic catalytic machine with sound restoration (`accepts → finalCat = c0`)
     and read-once cut-splicing at cut `t`:
       (1) For EVERY fixed oracle `f`, the snapshot map `c0 ↦ snap f c0 (selW f c0)` is
@@ -494,7 +494,7 @@ theorem nondet_catalytic_injectivity_and_cut_bound
   exact htot
 
 
-/-! ## Section 3: Theorem 3 — Exact `R = 1.5` Strong-Sound Non-Det Packing (`ag/39` Thm N39-2 Part 1(a)) -/
+/-! ## Section 3: Theorem 3 -- Exact `R = 1.5` Strong-Sound Non-Det Packing (Paper 8 Thm 3.1(1a)) -/
 
 /-- Memoryless `R = 1.5` non-deterministic catalytic protocol (Bob decides at R1; R2 restores). -/
 structure NondetCat15 (X Y W_cnt M T : Nat) where
@@ -516,7 +516,7 @@ def NondetCat15.B {X Y W_cnt M T : Nat} (P : NondetCat15 X Y W_cnt M T)
     (w : Fin W_cnt) (m1 : Fin M) (y : Fin Y) : Bool :=
   P.acc w y m1
 
-/-- **Theorem 3 (`r15_strong_sound_nondet_packing` — Parametric for ALL `X, Y, W_cnt, M, T, alpha_max, rho_num`):**
+/-- **Theorem 3 (`r15_strong_sound_nondet_packing` -- Parametric for ALL `X, Y, W_cnt, M, T, alpha_max, rho_num`):**
     For EVERY strong-sound `R = 1.5` non-deterministic catalytic protocol (allowing YES-only
     restoration of density `rho_num / T` and `τ`-aware Merlin!):
       `rho_num * countOnes f ≤ W_cnt * M * alpha_max`
@@ -697,7 +697,7 @@ theorem r15_strong_sound_nondet_packing {X Y W_cnt M T : Nat}
   exact Nat.le_trans hstep1 (Nat.le_trans hstep2 hstep3)
 
 
-/-! ## Section 4: Theorem 4 — Exact `R = 2` YES-Only `τ`-Aware Non-Det Cauchy–Schwarz Packing (`ag/39` Thm N39-2 Part 3(a)) -/
+/-! ## Section 4: Theorem 4 -- Exact `R = 2` YES-Only `τ`-Aware Non-Det Cauchy–Schwarz Packing (Paper 8 Thm 3.1(3)) -/
 
 /-- Memoryless `R = 2` non-deterministic catalytic protocol (Alice decides & restores at R2). -/
 structure NondetCat2 (X Y W_cnt M T : Nat) where
@@ -738,9 +738,9 @@ private theorem sumList_allTriples {W_cnt M : Nat} (g : Fin W_cnt → Fin M → 
   apply sumList_congr; intro m1 _
   exact sumList_map (List.finRange M) (fun m2 => (w, m1, m2)) (fun t => g t.1 t.2.1 t.2.2)
 
-/-- **Theorem 4 (`r2_yes_only_nondet_cauchy_schwarz_packing` — Parametric for ALL `X, Y, W_cnt, M, T, alpha_max, rho_num`):**
-    For EVERY `R = 2` non-deterministic catalytic protocol — EVEN under **YES-only restoration**
-    (density `rho_num / T`) AND **`τ`-aware Merlin** `w = w(x, y, τ)` — if every monochromatic
+/-- **Theorem 4 (`r2_yes_only_nondet_cauchy_schwarz_packing` -- Parametric for ALL `X, Y, W_cnt, M, T, alpha_max, rho_num`):**
+    For EVERY `R = 2` non-deterministic catalytic protocol -- EVEN under **YES-only restoration**
+    (density `rho_num / T`) AND **`τ`-aware Merlin** `w = w(x, y, τ)` -- if every monochromatic
     `1`-rectangle `A × B ⊆ f⁻¹(1)` satisfies `|A| * |B| ≤ alpha_max`, then:
       `(rho_num * countOnes f) ^ 2 ≤ alpha_max * (W_cnt * M) ^ 2 * X * Y`!
     Dividing by `(T * X * Y)^2` yields `((rho_num/T) · μ(f⁻¹(1)))^2 ≤ α_μ(f) · (2^{W + s})^2`
@@ -978,11 +978,11 @@ theorem r2_yes_only_nondet_cauchy_schwarz_packing {X Y W_cnt M T : Nat}
   exact Nat.le_trans hsq_le (Nat.le_trans hcs hfin)
 
 
-/-! ## Section 5: Theorem 5 — Exact Algebraic `CatBWPeb` & `AM-CatBWPeb` Polynomial Identities (`ag/39` Thm N39-1 Part 3) -/
+/-! ## Section 5: Theorem 5 -- Exact Algebraic `CatBWPeb` & `AM-CatBWPeb` Polynomial Identities (Paper 8 Thm 2.1(3)) -/
 
-/-- **Theorem 5 (`am_catbwpeb_exact_polynomial_identities` — Parametric for ALL `Int`):**
+/-- **Theorem 5 (`am_catbwpeb_exact_polynomial_identities` -- Parametric for ALL `Int`):**
     Simultaneously verifies ALL FOUR exact formal algebraic cancellation identities of
-    Theorem N39-1 Part 3:
+    Paper 8 Theorem 2.1(3):
       (a) 3-MAC bilinear `CatBWPeb(1, 2)` squaring:
           `-2 * t0 * t1 + (t0 + u) * (t1 - u) + (t0 - u) * (t1 + u) = -2 * u * u`,
       (b) Repaired 3-MAC `s=1, c=1` squaring:

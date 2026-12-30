@@ -2,29 +2,29 @@
   UnifiedConverterAndCompanion.lean
   =================================
   Pure Lean 4 (zero Mathlib, zero `import`s, zero `sorry`, zero `admit`, zero `axiom`,
-  zero `unsafe`, standard axioms only!) formal parametric mechanization of Wave C1
-  (`ag/41A`) & Astra Step 11A/11B (`step11a.md`, `step11b.md`, `companion.md`):
+  zero `unsafe`, standard axioms only!) formal parametric mechanization of Paper 7
+  Sections 2–3 (Unified Coloring Converter, Homogenized Gate, Companion Subgroups, & CRT):
 
-    1. **`astra_5line_unified_converter_exact`** (Parametric over EVERY abstract field
+    1. **`unified_5line_coloring_converter_exact`** (Parametric over EVERY abstract field
        `FieldBase F` and EVERY `p ≥ 2`):
        (a) For EVERY coloring `c : Fin p → F` with nonzero adjacent cyclic differences
            `δ(a) = c((a+1)%p) - c(a) ≠ 0`, EVERY multiplier `σ : F` (including `σ = 0`!),
            and EVERY `(a, z, Y) : Fin p × F × Bool`, every non-call step is an explicit
            two-sided bijection on `Fin p × F`, `shiftBwd` factors as `neg ∘ shiftFwd ∘ neg`,
-           and Astra's 5-line unified coloring converter satisfies
+           and the 5-line unified coloring converter satisfies
              `step5 (shiftBwd Y (step3 (shiftFwd Y (step1 (a, z))))) = (a, z + if Y then σ else 0)`.
        (b) For EVERY `p ≥ 2` and EVERY field `F` with a third element `t ∉ {0, 1}` (`|F| ≥ 3`),
            constructs an explicit valid adjacent-distinct coloring `c : Fin p → F`.
     2. **`homogenized_deg2_6call_gate_exact`** (Parametric over EVERY `FieldBase F` with
        three distinct points `0, s1, s2`, e.g. `{0, 1, ω} ⊂ F_4` or `{0, 1, 2} ⊂ F_p, p ≥ 3`):
-       Mechanizes Astra's `step11a.md` homogenized degree-2 local gate for EVERY degree-≤2
+       Mechanizes the Paper 7 Section 3 homogenized degree-2 local gate for EVERY degree-≤2
        polynomial `P(u, v) = c0 + c1*u + c2*v + c3*u*v` (covering `AND, OR, NAND, XOR, NOT`),
        ANY dirty operands `(X0, X1)`, ANY target `Z`, ANY child values `(U, V)`, and ANY `σ : F`:
        proves every non-call scaling is invertible, the 6-call (3 per operand, all `+1`)
        program adds `σ * P(U, V)` into `Z` cleanly, and the 3rd-step undo scaling restores
        `(X0, X1)` identically!
     3. **`companion_commuting_subgroups_exact`** (Parametric for ANY state type `Ω`, ANY `b ≥ 1`,
-       and ANY per-coordinate orders `ord : Fin b → Nat` with `ord i ≥ 1` — covering both
+       and ANY per-coordinate orders `ord : Fin b → Nat` with `ord i ≥ 1` -- covering both
        uniform prime characteristic `p` and mixed odd Abelian products `∏ A_i`!):
        For ANY 2-call unconditional program `P2 ∘ Q(ε2, Y) ∘ P1 ∘ Q(ε1, Y) ∘ P0 = T(Y)`
        normalized at `Y = 0` with `P2, P0` bijections and disjoint-support additive, commuting
@@ -35,14 +35,14 @@
          - full elementwise commutativity of the generated subgroups `Γ_i = ⟨H(e_i), L(e_i)⟩`
            and `Γ_j = ⟨H(e_j), L(e_j)⟩` for ALL `i ≠ j`, AND
          - exact order inheritance `H(e_i)^[ord i] = id` and `L(e_i)^[ord i] = id`!
-    4. **`nested_threshold_xor_and_twos_complement_exact`** (Wave C1 Discovery 2, ALL `L ≥ 1`,
+    4. **`nested_threshold_xor_and_twos_complement_exact`** (Paper 7 Thm 3.2, ALL `L ≥ 1`,
        `P ≥ 1`, `K : Nat`):
        (a) Nested-Interval XOR Identity: `a ≤ b → decide (a ≤ V ∧ V < b) = xor (decide (a ≤ V)) (decide (b ≤ V))`.
        (b) Exact Two's-Complement Carry-Out Identity: for ALL `L ≥ 1`, `B < 2^L`, `U + C < 2^L`,
            `(U + C + (2^L - 1 - B) + 1) / 2^L = if B ≤ U + C then 1 else 0`.
        (c) Multi-Interval CRT Telescoping XOR Identity: for ALL `P ≥ 1`, `t ≤ P`, `V < (K + 1) * P`,
            the telescoping XOR of `2K + 1` threshold comparisons equals `decide (t ≤ V % P)`.
-    5. **`wilson_homogenized_degree_extraction`** (Wave C1 Discovery 1, ALL primes `p ≥ 2`):
+    5. **`wilson_homogenized_degree_extraction`** (Paper 7 Thm 3.1, ALL primes `p ≥ 2`):
        Self-contained pure Lean 4 proofs of Extended-GCD modular inversion, Euclid's Lemma,
        the Binomial Theorem, Fermat's Little Theorem (`a % p = 0 → a^(p-1) % p = 0` and
        `a % p ≠ 0 → a^(p-1) % p = 1`), the finite-field Power-Sum Vanishing & Wilson Top-Degree
@@ -217,7 +217,7 @@ theorem inv_neg {a : F} (ha : a ≠ fb.zero) : fb.inv (fb.neg a) = fb.neg (fb.in
 end FieldBase
 
 
-/-! ## Section 1: Theorem 1 — Astra's 5-Line Unified Coloring Converter (`step11b.md` §1) -/
+/-! ## Section 1: Theorem 1 -- The 5-Line Unified Coloring Converter (Paper 7 Thm 2.1) -/
 
 /-- Cyclic successor `(a + 1) mod p` on `Fin p`. -/
 def nextFin {p : Nat} (hp : 0 < p) (a : Fin p) : Fin p :=
@@ -239,7 +239,7 @@ def shiftBwd {F : Type} {p : Nat} (hp : 0 < p) (Y : Bool) (s : Fin p × F) : Fin
 def negSrc {F : Type} {p : Nat} (hp : 0 < p) (s : Fin p × F) : Fin p × F :=
   (⟨(p - s.1.val) % p, Nat.mod_lt _ hp⟩, s.2)
 
-/-- Step 1 of Astra's 5-line converter: `(a, z) ↦ (a, δ(a) * z - σ * c(a))`. -/
+/-- Step 1 of the 5-line converter: `(a, z) ↦ (a, δ(a) * z - σ * c(a))`. -/
 def convStep1 {F : Type} (fb : FieldBase F) {p : Nat} (hp : 0 < p)
     (c : Fin p → F) (σ : F) (s : Fin p × F) : Fin p × F :=
   (s.1, fb.sub (fb.mul (delta fb hp c s.1) s.2) (fb.mul σ (c s.1)))
@@ -249,7 +249,7 @@ def convStep1Inv {F : Type} (fb : FieldBase F) {p : Nat} (hp : 0 < p)
     (c : Fin p → F) (σ : F) (s : Fin p × F) : Fin p × F :=
   (s.1, fb.mul (fb.inv (delta fb hp c s.1)) (fb.add s.2 (fb.mul σ (c s.1))))
 
-/-- Step 3 of Astra's 5-line converter: `(a, z) ↦ (a, z + σ * c(a))`. -/
+/-- Step 3 of the 5-line converter: `(a, z) ↦ (a, z + σ * c(a))`. -/
 def convStep3 {F : Type} (fb : FieldBase F) {p : Nat}
     (c : Fin p → F) (σ : F) (s : Fin p × F) : Fin p × F :=
   (s.1, fb.add s.2 (fb.mul σ (c s.1)))
@@ -259,7 +259,7 @@ def convStep3Inv {F : Type} (fb : FieldBase F) {p : Nat}
     (c : Fin p → F) (σ : F) (s : Fin p × F) : Fin p × F :=
   (s.1, fb.sub s.2 (fb.mul σ (c s.1)))
 
-/-- Step 5 of Astra's 5-line converter: `(a, z) ↦ (a, z / δ(a))`. -/
+/-- Step 5 of the 5-line converter: `(a, z) ↦ (a, z / δ(a))`. -/
 def convStep5 {F : Type} (fb : FieldBase F) {p : Nat} (hp : 0 < p)
     (c : Fin p → F) (s : Fin p × F) : Fin p × F :=
   (s.1, fb.div s.2 (delta fb hp c s.1))
@@ -312,7 +312,7 @@ theorem shiftBwd_eq_negSrc_shiftFwd_negSrc {F : Type} {p : Nat} (hp : p ≥ 2)
           rw [h1, h2, Nat.add_mod_right]
   · rfl
 
-/-- **Flagship Theorem 1 (`astra_5line_unified_converter_exact`):**
+/-- **Flagship Theorem 1 (`unified_5line_coloring_converter_exact`):**
     Over EVERY commutative field `FieldBase F` and EVERY `p ≥ 2`:
       (a) For EVERY valid coloring `c : Fin p → F` (`δ(a) ≠ 0`) and EVERY `σ : F`
           (including `σ = 0`!), Steps 1, 3, and 5 are exact two-sided bijections on
@@ -320,7 +320,7 @@ theorem shiftBwd_eq_negSrc_shiftFwd_negSrc {F : Type} {p : Nat} (hp : p ≥ 2)
           computes `(a, z) ↦ (a, z + if Y then σ else 0)` identically!
       (b) For EVERY `t ∈ F \ {0, 1}` (i.e. `|F| ≥ 3`), there exists a valid coloring
           `c : Fin p → F` with `∀ a, δ(a) ≠ 0`! -/
-theorem astra_5line_unified_converter_exact {F : Type} (fb : FieldBase F)
+theorem unified_5line_coloring_converter_exact {F : Type} (fb : FieldBase F)
     (p : Nat) (hp : p ≥ 2) :
     (∀ (c : Fin p → F),
       (∀ a : Fin p, delta fb (by omega) c a ≠ fb.zero) →
@@ -472,7 +472,7 @@ theorem astra_5line_unified_converter_exact {F : Type} (fb : FieldBase F)
           exact fb.zero_ne_one
 
 
-/-! ## Section 2: Theorem 2 — Astra's `step11a.md` Homogenized Degree-2 6-Call Local Gate -/
+/-! ## Section 2: Theorem 2 -- Homogenized Degree-2 6-Call Local Gate (Paper 7 Sec. 3) -/
 
 /-- General bivariate degree-≤2 polynomial `P(u, v) = c0 + c1*u + c2*v + c3*u*v`
     (uniformly covers `AND, OR, NAND, XOR, NOT` and every quadratic Boolean gate!). -/
@@ -582,7 +582,7 @@ private theorem homPoly2_quadratic {F : Type} (fb : FieldBase F) (c0 c1 c2 c3 X0
   congr 1
   rw [← fb.add_assoc, fb.add_comm (fb.add t10 t20) t30, fb.add_assoc]
 
-/-- Explicit 3-register state `(Z, r0, r1)` update for Astra's `step11a.md` homogenized
+/-- Explicit 3-register state `(Z, r0, r1)` update for the Paper 7 homogenized
     degree-2 6-call local gate (3 child calls `+U` on `r0`, 3 child calls `+V` on `r1`,
     zero negative calls!). -/
 def homDeg2Gate {F : Type} (fb : FieldBase F) (s1 s2 c0 c1 c2 c3 σ U V : F)
@@ -815,7 +815,7 @@ theorem homogenized_deg2_6call_gate_exact {F : Type} (fb : FieldBase F)
   · rfl
 
 
-/-! ## Section 3: Theorem 3 — Exact Group-Theoretic Core of Astra's `companion.md` -/
+/-! ## Section 3: Theorem 3 -- Exact Group-Theoretic Core of Companion Space (Paper 7 Thm 2.2) -/
 
 /-- A concrete bijection on `Ω` bundled with its two-sided inverse. -/
 structure Bij (Ω : Type) where
@@ -893,7 +893,7 @@ private theorem evalGenWord_comm {Ω : Type} (h1 l1 h2 l2 : Ω → Ω)
           comm_evalGenWord_left l1 h2 l2 lh ll w2]
 
 /-- **Flagship Theorem 3 (`companion_commuting_subgroups_exact`):**
-    Mechanizes the exact group-theoretic core of Astra's `companion.md` (and its `ag/41A`
+    Mechanizes the exact group-theoretic core of Paper 7 Theorem 2.2 (including its
     generalization to arbitrary mixed per-coordinate orders `ord : Fin b → Nat`!):
     Given ANY state space `Ω`, ANY `b ≥ 1`, ANY 2-call unconditional program
       `P2 ∘ Q(ε2, Y) ∘ P1 ∘ Q(ε1, Y) ∘ P0 = T(Y)`
@@ -1034,7 +1034,7 @@ theorem companion_commuting_subgroups_exact
     wi wj ω
 
 
-/-! ## Section 4: Theorem 4 — Nested-Interval XOR, Two's-Complement Carry-Out, & CRT Telescoping -/
+/-! ## Section 4: Theorem 4 -- Nested-Interval XOR, Two's-Complement Carry-Out, & CRT Telescoping -/
 
 /-- Telescoping XOR sum of `2K + 1` threshold comparisons for CRT interval reconstruction:
       `⊕_{k=0}^{K} [V ≥ k*P + t] ⊕ ⊕_{k=1}^{K} [V ≥ k*P]`. -/
@@ -1058,7 +1058,7 @@ private theorem threshXorSum_of_ge (P t V : Nat) (ht : t ≤ P) :
       rfl
 
 /-- **Flagship Theorem 4 (`nested_threshold_xor_and_twos_complement_exact`):**
-    Mechanizes Wave C1 Discovery 2 parametrically for ALL bit-widths `L ≥ 1` and moduli `P ≥ 1`:
+    Mechanizes Paper 7 Theorem 3.2 parametrically for ALL bit-widths `L ≥ 1` and moduli `P ≥ 1`:
       (a) Nested-Interval XOR Identity: for ALL `a ≤ b` and ALL `V : Nat`,
             `decide (a ≤ V ∧ V < b) = xor (decide (a ≤ V)) (decide (b ≤ V))`.
       (b) Exact Two's-Complement Carry-Out Identity: for ALL `L ≥ 1`, `B < 2^L`, `U + C < 2^L`,
@@ -1129,7 +1129,7 @@ theorem nested_threshold_xor_and_twos_complement_exact :
             simp [hcmp, hcmp']
 
 
-/-! ## Section 5: Theorem 5 — Self-Contained Fermat/Wilson Homogenized Degree Extraction -/
+/-! ## Section 5: Theorem 5 -- Self-Contained Fermat/Wilson Homogenized Degree Extraction -/
 
 /-- Primality predicate on `Nat`: `p ≥ 2` and no strict nontrivial divisor `1 < d < p`. -/
 def IsPrime (p : Nat) : Prop :=
@@ -1729,7 +1729,8 @@ theorem wilson_homogenized_degree_extraction (p : Nat) (hp : IsPrime p) :
 
 end UnifiedConverterAndCompanion
 
-#print axioms UnifiedConverterAndCompanion.astra_5line_unified_converter_exact
+#print axioms UnifiedConverterAndCompanion.unified_5line_coloring_converter_exact
+#print axioms UnifiedConverterAndCompanion.shiftBwd_eq_negSrc_shiftFwd_negSrc
 #print axioms UnifiedConverterAndCompanion.homogenized_deg2_6call_gate_exact
 #print axioms UnifiedConverterAndCompanion.companion_commuting_subgroups_exact
 #print axioms UnifiedConverterAndCompanion.nested_threshold_xor_and_twos_complement_exact

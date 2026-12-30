@@ -3,37 +3,37 @@
   =============================
   Pure Lean 4.37.1 (zero Mathlib, zero `import`s, zero `sorry`, zero `admit`,
   zero `axiom`, zero `unsafe`, zero `partial`, zero `opaque`, zero `native_decide`,
-  standard axioms only!) formal mechanization of Paper 9 (`ag/67A` + Claude
-  Challenge B + `ag/67C`: Exact Algebraic Time Lower Bounds for `SAT` and
-  `Σ_k SAT` on Non-Oblivious `d`-D Single-Work-Tape TMs and `γ`-Separator Models):
+  standard axioms only!) formal mechanization of Paper 9 (Exact Algebraic
+  Time Lower Bounds for `SAT` and `Σ_k SAT` on Non-Oblivious `d`-D Single-Work-Tape
+  TMs and `γ`-Separator Models):
 
-    1. **`thm_tree_stack_equivalence_and_T_mono`** (`B.1–B.3` & `ag/67A`):
+    1. **`thm_tree_stack_equivalence_and_T_mono`** (Paper 9 Section 3):
        Exact literal stack machine `literalRun`, strict split-shrinkage equivalence
        (`0 < σ < d ↔ 0 < σ ∧ γσ < w`), stack invariant `0 ≤ a_i ≤ b_i`, exact
        3-node proof-tree (`pop`, `chain`, `join`) flattening equivalence, and
        monotonicity of the Bellman operator `T` over exact rationals.
-    2. **`thm_alpha_scaling_law`** (`B.7` & `U-2` Scaling):
+    2. **`thm_alpha_scaling_law`** (Paper 9 Section 3 Scaling Law):
        Exact recurrence `α_{k+1} = 1 + (1 - γ) α_k`, strict monotonicity
        `α_k < α_{k+1} < 1 / γ`, and closed-form `k`-rule floor witness for `k ≥ 2`.
-    3. **`ceiling_one_over_gamma`** (`B.6` Universal Ceiling Barrier):
-       Exact invariant `Ψ(d, y) = max(d, y / γ)` preserved by all rules — no
+    3. **`ceiling_one_over_gamma`** (Paper 9 Section 3 Universal Ceiling Barrier):
+       Exact invariant `Ψ(d, y) = max(d, y / γ)` preserved by all rules -- no
        stack-machine proof of ANY length can refute `c = 1 / γ` for any `k ≥ 1`.
-    4. **`thm_deg6_and_deg10_algebraic_laws`** (`Thm U-2` Polynomial Laws):
+    4. **`thm_deg6_and_deg10_algebraic_laws`** (Paper 9 Section 3 Polynomial Laws):
        Exact rational identities for the degree-6 (`d ≥ 2`) and degree-10 (`d = 1`)
        algebraic laws, plus exact coefficient identity
        `[64, -160, 96, 80, -140, 78, -68, 82, -64, 28, -9]` at `k = 1`.
-    5. **`thm_refute_four_thirds`** (`ag/67C`):
+    5. **`thm_refute_four_thirds`** (Paper 9 Section 3 Rational Refutations):
        Exact 63-rule literal stack-machine refutation of `c = 4/3` at `γ = 1/2, k = 1`
        with strict split-shrinkage on every `'S'` step.
-    6. **`thm_refute_47_39`** (`ag/67C`):
+    6. **`thm_refute_47_39`** (Paper 9 Section 3 Rational Refutations):
        Exact 31-rule literal stack-machine refutation of `c = 47/39` at `γ = 2/3, k = 1`
        with strict split-shrinkage on every `'S'` step.
-    7. **`thm_refute_39_34_ceiling`** (`ag/67C` Lemma B.5 Exact Continuous Ceiling):
+    7. **`thm_refute_39_34_ceiling`** (Paper 9 Section 3 Exact Continuous Ceiling):
        Exact 4-piece piecewise-linear monotone invariant over ALL exact rationals
        `(d, y) ≥ (0, 0)` and ALL `0 < σ ≤ d` proving `Ψ ≤ (39/34) max(d, y)`,
        `Ψ ≤ T(Ψ)`, `Ψ(1, 0) > 1`, and NO stack-machine proof of ANY length can
        refute `c = 39/34` at `γ = 3/4, k = 1`.
-    8. **`thm_sigma2_d1_beats_16814`** (`ag/67A` + `ag/67C`):
+    8. **`thm_sigma2_d1_beats_16814`** (Paper 9 Section 3, `Σ₂SAT` at `d = 1`):
        Exact 38-rule literal stack-machine refutation of `c = 8407/5000` (`1.6814`)
        at `γ = 1/2, k = 2` (`Σ₂SAT` on 1-tape TMs) with strict split-shrinkage.
 -/
@@ -488,7 +488,7 @@ theorem mul_div_assoc_eq {a b c : Q} (hc : lt zero c) : eq (mul a (div b c)) (di
 end Q
 
 -- ============================================================================
--- Section 2: Literal Alternation-Trading Stack Machine (`B.1–B.3` & `ag/67A`)
+-- Section 2: Literal Alternation-Trading Stack Machine (Paper 9 Section 3)
 -- ============================================================================
 
 /-- Literal stack-machine rule: Speedup `S σ` or Slowdown/Pop `P j`. -/
@@ -507,7 +507,7 @@ def popMax (acc : Q) : List (Q × Q) → Q
   | [] => acc
   | (a, b) :: rest => popMax (Q.max (Q.max acc a) b) rest
 
-/-- Exact textbook one-step transition of Definition B.1 (`literal_run` in `challenge_b_core.py`). -/
+/-- Exact one-step transition of the alternation-trading stack machine (Paper 9 Section 3). -/
 def literalStep (γ c : Q) (k : Nat) (u0 : Q) (stk : List (Q × Q)) (d : Q) :
     Rule → Option (List (Q × Q) × Q)
   | Rule.S σ =>
@@ -543,7 +543,7 @@ def literalRun (γ c : Q) (k : Nat) (d0 u0 : Q) (rules : List Rule) : Option Q :
   | some ([], d') => some d'
   | _ => none
 
-/-- `ag/67A` strict split-shrinkage equivalence: `γ σ < w ↔ σ < d` for `w = d - (1 - γ) σ`. -/
+/-- Strict split-shrinkage equivalence: `γ σ < w ↔ σ < d` for `w = d - (1 - γ) σ`. -/
 theorem strict_shrinkage_iff_gamma_lt_w (γ d σ : Q) :
     Q.lt (Q.mul γ σ) (Q.sub d (Q.mul (Q.sub Q.one γ) σ)) ↔ Q.lt σ d := by
   have heq : Q.eq (Q.add (Q.mul γ σ) (Q.mul (Q.sub Q.one γ) σ)) σ := by
@@ -587,7 +587,7 @@ def AllStrictShrinkAux (γ c : Q) (k : Nat) (u0 : Q) (stk : List (Q × Q)) (d : 
 def AllStrictShrink (γ c : Q) (k : Nat) (d0 u0 : Q) (rules : List Rule) : Prop :=
   AllStrictShrinkAux γ c k u0 [] d0 rules
 
-/-- Lemma B.2 stack invariant: every block `(a, b)` on the stack satisfies `0 ≤ a ≤ b`. -/
+/-- Stack invariant: every block `(a, b)` on the stack satisfies `0 ≤ a ≤ b`. -/
 def StackValid (stk : List (Q × Q)) : Prop :=
   ∀ p ∈ stk, Q.le Q.zero p.1 ∧ Q.le p.1 p.2
 
@@ -1027,7 +1027,7 @@ theorem popMax_valid_cons_eq {a b d u0 : Q} {rest : List (Q × Q)} {j : Nat}
       (Q.eq_trans (popMax_acc_eq (Q.max d b) (topB (rest.drop m) u0) (rest.take m))
                   (Q.max_eq_max (Q.eq_refl _) (popMax_valid_take_eq rest m hrest)))
 
-/-- 3-node proof-tree grammar of Lemma B.3 (`pop`, `chain`, `join`). -/
+/-- 3-node proof-tree grammar (`pop`, `chain`, `join`, Paper 9 Section 3). -/
 inductive ProofTree where
   | pop
   | chain (s : Q) (t1 t2 : ProofTree)
@@ -1043,7 +1043,7 @@ def ProofTree.Valid (k : Nat) : Nat → ProofTree → Prop
       1 ≤ j ∧ j < k ∧ Q.lt Q.zero s ∧ Q.le s Q.one ∧
       ProofTree.Valid k (j + 1) t
 
-/-- Exact rational tree evaluation `V_j(t; d, y)` (Lemma B.3). -/
+/-- Exact rational tree evaluation `V_j(t; d, y)` (Paper 9 Section 3). -/
 def evalTree (γ c : Q) : Nat → ProofTree → Q → Q → Q
   | _, ProofTree.pop, d, y => Q.mul c (Q.max d y)
   | j, ProofTree.chain s t1 t2, d, y =>
@@ -1060,7 +1060,7 @@ def evalTree (γ c : Q) : Nat → ProofTree → Q → Q → Q
       let y2 := Q.max y (Q.mul γ σ)
       Q.max (evalTree γ c (j + 1) t σ y2) (Q.mul c yh)
 
-/-- Flatten a type-`j` proof tree into literal stack-machine rules (`flatten` in `challenge_b_core.py`). -/
+/-- Flatten a type-`j` proof tree into literal stack-machine rules (Paper 9 Section 3). -/
 def flattenTree (γ c : Q) : Nat → ProofTree → Q → Q → List Rule
   | j, ProofTree.pop, _, _ => [Rule.P j]
   | j, ProofTree.chain s t1 t2, d, y =>
@@ -1191,7 +1191,7 @@ theorem evalTree_mono {γ c : Q} (hγ0 : Q.le Q.zero γ) (hγ1 : Q.le γ Q.one) 
     have hy2 := Q.max_le_max hy (Q.mul_le_mul_of_nonneg_left hγ0 hσ)
     exact Q.max_le_max (ih hvt hσ hy2) (Q.mul_le_mul_of_nonneg_left hc0 hyh)
 
-/-- Lemma B.3 core stack equivalence: flattening ANY valid type-`j` proof tree `t`
+/-- Core stack equivalence: flattening ANY valid type-`j` proof tree `t`
     and executing it on any stack `Q.eq`-equivalent to `((a, y) :: rest, d)` produces
     `(stk_out, d_out)` with `StackEq stk_out (rest.drop (j - 1))` and
     `d_out = max(V_j(t; d, y), c * restBMax rest (j - 1) u0)`. -/
@@ -1308,7 +1308,7 @@ theorem literalExec_flattenTree {γ c u0 : Q} {k : Nat}
           (Q.mul c (restBMax rest (j - 1) u0))
         exact Q.eq_trans heq2 (Q.eq_trans (Q.max_eq_max (Q.eq_refl _) hdist) (Q.eq_symm hassoc))
 
-/-- Root equivalence (`B.3`): for ANY valid non-pop proof tree `t` (`chain` or `join`)
+/-- Root equivalence (Paper 9 Section 3): for ANY valid non-pop proof tree `t` (`chain` or `join`)
     at `j = 1` and `d > 0`, running the literal stack machine from `([], d)` with `u0 = 0`
     on `flattenTree γ c 1 t d 0` terminates with empty stack and exact value `evalTree γ c 1 t d 0`. -/
 theorem literalRun_flattenTree_root {γ c d : Q} {k : Nat} {t : ProofTree}
@@ -1408,7 +1408,7 @@ def FamilyMono (k : Nat) (Ψ : Nat → Q → Q → Q) : Prop :=
 def FamilyNonneg (k : Nat) (Ψ : Nat → Q → Q → Q) : Prop :=
   ∀ j, 1 ≤ j → j ≤ k → ∀ d y, Q.le Q.zero d → Q.le Q.zero y → Q.le Q.zero (Ψ j d y)
 
-/-- Monotonicity of the Bellman operator `T` over all exact rationals (`B.3` / `B.5`). -/
+/-- Monotonicity of the Bellman operator `T` over all exact rationals (Paper 9 Section 3). -/
 theorem T_step_mono {γ c : Q} {k : Nat} {Ψ1 Ψ2 : Nat → Q → Q → Q}
     (hnn1 : FamilyNonneg k Ψ1) (hmono2 : FamilyMono k Ψ2)
     (hle : ∀ j, 1 ≤ j → j ≤ k → ∀ d y, Q.le Q.zero d → Q.le Q.zero y → Q.le (Ψ1 j d y) (Ψ2 j d y))
@@ -1442,11 +1442,11 @@ theorem T_step_mono {γ c : Q} {k : Nat} {Ψ1 Ψ2 : Nat → Q → Q → Q}
     exact Q.min_le_min hch (Q.max_le_max (hle (j + 1) (by omega) (by omega) σ _ hσnn hy20) (Q.le_refl _))
   · exact hch
 
-/-- **Flagship Theorem 1 (`B.1–B.3` & `ag/67A`):**
+/-- **Flagship Theorem 1 (Paper 9 Section 3):**
     Bundles:
       (1) Exact strict split-shrinkage equivalence (`γσ < w ↔ σ < d`),
-      (2) Lemma B.2 stack invariant preservation (`0 ≤ a_i ≤ b_i`),
-      (3) Lemma B.3 exact 3-node proof-tree to literal stack-machine equivalence at the root,
+      (2) Stack invariant preservation (`0 ≤ a_i ≤ b_i`),
+      (3) Exact 3-node proof-tree to literal stack-machine equivalence at the root,
       (4) Monotonicity of the Bellman operator `T` over exact rationals. -/
 theorem thm_tree_stack_equivalence_and_T_mono :
     (∀ γ d σ : Q, Q.lt (Q.mul γ σ) (Q.sub d (Q.mul (Q.sub Q.one γ) σ)) ↔ Q.lt σ d) ∧
@@ -1471,7 +1471,7 @@ theorem thm_tree_stack_equivalence_and_T_mono :
      T_step_mono hnn1 hmono2 hle hj1 hjk hy0 hσ0⟩
 
 -- ============================================================================
--- Section 2B: Direct Stack-Machine Lemma B.5 Soundness (`liftK`)
+-- Section 2B: Direct Stack-Machine Monotone-Invariant Soundness (`liftK`)
 -- ============================================================================
 
 /-- Minimum of `f 1, f 2, ..., f m` for `m ≥ 1`. -/
@@ -1551,7 +1551,7 @@ theorem liftK_mono_d {c u0 : Q} {k : Nat} {Ψ : Nat → Q → Q → Q}
     exact liftK_mono_d hk hnn hmono n (rest.drop (j - 1)) hlen' hstk'
       (Q.le_trans hΨnn (Q.le_max_left _ _)) (Q.max_le_max hΨle (Q.le_refl _))
 
-/-- Lemma B.5 pre-fixed point conditions on `Ψ : Nat → Q → Q → Q` over ALL exact rationals. -/
+/-- Monotone-invariant pre-fixed point conditions on `Ψ : Nat → Q → Q → Q` over ALL exact rationals. -/
 structure PreFixedPoint (γ c : Q) (k : Nat) (Ψ : Nat → Q → Q → Q) : Prop where
   hk      : 1 ≤ k
   nonneg  : FamilyNonneg k Ψ
@@ -1728,13 +1728,13 @@ theorem liftK_exec_ge {γ c : Q} {k : Nat} {Ψ : Nat → Q → Q → Q}
         | cons _ _ => exact h1
       exact Q.le_trans hstep_le (ih hs' hd' hex)
 
-/-- **Direct Stack-Machine Lemma B.5 Soundness Theorem (`B.5`):**
+/-- **Direct Stack-Machine Monotone-Invariant Soundness Theorem (Paper 9 Section 3):**
     For ANY pre-fixed point `Ψ` satisfying `PreFixedPoint γ c k Ψ` and ANY stack-machine
     proof `rules : List Rule` of ARBITRARY length starting from `([], d0)` (`0 ≤ d0`) and
     terminating at `([], d_final)`:
       (1) `d0 ≤ d_final` (so NO proof of any length can achieve `d_final < d0`),
       (2) if `rules ≠ []`, then even `Ψ 1 d0 0 ≤ d_final`! -/
-theorem lemma_B5_stack_machine_sound {γ c d0 d_final : Q} {k : Nat}
+theorem lemma_stack_machine_sound {γ c d0 d_final : Q} {k : Nat}
     {Ψ : Nat → Q → Q → Q} {rules : List Rule}
     (hγ0 : Q.le Q.zero γ) (hγ1 : Q.le γ Q.one) (hc0 : Q.le Q.zero c)
     (hp : PreFixedPoint γ c k Ψ) (hd0 : Q.le Q.zero d0)
@@ -1771,7 +1771,7 @@ theorem lemma_B5_stack_machine_sound {γ c d0 d_final : Q} {k : Nat}
               exact Q.le_trans h1 h2
 
 -- ============================================================================
--- Section 3: Exact Closed-Form Scaling Law & Ceiling Barrier (`B.6`, `B.7`, `U-2`)
+-- Section 3: Exact Closed-Form Scaling Law & Ceiling Barrier (Paper 9 Section 3)
 -- ============================================================================
 
 /-- Exact closed-form scaling factor `α_k(γ) = (1 - (1 - γ)^k) / γ`. -/
@@ -1863,7 +1863,7 @@ theorem alpha_pos {γ : Q} (hγ0 : Q.lt Q.zero γ) (hγ1 : Q.lt γ Q.one) :
   | 1, _ => Q.lt_of_eq_right (by unfold Q.lt Q.zero Q.one; decide) (Q.eq_symm (alpha_one hγ0))
   | k + 2, _ => Q.lt_trans (alpha_pos hγ0 hγ1 (by omega)) (alpha_strict_mono hγ0 hγ1 (k + 1))
 
-/-- Explicit `m`-speedup prefix for Proposition B.7: `σ_i = x * α_{m-i}(γ)` for `i = 0 .. m-1`
+/-- Explicit `m`-speedup prefix: `σ_i = x * α_{m-i}(γ)` for `i = 0 .. m-1`
     starting at `d = x * α_{m+1}(γ)` down to `d = x * α_1(γ) = x`. -/
 def b7Speedups (γ x : Q) : Nat → List Rule
   | 0 => []
@@ -1960,7 +1960,7 @@ theorem b7Speedups_exec {γ c x : Q} {k : Nat}
       rw [hstk1_ne] at hlen'
       cases stk <;> simp [stk1, stk_tail] at hlen' ⊢ <;> omega
 
-/-- Proposition B.7 explicit `k`-rule floor witness for all `γ ∈ (0, 1)`, `k ≥ 2`, `0 < c < α_k(γ)`. -/
+/-- Explicit `k`-rule floor witness for all `γ ∈ (0, 1)`, `k ≥ 2`, `0 < c < α_k(γ)`. -/
 theorem b7_floor_witness {γ c : Q} {k : Nat}
     (hγ0 : Q.lt Q.zero γ) (hγ1 : Q.lt γ Q.one) (hk : 2 ≤ k)
     (hc0 : Q.lt Q.zero c) (hc : Q.lt c (alpha γ k)) :
@@ -2031,13 +2031,13 @@ theorem b7_floor_witness {γ c : Q} {k : Nat}
     apply hall_app _ _ [] Q.one stk' d' hex' hstr'
     simp only [AllStrictShrinkAux]; rw [hpop_step]; trivial
 
-/-- **Flagship Theorem 2 (`B.7` & `U-2` Scaling Law):**
+/-- **Flagship Theorem 2 (Paper 9 Section 3 Scaling Law):**
     For ALL `γ ∈ (0, 1)` and ALL `k : Nat`:
       (1) `α_1(γ) = 1`,
       (2) exact recurrence `α_{k+1}(γ) = 1 + (1 - γ) α_k(γ)`,
       (3) strict monotonicity `α_k(γ) < α_{k+1}(γ)`,
       (4) strict ceiling bound `α_k(γ) < 1 / γ`,
-      (5) Proposition B.7 explicit `k`-rule floor witness for all `k ≥ 2` and `0 < c < α_k(γ)`. -/
+      (5) Explicit `k`-rule floor witness for all `k ≥ 2` and `0 < c < α_k(γ)`. -/
 theorem thm_alpha_scaling_law :
     (∀ γ : Q, Q.lt Q.zero γ → Q.eq (alpha γ 1) Q.one) ∧
     (∀ γ : Q, Q.lt Q.zero γ → ∀ k : Nat,
@@ -2053,7 +2053,7 @@ theorem thm_alpha_scaling_law :
    fun _ h0 h1 k => ⟨alpha_strict_mono h0 h1 k, alpha_lt_inv_gamma h0 h1 k⟩,
    fun _ _ _ h0 h1 hk hc0 hc => b7_floor_witness h0 h1 hk hc0 hc⟩
 
-/-- Exact ceiling invariant `Ψ(d, y) = max(d, y / γ)` for Theorem B.6 (`c = 1 / γ`). -/
+/-- Exact ceiling invariant `Ψ(d, y) = max(d, y / γ)` for the universal ceiling (`c = 1 / γ`). -/
 def psiCeil (γ : Q) (_ : Nat) (d y : Q) : Q :=
   Q.max d (Q.div y γ)
 
@@ -2119,7 +2119,7 @@ theorem psiCeil_prefixed {γ : Q} {k : Nat}
     · exact hch
   · intro d _; exact Q.le_max_left d (Q.div Q.zero γ)
 
-/-- **Flagship Theorem 3 (`B.6` Universal Ceiling Barrier `ceiling_one_over_gamma`):**
+/-- **Flagship Theorem 3 (Paper 9 Section 3 Universal Ceiling Barrier `ceiling_one_over_gamma`):**
     For ALL `γ ∈ (0, 1)` and ALL `k ≥ 1`:
       (1) `Ψ(d, y) = max(d, y / γ)` satisfies `Ψ ≤ (1 / γ) * max(d, y)` and `Ψ ≤ T(Ψ)` everywhere,
       (2) NO stack-machine proof `rules : List Rule` of ANY length can refute `c = 1 / γ`:
@@ -2134,12 +2134,12 @@ theorem ceiling_one_over_gamma (γ : Q) (k : Nat)
   have hc0 : Q.le Q.zero (Q.div Q.one γ) :=
     Q.le_of_lt (Q.div_pos (by unfold Q.lt Q.zero Q.one; decide) hγ0)
   refine ⟨hp, fun rules d_final hrun => ?_⟩
-  have hle := (lemma_B5_stack_machine_sound (Q.le_of_lt hγ0) (Q.le_of_lt hγ1) hc0 hp
+  have hle := (lemma_stack_machine_sound (Q.le_of_lt hγ0) (Q.le_of_lt hγ1) hc0 hp
     (by unfold Q.le Q.zero Q.one; decide) hrun).1
   exact ⟨hle, Q.not_lt_of_le hle⟩
 
 -- ============================================================================
--- Section 4: Exact Degree-6 (`d ≥ 2`) & Degree-10 (`d = 1`) Algebraic Laws (`Thm U-2`)
+-- Section 4: Exact Degree-6 (`d ≥ 2`) & Degree-10 (`d = 1`) Algebraic Laws (Paper 9)
 -- ============================================================================
 
 /-- Exact Degree-6 (`d ≥ 2`) algebraic polynomial:
@@ -2149,7 +2149,7 @@ def polyDeg6 (γ α c : Q) : Q :=
     (Q.mul γ (Q.mul (Q.sq c) (Q.mul (Q.sub (Q.sq c) α) (Q.sq (Q.sub c (Q.mul (Q.sub Q.one γ) α))))))
     (Q.mul (Q.sub Q.one γ) (Q.pow α 3))
 
-/-- Exact 4-piece symbolic capacity `v_0` on the `d ≥ 2` branch (`Thm U-2`). -/
+/-- Exact 4-piece symbolic capacity `v_0` on the `d ≥ 2` branch (Paper 9). -/
 def v0Deg6 (γ α c : Q) : Q :=
   let δ := Q.sub Q.one γ
   let v2 := Q.div Q.one (Q.sub c (Q.mul δ α))
@@ -2167,7 +2167,7 @@ def polyDeg10 (α c : Q) : Q :=
       (Q.add (Q.mul (Q.ofNat 4) (Q.mul c (Q.pow u 3)))
              (Q.sq (Q.add (Q.sq u) (Q.mul (Q.ofNat 2) α)))))
 
-/-- Exact 7-piece symbolic capacity `v_0` at `d = 1` (`γ = 1/2`, `Thm U-2`). -/
+/-- Exact 7-piece symbolic capacity `v_0` at `d = 1` (`γ = 1/2`, Paper 9). -/
 def v0Deg10 (α c : Q) : Q :=
   let half : Q := ⟨1, 2, by decide⟩
   let v5 := Q.div Q.one (Q.sub c (Q.mul half α))
@@ -2189,7 +2189,7 @@ theorem q_clear_div {a b x y : Q} (hb : Q.lt Q.zero b) (h : Q.eq x (Q.mul b y)) 
   have h3 := Q.mul_eq_mul (Q.div_mul_cancel (a := a) hb) (Q.eq_refl y)
   exact Q.eq_trans h1 (Q.eq_trans h2 h3)
 
-/-- Exact Degree-6 (`d ≥ 2`) symbolic capacity-polynomial equivalence (`Thm U-2`). -/
+/-- Exact Degree-6 (`d ≥ 2`) symbolic capacity-polynomial equivalence (Paper 9). -/
 theorem deg6_capacity_poly_equiv {γ α c : Q}
     (hγ : Q.lt Q.zero γ) (hc : Q.lt Q.zero c)
     (hD : Q.lt Q.zero (Q.sub c (Q.mul (Q.sub Q.one γ) α))) :
@@ -2246,7 +2246,7 @@ theorem deg6_capacity_poly_equiv {γ α c : Q}
     simp only [Q.eq, Q.sub, Q.add, Q.mul, Q.sq, Q.pow, Q.one, hcm]; grind
   exact Q.eq_trans hfinal (Q.eq_trans (Q.sub_eq_sub (Q.eq_refl _) (Q.mul_eq_mul (Q.eq_refl α) hv0M)) hpoly)
 
-/-- Exact Degree-10 (`d = 1`, `γ = 1/2`) symbolic capacity-polynomial equivalence (`Thm U-2`). -/
+/-- Exact Degree-10 (`d = 1`, `γ = 1/2`) symbolic capacity-polynomial equivalence (Paper 9). -/
 theorem deg10_capacity_poly_equiv {α c : Q}
     (hc : Q.lt Q.zero c)
     (hu : Q.lt Q.zero (Q.sub (Q.mul (Q.ofNat 2) c) α)) :
@@ -2478,7 +2478,7 @@ theorem deg10_k1_coeff_identity (c : Q) :
       unfold Q.eq; dsimp only [P1, P2, u]; rw [poly10_int_id n D]
     exact Q.eq_trans h1 (Q.eq_trans h12 (Q.eq_symm h2))
 
-/-- **Flagship Theorem 4 (`Thm U-2` Exact Algebraic Polynomial Laws):**
+/-- **Flagship Theorem 4 (Paper 9 Exact Algebraic Polynomial Laws):**
     Bundles:
       (1) Degree-6 (`d ≥ 2`) exact rational capacity-polynomial equivalence,
       (2) Degree-10 (`d = 1`, `γ = 1/2`) exact rational capacity-polynomial equivalence,
@@ -2526,7 +2526,7 @@ theorem refutesFast_sound {γ c : Q} {k : Nat} {rules : List Rule}
     have ⟨hltb, hstrb⟩ := Bool.and_eq_true_iff.mp h
     exact literalRunFast_sound hr (of_decide_eq_true hltb) hstrb
 
-/-- Exact 63-rule witness from `ag/67C` refuting `c = 4/3` at `γ = 1/2, k = 1`. -/
+/-- Exact 63-rule witness (Paper 9) refuting `c = 4/3` at `γ = 1/2, k = 1`. -/
 def witness63 : List Rule :=
   let D : Nat := 4402146206185578807938456843
   have hD : 0 < D := by decide
@@ -2549,9 +2549,9 @@ def witness63 : List Rule :=
     s 2901421967075110019294822400, Rule.P 1, s 2785365088392105618523029504, Rule.P 1,
     s 2475880078570760549798248448, Rule.P 1, Rule.P 1 ]
 
-/-- **Flagship Theorem 5 (`thm_refute_four_thirds` — `ag/67C`):**
+/-- **Flagship Theorem 5 (`thm_refute_four_thirds` -- Paper 9):**
     Formal refutation of `c = 4/3` at `γ = 1/2, k = 1` inside the exact literal stack machine
-    via the 63-rule witness from `ag/67C` (`literalRun < 1`, strict split-shrinkage on every `'S'`). -/
+    via the 63-rule witness (`literalRun < 1`, strict split-shrinkage on every `'S'`). -/
 theorem thm_refute_four_thirds :
     witness63.length = 63 ∧
     (∃ d_final, literalRun ⟨1, 2, by decide⟩ ⟨4, 3, by decide⟩ 1 Q.one Q.zero witness63 = some d_final ∧
@@ -2563,7 +2563,7 @@ theorem thm_refute_four_thirds :
 -- Section 6: Formal Refutation of `47/39` at `γ = 2/3, k = 1` (`witness31`)
 -- ============================================================================
 
-/-- Exact 31-rule witness from `ag/67C` refuting `c = 47/39` at `γ = 2/3, k = 1`. -/
+/-- Exact 31-rule witness (Paper 9) refuting `c = 47/39` at `γ = 2/3, k = 1`. -/
 def witness31 : List Rule :=
   let D1 : Nat := 3590914648828538309
   let D2 : Nat := 184422939753182135868740102472898
@@ -2585,9 +2585,9 @@ def witness31 : List Rule :=
     s1 2807898357014842403, Rule.P 1, s1 2735154876263162548, Rule.P 1,
     s1 2472159215084012303, Rule.P 1, Rule.P 1 ]
 
-/-- **Flagship Theorem 6 (`thm_refute_47_39` — `ag/67C`):**
+/-- **Flagship Theorem 6 (`thm_refute_47_39` -- Paper 9):**
     Formal refutation of `c = 47/39` at `γ = 2/3, k = 1` inside the exact literal stack machine
-    via the 31-rule witness from `ag/67C` (`literalRun < 1`, strict split-shrinkage on every `'S'`). -/
+    via the 31-rule witness (`literalRun < 1`, strict split-shrinkage on every `'S'`). -/
 theorem thm_refute_47_39 :
     witness31.length = 31 ∧
     (∃ d_final, literalRun ⟨2, 3, by decide⟩ ⟨47, 39, by decide⟩ 1 Q.one Q.zero witness31 = some d_final ∧
@@ -2686,7 +2686,7 @@ theorem pairDom_of_check {γ c : Q} {pcs : List (Q × Q)}
   rcases List.any_eq_true.mp h2 with ⟨pm, hpm, hdec⟩
   exact ⟨pm, hpm, of_decide_eq_true hdec⟩
 
-/-- **General Continuous-Domain Pair-Domination Theorem (`B.5` Zero-Epsilon):**
+/-- **General Continuous-Domain Pair-Domination Theorem (Zero-Epsilon):**
     If every pair `(pj, pi) ∈ pcs × pcs` has its exact generated `(znew, vnew)` dominated
     by some `pm ∈ pcs`, `(1, 1) ∈ pcs`, and every `(z, v) ∈ pcs` has `0 < z, 0 < v ≤ c`,
     then `Ψ(d, y) = evalPieces c pcs d y` satisfies `PreFixedPoint γ c 1 (fun _ => Ψ)` over
@@ -2846,7 +2846,7 @@ theorem piecewise_prefixed_of_pair_dom {γ c : Q} {pcs : List (Q × Q)}
       exact Q.le_of_eq_right h2 (Q.eq_symm (Q.mul_div_assoc_eq hvp))
     exact Q.le_trans h1 (Q.mul_le_mul_of_nonneg_left (Q.le_of_lt hc0) (Q.le_max_left _ _))
 
-/-- Exact 4-piece piecewise-linear monotone invariant for `γ = 3/4, k = 1, c = 39/34` (`ag/67C`). -/
+/-- Exact 4-piece piecewise-linear monotone invariant for `γ = 3/4, k = 1, c = 39/34` (Paper 9). -/
 def pcs39_34 : List (Q × Q) :=
   [ (⟨181741696, 220725999, by decide⟩, ⟨759025078, 662177997, by decide⟩),
     (⟨78608, 92781, by decide⟩,         ⟨165818, 145119, by decide⟩),
@@ -2866,7 +2866,7 @@ theorem pcs39_34_pos_lt_c :
   simp only [pcs39_34, List.mem_cons, List.not_mem_nil, or_false] at hp
   rcases hp with rfl | rfl | rfl | rfl <;> exact ⟨by decide, by decide, by decide⟩
 
-/-- **Flagship Theorem 7 (`thm_refute_39_34_ceiling` — `ag/67C` Lemma B.5 Exact Continuous Ceiling):**
+/-- **Flagship Theorem 7 (`thm_refute_39_34_ceiling` -- Paper 9 Exact Continuous Ceiling):**
     For `γ = 3/4, k = 1, c = 39/34`, over ALL exact rationals `(d, y) ≥ (0, 0)` and ALL `0 < σ ≤ d`:
       (1) `ψ39_34 d y ≤ (39/34) * max d y`,
       (2) `ψ39_34 d y ≤ T_step (3/4) (39/34) 1 (fun _ => ψ39_34) 1 d y σ`,
@@ -2905,7 +2905,7 @@ theorem thm_refute_39_34_ceiling :
   refine ⟨fun d y hd hy => hp.le_cmax 1 (Nat.le_refl 1) (Nat.le_refl 1) d y hd hy,
           fun d y σ hd hy hσ0 hσd => hp.le_T 1 (Nat.le_refl 1) (Nat.le_refl 1) d y σ hd hy hσ0 hσd,
           hpsi10, fun rules d_final hrun => ?_⟩
-  have ⟨hge1, hgePsi⟩ := lemma_B5_stack_machine_sound (Q.le_of_lt hγ0) (Q.le_of_lt hγ1)
+  have ⟨hge1, hgePsi⟩ := lemma_stack_machine_sound (Q.le_of_lt hγ0) (Q.le_of_lt hγ1)
     (Q.le_of_lt hc0) hp (by unfold Q.le Q.zero Q.one; decide) hrun
   exact ⟨hge1, fun hne => Q.lt_of_lt_of_le hpsi10 (hgePsi hne)⟩
 
@@ -2913,7 +2913,7 @@ theorem thm_refute_39_34_ceiling :
 -- Section 8: Formal `Σ₂SAT` Upgrade Witness (`d = 1`, `γ = 1/2, k = 2, c = 1.6814`)
 -- ============================================================================
 
-/-- Exact 38-rule witness from `ag/67C` refuting `c = 8407/5000` (`1.6814`) at `γ = 1/2, k = 2`. -/
+/-- Exact 38-rule witness (Paper 9) refuting `c = 8407/5000` (`1.6814`) at `γ = 1/2, k = 2`. -/
 def witness38 : List Rule :=
   let D1 : Nat := 692785328375581804065010996155196849
   let D2 : Nat := 4849497298629072628455076973086377943
@@ -2953,9 +2953,9 @@ def witness38 : List Rule :=
     s1 367425387998870048205924246761446849, Rule.P 2,
     s4 3088945236906500495267205142523483659543, Rule.P 2 ]
 
-/-- **Flagship Theorem 8 (`thm_sigma2_d1_beats_16814` — `ag/67A` + `ag/67C`):**
+/-- **Flagship Theorem 8 (`thm_sigma2_d1_beats_16814` -- Paper 9):**
     Formal refutation of `c = 8407/5000` (`1.6814`) at `γ = 1/2, k = 2` (`Σ₂SAT` on
-    non-oblivious 1-tape TMs) via the 38-rule witness from `ag/67C` (`literalRun < 1`,
+    non-oblivious 1-tape TMs) via the 38-rule witness (`literalRun < 1`,
     strict split-shrinkage on every `'S'` step). -/
 theorem thm_sigma2_d1_beats_16814 :
     witness38.length = 38 ∧
@@ -2967,6 +2967,8 @@ theorem thm_sigma2_d1_beats_16814 :
 end SeparatorAlternationLaws
 
 #print axioms SeparatorAlternationLaws.thm_tree_stack_equivalence_and_T_mono
+#print axioms SeparatorAlternationLaws.literalRun_flattenTree_root
+#print axioms SeparatorAlternationLaws.lemma_stack_machine_sound
 #print axioms SeparatorAlternationLaws.thm_alpha_scaling_law
 #print axioms SeparatorAlternationLaws.ceiling_one_over_gamma
 #print axioms SeparatorAlternationLaws.thm_deg6_and_deg10_algebraic_laws

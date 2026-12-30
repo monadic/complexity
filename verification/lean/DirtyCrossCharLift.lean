@@ -2,9 +2,9 @@
   DirtyCrossCharLift.lean
   =======================
   Pure Lean 4 (zero Mathlib, zero `sorry`, zero `admit`, zero `axiom`, zero `unsafe`,
-  standard axioms only!) formal parametric mechanization of Wave A1 (`ag/38`)
-  **Theorem N38-4** (Universal Closed-Form `L* = 2` Dirty-to-Dirty Cross-Characteristic
-  Converter + Order & Parity Obstructions) & `ag/40` Global Mixed-Radix Complement Safety:
+  standard axioms only!) formal parametric mechanization of Paper 7
+  **Theorem 2.1** (Universal Closed-Form `L* = 2` Dirty-to-Dirty Cross-Characteristic
+  Converter + Order & Parity Obstructions) & Theorem 3.1 Global Mixed-Radix Complement Safety:
 
     1. **`case1_dihedral_L2_exact`** (ALL odd `pj ≥ 3`, ALL `a : Bool`, `x : Fin pj`, `Y : Bool`):
        Explicit Dihedral `D_{2*pj}` fiber bijections `W1, W1_inv, W2, W2_inv` on `Bool × Fin pj`
@@ -29,7 +29,7 @@
 
 namespace DirtyCrossCharLift
 
-/-! ## Section 1: Case 1 (`p_s = 2`, odd `p_j ≥ 3`) — Dihedral `D_{2 p_j}` Exact `L = 2` Converter -/
+/-! ## Section 1: Case 1 (`p_s = 2`, odd `p_j ≥ 3`) -- Dihedral `D_{2 p_j}` Exact `L = 2` Converter -/
 
 /-- Additive negation modulo `m` on `Fin m`. -/
 def negFin {m : Nat} (hm : 0 < m) (x : Fin m) : Fin m :=
@@ -102,7 +102,7 @@ private theorem subFin_addFin {m : Nat} (hm : 0 < m) (x y : Fin m) :
   have h : x.val + y.val + (m - y.val) = x.val + m := by omega
   rw [h, Nat.add_mod_right, Nat.mod_eq_of_lt hx]
 
-/-- **Theorem 1 (`case1_dihedral_L2_exact` — Parametric for ALL odd `pj ≥ 3`):**
+/-- **Theorem 1 (`case1_dihedral_L2_exact` -- Parametric for ALL odd `pj ≥ 3`):**
     `c1W1, c1W2` are exact bijections on `Bool × Fin pj`, and their 2-call `tau2`-conjugation
     computes `(a, x) ↦ (a, (x + Y) mod pj)` identically for every `(a, x, Y)`. -/
 theorem case1_dihedral_L2_exact (pj : Nat) (hpj : pj ≥ 3) (hodd : pj % 2 = 1) :
@@ -191,7 +191,7 @@ theorem case1_dihedral_L2_exact (pj : Nat) (hpj : pj ≥ 3) (hodd : pj % 2 = 1) 
       exact Prod.ext rfl hstep
 
 
-/-! ## Section 2: Case 2 (odd `p_s ≥ 3`, `p_j = 2`, `Q_j = 4`) — `A_4`-Monodromy Exact `L = 2` Converter -/
+/-! ## Section 2: Case 2 (odd `p_s ≥ 3`, `p_j = 2`, `Q_j = 4`) -- `A_4`-Monodromy Exact `L = 2` Converter -/
 
 /-- The fixed-point-free involution `τ = (0 1)(2 3)` (i.e. `x ↦ x ⊕ 1`) on `Fin 4`. -/
 def tau4 (x : Fin 4) : Fin 4 :=
@@ -286,7 +286,7 @@ private theorem c2_fin4_facts :
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> intro x <;>
     (rcases x with ⟨v, hv⟩; match v with | 0 | 1 | 2 | 3 => rfl)
 
-/-- **Theorem 2 (`case2_a4_monodromy_L2_exact` — Parametric for ALL odd `ps ≥ 3`):**
+/-- **Theorem 2 (`case2_a4_monodromy_L2_exact` -- Parametric for ALL odd `ps ≥ 3`):**
     `c2W1, c2W2` are exact bijections on `Fin ps × Fin 4`, and their 2-call `tauS / tauS_inv`
     conjugation computes `(a, x) ↦ (a, if Y then tau4 x else x)` identically for every `(a, x, Y)`. -/
 theorem case2_a4_monodromy_L2_exact (ps : Nat) (hps : ps ≥ 3) (hodd : ps % 2 = 1) :
@@ -417,7 +417,7 @@ theorem case2_a4_monodromy_L2_exact (ps : Nat) (hps : ps ≥ 3) (hodd : ps % 2 =
                 simp only [ha_ev, hev, ↓reduceIte]
 
 
-/-! ## Section 3: Case 3 (odd `p_s ≥ 3`, odd `p_j ≥ 3`) — `AGL_1(F_{p_j})` Exact `L = 2` Converter -/
+/-! ## Section 3: Case 3 (odd `p_s ≥ 3`, odd `p_j ≥ 3`) -- `AGL_1(F_{p_j})` Exact `L = 2` Converter -/
 
 /-- Forward cumulative scaling `c_a` in `AGL_1(F_{pj})`. -/
 def c3Mul (pj u_inv v_inv a : Nat) : Nat :=
@@ -465,7 +465,7 @@ private theorem mul_mod_inv_cancel' {m a a_inv x : Nat} (hm : 0 < m)
   have hinv' : a_inv * a % m = 1 := by rw [Nat.mul_comm]; exact hinv
   exact mul_mod_inv_cancel hm hinv'
 
-/-- **Theorem 3a (`case3_agl1_monodromy_L2_exact` — Parametric for ALL `ps ≥ 3, pj ≥ 3`):**
+/-- **Theorem 3a (`case3_agl1_monodromy_L2_exact` -- Parametric for ALL `ps ≥ 3, pj ≥ 3`):**
     Given ANY modular-invertible `(u, v)` with `(u + v + ps) % pj = 2 % pj`,
     `c3W1, c3W2` are exact bijections on `Fin ps × Fin pj` and their 2-call `tauS / tauS_inv`
     conjugation computes `(a, x) ↦ (a, (x + Y) mod pj)` identically for every `(a, x, Y)`. -/
@@ -765,7 +765,7 @@ private theorem exists_mod_inv_of_gcd_one (m x : Nat) (hm : m ≥ 2) (hg : Nat.g
     Int.natCast_emod (x * yInt.toNat) m
   omega
 
-/-- **Theorem 3b (`agl1_uv_exists_all_odd_primes` — Explicit 3-Branch `(u, v)` Existence):**
+/-- **Theorem 3b (`agl1_uv_exists_all_odd_primes` -- Explicit 3-Branch `(u, v)` Existence):**
     For EVERY `ps ≥ 3` and EVERY odd prime `pj ≥ 3` (stated directly via primality
     `∀ d, 1 < d → d < pj → pj % d ≠ 0`), our explicit 3-branch choice produces
     `(u, v, u_inv, v_inv)` satisfying ALL hypotheses of `case3_agl1_monodromy_L2_exact`! -/
@@ -830,7 +830,7 @@ theorem agl1_uv_exists_all_odd_primes (ps pj : Nat) (_hps : ps ≥ 3) (hpj : pj 
       rw [h1]; exact hc_sum
 
 
-/-! ## Section 4: Theorem 4 — Exact `L = 1` Order Obstruction (`ps % pj ≠ 0`) -/
+/-! ## Section 4: Theorem 4 -- Exact `L = 1` Order Obstruction (`ps % pj ≠ 0`) -/
 
 /-- `k`-fold iteration of an endomorphism `f : α → α`. -/
 def iter {α : Type} (f : α → α) : Nat → α → α
@@ -891,7 +891,7 @@ private theorem iter_tauJ1 {ps pj : Nat} (hpj : 0 < pj) (k : Nat) (a : Fin ps) (
       · apply Fin.ext; dsimp only
         rw [Nat.add_mod, Nat.mod_mod, ← Nat.add_mod, Nat.add_assoc]
 
-/-- **Theorem 4 (`L1_order_obstruction` — Parametric for ALL `ps ≥ 2, pj ≥ 2` with `ps % pj ≠ 0`):**
+/-- **Theorem 4 (`L1_order_obstruction` -- Parametric for ALL `ps ≥ 2, pj ≥ 2` with `ps % pj ≠ 0`):**
     NO bijection `U, U_inv` on `Fin ps × Fin pj` conjugates `tau_s` to `tau_j`. -/
 theorem L1_order_obstruction (ps pj : Nat) (hps : ps ≥ 2) (hpj : pj ≥ 2) (hndiv : ps % pj ≠ 0) :
     ¬ ∃ (U U_inv : Fin ps × Fin pj → Fin ps × Fin pj),
@@ -918,7 +918,7 @@ theorem L1_order_obstruction (ps pj : Nat) (hps : ps ≥ 2) (hpj : pj ≥ 2) (hn
   exact hndiv h2.symm
 
 
-/-! ## Section 5: Theorem 5 — Exact `odd → F_2` Permutation-Parity Obstruction (ALL `L : Nat`!) -/
+/-! ## Section 5: Theorem 5 -- Exact `odd → F_2` Permutation-Parity Obstruction (ALL `L : Nat`!) -/
 
 /-- Bundled bijection on a type `α`. -/
 structure Bij (α : Type) where
@@ -1594,7 +1594,7 @@ def evalConjSteps {n : Nat} (tau : Bij (Fin n)) : List (Bij (Fin n) × Bool) →
   | (w, sgn) :: rest =>
       Bij.comp (Bij.conj w (if sgn then tau else Bij.inv tau)) (evalConjSteps tau rest)
 
-/-- **Theorem 5 (`odd_to_F2_parity_obstruction` — Parametric for ALL odd `Qs ≥ 1`, ALL odd `ps ≥ 3` dividing `Qs`, ALL finite `L`):**
+/-- **Theorem 5 (`odd_to_F2_parity_obstruction` -- Parametric for ALL odd `Qs ≥ 1`, ALL odd `ps ≥ 3` dividing `Qs`, ALL finite `L`):**
     On `Fin Qs × Bool ≅ Fin (2 * Qs)`, `tau_s` has EVEN parity (`false`) and `tau_2` has ODD
     parity (`true`), so NO finite `L`-call product of conjugates of `tau_s^{±1}` can equal `tau_2`! -/
 theorem odd_to_F2_parity_obstruction
@@ -1685,9 +1685,9 @@ theorem odd_to_F2_parity_obstruction
   exact Bool.noConfusion h1
 
 
-/-! ## Section 6: Theorem 6 — Global Mixed-Radix Complement-Flip Safety Lemma (`ag/40`) -/
+/-! ## Section 6: Theorem 6 -- Global Mixed-Radix Complement-Flip Safety Lemma (Paper 7 Thm 3.1) -/
 
-/-- **Theorem 6 (`global_mixed_radix_complement_safe` — ALL `B ≥ 2, Q ≥ 1` with `2 * Q ≤ B`):**
+/-- **Theorem 6 (`global_mixed_radix_complement_safe` -- ALL `B ≥ 2, Q ≥ 1` with `2 * Q ≤ B`):**
     Let `G := (B / Q) * Q`. For EVERY residue `z` in the top remainder zone `G ≤ z < B`,
     its global complement `B - 1 - z` lands strictly inside `[0, Q)` (hence strictly inside
     the legal zone `[0, G)`) and satisfies exact involution `B - 1 - (B - 1 - z) = z`! -/

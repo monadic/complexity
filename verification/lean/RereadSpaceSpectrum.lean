@@ -3,11 +3,11 @@
   ========================
   Pure Lean 4.37.1 (zero Mathlib, zero `import`s, zero `sorry`, zero `admit`,
   zero `axiom`, zero `unsafe`, zero `partial`, zero `opaque`, zero `native_decide`,
-  standard axioms only!) formal parametric mechanization of Breakthrough Strike 3
-  (`ag/65C`: Contiguous-Frontier Online Zero-Tape Simulator, 2-Pass Canonical
+  standard axioms only!) formal parametric mechanization of Paper 11 Section 2
+  (Contiguous-Frontier Online Zero-Tape Simulator, 2-Pass Canonical
   Mistake-List Uniqueness, & Multi-Frontier First-Blank Conservation Law):
 
-    1. **`contiguous_frontier_exact`** (`ag/65C` Lemma 1.1):
+    1. **`contiguous_frontier_exact`** (Paper 11 Lemma 2.1):
        For ANY 1D head-move sequence `d : Nat → Int` with `|d t| ≤ 1` starting at
        `headPos d 0 = 0`, with running interval endpoints
        `L(t) = min_{u ≤ t} pos(u)` and `R(t) = max_{u ≤ t} pos(u)`:
@@ -16,7 +16,7 @@
        - Plus exact fresh-vs-old arrival characterizations (`fresh_arrival_iff_unvisited`,
          `old_arrival_iff_strictly_earlier`).
 
-    2. **`first_blank_conservation_exact`** (`ag/65C` Theorem Z3-2B Conservation Law):
+    2. **`first_blank_conservation_exact`** (Paper 11 Section 2 Conservation Law):
        For ANY unit-step 1D head trajectory `d : Nat → Int` and ALL `t : Nat`:
        - Exact equality between direct history-based unvisited count `firstVisitCount d t`
          (`∀ s ≤ u, pos s ≠ pos (u+1)`) and frontier-based `firstBlankCount d t`,
@@ -25,13 +25,13 @@
          and `firstBlankCount d t + 1 = physicalSpan d t` (`E_f(t) + 1 = S_phys(t)`),
          plus multi-tape conservation summing across all `p` work tapes.
 
-    3. **`zero_tape_watch_cell_exact`** (`ag/65C` Theorem Z3-1 Watch-Cell Primitive):
+    3. **`zero_tape_watch_cell_exact`** (Paper 11 Prop. 2.2 Watch-Cell Primitive):
        For ANY tape alphabet `Γ` with blank `b : Γ`, ANY `(pos, writeSym)` update
        stream, ALL `t : Nat`, and ALL `c : Int`:
        - The 1-register zero-tape forward watch-cell scan `watchCell b pos writeSym c t`
          equals the exact full-tape array value `fullTape b pos writeSym t c`.
 
-    4. **`online_zero_tape_sim_exact`** (`ag/65C` Flagship Theorem Z3-1 Kernel Proof):
+    4. **`online_zero_tape_sim_exact`** (Paper 11 Prop. 2.2 Online Simulator Kernel):
        For ANY deterministic `p`-tape machine `(Q, Γ, blank, δ)` with unit head moves
        and ANY deterministic causal observer `(S_obs, init_obs, pred_obs, upd_obs)`:
        - `onlineZeroTapeRun M O t` (storing ZERO tape functions `Int → Γ`, recovering
@@ -40,13 +40,13 @@
          exact chronological mistake list `L*` as `fullRun M O t`, AND every cell's
          watch-cell reconstruction matches `(fullRun M O t).tape i c` for ALL `t, i, c`.
 
-    5. **`canonical_mistake_list_unique`** (`ag/65C` Theorem Z3-1 2-Pass Verifier):
+    5. **`canonical_mistake_list_unique`** (Paper 11 Prop. 2.2 2-Pass Verifier):
        Formalizes the purely zero-tape 2-pass verifier predicate `ValidMistakeList M O T L`
        and bundles completeness (`ValidMistakeList M O T (fullRun M O T).mistakes`),
        exact characterization (`ValidMistakeList M O T L → L = (fullRun M O T).mistakes`),
        and pairwise uniqueness (`ValidMistakeList M O T L1 → ValidMistakeList M O T L2 → L1 = L2`).
 
-    6. **`multi_frontier_stars_and_bars_exact`** (`ag/65C` Theorem Z3-2B Combinatorics):
+    6. **`multi_frontier_stars_and_bars_exact`** (Paper 11 Prop. 2.4 Combinatorics):
        For ALL `p : Nat` and ALL `E : Nat` via grounded duplicate-free enumerations
        `enumShiftInv p E` / `enumCoordAware p E` and a pure-`Nat` stars-and-bars convolution:
        - `NoDup (enumShiftInv p E)`, exact membership `ValidShiftInvConfig p E`, and
@@ -105,7 +105,7 @@ theorem rightFrontier_monotone (d : Nat → Int) (t : Nat) :
   simp only [rightFrontier]
   omega
 
-/-- Flagship Theorem 1 (`ag/65C` Lemma 1.1): For ANY unit-step 1D head trajectory
+/-- Flagship Theorem 1 (Paper 11 Lemma 2.1): For ANY unit-step 1D head trajectory
     starting at `0`, the visited cell set `{pos(0), ..., pos(t)}` is ALWAYS the
     exact contiguous integer interval `[L(t), R(t)]`. -/
 theorem contiguous_frontier_exact (d : Nat → Int) (hd : UnitMoves d) (t : Nat) (c : Int) :
@@ -261,7 +261,7 @@ theorem isFirstVisitStep_eq_isFreshStep (d : Nat → Int) (hd : UnitMoves d) (u 
 def physicalSpan (d : Nat → Int) (t : Nat) : Nat :=
   (rightFrontier d t - leftFrontier d t + 1).toNat
 
-/-- Flagship Theorem 2 (`ag/65C` Theorem Z3-2B Exact First-Blank Conservation):
+/-- Flagship Theorem 2 (Paper 11 Section 2 Exact First-Blank Conservation):
     For ANY unit-step 1D head trajectory `d` and ALL `t : Nat`, the direct
     history-based virgin-visit count `firstVisitCount d t` equals the frontier-based
     `firstBlankCount d t`, which equals `(R(t) - L(t)).toNat`, equivalently
@@ -357,7 +357,7 @@ theorem watchCellAux_add {Γ : Type u} (pos : Nat → Int) (writeSym : Nat → �
     rw [ih (u + 1) (if pos u = c then writeSym u else w)]
     rw [Nat.succ_add, ← Nat.add_succ]
 
-/-- Flagship Theorem 3 (`ag/65C` Theorem Z3-1 Watch-Cell Equivalence):
+/-- Flagship Theorem 3 (Paper 11 Prop. 2.2 Watch-Cell Equivalence):
     For ANY alphabet `Γ`, blank `b : Γ`, write stream `(pos, writeSym)`,
     time `t`, and cell `c : Int`, the 1-register zero-tape watch-cell scan
     equals the full-tape array value `fullTape b pos writeSym t c`. -/
@@ -388,7 +388,7 @@ theorem fullTape_unvisited_eq_blank {Γ : Type u} (blank : Γ)
     exact ih (fun u hu => hunvis u (Nat.lt_trans hu (Nat.lt_succ_self t)))
 
 -- ============================================================================
--- Section 4: Online Zero-Tape Simulator (`online_zero_tape_sim_exact`, Thm Z3-1)
+-- Section 4: Online Zero-Tape Simulator (`online_zero_tape_sim_exact`, Paper 11)
 -- ============================================================================
 
 structure Mistake (p : Nat) (Γ : Type) where
@@ -1183,7 +1183,7 @@ theorem replayWatchCell_agrees_with_fullRun {p : Nat} {Q Γ S_obs : Type} [Decid
   rw [zero_tape_watch_cell_exact M.blank (headPos (fullDir M O i)) (fullWrite M O i) t c]
   exact ((fullRun_geom_and_tape M O t i).2.2.2 c).symm
 
-/-- Flagship Theorem 4 (`ag/65C` Theorem Z3-1 Kernel Proof — Online Zero-Tape Simulator):
+/-- Flagship Theorem 4 (Paper 11 Prop. 2.2 Kernel Proof -- Online Zero-Tape Simulator):
     For EVERY deterministic `p`-tape machine `M` with unit head moves, EVERY causal
     observer `O`, and EVERY step `t : Nat`, `onlineZeroTapeRun M O t` (storing ZERO
     tape functions `Int → Γ`) has the EXACT SAME `(q, pos, L, R, cur, s_obs)`, exact
@@ -1301,7 +1301,7 @@ theorem online_zero_tape_sim_exact {p : Nat} {Q Γ S_obs : Type} [DecidableEq Γ
 
 -- ============================================================================
 -- Section 5: 2-Pass Verifier & Canonical Mistake-List Uniqueness
---            (`canonical_mistake_list_unique`, Theorem Z3-1 Part C)
+--            (`canonical_mistake_list_unique`, Paper 11 Prop. 2.2)
 -- ============================================================================
 
 def blindObsBefore {p : Nat} {Q Γ S_obs : Type}
@@ -1335,8 +1335,8 @@ def blindClaimedAt {p : Nat} {Q Γ S_obs : Type}
   | some a_ov => a_ov
   | none => blindPredAt M O L_cand t i
 
-/-- 2-Pass Zero-Tape Verifier Predicate (`ag/65C` Theorem Z3-1 Part C):
-    Depends ONLY on zero-tape primitives (`blindReplay`, `replayWatchCell`) —
+/-- 2-Pass Zero-Tape Verifier Predicate (Paper 11 Prop. 2.2):
+    Depends ONLY on zero-tape primitives (`blindReplay`, `replayWatchCell`)  -- 
     zero tape arrays anywhere! -/
 def ValidMistakeList {p : Nat} {Q Γ S_obs : Type}
     (M : Machine p Q Γ) (O : Observer p Q Γ S_obs) (T : Nat)
@@ -1669,7 +1669,7 @@ theorem validMistakeList_eq_fullRun {p : Nat} {Q Γ S_obs : Type} [DecidableEq �
         have := hpropsT.2.1 x hx; omega)
     rw [hn1, hn2]
 
-/-- Flagship Theorem 5 (`ag/65C` Theorem Z3-1 Part C — 2-Pass Verifier Completeness
+/-- Flagship Theorem 5 (Paper 11 Prop. 2.2 -- 2-Pass Verifier Completeness
     & Exact Uniqueness): `(fullRun M O T).mistakes` ALWAYS satisfies `ValidMistakeList M O T`,
     every valid list `L` equals `(fullRun M O T).mistakes`, and any two valid lists `L1, L2`
     satisfy `L1 = L2`. -/
@@ -1686,7 +1686,7 @@ theorem canonical_mistake_list_unique {p : Nat} {Q Γ S_obs : Type} [DecidableEq
 
 -- ============================================================================
 -- Section 6: Multi-Frontier Stars-and-Bars Conservation
---            (`multi_frontier_stars_and_bars_exact`, Theorem Z3-2B Core)
+--            (`multi_frontier_stars_and_bars_exact`, Paper 11 Prop. 2.4)
 -- ============================================================================
 
 def natChoose : Nat → Nat → Nat
@@ -2260,7 +2260,7 @@ theorem trajToCoordAware_props {p : Nat} (D : Fin p → Nat → Int)
           firstBlankCount (D iLast) t
       omega
 
-/-- Flagship Theorem 6 (`ag/65C` Theorem Z3-2B Grounded Multi-Frontier Stars-and-Bars):
+/-- Flagship Theorem 6 (Paper 11 Prop. 2.4 Grounded Multi-Frontier Stars-and-Bars):
     For ALL tape counts `p : Nat` and ALL fresh-blank budgets `E : Nat`:
     1. Exact duplicate-free enumeration & stars-and-bars identity (shift-invariant):
          `NoDup (enumShiftInv p E)`, exact membership `ValidShiftInvConfig p E`,

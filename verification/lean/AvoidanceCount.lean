@@ -1,5 +1,3 @@
-import Std
-
 /-!
 # ConditionalSurpriseLean.AvoidanceCount
 
@@ -1587,7 +1585,7 @@ theorem avoidCountWithExtra_le {r : Nat} (extra : List (Vec r)) (F : Vec r → B
       rw [hsub]
       exact hcnt_le
 
-/-! ## Section 5: Theorem 1 (`covered_uT_bound`) — Direct Mask-Covering in `R_T` -/
+/-! ## Section 5: Theorem 1 (`covered_uT_bound`) -- Direct Mask-Covering in `R_T` -/
 
 def subsetElems {S : Nat} (T : Vec S) : List (Fin S) :=
   (List.finRange S).filter T
@@ -1901,7 +1899,7 @@ theorem covered_uT_bound {p S a : Nat}
     | true => rw [hL1.1 h0]; exact Nat.zero_le _
     | false => exact hL1.2 h0
 
-/-! ## Section 6: Theorem 2 — Dual Closure Injection & Exact `(3/2)^S` Sum Bounds -/
+/-! ## Section 6: Theorem 2 -- Dual Closure Injection & Exact `(3/2)^S` Sum Bounds -/
 
 def blockGens {r S a : Nat} (α : Fin S → Vec r) (β : Fin S → Fin a → Vec r)
     (j : Fin S) : List (Vec r) :=
@@ -2678,3 +2676,14 @@ theorem dual_closure_weighted_bound {r S a k : Nat} (hk : k ≥ 1)
         rw [sum_pow_card_allVecs S (2 * k) 1]
 
 end ConditionalSurprise
+
+#print axioms ConditionalSurprise.duality_perp_perp
+#print axioms ConditionalSurprise.spanCard_eq_pow_dim
+#print axioms ConditionalSurprise.perpCard_eq_pow
+#print axioms ConditionalSurprise.avoidance_count_le
+#print axioms ConditionalSurprise.covered_uT_bound
+#print axioms ConditionalSurprise.BVec_card_le_dim
+#print axioms ConditionalSurprise.dual_closure_injection
+#print axioms ConditionalSurprise.dual_closure_sum_bound
+#print axioms ConditionalSurprise.dual_closure_sum_cor
+#print axioms ConditionalSurprise.dual_closure_weighted_bound
