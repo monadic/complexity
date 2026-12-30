@@ -8,12 +8,14 @@
 
 ## 1. The New Idea in Plain English
 
-Take a single uniform random index $X\in\{1,\dots,N\}$ and evaluate $m$ balanced $\{-1,+1\}$-valued functions $f_1,\dots,f_m$ on $X$ through $k$ different coordinate-wise permutations ("layouts") $\pi^{(1)},\dots,\pi^{(k)}$. Because all $k$ output words $U^{(1)}(X),\dots,U^{(k)}(X)\in\{-1,+1\}^m$ come from the *same* source $X$, rearranging the input adds zero new joint randomness. Yet how large can the **sum of the marginal Rényi entropies** $\sum_{j=1}^k H_\alpha(U^{(j)})$ be forced to be simultaneously against *every* choice of balanced signs $f_1,\dots,f_m$?
+Draw one uniform random index $X\in\{1,\dots,N\}$ and evaluate $m$ balanced sign functions $f_1,\dots,f_m$ taking values in $\{-1,+1\}$. Now view those same functions through $k$ different coordinate-wise permutations ("layouts") $\pi^{(1)},\dots,\pi^{(k)}$.
 
-Paper 3 discovers an exact **discontinuous phase transition at Shannon entropy $\alpha_c = 1$**:
-- For every Rényi order $0\le\alpha\le 1$, well-chosen layouts force the normalized maximin entropy sum $M_k(\alpha;N,m)/L$ all the way to **$k-1$** (nearly $m$ full bits per extra layout!).
-- The instant $\alpha$ crosses strictly above $1$, the normalized limit $M_k(\alpha;N,m)/L$ drops discontinuously from **$k-1$ to $0$** (the total unnormalized sum freezes at a constant $\frac{\alpha}{\alpha-1}C_\infty^{(k)}$ independent of $m$!).
-- Zooming into the critical window $\alpha = 1 + \lambda/m$ resolves the transition completely via an exact three-class variational formula $V_{k,c}(\lambda)$.
+Because all $k$ output words $U^{(1)}(X),\dots,U^{(k)}(X)\in\{-1,+1\}^m$ stem from the *same* input $X$, rearranging coordinates adds zero new joint randomness. Yet how large can good layouts force the **sum of marginal Rényi entropies** $\sum_{j=1}^k H_\alpha(U^{(j)})$ to be simultaneously against *every* choice of balanced signs $f_1,\dots,f_m$?
+
+Paper 3 establishes an exact **discontinuous phase transition at Shannon entropy $\alpha_c = 1$**:
+- For every Rényi order $0\le\alpha\le 1$, well-chosen layouts push the normalized maximin entropy sum $M_k(\alpha;N,m)/L$ all the way to $k-1$. That delivers nearly $m$ full bits per extra layout.
+- The instant $\alpha$ crosses strictly above 1, the normalized limit $M_k(\alpha;N,m)/L$ drops discontinuously from $k-1$ to 0. Even the unnormalized sum freezes at the constant $\frac{\alpha}{\alpha-1}C_\infty^{(k)}$, independent of $m$.
+- Zooming into the critical window $\alpha = 1 + \lambda/m$ resolves the jump completely through an exact three-class variational formula $V_{k,c}(\lambda)$.
 
 ---
 
@@ -32,17 +34,17 @@ For fixed $k\ge 2$, even $N\ge 4$, $L=\min(m,\log_2 N)$, $\alpha_k=1-2^{-1/k}$, 
 
 ## 3. Why It Works (Conceptual Mechanism)
 
-1. **Why Reuse Changes at Order One:** At $\alpha=1$, a counting argument over shuffled column histograms forces a large Shannon entropy sum $(k-1)m-o(1)$, and monotonicity of $H_\alpha$ in $\alpha$ extends that lower bound to every $\alpha\le 1$. By contrast, at any fixed $\alpha>1$, $H_\alpha$ is governed by the heaviest atom rather than the full support: an adversary can plant a single shared heavy word across all $k$ layouts (via a balanced sign assignment agreeing on a constant-fraction subset of $[N]$), bounding $\sum_{j=1}^k H_\alpha(U^{(j)})$ by a constant $\frac{\alpha}{\alpha-1}C_\infty^{(k)}$ independently of $m$.
-2. **Three-Class Variational Compression:** Inside the critical scaling window $\alpha=1+\lambda/m$, the adversary balances a heavy atom against high-entropy tail mass. Three linear constraints on label allocations guarantee a minimizer at an extreme point with at most three label classes per layout, reducing an infinite-dimensional minimax problem to a finite variational formula $V_{k,c}(\lambda)$.
-3. **Cycle-Plus-Fixed-Point Majorization ($k=m=2$):** Pairing an odd $(N-1)$-cycle with one fixed point forbids both a constant coloring on cycles and a complete sign reversal, forcing at least two sign transitions along the cycle and pinning the extremal pair distribution $(\frac{N/2-1}{N},\frac{1}{N},\frac{1}{N},\frac{N/2-1}{N})$ uniformly for all $\alpha\in[0,\infty]$ by Schur-concavity.
+1. **Why Reuse Changes at Order One:** At $\alpha=1$, counting shuffled column histograms forces the Shannon entropy sum up to $(k-1)m-o(1)$. Because $H_\alpha$ decreases in $\alpha$, that lower bound holds for every $\alpha\le 1$. Above $\alpha=1$, however, $H_\alpha$ is governed by the heaviest outcome rather than the full support. An adversary can plant a single shared heavy word across all $k$ layouts by making balanced sign assignments agree on a constant fraction of $[N]$, capping $\sum_{j=1}^k H_\alpha(U^{(j)})$ at $\frac{\alpha}{\alpha-1}C_\infty^{(k)}$ independently of $m$.
+2. **Three-Class Variational Compression:** Inside the critical scaling window $\alpha=1+\lambda/m$, the adversary balances one heavy atom against high-entropy tail mass. Three linear constraints on label allocations guarantee an extreme-point minimizer with at most three label classes per layout. This compresses an infinite-dimensional minimax problem into the finite variational formula $V_{k,c}(\lambda)$.
+3. **Cycle-Plus-Fixed-Point Majorization ($k=m=2$):** Pairing an odd cycle of length $N-1$ with a single fixed point rules out both constant colorings on cycles and complete sign reversals. That forces at least two sign transitions around the cycle. By Schur-concavity, this pins down the extremal pair distribution $(\frac{N/2-1}{N},\frac{1}{N},\frac{1}{N},\frac{N/2-1}{N})$ uniformly for all $\alpha\in[0,\infty]$.
 
 ---
 
 ## 4. Scope and Open Questions
 
-- **Scope:** Theorem 3.1 establishes existence of near-optimal layouts via probabilistic counting (non-explicit permutations). Explicit $O(\log N)$-space constructions and obstructions at $\alpha=1$ are developed in Paper 5.
+- **Scope:** Theorem 3.1 establishes existence of near-optimal layouts via probabilistic counting (non-explicit permutations). Explicit $O(\log N)$ space constructions and obstructions at $\alpha=1$ are developed in Paper 5.
 - **Open Questions:**
-  1. **Explicit low-space Shannon layouts:** For $m\ge 2$ and $2^m=o(N)$, construct an explicit $O(\log N)$-space permutation family $\pi\in S_N^m$ achieving $\min_f(H_1(U^{(1)})+H_1(U^{(2)}))\ge m-o(1)$, derandomizing Theorem 3.1 at $\alpha=1$.
+  1. **Explicit low-space Shannon layouts:** For $m\ge 2$ and $2^m=o(N)$, construct an explicit $O(\log N)$ space permutation family $\pi\in S_N^m$ achieving $\min_f(H_1(U^{(1)})+H_1(U^{(2)}))\ge m-o(1)$, derandomizing Theorem 3.1 at $\alpha=1$.
   2. **Analytic structure of $V_{k,c}(\lambda)$:** Characterize the exact minimizing tables $(w,q,\prec)$ of Theorem 4.1 analytically; in particular, for $k=2,c=1$, determine whether two labels per layout always suffice for every $\lambda>0$.
 
 ---

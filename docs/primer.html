@@ -276,18 +276,18 @@
         <em>With AI research assistance from Gemini Neon, ChatGPT Astra, and Claude Fable</em>
       </p>
       <p class="lead">
-        Software-docs style conceptual guide for engineers, mathematicians, complexity theorists, and AI research agents.
-        Prerequisites: binary strings, XOR, and basic probability. Every primitive begins from a tiny example you can trace by hand
-        before opening our 21 preprints and 19 Pure Lean 4.37.1 formalization modules (49,155 LOC, 1,959 theorems, zero Mathlib).
+        A plain-English conceptual guide for engineers, mathematicians, complexity theorists, and AI research agents.
+        You need only comfort with binary strings, XOR, and basic probability. Every primitive begins with a tiny example you can trace by hand before opening our 21 preprints and 19 Pure Lean 4.37.1 modules (49,155 LOC, 1,959 theorems, zero Mathlib).
       </p>
     </header>
 
     <div class="callout">
-      <strong>Two central questions behind <code>monadic/complexity</code>:</strong>
-      (1) Building on catalytic space (Buhrman&ndash;Cleve&ndash;Kouck&yacute;&ndash;Loff&ndash;Speelman 2014; Cook&ndash;Mertz 2024) and Williams (2025),
+      <strong>Our North Star behind <code>monadic/complexity</code>:</strong>
+      First (<strong>P vs. PSPACE</strong>), building on catalytic space (Buhrman, Cleve, Kouck&yacute;, Loff, and Speelman 2014; Cook and Mertz 2024) and Williams (2025),
       how far below &radic;T space can structured and non-oblivious computations be compressed by borrowing and restoring pre-filled memory?
-      (2) When two summaries share identical Shannon entropy and mutual information, or two games share identical path distributions,
-      which geometric, algebraic, and linear-logic invariants separate their computational cost?
+      Second (<strong>superlinear multi-tape time without diagonalization</strong>), when two summaries share identical Shannon entropy and mutual information, or two games share identical path distributions,
+      which probabilistic, geometric, non-abelian, and linear-logic invariants separate their computational cost?
+      <em>(No claims are made on P vs. NP, L vs. P, or P vs. PSPACE; all proved separations govern explicit bounded-resource models.)</em>
     </div>
 
     <div class="toc">
@@ -335,7 +335,7 @@ Book B:  | 1 | 0 | 1 | 1 | 0 | 1 | 0 | 0 |
     <div class="step-card" id="step2">
       <span class="step-tag">Step 2</span>
       <h3>What Is a <em>2D X &times; Y Book</em>? (Pages, Tables, and Two-Party Records)</h3>
-      <p>Real programs organize input bits into rows and columns: either a <strong>Page-and-Field Table</strong> (P pages &times; heading a<sub>i</sub>, pointer w<sub>i</sub>, and rare correction flag e<sub>i</sub>) or a <strong>Two-Page Product Book</strong> (Alice holds row x &isin; X, Bob holds column y &isin; Y).</p>
+      <p>Real programs organize input bits into rows and columns. Our papers use two concrete layouts: a <strong>Page-and-Field Table</strong> (P pages holding a heading a<sub>i</sub>, a pointer w<sub>i</sub>, and a rare correction flag e<sub>i</sub>) and a <strong>Two-Page Product Book</strong> (Alice holds row x &isin; X, while Bob holds column y &isin; Y).</p>
 <pre><code>         Heading   Pointer (2 bits)   Correction
            a_i       w_i (next page)     e_i
         +---------+------------------+------------+
@@ -349,8 +349,8 @@ Page 3  |    1    |    00  (-&gt; P0)   |     0      |
     <div class="step-card" id="step3">
       <span class="step-tag">Step 3</span>
       <h3>What Is a <em>Game on a Book</em>? (The Spelling Bee)</h3>
-      <p>Nature draws a secret book B from a known prior. A rule Y(B) &isin; {0, 1} defines the single winning bit. The player wants to announce Y(B) under a strict resource cap (hard query deadline, bounded rounds, small summary, or limited RAM).</p>
-      <p>Rule on the 4 &times; 4 pointer book: <em>&ldquo;Start at Page 0, follow one pointer to target page J, output Y(B) = a<sub>J</sub> XOR e<sub>J</sub>.&rdquo;</em></p>
+      <p>Nature draws a secret book B from a known prior, and a rule Y(B) &isin; {0, 1} defines the single winning bit. The player tries to announce Y(B) inside a strict resource cap: a hard query deadline, bounded rounds, a small public summary, or limited RAM.</p>
+      <p>Rule on the 4 &times; 4 pointer book: <em>&ldquo;Start at Page 0, follow one pointer to target page J, and output Y(B) = a<sub>J</sub> XOR e<sub>J</sub>.&rdquo;</em></p>
 <pre><code>Step 1: Player reads Page 0 pointer  --&gt;  w_0 = 10  (target page is J = 2)
 Step 2: Player jumps to Page 2       --&gt;  reads a_2 = 0 and correction e_2 = 1
 Step 3: Player computes verdict      --&gt;  Y(B) = 0 XOR 1 = 1  (Winner announced!)</code></pre>
@@ -360,7 +360,7 @@ Step 3: Player computes verdict      --&gt;  Y(B) = 0 XOR 1 = 1  (Winner announc
     <div class="step-card" id="step4">
       <span class="step-tag">Step 4</span>
       <h3>From <em>One Book</em> to the Universe &Omega; of Possible Worlds</h3>
-      <p>On a single fixed book, the trivial program <code>return 1</code> reads zero bits and gets the right answer. Work only exists because the same algorithm must succeed across the entire universe &Omega; = {0, 1}<sup>n</sup> of possible books. Each observation splits the surviving worlds S<sub>t</sub> &sube; &Omega; into disjoint <strong>fibers</strong>; the player can stop safely as soon as S<sub>t</sub> becomes monochromatic in Y.</p>
+      <p>On a single fixed book, the trivial program <code>return 1</code> reads zero bits and gets the right answer. Work exists only because the same algorithm must succeed across the entire universe &Omega; = {0, 1}<sup>n</sup> of possible books. Each observation splits the surviving worlds S<sub>t</sub> &sube; &Omega; into disjoint <strong>fibers</strong>; the player can stop safely as soon as S<sub>t</sub> becomes monochromatic in Y.</p>
       <p>Toy example on 16 worlds &Omega; = {0, 1}<sup>4</sup> with rule: if b<sub>0</sub> = 0 output b<sub>1</sub> XOR b<sub>2</sub>; if b<sub>0</sub> = 1 output b<sub>2</sub> XOR b<sub>3</sub>.</p>
 <pre><code>Level 0:  All 16 worlds in Omega (8 with Y=1, 8 with Y=0)
           |
@@ -372,7 +372,7 @@ Step 3: Player computes verdict      --&gt;  Y(B) = 0 XOR 1 = 1  (Winner announc
                                                                                (1, 0, 0, 1) -&gt; Y = 1
                                                                                (1, 1, 0, 1) -&gt; Y = 1
                                                                                [MONOCHROMATIC! OUTPUT 1]</code></pre>
-      <p>You do not need to narrow down to 1 world (stopping at 2 worlds skips reading b<sub>1</sub> completely), and two queries cutting 16 worlds to 8 can have opposite computational usefulness depending on how their fibers align with Y.</p>
+      <p>You do not need to narrow down to 1 world: stopping at 2 worlds skips reading b<sub>1</sub> completely. Furthermore, two queries that both cut 16 worlds down to 8 can have opposite computational usefulness depending on how their fibers align with Y.</p>
     </div>
 
     <div class="step-card" id="step5">
@@ -390,7 +390,7 @@ Step 3: Player computes verdict      --&gt;  Y(B) = 0 XOR 1 = 1  (Winner announc
   |     |  Tile (e-1, 0) &lt;=+== head seam  |  Tile (e-1, 2) |
   |     |  bot tape in   |  bot tape in   |  bot tape in   |
   +-----+----------------+----------------+----------------+---&gt; Tape X</code></pre>
-      <p><strong>Upper bounds</strong> compose these boards while sharing dirty catalytic memory (dropping space to O(T<sup>2/5</sup> log<sup>3/5</sup> T) on 1 work tape, bounded-reversal / 1-free-return multi-tape TMs, and minor-closed circuits). <strong>Lower bounds</strong> prove that the geometry of possible worlds &Omega; forces too many crossings, reversals, long returns, or unglued holonomy twists across every valid tiling.</p>
+      <p><strong>Upper bounds</strong> compose these boards while sharing dirty catalytic memory, dropping space to O(T<sup>2/5</sup> log<sup>3/5</sup> T) on 1 work tape, bounded-reversal or 1-free-return multi-tape machines, and minor-closed circuits. <strong>Lower bounds</strong> prove that the geometry of possible worlds &Omega; forces too many crossings, reversals, long returns, or unglued holonomy twists across every valid tiling.</p>
     </div>
 
     <h2 id="part2">Part II: Six Core Primitives Explained Like Great Software Docs</h2>
@@ -400,9 +400,9 @@ Step 3: Player computes verdict      --&gt;  Y(B) = 0 XOR 1 = 1  (Winner announc
       <h3>What Is a <em>Fractional Bit</em>?</h3>
       <p>One whole bit cuts the surviving worlds cleanly in half. A <strong>fractional bit</strong> quantifies partial progress when probabilities shift slightly or rare events occur:</p>
       <ul>
-        <li><strong>The 51% Coin:</strong> Nudging a fair coin from 50/50 to 51/49 lowers Shannon entropy from 1.00000 to 0.99971 bits (removing only <strong>0.00029 bits</strong> of entropy), yet earning tiny fractions of predictive confidence on hard-deadline trees can cost vastly more probes than peeling off a full irrelevant bit (Papers 1&ndash;3).</li>
+        <li><strong>The 51% Coin:</strong> Nudging a fair coin from 50/50 to 51/49 lowers Shannon entropy from 1.00000 to 0.99971 bits (removing just <strong>0.00029 bits</strong>). Even so, earning tiny fractions of predictive confidence on hard-deadline trees can cost far more probes than reading an entire irrelevant bit (Papers 1&ndash;3).</li>
         <li><strong>Bayesian Surprise (&minus;log<sub>2</sub> P(Z)):</strong> Seeing an event of prior probability 3/4 generates 0.415 bits of surprise; seeing a 1-in-1000 event generates 9.966 bits. Reread surprises add up along execution paths and obey strict conservation laws against workspace (Papers 11&ndash;12).</li>
-        <li><strong>Fractional Hiding Premium ((1 &minus; 2p)/P):</strong> In a P-page spelling bee with rare correction rate p = 2<sup>&minus;b</sup>, masking a page inside a shared parity forces an exact fractional excess of (1 &minus; 2p)/P queries per masked page (at P = 64, p = 2<sup>&minus;12</sup>: 2047/131072 &approx; 0.015617 queries; Papers 13 &amp; 19).</li>
+        <li><strong>Fractional Hiding Premium ((1 &minus; 2p)/P):</strong> In a P-page spelling bee with rare correction rate p = 2<sup>&minus;b</sup>, masking a page inside a shared parity forces an exact fractional excess of (1 &minus; 2p)/P queries per masked page. At P = 64 and p = 2<sup>&minus;12</sup>, that equals 2047/131072 &approx; 0.015617 queries (Papers 13 &amp; 19).</li>
       </ul>
     </div>
 
@@ -426,14 +426,14 @@ Expected Work = (1/2)*2 + (1/4)*3 + (1/8)*4 + (1/8)*4 = 2.75 queries</code></pre
       <p>Along each individual path, Paper 12&rsquo;s associative path calculus (P<sub>AC</sub> = P<sub>AB</sub> &#8728; P<sub>BC</sub>) scores trajectory geometry via long-return complexity &Lambda;(&pi;) = min<sub>r &ge; 1</sub>(r + &radic;(F<sub>r</sub>(&pi;) log<sub>2</sub>(F<sub>r</sub>(&pi;)+2))).</p>
       <div class="callout">
         <strong>Why path distributions alone miss computational work:</strong>
-        Compare an <em>Ordinary Pointer Book</em> (row u points to A(u)) against a <em>First-Visit Dated Pointer Book</em> (row u points to A(u) XOR b<sub>i(u)</sub>, where i(u) is the step of the first visit to u). A measure-preserving bijection on &Omega; gives both games the exact same probability distribution over every execution trace and winner, yet in bounded batches the Dated Book prevents branches that reach row u at different counterfactual dates from sharing preparatory queries, separating expected cost polynomially (n<sup>1/2</sup> vs. n<sup>3/4</sup>).
+        Compare an <em>Ordinary Pointer Book</em> (row u points to A(u)) against a <em>First-Visit Dated Pointer Book</em> (row u points to A(u) XOR b<sub>i(u)</sub>, where i(u) is the step of the first visit to u). A measure-preserving bijection on &Omega; gives both games the exact same probability distribution over every execution trace and winner. Under bounded batches, however, the Dated Book stops branches reaching row u at different counterfactual dates from sharing preparatory queries, separating expected cost polynomially (n<sup>1/2</sup> vs. n<sup>3/4</sup>).
       </div>
     </div>
 
     <div class="step-card" id="prim3">
       <span class="step-tag">Primitive 3</span>
       <h3>How Do You <em>Borrow Dirty Memory</em> Without Wiping It? (Catalytic Computing)</h3>
-      <p>Suppose your service has 1 KB of clean RAM next to a 10 GB customer buffer holding unknown secret data <code>c</code>, and every bit of that buffer must match <code>c</code> when your function returns. Reversible XOR borrowing lets you store <code>x</code> temporarily (<code>buf ^= x</code>, use it, <code>buf ^= x</code> to restore <code>c</code>). Even better, you can compute a <strong>nonlinear product</strong> <code>x * y</code> into dirty output <code>buf_z</code> in four reversible steps where every dirty cross-term cancels mod 2:</p>
+      <p>Suppose your service has 1 KB of clean RAM next to a 10 GB customer buffer holding unknown secret data <code>c</code>, and every bit of that buffer must match <code>c</code> on return. Reversible XOR borrowing lets you store <code>x</code> temporarily (<code>buf ^= x</code>, use it, then <code>buf ^= x</code> to restore <code>c</code>). You can even compute a <strong>nonlinear product</strong> <code>x * y</code> into dirty output <code>buf_z</code> in four reversible steps where every dirty cross-term cancels mod 2:</p>
       <table>
         <thead>
           <tr><th>Step</th><th>Dirty <code>buf_a</code></th><th>Dirty <code>buf_b</code></th><th>Value XORed into <code>buf_z</code></th></tr>
@@ -446,7 +446,7 @@ Expected Work = (1/2)*2 + (1/4)*3 + (1/8)*4 + (1/8)*4 = 2.75 queries</code></pre
           <tr><td><strong>Net</strong></td><td><strong>restored to <code>c_a</code></strong></td><td><strong>restored to <code>c_b</code></strong></td><td><strong>All dirt cancels: <code>buf_z = c_z ^ (x*y)</code></strong></td></tr>
         </tbody>
       </table>
-      <p>Over finite fields F<sub>2<sup>2&mu;</sup></sub> (using packed Lagrange indicators L<sub>y</sub>(z) = 1 &oplus; (z &oplus; y)<sup>2<sup>&mu;</sup>&minus;1</sup>), Paper 19 stacks two catalytic layers at once: an inner 4-bank non-oblivious 1-tape board inside an outer 3-bank Cook&ndash;Mertz binary tree (7 dirty banks total), eliminating the recursion depth multiplier d on interface width I and restoring all 7 dirty banks bit-for-bit.</p>
+      <p>Over finite fields F<sub>2<sup>2&mu;</sup></sub> (using packed Lagrange indicators L<sub>y</sub>(z) = 1 &oplus; (z &oplus; y)<sup>2<sup>&mu;</sup>&minus;1</sup>), Paper 19 stacks two catalytic layers at once. An inner 4-bank non-oblivious 1-tape board runs inside an outer 3-bank Cook&ndash;Mertz binary tree (7 dirty banks total), dropping the recursion-depth multiplier d on interface width I while restoring all 7 dirty banks bit-for-bit.</p>
     </div>
 
     <div class="step-card" id="prim4">
@@ -463,9 +463,9 @@ Expected Work = (1/2)*2 + (1/4)*3 + (1/8)*4 + (1/8)*4 = 2.75 queries</code></pre
                                            Out:  pi(0) pi(1) ... routes ALL cyclic shifts!
                                                  treewidth &gt;= m/4 - 1  --&gt;  Omega(sqrt(T / log T))</code></pre>
       <ul>
-        <li><strong>One Unrestricted Tape (Paper 15):</strong> Paterson shifted tiling + 4-bank char-2 catalytic epoching yields <strong>O(T<sup>2/5</sup> log<sup>3/5</sup> T)</strong> space.</li>
-        <li><strong>1 Unrestricted Tape + !_0 / !_1 Auxiliary Tapes (Papers 18 &amp; 19):</strong> Attaching q full-speed auxiliary tapes making &le; k reversals gives O((k+1)<sup>3/5</sup> T<sup>2/5</sup> log<sup>3/5</sup> T) (sub-&radic;T up to k = o(T<sup>1/6</sup>/log T)). Lifting to 1 free long return per cell (grade <code>!_1</code>) stays strictly below &radic;T across the exact open polygon <strong>4&rho; + 6&phi; &lt; 1</strong>.</li>
-        <li><strong>Two Freely Reversing Tapes (Paper 19):</strong> Granting 2 free long returns (3 visits, grade <code>!_2</code>) shatters the ribbon: even with <strong>zero movement entropy</strong> (oblivious heads), a 2-tape Bene&scaron; network achieves treewidth tw &ge; m/4 &minus; 1, locking block-separator simulations at &Omega;(&radic;(T/log T)).</li>
+        <li><strong>One Unrestricted Tape (Paper 15):</strong> Paterson shifted tiling and 4-bank char-2 catalytic epoching achieve <strong>O(T<sup>2/5</sup> log<sup>3/5</sup> T)</strong> space.</li>
+        <li><strong>1 Unrestricted Tape + !_0 / !_1 Auxiliary Tapes (Papers 18&ndash;20):</strong> Attaching q full-speed auxiliary tapes making &le; k reversals gives O((k+1)<sup>3/5</sup> T<sup>2/5</sup> log<sup>3/5</sup> T) in Paper 18. Paper 20&rsquo;s shared-bank tree-leaf evaluator sharpens this to O((k+1)<sup>2/5</sup> T<sup>2/5</sup> log T + (k+1)<sup>2/3</sup> T<sup>1/3</sup> log T) (below &radic;T up to k = o(T<sup>1/4</sup>)). With 1 free long return per cell (grade <code>!_1</code>), Paper 19 stays below &radic;T on <strong>4&rho; + 6&phi; &lt; 1</strong>, which Paper 20 widens by 50% to the symmetric polygon <strong>4&rho; + 4&phi; &lt; 1</strong>.</li>
+        <li><strong>Two Freely Reversing Tapes (Paper 19):</strong> Granting 2 free long returns (3 visits, grade <code>!_2</code>) shatters the ribbon. Even with <strong>zero movement entropy</strong> (oblivious heads), a 2-tape Bene&scaron; network reaches treewidth tw &ge; m/4 &minus; 1, locking block-separator simulations at &Omega;(&radic;(T/log T)).</li>
       </ul>
       <table>
         <thead>
@@ -473,7 +473,7 @@ Expected Work = (1/2)*2 + (1/4)*3 + (1/8)*4 + (1/8)*4 = 2.75 queries</code></pre
         </thead>
         <tbody>
           <tr><td>Additive Direct Sum</td><td><code>&oplus;</code></td><td>m independent boards sharing 1 restored bank pool</td><td>O(T<sup>1/5</sup> log<sup>3/5</sup> T) at m = &radic;T</td><td>T<sup>2</sup></td></tr>
-          <tr><td>Stratified Phases (With)</td><td><code>&amp;</code></td><td>1 unrestricted tape + !_0 / !_1 aux tapes</td><td>O(T<sup>2/5</sup> log<sup>3/5</sup> T) on 4&rho; + 6&phi; &lt; 1</td><td>T<sup>4</sup></td></tr>
+          <tr><td>Stratified Phases (With)</td><td><code>&amp;</code></td><td>1 unrestricted tape + !_0 / !_1 aux tapes</td><td>O(T<sup>2/5</sup> log<sup>3/5</sup> T) on 4&rho; + 6&phi; &lt; 1 (symmetric 4&rho; + 4&phi; &lt; 1 in Paper 20)</td><td>T<sup>4</sup></td></tr>
           <tr><td>Entangled Product</td><td><code>&times;<sub>T</sub></code></td><td>2 mutually coupled !_2 tapes (Bene&scaron; harness)</td><td>O(&radic;(T log T)) (dual 4T &le; (a+b)<sup>2</sup>)</td><td>T<sup>5</sup></td></tr>
         </tbody>
       </table>
@@ -493,14 +493,14 @@ Expected Work = (1/2)*2 + (1/4)*3 + (1/8)*4 + (1/8)*4 = 2.75 queries</code></pre
           <tr><td><strong>Communication needed to compute Y</strong></td><td><strong>2 bits (100% exact certainty)</strong></td><td><strong>&Omega;(m) bits (bias &le; 2<sup>(c&minus;m)/2</sup>)</strong></td></tr>
         </tbody>
       </table>
-      <p>What detects the difference? <strong>4-cycle holonomy</strong> around compatible loops (x, y) &rarr; (x, y&prime;) &rarr; (x&prime;, y&prime;) &rarr; (x&prime;, y) inside a fixed summary value: the one-time pads cancel, leaving Hol<sub>Y</sub>(C<sub>4</sub>) = (&minus;1)<sup>(A(x)&oplus;A(x&prime;))&middot;(B(y)&oplus;B(y&prime;))</sup>, which is flat (+1) inside every H-fiber and curved (&plusmn;1) inside every D-fiber.</p>
-      <p>Lifting headings from abelian Z<sub>2</sub> to the simple non-abelian group <strong>A<sub>5</sub></strong> (Papers 13 &amp; 19) kills abelian traces ([A<sub>5</sub>, A<sub>5</sub>] = A<sub>5</sub>), collapses all outer-factorable gauge symmetries via the Lean-verified stabilizer law <strong>|G<sub>out</sub>(G)| = |Z<sub>2</sub>(G)| &middot; |Z(G)|</strong> (16 on D<sub>4</sub> vs. 1 on S<sub>3</sub> and A<sub>5</sub>), explodes word maps from 162 (S<sub>3</sub>) to all <strong>60<sup>60</sup></strong> functions on A<sub>5</sub> (Maurer&ndash;Rhodes), and multiplies linear hiding cost by <strong>16&times;</strong> (+80 vs. +5 at r = 6).</p>
+      <p>What detects the difference? Look at <strong>4-cycle holonomy</strong> around compatible loops (x, y) &rarr; (x, y&prime;) &rarr; (x&prime;, y&prime;) &rarr; (x&prime;, y) inside a fixed summary value. The one-time pads cancel, leaving Hol<sub>Y</sub>(C<sub>4</sub>) = (&minus;1)<sup>(A(x)&oplus;A(x&prime;))&middot;(B(y)&oplus;B(y&prime;))</sup>. That loop product is flat (+1) inside every H-fiber and curved (&plusmn;1) inside every D-fiber.</p>
+      <p>Lifting headings from abelian Z<sub>2</sub> to the simple non-abelian group <strong>A<sub>5</sub></strong> (Papers 13, 19, and 21) kills all abelian traces because [A<sub>5</sub>, A<sub>5</sub>] = A<sub>5</sub>. Our Lean-verified stabilizer law <strong>|G<sub>out</sub>(G)| = |Z<sub>2</sub>(G)| &middot; |Z(G)|</strong> collapses outer-factorable gauge symmetries to 1 on S<sub>3</sub> and A<sub>5</sub> (versus 16 on D<sub>4</sub>). On word maps, A<sub>5</sub> explodes from 162 functions (on S<sub>3</sub>) to all <strong>60<sup>60</sup></strong> functions (Maurer&ndash;Rhodes), while multiplying F<sub>2</sub>-linear hiding cost by <strong>16&times;</strong> (+80 vs. +5 at r = 6).</p>
     </div>
 
     <div class="step-card" id="prim6">
       <span class="step-tag">Primitive 6</span>
       <h3>Proofs as Programs, Lower Bounds as Empty Types (QCLNL Rosetta Stone)</h3>
-      <p>Paper 19 and <a href="https://github.com/monadic/complexity/blob/main/verification/lean/CatalyticLinearTypeWitnesses.lean"><code>CatalyticLinearTypeWitnesses.lean</code></a> unify the entire suite in <strong>Quantitative Catalytic Linear&ndash;Nonlinear Dependent Type Theory (QCLNL)</strong>: every space-compression upper bound is an executable typed witness <code>CatBoard C I O</code> with a kernel-checked restoration proof, and every lower bound is a quantitative logical relation proving <code>IsEmpty (Solver Y budget)</code>.</p>
+      <p>Paper 19 and <a href="https://github.com/monadic/complexity/blob/main/verification/lean/CatalyticLinearTypeWitnesses.lean"><code>CatalyticLinearTypeWitnesses.lean</code></a> unify the suite inside <strong>Quantitative Catalytic Linear&ndash;Nonlinear Dependent Type Theory (QCLNL)</strong>. Every space-compression upper bound is an executable witness <code>CatBoard C I O</code> with a kernel-checked restoration proof, while every lower bound is a quantitative logical relation proving <code>IsEmpty (Solver Y budget)</code>. Paper 21 (<a href="https://github.com/monadic/complexity/blob/main/verification/lean/CompoundAxisLaws.lean"><code>CompoundAxisLaws.lean</code></a>) extends this framework into the Five-Axis Compound Invariant Algebra.</p>
       <table>
         <thead>
           <tr><th>Computing Idea</th><th>QCLNL Type Construct</th><th>Complexity Meaning</th><th>Lean 4 Witness</th></tr>
@@ -508,15 +508,16 @@ Expected Work = (1/2)*2 + (1/4)*3 + (1/8)*4 + (1/8)*4 = 2.75 queries</code></pre
         <tbody>
           <tr><td>Borrow dirty RAM &amp; restore</td><td>C &otimes; A &#8888; C &otimes; B (Benton LNL)</td><td>Catalytic Williams board &amp; ping-pong chain</td><td><code>CatBoard.chain</code></td></tr>
           <tr><td>Shared-bank recursion tree</td><td>Indexed <code>BoardTree C I d</code></td><td>7-bank doubly-catalytic tree &amp; m<sup>2/5</sup> direct sum</td><td><code>BoardTree.evalCat</code></td></tr>
-          <tr><td>Auxiliary return budget</td><td>Girard BLL grades !_0, !_1, !_2</td><td>Open polygon 4&rho; + 6&phi; &lt; 1 &amp; !_2 cliff</td><td><code>sub_sqrt_open_polygon_iff</code></td></tr>
+          <tr><td>Auxiliary return budget</td><td>Girard BLL grades !_0, !_1, !_2</td><td>Open polygon 4&rho; + 6&phi; &lt; 1 (4&rho; + 4&phi; &lt; 1 in Paper 20) &amp; !_2 cliff</td><td><code>sub_sqrt_open_polygon_iff</code></td></tr>
           <tr><td>Board spacetime coupling</td><td>Linear connectives &oplus;, &amp;, &times;<sub>T</sub></td><td>Hierarchy T<sup>2</sup> &lt; T<sup>4</sup> &lt; T<sup>5</sup> &amp; Bene&scaron; tw &ge; m/4 &minus; 1</td><td><code>benes_treewidth_quarter_bound</code></td></tr>
           <tr><td>Adaptive branching &amp; impossibility</td><td>&Sigma;/&Pi; + <code>QuantitativeLR</code></td><td>Weighted path sum + <code>IsEmpty (Solver Y w)</code></td><td><code>uninhabited_solver_from_logical_relation</code></td></tr>
           <tr><td>Rewrite-closure infimum</td><td>System F / Left Kan Extension</td><td>Gauge collapse |G<sub>out</sub>| = |Z<sub>2</sub>|&middot;|Z| (A<sub>5</sub> vs. D<sub>4</sub>)</td><td><code>simple_full_comm_outer_gauge_collapse</code></td></tr>
         </tbody>
       </table>
       <div class="callout lean">
-        <strong>Where the open frontier sits (<code>!_2 + AND</code>):</strong>
-        Breaking below O(&radic;(T log T)) deterministic space for unrestricted two-work-tape Turing machines sits squarely at the intersection of grade <code>!_2</code> (3-visit Bene&scaron; wiring) and nonlinear <code>AND</code> coupling, where both flat ribbon tiling and single-variable Frobenius round composition hit proved barriers (Papers 17&ndash;19).
+        <strong>Active Open Frontier (Crack 1 &amp; Crack 2):</strong>
+        <strong>Crack 1 (Space Compression):</strong> Breaking below O(&radic;(T log T)) deterministic space for unrestricted two-work-tape Turing machines sits squarely inside the four-way corner of grade <code>!_2</code> (3-visit Bene&scaron; wiring), nonlinear <code>AND</code> coupling, large space S &ge; Pr, and offline masks, alongside escaping the T<sup>2/3</sup> epoch wall on arbitrary Bit-RAMs (Papers 17&ndash;21).
+        <strong>Crack 2 (Superlinear Multi-Tape Time):</strong> Closing the remaining contraction-and-steering escape behind &Psi;<sub>global</sub> to extend our unconditional direct-contact &Omega;<sub>p</sub>(N<sup>4/3</sup>) and &Omega;<sub>p</sub>(N<sup>11/8</sup>) bounds to coding-capable bit-level multi-tape machines.
       </div>
     </div>
 

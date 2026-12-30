@@ -123,6 +123,180 @@ def strip_lean_comments(src: str) -> str:
     return "".join(out)
 
 
+def _count_md_table_cols(line: str) -> int:
+    """Count unescaped '|' columns in a GitHub Flavored Markdown table row."""
+    s = line.strip()
+    if s.startswith("|"):
+        s = s[1:]
+    # Strip trailing unescaped '|' if present
+    if s.endswith("|"):
+        bs = 0
+        k = len(s) - 2
+        while k >= 0 and s[k] == "\\":
+            bs += 1
+            k -= 1
+        if bs % 2 == 0:
+            s = s[:-1]
+    cols = 1
+    i = 0
+    n = len(s)
+    while i < n:
+        if s[i] == "\\":
+            i += 2
+            continue
+        if s[i] == "|":
+            cols += 1
+        i += 1
+    return cols
+
+
+def _is_md_table_sep(line: str) -> bool:
+    """Return True if line is a GFM table delimiter row (e.g. |---|---:|)."""
+    s = line.strip()
+    if "|" not in s or "-" not in s:
+        return False
+    return bool(re.match(r"^\|?(?:\s*:?-+:?\s*\|)+\s*(?::?-+:?\s*)?\|?$", s))
+
+
+def _mask_inline_code(line: str) -> str:
+    """Replace inline backtick code spans with spaces in linear time."""
+    out = list(line)
+    i = 0
+    n = len(line)
+    while i < n:
+        if line[i] == "`":
+            j = i
+            while j < n and line[j] == "`":
+                j += 1
+            ticks = j - i
+            k = j
+            found = -1
+            while k < n:
+                if line[k] == "`":
+                    m = k
+                    while m < n and line[m] == "`":
+                        m += 1
+                    if m - k == ticks:
+                        found = m
+                        break
+                    k = m
+                else:
+                    k += 1
+            if found != -1:
+                for idx in range(i, found):
+                    out[idx] = " "
+                i = found
+                continue
+            i = j
+        else:
+            i += 1
+    return "".join(out)
+
+
+def _audit_markdown_tables_and_math(path: str, txt: str, rel: str) -> list[str]:
+    """Validate GFM table column consistency and GitHub Markdown math hygiene."""
+    errs: list[str] = []
+    if rel == "README.md" and "$" in txt:
+        errs.append(f"Disallowed '$' math character found in {rel} (README.md must stay '$'-free)")
+
+    lines = txt.splitlines()
+    in_fence = False
+    fence_char = ""
+    fence_len = 0
+    in_display_math = False
+
+    # Pass 1: Markdown table column-count validation (outside fenced code blocks)
+    i = 0
+    n = len(lines)
+    while i < n:
+        stripped = lines[i].lstrip()
+        fm = re.match(r"^(`{3,}|~{3,})", stripped)
+        if fm:
+            ch = fm.group(1)[0]
+            flen = len(fm.group(1))
+            if not in_fence:
+                in_fence = True
+                fence_char = ch
+                fence_len = flen
+            elif ch == fence_char and flen >= fence_len and stripped[flen:].strip() == "":
+                in_fence = False
+            i += 1
+            continue
+
+        if not in_fence and "|" in lines[i] and i + 1 < n and _is_md_table_sep(lines[i + 1]):
+            hdr_cols = _count_md_table_cols(lines[i])
+            sep_cols = _count_md_table_cols(lines[i + 1])
+            if sep_cols != hdr_cols:
+                errs.append(
+                    f"Broken Markdown table separator in {rel}:{i + 2} "
+                    f"(got {sep_cols} cols, header has {hdr_cols})"
+                )
+            j = i + 2
+            while j < n:
+                row_s = lines[j].lstrip()
+                if not row_s or not row_s.startswith("|"):
+                    break
+                row_cols = _count_md_table_cols(lines[j])
+                if row_cols != hdr_cols:
+                    errs.append(
+                        f"Broken Markdown table row in {rel}:{j + 1} "
+                        f"(got {row_cols} cols, header has {hdr_cols}; check for unescaped '|')"
+                    )
+                j += 1
+            i = j
+            continue
+        i += 1
+
+    # Pass 2: Hyphen-attached inline $...$ math glitch check (outside code & display math)
+    in_fence = False
+    fence_char = ""
+    fence_len = 0
+    inline_math_rx = re.compile(r"(?<!\\)(?<!\$)\$(?!\$)([^$\n]+?)(?<!\\)\$(?!\$)")
+    for lineno, line in enumerate(lines, 1):
+        stripped = line.lstrip()
+        fm = re.match(r"^(`{3,}|~{3,})", stripped)
+        if fm:
+            ch = fm.group(1)[0]
+            flen = len(fm.group(1))
+            if not in_fence:
+                in_fence = True
+                fence_char = ch
+                fence_len = flen
+            elif ch == fence_char and flen >= fence_len and stripped[flen:].strip() == "":
+                in_fence = False
+            continue
+        if in_fence:
+            continue
+
+        # Mask inline backtick spans first so `$$` or `$x$` inside code is ignored
+        masked = _mask_inline_code(line)
+        # Handle multiline $$...$$ display math blocks
+        if masked.strip() == "$$":
+            in_display_math = not in_display_math
+            continue
+        if in_display_math:
+            if "$$" in masked:
+                in_display_math = False
+            continue
+        # Mask single-line display math $$...$$
+        masked = re.sub(r"\$\$[^$]*\$\$", lambda m: " " * len(m.group(0)), masked)
+        if "$$" in masked:
+            in_display_math = not in_display_math
+            continue
+
+        for m in inline_math_rx.finditer(masked):
+            st, en = m.start(), m.end()
+            if st >= 2 and masked[st - 1] == "-" and masked[st - 2].isalnum():
+                snippet = line[max(0, st - 12):min(len(line), en + 8)]
+                errs.append(f"Hyphen-attached math (prefix) in {rel}:{lineno}: {snippet!r}")
+            if en < len(masked) and masked[en] == "-":
+                if en + 1 < len(masked) and (masked[en + 1].isalnum() or masked[en + 1] in ("$", "-")):
+                    snippet = line[max(0, st - 8):min(len(line), en + 12)]
+                    errs.append(f"Hyphen-attached math (suffix) in {rel}:{lineno}: {snippet!r}")
+
+    return errs
+
+
 def run_public_hygiene_audit() -> tuple[bool, str]:
     """Verify 21-paper completeness, zero bytecode pollution, clean prose, and valid links."""
     t0 = time.time()
@@ -228,10 +402,19 @@ def run_public_hygiene_audit() -> tuple[bool, str]:
             if not os.path.exists(resolved):
                 issues.append(f"Broken relative link in {os.path.relpath(path, ROOT)}: {target}")
 
+    # 5. Markdown table column-count & GitHub-Math validator across all public .md files
+    all_public_md = [p for p in portal_files if p.endswith(".md")] + md_files
+    for path in all_public_md:
+        if not os.path.isfile(path):
+            continue
+        txt = open(path, encoding="utf-8").read()
+        rel = os.path.relpath(path, ROOT)
+        issues.extend(_audit_markdown_tables_and_math(path, txt, rel))
+
     dt = time.time() - t0
     if issues:
         return False, f"Hygiene audit failed ({len(issues)} issues, {dt:.2f}s):\n  - " + "\n  - ".join(issues[:25])
-    return True, f"21/21 papers, 0 bytecode files, 0 broken links, 0 hygiene issues ({dt:.2f}s)"
+    return True, f"21/21 papers, 0 bytecode files, 0 broken links/tables/math, 0 hygiene issues ({dt:.2f}s)"
 
 
 def run_lean_verification() -> int:
