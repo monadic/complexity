@@ -1,0 +1,53 @@
+(1) Order the g binary AND gates of C topologically as G_j = u_j AND v_j (j = 1,..., g). Build a depth-g binary splitting tree partitioning C_t: at depth j - 1, inductively assume every prior gate G_1,..., G_j-1 coincides with an F_2-affine function of x on the current branch cell A. Then both inputs u_j, v_j of G_j restrict to affine forms u_j(x), v_j(x) on A. Branch on the single affine equation u_j(x) = 0 (where G_j = 0, affine) versus u_j(x) = 1 (where G_j = v_j(x), affine). After g steps, C_t = union_alpha in 0,1^g A_alpha is partitioned into pairwise disjoint affine cells of additional codimension at most g, on each of which every output wire O_1,..., O_r is an affine function of x. Intersecting each A_alpha with O(x) = y and retaining the nonempty intersections yields an exact pairwise disjoint affine decomposition
+
+(This partition and its convexity conservation are mechanized parametrically in Lean 4.37.1 as and_splitting_affine_fiber_partition; see Section 8.1.) Because the uniform distribution on F_C, y is the convex mixture sum_alpha in I | B_alpha || F_C, y| Unif (B_alpha), convexity of total variation gives
+
+(2) By Dickson's normal form, any F_2-quadratic polynomial p of symplectic rank 2k writes as p(x) = XOR_j=1^k u_j(x) v_j(x) XOR l (x) XOR c_0 for affine forms u_j, v_j, l, which is a k-AND, 1-output circuit (k + 1 <= floor(c_R U)). An adaptive depth-b parity tree interleaved with g AND gates and r outputs yields a disjoint partition of each leaf into affine cells of additional codimension at most b + g + r.
+
+(3) Applying the union bound across the M exceptional prefix events Q_i <= q, T_i not in G_i yields total failure probability at most M * 2^-c_R U.
+
+Two sharp negative controls delimit Theorem 4.1:
+
+(Witness-identity side channel even at g = 1, r = 1): If the verifier conditions on which circuit C an omniscient prover supplies rather than solely on the intrinsic fiber F_C, y, choosing C_0(x) = x_1 AND x_2 when Y = 0 and C_1(x) = x_3 AND x_4 when Y = 1 communicates Y with 100% accuracy even when every intrinsic fiber F_C_i, y has TV = 0.
+
+(Nonlinear prefix conditioning collapse): For any g >= 1, the g-AND nonlinear prefix fiber F_g:= x in F_2^m: (x_1 = 0) OR (x_1 = 1 AND x_2 =... = x_g+1 = 1) has total mass (1)/(2) + 2^-g-1, yet imposing the single consistent linear equation x_1 = 1 inside F_g has conditional probability
+
+Conceptual insight. Theorem 4.1 protects the intrinsic posterior on the solution set F_C, y, not meta-information encoded in the prover's syntactic choice of C. Meanwhile, the sharp asymmetry between nonlinear suffixes and nonlinear prefixes comes from the direction of conditioning: splitting a nonlinear suffix into affine subcells averages bounds convexly with no conditioning factor, whereas starting from a nonlinear prefix can hide an exponentially thin branch inside a high-probability cell so that a single consistent linear follow-up divides probability by 2^g + 1 rather than 2.
+
+(1) Since C_0 and C_1 are syntactically distinct circuits each computable with g = 1 AND gate, inspecting the label i in 0, 1 recovers Y deterministically while every pair (x_1, x_2) or (x_3, x_4) can be placed on dummy coordinates independent of Y (intrinsic TV = 0). (2) Direct counting on F_2^g+1 gives | F_g intersect x_1 = 0| = 2^g and | F_g intersect x_1 = 1| = 1, so | F_g| = 2^g + 1 and Pr [x_1 = 1 | F_g] = 1/(2^g + 1).
+
+First-Batch Justification Lower Bound and Speculative Multi-Subtree Bellman Conservation
+
+Partition the m = 2^d-bit A_5 book into M = 2^s disjoint normalized macro-subtrees T_1,..., T_M, each of size n_M = m/M >= 2^31. Call macro-subtree r in [M] (k_0, delta)-brinked on transcript T if C_T admits a nonempty affine refinement of additional codimension at most k_0 (using arbitrary global parity equations) shifting its normalized message M_r in X by more than delta in total variation from mu_d-s. We establish three quantitative laws: a logarithmic lower bound on the earliest batch at which a short extension can justify a prediction, the exact direct-sum marginal conservation law for local subspace intersections, and the multi-subtree speculative Bellman frontier without double-charging global observations.
+
+On the fair m = 2^d-bit A_5 book partitioned into M = 2^s disjoint normalized macro-subtrees of size n_M = m/M:
+
+(First-batch justification lower bound): For a global parity reader with hard rank cap q >= 1 (saving factor s_0:= m/q -> infinity) seeking a justifying extension of codimension k_0 >= 0 satisfying 1 + k_0 = o(s_0^kappa) and 1 + k_0 <= c_0 m^gamma, no batch R satisfying
+
+admits a refinement of codimension at most k_0 shifting the root by more than 0.002 in total variation outside probability 2^- Omega (1 + k_0). (Whether an unrestricted adaptive reader outside the band-skip architecture can match this Omega (log (m/q)) batch lower bound with O(log (m/q)) batches remains open; see Section 5 and Open Problem 1.)
+
+(Deterministic direct-sum local-marginal conservation at R = infinity): Let V(T) <= F_2^m be the realized parity row space on any transcript T of an arbitrary adaptive parity reader (even with unbounded rounds R = infinity), and let V_r(T):= V(T) intersect F_2^T_r be the local subspace supported inside macro-subtree r, with q_r(T):= dim V_r(T). Then:
+
+For every k_0-dimensional global extension W_new, the marginal of X_r on C_T intersect W_new fixed is uniform on the affine cell of V'_r:= (V(T) + W_new) intersect F_2^T_r, and dim (V'_r) - dim (V_r(T)) <= k_0. Hence macro-subtree r is globally (k_0, 0.002)-brinked if and only if its local marginal cell C_T, r is locally (k_0, 0.002)-brinked.
+
+(Local-intersection null condition): Any parity row space V(T) whose entire span intersects every F_2^T_r trivially (V_r(T) = 0 for all r in [M]) satisfies q_r(T) = 0 for every r and contributes identically zero toward brinking individual macro-subtrees. By contrast, individually mixed cross-subtree rows can still synthesize local equations through linear cancellation (e.g., x_1 + y_1, x_2 + y_1, x_1 + y_2 span x_1 + x_2 on T_1 and y_1 + y_2 on T_2), subject always to the direct-sum conservation budget sum_r=1^M q_r(T) <= dim V(T) = Q(T).
+
+(Deterministic R = infinity cap): Because V_1(T),..., V_M(T) lie in direct sum inside V(T), every transcript T satisfies deterministically
+
+(Multi-subtree speculative Bellman conservation at fixed R, zero double-charging): Subdivide each macro-subtree T_r into B_0 = 2^j_0 micro-subtrees of size n_micro = n_M / B_0 >= 2^30, charging every shared global parity once via L = sum_r=1^M L_r:
+
+Mean adaptive frontier: If after an R-batch prefix of mean rank q a reader designates a random subset S(T) subset of [M] of size K(T) on each member of which an adaptive suffix of mean rank at most k_0 >= 0 shifts M_r by at least epsilon, then
+
+yielding (upon setting B_0 ~ ((1 + k_0) / epsilon)^1/ gamma for 1 + k_0 <= c_epsilon n_M^gamma and using 1/ gamma - 1 = 1/ kappa) the M-free conservation law
+
+Exponential-tail all-refinements frontier: For any alpha in (0, 1/2) and k_0 >= 0, set c_alpha:= ceil(6/ alpha), h:= 2k_0 + 24, and choose dyadic B_0 with (c_alpha + 512/ alpha)h <= 2^-10 B_0^gamma and n_M / B_0 >= 2^15 D. Whenever K >= 2^15 D B_0 qh n_M = Theta_alpha ((Dq/n_M) (1 + k_0)^1/ kappa), outside prefix probability at most 2^1 - h K, every K-subset S subset of [M] and every jointly consistent affine (or g-AND) refinement C ' subset of C_T of additional codimension at most K k_0 satisfies
+
+Conceptual insight. Any parity subspace containing no nonzero equation supported inside a single macro-subtree correlates disjoint subtrees without narrowing any individual subtree's marginal distribution; while individually mixed rows can synthesize local equations through linear cancellation, rank-nullity on the exterior coordinates restricts every subtree's marginal strictly to its direct-sum intersection V_r(T) = V(T) intersect F_2^T_r even with unbounded adaptivity. At fixed batch depth R, applying the Bellman product simultaneously across all M B_0 micro-subtrees charges each simulated raw reading strictly once inside its own micro-subtree, preventing any shared global parity from being counted twice while still showing that brinking K subtrees for an O(1)-codimension follow-up costs linear Omega_R(K n_M) prefix queries with zero cross-subtree amortization.
+
+(1) The Bellman variance factor grows as D = 800 * 10^12 * 2^39R, so the parameter closure condition 1 + k_0 <= c_R U requires 2^39R (1 + k_0)^1/ kappa <= c' m/q; taking base-2 logarithms yields the stated lower bound on R with failure probability 2^- Omega (1 + k_0).
+
+(2) Consider the projection pi_-r: F_2^m -> F_2^m - n_M dropping macro-subtree T_r. By linear algebra over F_2, the marginal of X_r on an affine subspace defined by row space W <= F_2^m is uniform on the affine cell defined by W intersect ker (pi_-r) = W intersect F_2^T_r. Applying rank-nullity to pi_-r restricted to V(T) + W_new gives
+
+Whenever pi_-r is injective on V(T) for every r, we have V_r(T) = V(T) intersect ker (pi_-r) = 0 and q_r(T) = 0 for every r; in general, because the subspaces V_1(T),..., V_M(T) have pairwise disjoint coordinate supports, they lie in direct sum inside V(T) and obey sum_r=1^M q_r(T) <= dim V(T) = Q(T) regardless of any local equations synthesized by linear cancellation among mixed rows. By the q = 0 threshold on a size-n_M tree, every brinked macro-subtree forces q_r(T) + k_0 >= c_0 n_M^gamma, so summing over all brinked subtrees yields K_brink * (c_0 n_M^gamma - k_0)_+ <= Q(T).
+
+(3) Mean adaptive frontier: Sample an index J ~ Unif ([M]) independently of the book and prefix, run the suffix reader on T_J if J in S(T) and ask zero suffix queries if J not in S(T). The induced single-subtree procedure has mean suffix rank at most (E [K])/(M) k_0 and mean TV shift at least epsilon (E [K])/(M). Because the prefix simulator charges every simulated reading to a single micro-subtree (L = sum_r=1^M L_r), averaging the expected number of bad micro-subtrees over J ~ Unif ([M]) gives E [A_J^pre] = (1)/(M) sum_r=1^M E [A_r^pre] <= (1)/(M) * C_R qn_micro = (C_R q B_0)/(m) (with C_R = 1024 D and n_micro = m/(M B_0)). Substituting into the single-subtree first-moment tradeoff E [A_J^pre] + 2048 E [k_suf] >= 2^-10 epsilon Pr [gain] B_0^gamma and multiplying both sides by M (using m/M = n_M) cancels M identically and yields the displayed inequality; optimizing B_0 ~ ((1 + k_0)/ epsilon)^1/ gamma gives (8).

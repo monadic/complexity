@@ -1,0 +1,89 @@
+(1) Time T = o(n^5/2/ log^3/2 n) directly contradicts Theorem 2.5(1). For the reversal bound, observe first that W = Omega (n) (otherwise direct O(W) simulation puts L_diag in DSPACE (o(n))) and D_rev = Omega (n/(log n log W)) (otherwise a = 1, E = R = 1 reversal-layered Savitch middle-seam divide-and-conquer uses O(D_rev log W log T) = o(n) space). Now fix k >= 1 and suppose W = o(n^k+1/((log n)^k(log W)^2k^2 - k)) and D_rev^2k^2 W = o(n^2k^2 + k + 1/((log n)^2k^2 + k(log W)^2k^2 - k)). Then both tau_k^pack = o(n) and sigma_k^pack = o(n), so Theorem 3.3(1) gives S_k^pack (W, D_rev) = O_k(sigma_k^pack + tau_k^pack) = o(n) unconditionally, placing L_diag in DSPACE (o(n)), a contradiction. Substituting W = O(n^c) (c >= 2) with k^*:= 2(c - 1) satisfies c < 2c - 1 = k^* + 1 strictly (so the W-condition holds automatically) and yields reversal exponent
+
+and logarithmic exponent (4(k^*)^2)/(2(k^*)^2) = 2. At c = 1, 2, 3 with k = 1, 2, 4 (each satisfying c < k + 1), we obtain 3/2, 9/8, 17/16.
+
+(2) Write L:= log T = Theta (log n). For T >= n^2/ log n, if T(s + L) = o(n^5/2/ log^1/2 n), then s + L = o(n^5/2/(T log^1/2 n)) = o(T^1/4 L^3/4) (since T >= n^2/ log n implies n^5/2/(T log^1/2 n) <= T^1/4(log n)^3/4), placing (T, s) in Regime 1 of Theorem 4.1 and giving S_cache^pack (T, s) = O((T(s + L))^2/5 L^1/5) = o(n), contradiction. For n <= T <= n^2/ log n, suppose T(s + L)^2 = epsilon n^3 with epsilon = o(1):
+
+If s + L < T^1/4 L^3/4 (Regime 1), then (T(s + L))^2 = T * T(s + L)^2 <= (n^2/ log n) * epsilon n^3 = epsilon n^5/ log n, so Theorem 4.1 gives (T(s + L))^2/5 L^1/5 = O(epsilon^1/5 n) = o(n);
+
+If T^1/4 L^3/4 <= s + L <= T^1/2 L^1/2 (Regime 2), Theorem 4.1 gives O(T^1/3(s + L)^2/3) = O(epsilon^1/3 n) = o(n);
+
+If s + L > T^1/2 L^1/2 (Regime 3), then T^2 L < T(s + L)^2 = epsilon n^3, so Theorem 4.1 gives O(T^2/3 L^1/3) = O(epsilon^1/3 n) = o(n).
+
+All three regimes contradict L_diag not in DSPACE (o(n)).
+
+(3) When T = o(n^5/2/ log^3/2 n), T^2/5 log^3/5 T = o(n). Applying Theorem 4.2(1) forces W_2 log T = Omega (n) implies W_2 = Omega (n/ log n) i.o. Applying Theorem 4.2(2) forces W_2^2/3 log n + R_2^2/3 log^2/3 n = Omega (n), whence W_2 + R_2 = Omega (n^3/2/ log^3/2 n) (and R_2 = Omega (n^3/2/ log n) when W_2 = o(n^3/2/ log^3/2 n)). For any two-work-tape machine, swapping the roles of Tape 1 and Tape 2 in Theorem 4.2(2) (and Remark 4.3) forces both M_1 and M_2 to satisfy Omega (n^3/2/ log^3/2 n) (respectively Omega (n^3/2/ log^1/2 n)) infinitely often.
+
+All-Polynomial-Clock Bit-RAM and Reread-Surprise Lower Bounds
+
+Let L_diag in DSPACE (n) minus DSPACE (o(n)) be a Space-Hierarchy witness. Every halting deterministic machine deciding L_diag within any fixed polynomial clock T(n) <= n^K (K >= 1, or indeed any T(n) = 2^o(n)) satisfies infinitely often:
+
+(Non-oblivious k-cell Bit-RAM with W writes, M same-epoch short rereads, and unlimited free long rereads):
+
+Consequently, independently of the polynomial clock exponent K:
+
+Few short rereads (M <= sqrt(W), unlimited free long rereads): W = Omega (n^2/ log^2 n) i.o.;
+
+Joint write x short-reread product (every M >= sqrt(W)): W * M = Omega (n^3/ log^3 n) i.o.;
+
+Bounded short rereads per write (M = O(W), including M = W): W = Omega (n^3/2/ log^3/2 n) i.o. (upgrading step-count T = Omega (n^3/2/ sqrt(log n)) to actual cell writes W even when T = n^1000);
+
+Universal write lower bound (all M <= k T, even M = k T): W = Omega (n/ log n) i.o.
+
+(Reread-surprise lower bounds across the full topological hierarchy, s = O(log n)):
+
+Non-oblivious 1-stack controller: E_o = 2^Omega (n/(s + log T)) = 2^Omega (n/ log n) i.o., unconditionally precluding every polynomial-time non-oblivious 1-stack controller with s = o(n/ log n);
+
+Public bounded-treewidth / outerplanar / 1-stack (tw = O(1)): E_o = Omega_k((n/ log n)^k) for every fixed k >= 1, i.e., E_o = n^omega (1), precluding every polynomial-time controller with s = o(n);
+
+Public bounded-pass (kappa = O(1)) planar and K_h-minor-free: E_o = Omega (n^3 / ((s + log n)^2 log n)) = Omega (n^3/ log^3 n) i.o.;
+
+Public shallow-boundary planar grids (D_d (s_reg) = O(E_o/s_reg)): E_o = Omega (n^4/ log^4 n) i.o.;
+
+Public general 2-stack, planar, bounded-genus, and K_h-minor-free: E_o = Omega (n^5/2/((s + log n)^2 sqrt(log n))) = Omega (n^5/2/ log^5/2 n) i.o.;
+
+Non-oblivious bounded-pass (kappa = O(1)) 2-stack / one-work-tape: E_o = Omega (n^2/ log^3/2 n) i.o., improving the general non-oblivious Omega (n^2/ log^2 n) threshold by sqrt(log n).
+
+(Alternation-trading scope note): Because catalytic interpolation (Theorems 5.1, 6.1, 6.2(5)) and deterministic Dyck-centroid recursion (Theorem 6.2(4)) run in super-polynomial time, none of these space simulations feeds polynomial-time alternation trading directly.
+
+Conceptual insight. In all three simulation families, the running time T affects only the bit width log T of addresses, timestamps, and field sizes, never the polynomial dependence of banks or recursion depth. Raising the clock from n^2 to n^1000 therefore leaves the DSPACE (n) contradiction untouched, forcing high write counts, high short-reread products, and super-quadratic or exponential reread surprises purely from memory-topology constraints.
+
+(1) Fix T(n) <= n^K, so L = log_2 T = Theta (log n) and l = 1 + log_2(k T / M) <= O(log n). By Theorem 5.1(1), violating min W log T, sqrt(W) log T + (W M l)^1/3 log^2/3 T = Omega (n) places L_diag in DSPACE (o(n)), contradicting the Space Hierarchy Theorem. The first branch W log T = Omega (n) immediately forces W = Omega (n/ log n) i.o. for every M <= k T. For the remaining three regimes, evaluate the second branch:
+
+If M <= sqrt(W) and W = o(n^2/ log^2 n), then sqrt(W) log n = o(n) and W M <= W^3/2 = o(n^3/ log^3 n), so (W M l)^1/3 log^2/3 n = o(n), giving S_joint = o(n), contradiction.
+
+If M >= sqrt(W) and W M = o(n^3/ log^3 n), then W^3/2 <= W M = o(n^3/ log^3 n) gives sqrt(W) log n = o(n) and (W M l)^1/3 log^2/3 n = o(n), giving S_joint = o(n), contradiction.
+
+If M = O(W) and W = o(n^3/2/ log^3/2 n), then W M = O(W^2) = o(n^3/ log^3 n) and sqrt(W) log n = o(n^3/4 log^1/4 n) = o(n), giving S_joint = o(n), contradiction.
+
+(2) Substitute b = O(s + log T) = O(log n) (for s = O(log n)), Lambda = O(log n), and L = O(log n) (since E_o <= T = n^K) into Theorems 6.1 and 6.2(4)-(5):
+
+Non-oblivious 1-stack: (s + b + log T) log (E_o + 2) = Omega (n) forces E_o = 2^Omega (n/(s + log n)) i.o.
+
+Public bounded-treewidth: tw * E_o^1/k log n = Omega (n) for every fixed k >= 1 forces E_o = Omega_k((n/ log n)^k) i.o., i.e., E_o = n^omega (1).
+
+Public bounded-pass planar / K_h-minor-free: b^2/3(kappa E_o)^1/3 Lambda^1/3 = Omega (n) forces E_o = Omega (n^3/((s + log n)^2 log n)) i.o.
+
+Public shallow-boundary planar grids: b^1/2 E_o^1/4 Lambda^1/2 = Omega (n) forces E_o = Omega (n^4/((s + log n)^2 log^2 n)) i.o.
+
+Public general 2-stack / planar / K_h-minor-free: if E_o = o(n^5/2/((s + log n)^2 sqrt(log n))) at s = O(log n), then either b <= E_o^1/3 Lambda (Regime 1 gives o(n)) or E_o < b^3/ Lambda^3 = O(log^3 n) (Regime 2 gives O(sqrt(b E_o Lambda) + log^3 E_o) = O(b^2/ Lambda + (log log n)^3) = o(n), and Regime 3 gives O(b + log^3 E_o) = o(n)), contradicting L_diag not in DSPACE (o(n)).
+
+Non-oblivious bounded-pass 2-stack / one-work-tape: for s = O(log n) and kappa = O(1), Theorem 6.2(5) gives S_2-stack, kappa = O(sqrt(L_o) L^1/4 + log^3 n) = O(sqrt(E_o log n) (log n)^1/4 + log^3 n) = O(sqrt(E_o) (log n)^3/4 + log^3 n), forcing E_o = Omega (n^2/ log^3/2 n) i.o.
+
+(3) Every catalytic polynomial-interpolation evaluator and Dyck-centroid procedure enumerates exponentially many leaf configurations or portal tuples, running in super-polynomial deterministic time and therefore providing no polynomial-time alternation-trading speedup rule.
+
+table[ht]
+
+Unconditional DSPACE (n) lower bounds established across Sections 2-7, holding across arbitrary polynomial clocks T = n^K whenever T appears strictly inside logarithms (Theorems 2.5, 7.1, and 7.2).
+
+table
+
+Lean 4.37.1 Mechanization, Executable Zero-Copy Verification, Scope Limits, and Open Frontiers
+
+Pure Zero-Mathlib Lean 4.37.1 Mechanization
+
+Three core parametric discrete, algebraic, and linear-programming theorems established in Section 2 are formally mechanized in pure zero-Mathlib Lean 4.37.1 inside the standalone module NonObliviousOneTapeAndBayesianLaws.lean (2,159 lines total; zero external imports, zero Mathlib, zero sorry, zero admit, zero axiom, zero unsafe, zero partial, zero opaque, zero native_decide, compiling with 0 errors and 0 warnings under standard Lean core axioms propext, Classical.choice, and Quot.sound only):
+
+paterson_shifted_tiling_pigeonhole (Lemma 2.1): Proves universally for every integer tile width a >= 1, every horizon T >= 0, every unit-step trajectory pos: N -> Z, and every dimension d >= 1: (a) one-dimensional shifted-tiling averaging exists r < a, a * K(r) <= T, (b) exact crossing-visit budget a * K <= T AND floor(T/a) + 1 <= E * b implies K + 1 <= E * b, (c) exact initial cell-0 tile index (0 when r = 0, and -1 when 1 <= r < a), and (d) d-dimensional independent-shift face-crossing bound a sum_i < d K_i(r_i) <= d T.
+
+ddim_single_tape_exponent_and_multitape_dual (Theorem 2.3 and Proposition 2.4): Proves universally over N for all d >= 1: (a) volume and side-length space conservation T^2d <= S^3d + 2, (b) exact packed (T^2d L^3d <= S^3d + 2), unpacked (T^2d L^4d + 2 <= S^3d + 2), and Model A (T^2 L <= S^5) logarithmic-exponent certificates, (c) the exact dimensional trichotomy proving d = 1 is the unique sub-sqrt(T) dimension (4d < 3d + 2 iff d = 1, 4d = 3d + 2 iff d = 2, 4d > 3d + 2 iff d >= 3), and (d) both k >= 2 coupled work-tape duals (T L <= S^2 for unfactored coupled components and T^2 L <= S^3 for snapshot-in-crossing factorization).

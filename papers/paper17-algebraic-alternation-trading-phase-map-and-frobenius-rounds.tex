@@ -1,0 +1,1138 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
+
+\allowdisplaybreaks
+\sloppy
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{problem}[theorem]{Open Problem}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\AND}{\mathrm{AND}}
+\newcommand{\OR}{\mathrm{OR}}
+\newcommand{\XOR}{\mathrm{XOR}}
+\newcommand{\NOT}{\mathrm{NOT}}
+\newcommand{\DTIME}{\mathrm{DTIME}}
+\newcommand{\NTIME}{\mathrm{NTIME}}
+\newcommand{\DSPACE}{\mathrm{DSPACE}}
+\newcommand{\DTS}{\mathrm{DTS}}
+\newcommand{\QBF}{\mathrm{QBF}}
+\newcommand{\CapOp}{\mathrm{Cap}}
+\newcommand{\Valmin}{\mathrm{Val}_{\min}}
+\newcommand{\red}{\mathrm{red}}
+\newcommand{\rot}{\mathrm{rot}}
+\newcommand{\pers}{\mathrm{pers}}
+\newcommand{\flatop}{\mathrm{flat}}
+\newcommand{\pop}{\mathrm{pop}}
+\newcommand{\chain}{\mathrm{chain}}
+\newcommand{\join}{\mathrm{join}}
+
+\title{\textbf{An Algebraic Phase Map of Alternation-Trading Calculi\\
+and Frobenius-Power Composed Catalytic Rounds}}
+
+\author{Technical review copy\\
+\small Author review and independent replication pending}
+
+\date{December 2026}
+
+\begin{document}
+\emergencystretch=2em
+\maketitle
+
+\begin{abstract}
+Two foundational questions in time--space complexity and catalytic computation turn on exact algebraic thresholds: first, what sharp polynomial equations and phase transitions govern windowed alternation-trading calculi with unbounded nesting or re-entry across general alternation depths $k$; second, how many composed rounds of a two-tile catalytic evaluator can share a single interpolation variable over $\F_{2^k}$ before polynomial summation loses exactness? We establish complete, self-contained algebraic characterizations for both questions and mechanize all six core parametric theorems in pure zero-Mathlib Lean~4.37.1.
+
+In the first part, we resolve the exact algebraic phase map of two alternation-trading proof calculi. For the unbounded-nesting calculus $\mathcal{B}_1^+$ parameterized by alternation depth $k \ge 1$ and space-retention exponent $\gamma \in [0, 1)$ (with $\delta := 1 - \gamma$ and $\beta_k := \sum_{i=0}^{k-1} \delta^i$), we prove a complete literal stack-machine bijection to typed recursion trees, establish line-by-line equivalence with the classical system $\mathrm{R0}$--$\mathrm{R2}$ at $\gamma = 0$, and prove that a contradiction exists if and only if $c < c_k^+(\gamma)$, the unique root in $(\beta_k, 1 + \delta\beta_k)$ of the universal cubic $P_k(c) = c^3 - \delta\beta_k c^2 - (1 + \delta)\beta_k c + \delta\beta_k^2 = 0$ (recovering $2\cos(\pi/7)$ via the cyclotomic identity at $k = 1, \gamma = 0$). For the re-entry alternation calculus $\mathcal{S}_4^+$ with parameters $(c, \tau, e, \theta, k)$, we correct an unscaled measure-$m$ normalization obstruction via a universal $m$-valid $\zeta$-dichotomy, completely close $k = 3$ for every $(c, e, \tau, \theta) \in (1, \infty) \times (0, 1) \times [0, \infty)^2$ using a shortened $h \ge 2$ identity and the exact $h = 1$ Sub-case~2c certificate $(4c + 5)^2 \varphi(e_1) = -t(135 + 803t + 616t^2 + 48t^3)$, and unconditionally close both $c \ge k - 1$ and the zero-overhead zero-tax slice $\tau = \theta = 0$ for every $k \ge 2$. Unexpectedly, the top-level threshold conjecture for $\mathcal{S}_4^+$ turns out to be literally false for every integer $k \ge 5$: feeding one inner re-entry inside self-shrinking top-level rounds yields an exact sharp onset polynomial $\Phi(k, j) = k^2 j - k j^2 + 2 k j - j^2 - 2 k^2$ (strictly negative for all $j \in \Z$ at $k = 4$ via $5\Phi(4, j) = -(5j - 12)^2 - 16$, versus $\Phi(k, 3) = (k - 5)(k + 2) + 1 \ge 1$ for every $k \ge 5$), a uniform miracle identity $T_0 - T_1 = 1/10201$ at $c = 101/100$, and nine strictly positive polynomial certificates in $d = k - 5 \ge 0$ producing literal accepted proofs for every $k \ge 5$ (explicitly replayed on $k \in \{5, \dots, 15, 20\}$), together with full-standard-tax ($\theta = 1$) accepted refutations at $k = 15$ ($44$ rules) and $k = 20$ ($58$ rules). This leaves $k = 4$ as the unique remaining open integer.
+
+In the second part, we analyze Frobenius-power composed-round catalytic evaluation over $\F_{2^k}$. For plain direct-read evaluators on the two-tile $\AND$-chain, Zeckendorf's theorem yields an exact necessity threshold $2^k > F_{R+2}$ (requiring $\kappa \ge \log_2 \varphi \approx 0.6942$ field bits per composed round). For evaluators permitted to apply free in-place Frobenius powers $x \mapsto x^{2^t}$ on read cells, we prove an exact cyclic-value characterization: a reduced monomial $\prod_v (1 + \lambda \tau_v)^{E_v}$ is exact for all bank contents if and only if a single global Frobenius rotation reduces its integer degree to at most $2^k - 2$, namely $\Valmin(E) := \min_{s \in \Z_k} \sum_v \red_k(2^{-s} E_v) \le 2^k - 2$. This yields an $O(k^2)$ exact safety oracle (replacing $O(2^k)$ bit-submask dynamic programming) and the $2$-adic rotation inequality $2^s \red_k(2^{k-s} x) \ge x$. We construct an explicit closed-form single-halving Frobenius recombination rule whose degree is governed by Lucas numbers $L_m = F_{m-1} + F_{m+1}$, proving strict improvement over the plain evaluator across an asymptotic natural density $2 - \log_\varphi\sqrt{5} \approx 32.77\%$ of all integers $k \ge 5$ (such as $k = 5, 7, 12, 14, 16, 21, \dots$) against all clean-history absorb/replace/ignore gate schedules and pure dirty-history interference (and, under the $1$-tighter threshold $L_{r^*(k)+1} + 2 \le 2^k - 2$, even against simultaneously dirty content and history cells across the same $32.77\%$ density, i.e., every winner $k \ge 7$ in $[5, 100]$). Finally, we prove an unconditional non-wrapping upper bound $F_{R+2} - 1 \le 2^{k-1}(2^k - 2)$ (giving $R < 2.885 k + 1$, and pure-integer bounds $R < 3k$ and $9R \le 26k + 87$), isolating genuine modular wrap-around modulo $2^k - 1$ as the sole remaining route to super-logarithmic composed rounds.
+\end{abstract}
+
+\tableofcontents
+\clearpage
+
+\section{Introduction and Overview}\label{sec:intro}
+
+Algebraic thresholds frequently separate what a proof calculus or simulation architecture can accomplish from what requires genuinely new mechanisms. In time--space lower bounds for satisfiability and quantified Boolean formulas, the alternation-trading method introduced by Kannan~\cite{Kannan1984}, Lipton and Viglas~\cite{LiptonViglas1999}, and Fortnow and Van Melkebeek~\cite{FortnowVanMelkebeek2000}, and systematically sharpened by Diehl and Van Melkebeek~\cite{DiehlVanMelkebeek2006}, Williams~\cite{Williams2006,Williams2008,Williams2010}, and Buss and Williams~\cite{BussWilliams2015}, converts hypothetical small-space deterministic simulations into finite chains of alternating speedup and slowdown inequalities. In catalytic and tree-evaluation simulations, the breakthrough tree-evaluation algorithm of Cook and Mertz~\cite{CookMertz2024} and the square-root-space time simulation of Williams~\cite{Williams2025} rely on exact low-degree polynomial interpolation over finite fields $\F_{2^k}$, where the sum $\sum_{\lambda \in \F_{2^k}} Q(\lambda)$ cancels dirty bank contents while preserving $Q(0)$.
+
+This paper develops exact algebraic phase maps for both settings. In each case, seemingly minor structural features turn out to govern sharp mathematical transitions:
+\begin{enumerate}[leftmargin=1.8em,itemsep=3pt]
+  \item \textbf{Unbounded-nesting alternation trading ($\mathcal{B}_1^+$).} Extending the classical small-space alternation-trading rules $\mathrm{R0}$--$\mathrm{R2}$~\cite{BussWilliams2015} to arbitrary alternation depth $k \ge 1$ and arbitrary space-retention exponent $\gamma \in [0, 1)$ (where $\delta := 1 - \gamma$ and $\beta_k := \sum_{i=0}^{k-1} \delta^i$) yields a single universal cubic law $P_k(c) = c^3 - \delta\beta_k c^2 - (1 + \delta)\beta_k c + \delta\beta_k^2 = 0$ governing the exact contradiction threshold $c_k^+(\gamma)$ across the entire parameter domain (Section~\ref{sec:b1plus}). At $k = 1, \gamma = 0$, this recovers the celebrated $2\cos(\pi/7)$ optimum of Buss and Williams~\cite{BussWilliams2015}; for general $k \ge 2$ at $\gamma = 0$, it matches the polynomial $c^3/k - c^2 - 2c + k$ of Williams~\cite{Williams2010} and establishes exactness for the literal calculus $\mathcal{B}_1^+$.
+  \item \textbf{Re-entry alternation trading ($\mathcal{S}_4^+$) and the $k = 4$ / $k = 5$ phase transition.} Adding an explicit re-entry rule $X$ with witness fraction $e \in (0, 1)$, overhead $\tau \ge 0$, and boundary tax $\theta \ge 0$ produces a richer calculus $\mathcal{S}_4^+$ whose natural top-level threshold is captured by three explicit conditions $(F1)$--$(F3)$ (and their exact complement $(H1)$--$(H3)$). We prove that this top-level law is completely exact at $k = 3$ for every $(c, e, \tau, \theta)$ (closing the low-exponent regime $1 < c < \sqrt{2}$ while correcting an unscaled measure-$m$ normalization pitfall), and unconditionally exact for every $k \ge 2$ whenever $c \ge k - 1$ or $\tau = \theta = 0$ (Section~\ref{sec:s4plus-closure}). Then, unexpectedly, we prove that the top-level threshold conjecture is literally false for \emph{every} integer $k \ge 5$: an inner re-entry inside self-shrinking top-level rounds triggers a sharp quadratic phase transition governed by $\Phi(k, j) = k^2 j - k j^2 + 2 k j - j^2 - 2 k^2$, which stays strictly negative for all $j$ at $k = 4$ yet turns positive at $j = 3$ for every $k \ge 5$ (Section~\ref{sec:s4plus-refutation}). Even under full standard tax $\theta = 1$, explicit short literal proofs are accepted under $(H1)$--$(H3)$ at $k = 15$ and $k = 20$. The integer $k = 4$ thus stands out as the unique remaining open alternation depth.
+  \item \textbf{Frobenius-power composed catalytic rounds over $\F_{2^k}$.} Composing $R$ rounds of a two-tile serpentine circuit under one interpolation variable $\lambda \in \F_{2^k}$ forces Fibonacci degree growth $F_{R+2} - 1$ on an all-$\AND$ chain. We first prove via Zeckendorf's theorem that for plain direct-read evaluators, the degree bound is strictly necessary ($2^k > F_{R+2}$, i.e., $\kappa \ge \log_2 \varphi \approx 0.6942$ bits per round). Because $x \mapsto x^{2^t}$ is a zero-space $\F_2$-linear bijection fixing $\{0, 1\}$, evaluators permitted to apply Frobenius powers on read cells escape the plain all-$\AND$ degree obstruction. We classify exactness of any monomial under arbitrary Frobenius powers via a single global Frobenius rotation ($\Valmin(E) \le 2^k - 2$), derive an $O(k^2)$ exact safety oracle and $2$-adic rotation lower bound, construct a closed-form Lucas-number single-halving rule strictly improving upon plain evaluation across $32.77\%$ of all field dimensions $k \ge 5$, and prove an unconditional non-wrapping upper bound $R < 2.885 k + 1$ ($R < 3k$ and $9R \le 26k + 87$ in pure integer arithmetic), isolating genuine modular wrap-around modulo $2^k - 1$ as the only remaining mechanism for super-logarithmic round composition (Section~\ref{sec:frobenius}).
+\end{enumerate}
+
+All six core parametric algebraic, modular-arithmetic, combinatorial, and rational polynomial certificate theorems are mechanized in pure zero-Mathlib Lean~4.37.1 (\texttt{Algebraic\allowbreak{}Alternation\allowbreak{}And\allowbreak{}Frobenius\allowbreak{}Laws.lean}, $2{,}554$ lines, $118$ theorems and lemmas, zero external imports, zero \texttt{sorry}, relying solely on the standard Lean core axioms \texttt{propext}, \texttt{Classical.\allowbreak{}choice}, and \texttt{Quot.\allowbreak{}sound}), accompanied by standalone zero-dependency exact-rational Python~3 verification suites (Section~\ref{sec:verification}).
+
+\subsection{Summary of Main Results}\label{sec:summary-table}
+
+Table~\ref{tab:overview} lists every formal theorem, proposition, lemma, and corollary established in this paper alongside its matching control or structural limit.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.55cm}>{\raggedright\arraybackslash}p{7.75cm}>{\raggedright\arraybackslash}p{4.8cm}@{}}
+\toprule
+Result & Main Mathematical Statement & Tight Control / Structural Limit \\
+\midrule
+Lem.~\ref{lem:b1plus-bridge}, Prop.~\ref{prop:b1plus-r0r2} &
+Exact bijection between literal $\mathcal{B}_1^+$ stack-machine rule lists and typed recursion trees ($\pop, \chain, \join$) via Invariant~$(H)$; line-by-line equivalence with classical rules $\mathrm{R0}$--$\mathrm{R2}$ at $\gamma = 0$. &
+Both halves of $(H)$ ($p \le b_m \le \max(p, \gamma d)$) are necessary; classical milestones $\sqrt{2}$, $1.60048\dots$, and $\varphi$ recovered identically. \\
+\midrule
+Thm.~\ref{thm:b1plus-cubic} &
+Universal cubic law for $\mathcal{B}_1^+$ across all $k \ge 1, \gamma \in [0, 1)$: contradiction iff $c < c_k^+(\gamma)$, unique root of $P_k(c) = c^3 - \delta\beta_k c^2 - (1+\delta)\beta_k c + \delta\beta_k^2$ in $(\beta_k, 1 + \delta\beta_k)$. &
+Cyclotomic identity recovers $2\cos(\pi/7)$ at $k = 1, \gamma = 0$; $c_k^+(\gamma) \to 1/\gamma$ as $k \to \infty$; tight two-stage family matches concave polygon ceiling. \\
+\midrule
+Prop.~\ref{prop:s4plus-general}, Lem.~\ref{lem:zeta-dichotomy} &
+General-$k$ $\mathcal{S}_4^+$ floor, exact $(F)$/$(H)$ complementarity, unconditional ceiling for $c \ge k - 1$ (all $k \ge 2$); exact $m$-valid $\zeta$-dichotomy $\nu/m \le \max(L_g, M_g)$ fixing the unscaled measure-$m$ obstruction. &
+Resolves the $k = 5$ naive-relaxation witness (slack $-1/50$ becomes $+467/4150$); $B_h > 0$ universally at $g = h$ for all $k \ge 3, m < 1$. \\
+\midrule
+Thms.~\ref{thm:s4plus-k3}, \ref{thm:s4plus-tau0} &
+Complete algebraic closure of $\mathcal{S}_4^+$ at $k = 3$ for every $(c, e, \tau, \theta)$ (shortened $h \ge 2$ identity; exact $h = 1$ Sub-case~2c certificate); complete closure on the $\tau = \theta = 0$ slice for every $k \ge 2$. &
+Exact certificate $(4c+5)^2\varphi(e_1) = -t(135 + 803t + 616t^2 + 48t^3) < 0$ forces $M_1 < 1/c$; depth-$0$ $(H3)$ at $\tau = \theta = 0$ forces $ec \ge 1$ or $c \ge k - 1$. \\
+\midrule
+Lem.~\ref{lem:onset-phi}, Thm.~\ref{thm:s4plus-all-k5}, Prop.~\ref{prop:s4plus-full-tax} &
+Universal zero-tax refutation of the $\mathcal{S}_4^+$ top-level conjecture for every integer $k \ge 5$ via inner $X$ at $j = 3$ inside self-shrinking top-level rounds ($c = 101/100$, miracle $T_0 - T_1 = 1/10201$, nine positive polynomials in $d = k - 5$); full-tax ($\theta = 1$) refutation at $k = 15$ ($44$ rules) and $k = 20$ ($58$ rules). &
+Sharp onset $\Phi(4, j) \le -16/5 < 0$ for all $j \in \Z$ versus $\Phi(k, 3) = (k-5)(k+2) + 1 \ge 1$ for $k \ge 5$; literal accepted proofs replayed for $k \in \{5..15, 20\}$; $k = 4$ is the unique open integer. \\
+\midrule
+Lem.~\ref{lem:frob-exactness}, Thm.~\ref{thm:plain-zeckendorf} &
+Bit-submask exactness criterion over $\F_{2^k}$; exact plain direct-read necessity $2^k > F_{R+2}$ ($\kappa \ge \log_2\varphi \approx 0.6942$) on the two-tile $\AND$-chain via Zeckendorf's theorem. &
+Single dirty entry stays exact until $(2^k - 1) \mid F_{r+1}$; geometric Frobenius rule reaches $r = 2^k - 4$ on $\AND$-chain but fails at $k - 1$ (relay) and $2k - 1$ (dirty history). \\
+\midrule
+Thm.~\ref{thm:frob-cyclic}, Cor.~\ref{cor:frob-oracle} &
+Exact cyclic-value iff law: reduced monomial is exact for all bank contents iff $\Valmin(E) \le 2^k - 2$ (single global Frobenius rotation); $O(k^2)$ exact safety oracle and $2$-adic rotation inequality $2^s \red_k(2^{k-s} x) \ge x$. &
+Replaces $O(2^k)$ submask DP via $V_{s+1} = (V_s + (2^k - 1)c_s)/2$; forces $\#\{v : 2^s \nmid E_v\} < 2^s$. \\
+\midrule
+Thms.~\ref{thm:lucas-family}, \ref{thm:nonwrapping-bound} &
+Closed-form single-halving Frobenius rule $\mathcal{R}_{\mathrm{half}}$ governed by Lucas numbers $L_{r^*(k)+1} + 1 \le 2^k - 2$ strictly improving upon plain evaluation across $32.77\%$ of all $k \ge 5$ (all clean-history \texttt{AX}/\texttt{AXI} and pure dirty-history instances; simultaneous dirty content and history under $L_{r^*(k)+1} + 2 \le 2^k - 2$); unconditional non-wrapping upper bound $F_{R+2} - 1 \le 2^{k-1}(2^k - 2)$ ($R < 2.885 k + 1$, pure-integer $R < 3k$ and $9R \le 26k + 87$). &
+Strict improvement $L_{r+1} + 1 < F_{r+3} - 1$ for every $r \ge 5$ ($32/96$ winners in $k \in [5, 100]$); isolates genuine modular wrap-around modulo $2^k - 1$ as the sole remaining route to super-logarithmic composed rounds. \\
+\bottomrule
+\end{tabular}
+\caption{Summary of main theorems, propositions, lemmas, and corollaries, together with their matching tight controls and structural limits.}
+\label{tab:overview}
+\end{table}
+
+\subsection{Notation and Preliminaries}\label{sec:notation}
+
+Throughout the paper, $\N = \{0, 1, 2, \dots\}$ denotes the natural numbers, $\Z_k := \Z / k\Z$, and $\log_2$ denotes base-$2$ logarithm. The Fibonacci sequence $(F_m)_{m \ge 0}$ satisfies $F_0 = 0, F_1 = 1, F_{m+2} = F_{m+1} + F_m$, with golden ratio $\varphi := (1 + \sqrt{5})/2 \approx 1.6180339887$ ($\log_2 \varphi \approx 0.6942419136$). The Lucas sequence $(L_m)_{m \ge 0}$ satisfies $L_0 = 2, L_1 = 1, L_{m+2} = L_{m+1} + L_m$, and obeys the classical identity $L_m = F_{m-1} + F_{m+1}$ for all $m \ge 1$.
+
+For a finite field $\F_q$ with $q = 2^k$ ($k \ge 1$) and multiplicative group order $n := q - 1 = 2^k - 1$, we define the canonical modular reduction map $\red_k : \N \to \{0, 1, \dots, n\}$ by $\red_k(0) := 0$ and, for $x \ge 1$, $\red_k(x)$ is the unique integer in $\{1, \dots, n\}$ congruent to $x \pmod n$. Because $w^q = w$ on $\F_q$, replacing $w^e$ ($e \ge 1$) by $w^{\red_k(e)}$ preserves the induced function on $\F_q$. For $s \in \{0, 1, \dots, k\}$ and $x \in \N$, we write $\rot_k(s, x) := \red_k(2^{k-s} x)$ for the right cyclic $k$-bit rotation of $\red_k(x)$ by $s$ positions, representing multiplication by $2^{-s} \pmod n$. For integers $i, E \in \{0, \dots, n\}$, we write $i \subseteq E$ to denote that $i$ is a binary bit-submask of $E$ (every $1$-bit of $i$ is also a $1$-bit of $E$, equivalently $(i \mathbin{\&} E) = i$).
+
+For complexity classes, $\DTS(t(n))$ denotes deterministic time $t(n) \cdot n^{o(1)}$ and space $n^{o(1)}$ (following~\cite{BussWilliams2015}), and $\Sigma_k\mathrm{TIME}(t(n))$ denotes the $k$-th level of the alternating time hierarchy with outer existential quantifier.
+
+\section{The Universal Cubic Law and Stack-Machine Bridge of Unbounded-Nesting Alternation Trading}\label{sec:b1plus}
+
+We begin with the unbounded-nesting alternation-trading calculus $\mathcal{B}_1^+$, parameterized by an integer alternation depth $k \ge 1$, a space-retention exponent $\gamma \in [0, 1)$ (with complementary witness-savings factor $\delta := 1 - \gamma \in (0, 1]$), and a hypothetical deterministic slowdown exponent $c > 0$ (in applications $c \ge 1$).
+
+\begin{definition}[The Calculus $\mathcal{B}_1^+$ and Typed Recursion Trees]\label{def:b1plus}
+Fix $k \ge 1$, $\gamma \in [0, 1)$, $\delta := 1 - \gamma$, $c > 0$, and an input exponent $u_0 \ge 0$ (default normalization $u_0 = 0$; classical published normalization $u_0 = 1$). A \emph{line} is a tuple $L = (B_1, \dots, B_m; d; p)$ consisting of $m \ge 0$ quantifier blocks $B_i = (a_i, b_i) \in \R_{\ge 0}^2$, a kernel time exponent $d > 0$, and a persistent-input exponent $p = \pers \ge 0$, with convention $b_0 := u_0$. The start line is the empty line $(; 1; u_0)$. Two transition rules are permitted:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{Speedup $S(\sigma)$ ($0 < \sigma \le d$):} Put $w := d - \delta\sigma$. If $m \ge 1$, update the last block to $B_m := (\max(a_m, w), \max(b_m, w))$; if $m = 0$, create $B_1 := (w, \max(u_0, w))$. Append a new block $B_{m+1} := (0, \max(p, \gamma\sigma))$ (with index $2$ if $m = 0$), set $d := \sigma$, and leave $p$ unchanged.
+  \item \emph{Slowdown $P(j)$ ($1 \le j \le \min(k, m)$):} Remove the last $j$ blocks $B_{m-j+1}, \dots, B_m$, set
+  \[
+    d \;:=\; c\cdot\max\bigl(\{d, b_{m-j}\} \cup \{a_i, b_i : m - j < i \le m\}\bigr), \qquad p \;:=\; b_{m-j}.
+  \]
+\end{itemize}
+A finite legal rule sequence starting and ending at the empty line is a \emph{contradiction} if its final kernel exponent is strictly smaller than its initial kernel exponent (for start $(; 1; 0)$, final $d < 1$).
+
+Inductively define \emph{typed trees} of type $j \in \{1, \dots, k\}$:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item $\pop$ has every type $j \in \{1, \dots, k\}$;
+  \item $\chain(s, I, R)$ ($0 < s \le 1$) has type $j$ if $I$ has type $1$ and $R$ has type $j$;
+  \item $\join(s, T)$ ($0 < s \le 1$) has type $j$ if $j < k$ and $T$ has type $j + 1$.
+\end{itemize}
+A \emph{root tree} is a type-$1$ tree other than $\pop$. Given a kernel exponent $d > 0$ at the moment each speedup executes, the \emph{flattening} $\flatop_j(t)$ is the rule sequence defined by $\flatop_j(\pop) := P(j)$, $\flatop_j(\chain(s, I, R)) := S(sd), \flatop_1(I), \flatop_j(R)$, and $\flatop_j(\join(s, T)) := S(sd), \flatop_{j+1}(T)$. For $d \ge 0, y \ge 0$, define the tree value $V_j(t; d, y)$ recursively using $\sigma := sd$ and $\hat{y} := \max(y, d - \delta\sigma)$:
+\begin{align*}
+  V_j(\pop; d, y) &\;:=\; c\cdot\max(d, y), \\
+  V_j(\chain(s, I, R); d, y) &\;:=\; V_j\bigl(R;\, \max(V_1(I; \sigma, y), c\hat{y}),\, \hat{y}\bigr), \\
+  V_j(\join(s, T); d, y) &\;:=\; \max\bigl(V_{j+1}(T; \sigma, y),\, c\hat{y}\bigr).
+\end{align*}
+\end{definition}
+
+\subsection{Exact Stack-Machine to Typed-Tree Bijection and Classical Correspondence}\label{sec:b1plus-bridge}
+
+A line $L = (B_1, \dots, B_m; d; p)$ satisfies \emph{Invariant~$(H)$} if $a_i \le b_i$ for all $1 \le i \le m$, $d > 0$, and whenever $m \ge 1$,
+\begin{equation}\label{eq:inv-H}
+  p \;\le\; b_m \;\le\; \max(p, \gamma d).
+\end{equation}
+Notice that at $\gamma = 0$, \eqref{eq:inv-H} simplifies to $b_m = p$. For $\gamma > 0$, both inequalities of~\eqref{eq:inv-H} carry independent work in the bijection below.
+
+\begin{lemma}[Exact Stack-Machine to Typed-Tree Bijection]\label{lem:b1plus-bridge}
+For every $k \ge 1$, every $\gamma \in [0, 1)$, and every $c > 0$:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{(Trees to legal lists):} Let $t$ be a tree of type $j$ and let $L = (B_1, \dots, B_m; d; p)$ satisfy Invariant~$(H)$ with $m \ge j$. Then $\flatop_j(t)$ is legal from $L$, never modifies $B_1, \dots, B_{m-1}$ or removes $B_m$ before its last rule, preserves Invariant~$(H)$ on every intermediate line, ends with a slowdown removing exactly $B_{m-j+1}, \dots, B_m$, and terminates at $(B_1, \dots, B_{m-j}; d_{\mathrm{out}}; b_{m-j})$ with
+  \[
+    d_{\mathrm{out}} \;=\; \max\bigl(V_j(t; d, p),\; c b_{m-j},\; c b_{m-j+1},\; \dots,\; c b_{m-1}\bigr).
+  \]
+  From the empty line $(; d; u_0)$, any root tree $t$ flattens to a legal sequence returning to the empty line $(; V_1(t; d, u_0); u_0)$.
+  \item \emph{(Unique parsing of legal lists):} Every nonempty legal rule list from the empty line to the empty line is, in a unique way, a concatenation $\flatop_1(t_1), \dots, \flatop_1(t_r)$ of flattened root trees $t_1, \dots, t_r$.
+  \item \emph{(Regularity and contradiction criterion):} Each $V_j(t; d, y)$ is homogeneous of degree $1$ in $(d, y)$, continuous in $(d, y, c)$ and in every speedup ratio $s \in [0, 1]$, nondecreasing in $(d, y, c)$, and satisfies $V_j(t; d, y) \ge c y$. Under $u_0 = 0$ and start exponent $d = 1$, a contradiction exists in $\mathcal{B}_1^+$ if and only if $V_1(t; 1, 0) < 1$ for a single root tree $t$; in particular, the set of $c > 0$ admitting a contradiction is downward closed.
+\end{enumerate}
+\end{lemma}
+
+\emph{Conceptual insight.} A slowdown removes a contiguous suffix of blocks, while a speedup modifies only the top block and pushes one fresh picker block whose entry $\max(p, \gamma\sigma)$ stays bounded by $\max(p, \gamma d)$. Both halves of Invariant~$(H)$ ensure that this temporary picker-block entry $\gamma\sigma$ never leaks into the final exponent: at a speedup, $w = d - \delta\sigma \ge \gamma d$ absorbs $b_m \le \max(p, \gamma d)$ so $\max(b_m, w) = \max(p, w) = \hat{y}$; at a slowdown, $d \ge \gamma d$ absorbs $b_m$ so $\max(d, b_m) = \max(d, p)$. Consequently, the persistent-input register $p$ (not the transient top-block entry $b_m$) is the exact second state variable of the tree recursion, and each $c b_i$ term in a multi-block slowdown is accounted for uniquely by the $\join$ or $\chain$ step that froze $b_i$.
+
+\begin{proof}
+(1) We induct on the structure of $t$.
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+  \item \emph{Case $t = \pop$:} Since $1 \le j \le \min(k, m)$, $P(j)$ is legal and produces $d_{\mathrm{out}} = c\cdot\max(\{d, b_{m-j}\} \cup \{a_i, b_i : m - j < i \le m\})$ with new persistent value $b_{m-j}$. By $a_i \le b_i$, all $a_i$ drop out. By~\eqref{eq:inv-H}, $p \le b_m \le \max(p, \gamma d) \le \max(p, d)$, whence $\max(d, b_m) = \max(d, p)$. Hence $d_{\mathrm{out}} = \max(c\max(d, p), c b_{m-j}, \dots, c b_{m-1})$. The resulting line satisfies~$(H)$ because its top block (if $m > j$) has entry $b_{m-j} = \pers$.
+  \item \emph{Speedup step of $\chain$ and $\join$:} Putting $\sigma = sd \in (0, d]$ gives $w = d - \delta\sigma \ge d - \delta d = \gamma d$. By the lower half of~\eqref{eq:inv-H}, $\max(b_m, w) \ge \max(p, w) = \hat{y}$; by the upper half, $b_m \le \max(p, \gamma d) \le \max(p, w) = \hat{y}$, so $\max(b_m, w) = \hat{y}$ exactly. Also $\max(a_m, w) \le \hat{y}$, and the new top block $B_{m+1} = (0, \max(p, \gamma\sigma))$ under kernel $\sigma$ satisfies $p \le \max(p, \gamma\sigma) = \max(p, \gamma\sigma)$ with $0 \le \max(p, \gamma\sigma)$. Thus the intermediate line $L'$ satisfies~$(H)$ with $m + 1$ blocks, top entry $\hat{y}$ on $B_m$, and $B_1, \dots, B_{m-1}$ untouched.
+  \item \emph{Case $t = \join(s, T)$ ($j < k$):} Applying the induction hypothesis to $T$ (type $j + 1 \le k$) on $L'$ ($m + 1 \ge j + 1$ blocks) shows that the last rule removes $B_{m-j+1}, \dots, B_{m+1}$ and outputs
+  \[
+    d_{\mathrm{out}} \;=\; \max\bigl(V_{j+1}(T; \sigma, p),\; c b_{m-j},\; \dots,\; c b_{m-1},\; c\hat{y}\bigr) \;=\; \max\bigl(V_j(t; d, p),\; c b_{m-j},\; \dots,\; c b_{m-1}\bigr),
+  \]
+  with $\pers = b_{m-j}$.
+  \item \emph{Case $t = \chain(s, I, R)$:} By induction on $I$ (type $1$) from $L'$, $\flatop_1(I)$ removes only $B_{m+1}$ and leaves $L'' = (B_1, \dots, B_{m-1}, (\cdot, \hat{y}); d''; \hat{y})$ with $d'' = \max(V_1(I; \sigma, p), c\hat{y})$, which satisfies~$(H)$ since its top entry equals $\pers = \hat{y}$. Applying induction to $R$ (type $j$) on $L''$ produces $d_{\mathrm{out}} = \max(V_j(R; d'', \hat{y}), c b_{m-j}, \dots, c b_{m-1})$, matching $V_j(\chain(s, I, R); d, p)$.
+\end{itemize}
+From the empty line $(; d; u_0)$, the initial speedup of a root tree creates $B_1 = (w, \hat{y})$ with $\hat{y} = \max(u_0, w)$ and $B_2 = (0, \max(u_0, \gamma\sigma))$, which is precisely $L'$ with $m = 1, p = u_0$. Applying the result above to $I$ then $R$ (for $\chain$) or $T$ (for $\join$) leaves the empty line with exponent $\max(V_1(t; d, u_0), c u_0) = V_1(t; d, u_0)$, using $V_j \ge c y$ from part~(3).
+
+(2) First consider any legal list $\rho$ starting from a line with $m \ge 1$ blocks whose last rule is the first rule that removes $B_m$, and let $j$ be the number of blocks among $B_1, \dots, B_m$ removed by $\rho$. We show by induction on $|\rho|$ that $1 \le j \le k$ and $\rho = \flatop_j(t)$ for a unique type-$j$ tree $t$. If the first rule is a slowdown, it must remove $B_m$ and hence ends $\rho$, so $\rho = P(j) = \flatop_j(\pop)$ with $1 \le j \le k$. Otherwise the first rule is $S(\sigma)$ ($s := \sigma/d \in (0, 1]$), pushing $B_{m+1}$. Because slowdowns remove suffixes, $B_{m+1}$ is removed no later than $B_m$. Let $\rho_1$ be the prefix after $S(\sigma)$ ending at the first removal of $B_{m+1}$; by induction, $\rho_1 = \flatop_{j'}(t')$ for a unique type-$j'$ tree $t'$, where $1 \le j' \le k$ is the count of blocks removed among $B_1, \dots, B_{m+1}$. If $j' = 1$, then $B_m$ survives $\rho_1$, so the nonempty suffix $\rho_2$ after $\rho_1$ parses uniquely by induction as $\flatop_j(R)$, yielding $\rho = \flatop_j(\chain(s, t', R))$. If $j' \ge 2$, then the final slowdown of $\rho_1$ removes $B_m$ as well, forcing $\rho_1$ to terminate $\rho$ with $j' = j + 1 \le k$, hence $\rho = \flatop_j(\join(s, t'))$.
+
+At the empty line, any nonempty legal list $\rho$ returning to the empty line must begin with a speedup (creating $B_1, B_2$). Splitting $\rho$ at the first slowdown removing $B_1$ decomposes its prefix into a unique root tree (applying the paragraph above to $B_2$ gives $\chain$ if $j' = 1$ and $\join$ if $j' = 2$), and induction on the remaining suffix yields the unique concatenation $\flatop_1(t_1), \dots, \flatop_1(t_r)$.
+
+(3) Homogeneity of degree $1$ in $(d, y)$, continuity in $(d, y, c, s)$, and monotonicity in $(d, y, c)$ follow immediately by structural induction, since $\sigma = sd$ and $\hat{y} = \max(y, (1 - \delta s)d)$ are homogeneous of degree $1$ in $(d, y)$, continuous in $(d, y, s)$, and nondecreasing in $(d, y)$ (as $1 - \delta s \ge 0$), and $V_j \ge cy$ holds for $\pop$ directly and inductively for $\chain$ and $\join$ via $\hat{y} \ge y$. By parts~(1) and~(2) and homogeneity, a legal empty-to-empty sequence $\flatop_1(t_1), \dots, \flatop_1(t_r)$ starting at $(; 1; 0)$ ends at $\prod_{i=1}^r V_1(t_i; 1, 0)$. This product is strictly below $1$ if and only if some single factor $V_1(t_i; 1, 0)$ is strictly below $1$. Since tree legality is independent of $c$ and $V_1$ is nondecreasing in $c$, the contradicting set of $c$ is downward closed.
+\end{proof}
+
+\begin{proposition}[Exact Correspondence with Classical Rules $\mathrm{R0}$--$\mathrm{R2}$ at $\gamma = 0$]\label{prop:b1plus-r0r2}
+At $\gamma = 0$ ($\delta = 1$), writing $x := d - \sigma = w$:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item For $k = 1$ and input exponent $u_0 = 1$, every rule of $\mathcal{B}_1^+$ coincides line by line with the published alternation-trading system $\mathrm{R0}$--$\mathrm{R2}$ of Buss and Williams~\cite{BussWilliams2015} (denoting line $(B_1, \dots, B_m; d; p)$ by ${}^{u_0}(Q_1 n^{a_1})^{b_1}\cdots(Q_m n^{a_m})^{b_m}\DTS(n^d)$ with $p = b_m$ by Invariant~$(H)$).
+  \item The literal normalization ($u_0 = 0$, start exponent $1$, $s \in (0, 1]$) and the published normalization ($u_0 = 1$, arbitrary start exponent $a > 0$, $s \in (0, 1)$) refute the exact same set of exponents $c > 0$.
+  \item For every $k \ge 1$ at $\gamma = 0$, a contradiction in $\mathcal{B}_1^+$ refutes the inclusion $\Sigma_k\mathrm{TIME}(n) \subseteq \DTS(n^c)$ via the classical Nepomnja\v{s}\v{c}i\u{\i}--Kannan speedup and padding slowdown lemmas. At $k = 1$, the classical proof shapes $[1, 0, 0]$, $[1, 1, 0, 0, 0]$ / $[1, 0, 1, 0, 0]$, $[1, 1, 0, 0, 1, 0, 0]$, and $[1^n 0^{n+1}]$ achieve exact thresholds $\sqrt{2}$, the real root $1.5213797\dots$ of $c^3 - c - 2 = 0$, the real root $1.6004851\dots$ of $c^4 - c^2 - 4 = 0$, and an increasing sequence converging to $\varphi = (1 + \sqrt{5})/2$, respectively.
+\end{enumerate}
+\end{proposition}
+
+\emph{Conceptual insight.} At $\gamma = 0$, Invariant~$(H)$ collapses to $b_m = \pers$, erasing all distinction between persistent-input tracking and the classical last-block output length. Continuity and homogeneity of $V_1$ allow the fixed input exponent $u_0 = 1$ to be scaled away as $1/a \to 0$ and open-interval speedup ratios $s \in (0, 1)$ to approach boundary endpoints without changing which exponents $c$ admit a contradiction.
+
+\begin{proof}
+(1) Substituting $\gamma = 0, \delta = 1, x = d - \sigma$ and $p = b_m$ into Definition~\ref{def:b1plus}: on an empty line ($u_0 = 1$), $S(\sigma)$ produces $(x, \max(1, x)), (0, 1)$ with kernel $d - x$, matching $\mathrm{R0}$; on a nonempty line, $S(\sigma)$ updates $B_m$ to $(\max(a_m, x), \max(b_m, x))$ and appends $(0, b_m)$ with kernel $d - x$, matching $\mathrm{R1}$ (in dual-polarity normal form); and $P(1)$ replaces the top block by kernel $c\max(d, b_{m-1}, a_m, b_m)$ and updates $p := b_{m-1}$, matching $\mathrm{R2}$.
+
+(2) For any root tree $t$, if $V_1(t; a, 1) < a$ for some $a > 0$, then monotonicity in $y$ and homogeneity give $a V_1(t; 1, 0) = V_1(t; a, 0) \le V_1(t; a, 1) < a$, so $V_1(t; 1, 0) < 1$. Conversely, if $V_1(t; 1, 0) < 1$, continuity of $V_1$ in $(y, s_1, \dots, s_\ell)$ yields an integer $a \ge 1$ and interior ratios $s'_i \in (0, 1)$ with $V_1(t'; 1, 1/a) < 1$, i.e., $V_1(t'; a, 1) < a$. By Lemma~\ref{lem:b1plus-bridge}(3), concatenations give no extra power beyond a single root tree.
+
+(3) In any line of $\mathcal{B}_1^+$, consecutive blocks alternate polarity, so the top $j \le k$ blocks with kernel $\DTS(n^d)$ form a $\Sigma_j$ or $\Pi_j$ computation of time $n^e$ ($e = \max(d, b_{m-j}, a_{m-j+1}, \dots, b_m)$) on $n^{b_{m-j}}$ input bits. Assuming $\Sigma_k\mathrm{TIME}(n) \subseteq \DTS(n^c)$ (hence also $\Pi_k$ and all $j \le k$ by closure of $\DTS$ under complement), padding justifies $P(j)$, while partitioning a $\DTS(n^d)$ run into $n^{d-\sigma}$ segments of $n^\sigma$ steps justifies $S(\sigma)$~\cite{Nepomnjascii1970,Kannan1984,Bennett1989,BussWilliams2015}. For the classical $k = 1$ shapes (coding $S$ as $1$ and $P(1)$ as $0$): $[1, 0, 0] = \chain(s, \pop, \pop)$ minimizes $c\max(c\max(s, 1-s), 1-s)$ at $s = 1/2$ to $c^2/2 < 1 \iff c < \sqrt{2}$; $[1, 1, 0, 0, 1, 0, 0] = \chain(s_1, \chain(\tfrac{1}{2}, \pop, \pop), \chain(\tfrac{1}{2}, \pop, \pop))$ minimizes $c^2\max(c^2 s_1 / 4, 1 - s_1)$ to $c^4/(c^2 + 4) < 1 \iff c^4 - c^2 - 4 < 0$; and $[1^n 0^{n+1}]$ minimizes $\max(c^2(\sigma_0 - \sigma_1), \dots, c^{n+1}(\sigma_{n-1} - \sigma_n), c^{n+1}\sigma_n)$ ($\sigma_0 = 1$) to $(c^{-2} + \dots + c^{-(n+1)} + c^{-(n+1)})^{-1}$, which is $< 1$ at thresholds increasing strictly to $\varphi$ ($n = 2$ gives $c^3 - c - 2 < 0$, also attained by $[1, 0, 1, 0, 0]$).
+\end{proof}
+
+\subsection{The Universal Cubic Law Across All \texorpdfstring{$k \ge 1$}{k >= 1} and \texorpdfstring{$\gamma \in [0, 1)$}{gamma in [0, 1)}}\label{sec:b1plus-cubic}
+
+For every integer $k \ge 1$ and $\delta = 1 - \gamma \in (0, 1]$, put $\beta_k := \sum_{i=0}^{k-1} \delta^i$ (so $1 + \delta\beta_k = \beta_k + \delta^k$, and at $\gamma = 0$, $\beta_k = k$) and define the universal cubic polynomial
+\begin{equation}\label{eq:b1plus-cubic}
+  P_k(c) \;:=\; c^3 - \delta\beta_k c^2 - (1 + \delta)\beta_k c + \delta\beta_k^2.
+\end{equation}
+
+\begin{theorem}[Universal Cubic Law of $\mathcal{B}_1^+$]\label{thm:b1plus-cubic}
+Fix any integer $k \ge 1$ and any $\gamma \in [0, 1)$ ($\delta = 1 - \gamma \in (0, 1]$, $\beta := \beta_k = \sum_{i=0}^{k-1}\delta^i$).
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{(Exact algebraic structure and root uniqueness):} The polynomial $P_k(c)$ satisfies the exact factorizations
+  \begin{equation}\label{eq:b1plus-fac}
+    P_k(c) \;=\; (c^2 - \beta)(c - \delta\beta) - \delta\beta c \;=\; (c - \delta\beta)(c^2 - \delta\beta c - \beta) - \delta\beta c(1 + \delta\beta - c),
+  \end{equation}
+  takes endpoint values $P_k(0) = \delta\beta^2 > 0$, $P_k(\beta) = -\delta^k \beta^2 < 0$, and $P_k(1 + \delta\beta) = \delta^k > 0$, and is strictly increasing on every interval $[c_1, \infty)$ with $c_1 \ge \beta$ and $P_k(c_1) \ge 0$ (where $c_1 > \delta\beta$ and $P'_k(c_1) > 0$). Hence $P_k$ has a unique root $c_k^+(\gamma) \in (\beta_k, 1 + \delta\beta_k)$, satisfying $P_k(c) < 0$ on $[\beta_k, c_k^+(\gamma))$ and $P_k(c) > 0$ on $(c_k^+(\gamma), \infty)$, as well as $0 < c - \delta\beta < 1$ and $c(c - \delta\beta) > \beta$ for all $c \in [c_k^+(\gamma), 1 + \delta\beta)$.
+  \item \emph{(Cyclotomic recovery of $2\cos(\pi/7)$ and $\QBF_k$ polynomial):} At $k = 1, \gamma = 0$, $P_1(c) = c^3 - c^2 - 2c + 1$; for any $x, z$ with $xz = z^2 + 1$, $z^3 P_1(x) = z^6 - z^5 + z^4 - z^3 + z^2 - z + 1 = (z^7 + 1)/(z + 1)$, so $c_1^+(0) = 2\cos(\pi/7) \approx 1.801937735804838$~\cite{BussWilliams2015}. At $\gamma = 0$ and general $k \ge 1$, $P_k(c) = c^3 - k c^2 - 2k c + k^2 = k(c^3/k - c^2 - 2c + k)$~\cite{Williams2010}. For every fixed $\gamma \in (0, 1)$, $\beta_k \to 1/\gamma$ and $c_k^+(\gamma) \to 1/\gamma$ as $k \to \infty$.
+  \item \emph{(Exact contradiction threshold):} A contradiction exists in $\mathcal{B}_1^+$ for slowdown exponent $c > 0$ if and only if $c < c_k^+(\gamma)$.
+\end{enumerate}
+\end{theorem}
+
+\emph{Conceptual insight.} Every multi-block $\join$ operation enters an optimal alternation-trading proof only once, constructing a base pair of effective capacity $\beta_k = 1 + \delta + \dots + \delta^{k-1}$; all deeper nesting reduces to the $k = 1$ $\chain$ dynamics rescaled by $\beta_k$. Along the optimal main orbit $(Z_n, X_n)$ under the affine map $\Phi(z, X) = (qz, \rho + \delta q X)$, consecutive chord slopes decay geometrically by $\delta$, forming a concave polygonal envelope $E$. The cubic threshold $P_k(c) = 0$ is precisely the geometric balance point $\delta\mu = 1$ at which the first chord below $\rho = \beta_k/c$ reaches slope $-1$ and the orbit ceiling $X_\infty = \rho/(1 - \delta q)$ meets $c$.
+
+\begin{proof}
+(1) Both identities in~\eqref{eq:b1plus-fac} follow by direct expansion. Evaluating at $c = 0$ gives $P_k(0) = \delta\beta^2 > 0$. Since $1 + \delta\beta = \beta + \delta^k$, substituting $c = \beta$ into~\eqref{eq:b1plus-cubic} gives $P_k(\beta) = \beta^2(\beta - (1 + \delta\beta)) = -\delta^k\beta^2 < 0$, and substituting $c = 1 + \delta\beta$ into the second form of~\eqref{eq:b1plus-fac} gives $P_k(1 + \delta\beta) = 1 \cdot (1 + \delta\beta - \beta) = \delta^k > 0$.
+
+Now suppose $c_1 \ge \beta \ge 1$ and $P_k(c_1) \ge 0$. Since $P_k(1) = -\delta < 0$ when $\beta = 1$, we have $c_1 > 1$ or $\beta > 1$, so $c_1^2 > \beta$ in all cases. From the first identity in~\eqref{eq:b1plus-fac}, $(c_1^2 - \beta)(c_1 - \delta\beta) = P_k(c_1) + \delta\beta c_1 > 0$, forcing $c_1 - \delta\beta > 0$. Next, the exact derivative identity
+\[
+  c_1 P'_k(c_1) \;=\; P_k(c_1) + 2 c_1^2(c_1 - \delta\beta) + \delta\beta(c_1^2 - \beta) \;>\; 0
+\]
+yields $P'_k(c_1) > 0$. For any $c_2 = c_1 + h$ with $h > 0$, Taylor expansion gives
+\[
+  P_k(c_2) - P_k(c_1) \;=\; h\Bigl(P'_k(c_1) + h\bigl(2 c_1 + (c_1 - \delta\beta)\bigr) + h^2\Bigr) \;>\; 0.
+\]
+Hence $P_k$ has a unique root $c_k^+(\gamma) \in (\beta, 1 + \delta\beta)$ (the remaining two roots lie in $(-\infty, 0)$ and $(0, \beta)$ since $P_k(0) > 0, P_k(\beta) < 0$, and product of roots is $-\delta\beta^2 < 0$). Finally, for $c \in [c_k^+(\gamma), 1 + \delta\beta)$, $0 < c - \delta\beta < 1$ and the second identity in~\eqref{eq:b1plus-fac} yields $(c - \delta\beta)(c^2 - \delta\beta c - \beta) = P_k(c) + \delta\beta c(1 + \delta\beta - c) > 0$, so $c(c - \delta\beta) > \beta$.
+
+(2) Setting $k = 1, \delta = 1, \beta = 1$ gives $P_1(c) = c^3 - c^2 - 2c + 1$. Substituting $xz = z^2 + 1$ into $z^3 P_1(x) = (xz)^3 - (xz)^2 z - 2(xz)z^2 + z^3$ expands directly to $z^6 - z^5 + z^4 - z^3 + z^2 - z + 1$. Evaluating at $z = e^{i\pi/7}$ (a root of $z^7 + 1 = 0$ with $z \neq -1$) gives $x = z + z^{-1} = 2\cos(\pi/7) \in (1, 2)$, which must be the unique root in $(1, 2)$. For $\gamma = 0$, $\delta = 1, \beta_k = k$ gives $P_k(c) = c^3 - k c^2 - 2k c + k^2$. For fixed $\gamma \in (0, 1)$, $\beta_k = (1 - \delta^k)/\gamma \to 1/\gamma$ and $1 + \delta\beta_k = \beta_k + \delta^k \to 1/\gamma$, squeezing $c_k^+(\gamma) \to 1/\gamma$.
+
+(3) \emph{Upper bound (no contradiction for $c \ge c_k^+(\gamma)$).} By Lemma~\ref{lem:b1plus-bridge}(3), it suffices to prove $V_1(t; 1, 0) \ge 1$ for every root tree $t$ and every $c \in [c_k^+(\gamma), 1 + \delta\beta)$ (larger $c$ follow by monotonicity in $c$).
+
+\emph{Step A (Capacity reduction).} Suppose $W_1, \dots, W_k : [0, 1] \to [1, \infty)$ are nonincreasing, left-continuous on $(0, 1]$ with $W_j(0) = W_j(0+)$, and satisfy:
+\begin{align*}
+  (\mathrm{SS}_j)\quad & x + \delta r W_1(z) \;\le\; W_j(rz) && \forall\, x \in (0, 1]\text{ with } x \le r := W_j(x)/c,\ \forall\, z \in [0, 1]\text{ with } rz \le x; \\
+  (\mathrm{J}_j)\quad & 1 + \delta W_{j+1}(z) \;\le\; W_j(z) && \forall\, j < k,\ \forall\, z \in [0, 1].
+\end{align*}
+Define $\Lambda_j(d, y) := \min\{\lambda \ge y : d \le \lambda W_j(y/\lambda)\}$ (the feasible set is closed since $\lambda \mapsto \lambda W_j(y/\lambda)$ is increasing and $W_j$ is left-continuous). We claim $V_j(t; d, y) \ge c\,\Lambda_j(d, y)$ for every type-$j$ tree $t$:
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+  \item For $t = \pop$: $\lambda = \max(d, y)$ is feasible because $W_j \ge 1$, so $V_j = c\max(d, y) \ge c\,\Lambda_j(d, y)$.
+  \item For $t = \join(s, T)$ ($j < k$): put $\lambda' := \max(\Lambda_{j+1}(\sigma, y), \hat{y})$, so $V_j \ge c\lambda'$ by induction. Since $y \le \lambda'$ and $\sigma \le \lambda' W_{j+1}(y/\lambda')$, $(\mathrm{J}_j)$ gives $d \le \hat{y} + \delta\sigma \le \lambda'(1 + \delta W_{j+1}(y/\lambda')) \le \lambda' W_j(y/\lambda')$, so $\Lambda_j(d, y) \le \lambda'$.
+  \item For $t = \chain(s, I, R)$: put $D := \max(V_1(I; \sigma, y), c\hat{y})$ and $\lambda' := \Lambda_j(D, \hat{y})$, so $V_j \ge c\lambda'$ by induction. Set $x := \hat{y}/\lambda' \in [0, 1]$ and $r := W_j(x)/c$. Feasibility of $\lambda'$ for $(D, \hat{y})$ gives $c\hat{y} \le \lambda' W_j(x)$ (so $x \le r$) and $V_1(I; \sigma, y) \le c\lambda' r$, whence $\Lambda_1(\sigma, y) \le \lambda' r$ by induction, i.e., $z := y/(\lambda' r) \le 1$, $rz = y/\lambda' \le x$, and $\sigma \le \lambda' r W_1(z)$. If $x > 0$, $(\mathrm{SS}_j)$ yields $d \le \hat{y} + \delta\sigma \le \lambda'(x + \delta r W_1(z)) \le \lambda' W_j(y/\lambda')$. If $x = 0$ (possible only when $\gamma = 0, s = 1, y = 0$), taking $x \to 0^+$ with $z = 0$ in $(\mathrm{SS}_j)$ gives $\delta W_1(0) \le c$ and hence $d \le \delta\sigma \le \lambda' \delta r W_1(0) \le \lambda' W_j(0)$. Thus $\Lambda_j(d, y) \le \lambda'$.
+\end{itemize}
+In particular, $V_1(t; 1, 0) \ge c\,\Lambda_1(1, 0) = c / W_1(0)$, so $W_1(0) \le c$ rules out every contradiction.
+
+\emph{Step B (Concave main-orbit polygon).} Fix $c \in [c_k^+(\gamma), 1 + \delta\beta)$, so $P_k(c) \ge 0$, $0 < Z_0 := c - \delta\beta < 1$, and $c Z_0 > \beta$ by part~(1). Put $\rho := \beta/c$, $\omega := \beta/Z_0 > \beta$, and $q := \omega/c \in [\rho, 1)$ (with $Z_0 > \rho$ since $c Z_0 > \beta$). Define the main orbit
+\[
+  Z_n := Z_0 q^n, \qquad X_0 := \beta, \qquad X_{n+1} := \rho + \delta q X_n \qquad (n \ge 0).
+\]
+Direct substitution verifies $Z_1 = \rho$, $X_1 = \omega$, $Z_n \downarrow 0$, and $X_n \uparrow X_\infty := \rho / (1 - \delta q)$. Because the affine map $\Phi(z, X) := (qz, \rho + \delta q X)$ carries $(Z_n, X_n)$ to $(Z_{n+1}, X_{n+1})$, the chord $\ell_n(z) := C_n - S_n z$ joining points $n$ and $n + 1$ obeys
+\[
+  S_0 = \mu := \frac{\omega - \beta}{Z_0 - \rho}, \qquad C_0 = \beta + \mu Z_0, \qquad S_{n+1} = \delta S_n, \qquad C_{n+1} = \rho + \delta q C_n.
+\]
+Since $S_{n+1} = \delta S_n \le S_n$, the lower envelope $E(t) := \min_{n \ge 0} \ell_n(t)$ on $(0, Z_0]$ is concave and nonincreasing, agrees with $\ell_n$ on $[Z_{n+1}, Z_n]$, and satisfies $E(0+) = X_\infty$. Using~\eqref{eq:b1plus-fac},
+\[
+  1 - \delta\mu \;=\; \frac{(c - \delta\beta)(c^2 - \delta\beta c - \beta) - \delta\beta c(1 + \delta\beta - c)}{(c - \delta\beta)(c^2 - \delta\beta c - \beta)} \;=\; \frac{P_k(c)}{Z_0(c Z_0 - \beta)} \;\ge\; 0,
+\]
+and likewise $c - X_\infty = \frac{P_k(c)}{c(Z_0 - \delta\rho)} \ge 0$ (as $Z_0 - \delta\rho = (c Z_0 - \delta\beta)/c > 0$). Thus $\delta\mu \le 1$ and $X_\infty \le c$, yielding the key inequality
+\begin{equation}\label{eq:key-ineq}
+  \delta S_1 C_0 \;=\; \delta^2\mu(\beta + \mu Z_0) \;=\; \delta(\delta\mu)\beta + (\delta\mu)^2(c - \delta\beta) \;\le\; \delta\beta + (c - \delta\beta) \;=\; c.
+\end{equation}
+Now put $\beta^{(j)} := \beta_{k-j+1}$ (so $\beta^{(k)} = 1$, $\beta^{(j)} = 1 + \delta\beta^{(j+1)}$, $\beta^{(1)} = \beta$), $a_j := \beta^{(j)}/c$, $r_j := a_j/Z_0$, and define
+\[
+  W_j(z) \;:=\; \begin{cases}
+    \beta^{(j)}, & z \in (a_j, 1], \\
+    a_j + \delta r_j E(z / r_j), & z \in (0, a_j], \\
+    a_j + \delta r_j X_\infty, & z = 0.
+  \end{cases}
+\]
+At $j = 1$, $a_1 = \rho, r_1 = q$, and $\Phi$ maps chord $n$ to chord $n+1$, so $W_1(z) = E(z)$ on $(0, \rho]$ and $W_1(0) = X_\infty \le c$. Because $W_j(a_j) = a_j + \delta r_j \beta = a_j c / Z_0 \ge \beta^{(j)}$, each $W_j$ is nonincreasing, left-continuous, and $\ge 1$, with $n$-th chord $a_j + \delta r_j C_n - \delta S_n y$ on $(0, a_j]$.
+
+We verify $(\mathrm{SS}_j)$ and $(\mathrm{J}_j)$. For $(\mathrm{SS}_j)$, $x \le W_j(x)/c$ forces $x \le a_j$ (since $x > a_j \implies W_j(x)/c = a_j < x$) and hence $r = W_j(x)/c \ge W_j(a_j)/c = r_j$:
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+  \item If $z \in (\rho, 1]$: $W_1(z) = \beta$ and $W_j(rz) \ge W_j(x) = cr$, so $x + \delta r\beta \le cr \iff x \le r Z_0$, which holds since $x \le a_j = r_j Z_0 \le r Z_0$.
+  \item If $z \in (0, \rho]$: let chord $m \ge 0$ of $W_j$ be active at $rz$. Since $W_1(z) \le \ell_m(z) = C_m - S_m z$,
+  \begin{align*}
+    W_j(rz) - \bigl(x + \delta r W_1(z)\bigr)
+    &\;\ge\; (a_j + \delta r_j C_m - \delta S_m r z) - \bigl(x + \delta r(C_m - S_m z)\bigr) \\
+    &\;=\; (a_j - x) - \delta C_m(r - r_j).
+  \end{align*}
+  Using chord $0$ of $W_j$ at $x$, $r - r_j = (W_j(x) - W_j(a_j))/c \le \delta S_0(a_j - x)/c$, and $C_m \le C_0$, so the difference is at least $(a_j - x)(1 - \delta^2 S_0 C_0 / c) = (a_j - x)(1 - \delta S_1 C_0 / c) \ge 0$ by~\eqref{eq:key-ineq}. The case $z = 0$ follows by continuity.
+\end{itemize}
+For $(\mathrm{J}_j)$ ($j < k$): on $(a_{j+1}, 1]$, $W_{j+1} = \beta^{(j+1)}$ and $W_j \ge \beta^{(j)} = 1 + \delta\beta^{(j+1)}$. On $(0, a_{j+1}]$, we have $a_j = 1/c + \delta a_{j+1}$, $r_j = r_k + \delta r_{j+1}$, and $E(z/r_{j+1}) \le E(z/r_j)$ (as $r_{j+1} < r_j$ and $E$ is nonincreasing), so
+\[
+  W_j(z) - 1 - \delta W_{j+1}(z) \;\ge\; \frac{1}{c} - 1 + \delta r_k E(z/r_j) \;\ge\; \frac{1}{c} - 1 + \delta r_k \beta \;=\; \frac{c(1 - Z_0)}{c Z_0} \;=\; \frac{1 + \delta\beta - c}{Z_0} \;>\; 0,
+\]
+since $r_k = 1/(c Z_0)$ and $Z_0 + \delta\beta = c < 1 + \delta\beta$.
+Hence Step~A yields $V_1(t; 1, 0) \ge c/X_\infty \ge 1$ for every root tree $t$.
+
+\emph{Lower bound (contradiction for $c < c_k^+(\gamma)$).} By downward closure (Lemma~\ref{lem:b1plus-bridge}(3)), assume $c \in (\beta, c_k^+(\gamma))$ is close enough to $c_k^+(\gamma)$ that $c(c - \delta\beta) > \beta$ and $P_k(c) < 0$ (hence $X_\infty > c$). Call $(z, v; T)$ a \emph{type-$1$ pair} if $T$ is a root tree with $V_1(T; v, y) \le c$ for all $y \le z$.
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{Base pair via $k - 1$ joins:} Define $T_k := \pop$ and $T_j := \join(\beta^{(j+1)}/\beta^{(j)}, T_{j+1})$ for $j = k - 1, \dots, 1$. Inductively, at step $j$ the speedup witness is $\beta^{(j)} - \delta\beta^{(j+1)} = 1$, so $V_j(T_j; \beta^{(j)}, y) \le c$ for all $y \le 1$. Thus $(1, \beta; T_1)$ is a type-$1$ pair.
+  \item \emph{Chain composition:} Given an outer pair $(z_o, v_o; T_o)$ and inner pair $(z_i, v_i; T_i)$, put $r := v_o/c$, $w := \min(z_o, r)$, $\sigma := r v_i$, and $v := w + \delta\sigma$. Provided $\gamma\sigma \le w$ (equivalently $\sigma \le v$), the tree $T := \chain(\sigma/v, T_i, T_o)$ satisfies $\hat{y} = \max(y, w) = w$ for every $y \le \min(w, r z_i)$, giving $V_1(T_i; \sigma, y) \le r c = v_o$ and $c\hat{y} = cw \le cr = v_o$, whence $V_1(T; v, y) \le V_1(T_o; v_o, w) \le c$. Thus $(\min(w, r z_i), w + \delta\sigma; T)$ is a type-$1$ pair.
+  \item \emph{Two-stage family:} Stage~1 starts from $A_0 = (1, \beta; T_1)$ and repeatedly composes outer $A_m$ with inner base pair $(1, \beta; T_1)$, producing pairs $A_m = (\rho, v_m; \cdot)$ with $v_{m+1} = \rho + \delta\rho v_m \uparrow \omega$ (legal since $\gamma v_m \le \gamma\omega = \gamma\beta/(c - \delta\beta) < 1$ because $\beta < c$ and $\gamma + \delta = 1$). Stage~2 fixes a large $M$, starts from $B_0 = A_0$, and repeatedly composes outer $A_M$ with inner $B_n$, producing pairs $B_n$ of capacity $x_{n+1} = \rho + \delta(v_M/c) x_n$ (legal while $x_n \le c$ since $\gamma v_M x_n \le \gamma\omega c < \beta$, as $\gamma c < c - \delta\beta \iff \beta < c$). As $M \to \infty$, the Stage-2 limit $\rho / (1 - \delta v_M / c)$ increases to $X_\infty > c$, so for sufficiently large $M, N$ we obtain $x_N > c$ and hence $V_1(T_{B_N}; 1, 0) \le c / x_N < 1$. \qedhere
+\end{enumerate}
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+\multicolumn{2}{c}{Small-space ($\gamma = 0$)} & \multicolumn{4}{c}{$d$-dimensional tape exponent ($\gamma = d/(d+1)$)} \\
+\cmidrule(r){1-2}\cmidrule(l){3-6}
+$k$ & $c_k^+(0)$ & $d$ & $c_1^+(\gamma)$ & $c_2^+(\gamma)$ & $c_3^+(\gamma)$ \\
+\midrule
+$1$ & $1.801937735804838$ & $1$ & $1.340665321802488$ & $1.688083721476969$ & $1.847282176592127$ \\
+$2$ & $2.903211925911553$ & $2$ & $1.208430143735876$ & $1.408104273617563$ & $1.469856142487589$ \\
+$3$ & $3.942820057795838$ & $3$ & $1.148713983591417$ & $1.289367584926908$ & $1.322461440520599$ \\
+$4$ & $4.962388608184031$ & $4$ & $1.115215474567713$ & $1.224143795655672$ & $1.244868352057021$ \\
+$5$ & $5.973443433235619$ & $5$ & $1.093903223438850$ & $1.182945297894332$ & $1.197173533065594$ \\
+$6$ & $6.980277906996817$ & $6$ & $1.079190884201469$ & $1.154561411723305$ & $1.164944755860489$ \\
+\bottomrule
+\end{tabular}
+\caption{Exact $15$-digit lower endpoints (enclosure width $10^{-15}$) of the universal $\mathcal{B}_1^+$ cubic threshold $c_k^+(\gamma)$ at $\gamma = 0$ ($k = 1, \dots, 6$) and $\gamma = d/(d+1)$ ($d = 1, \dots, 6$; $k = 1, 2, 3$). At $k = 1, \gamma = 0$, $c_1^+(0) = 2\cos(\pi/7)$; for $\gamma = 0$ and $k = 1, \dots, 40$, $1/(k+2)^2 < k + 1 - c_k^+(0) < 1/(k+1)^2$.}
+\label{tab:b1plus-roots}
+\end{table}
+
+\section{Algebraic Closure of the Re-Entry Alternation Calculus at \texorpdfstring{$k = 3$}{k = 3}, \texorpdfstring{$c \ge k - 1$}{c >= k - 1}, and \texorpdfstring{$\tau = \theta = 0$}{tau = theta = 0}}\label{sec:s4plus-closure}
+
+We next study the re-entry alternation-trading calculus $\mathcal{S}_4^+$, which models bounded-alternation proofs that may repeatedly re-enter a deterministic simulation with overhead $\tau \ge 0$, witness fraction $e \in (0, 1)$, and boundary tax $\theta \ge 0$.
+
+\begin{definition}[The Re-Entry Alternation Calculus $\mathcal{S}_4^+$]\label{def:s4plus}
+Fix parameters $k \ge 2$, $c > 1$, $\tau \ge 0$, $e \in (0, 1)$, and $\theta \ge 0$, and set $C := c + \tau$. A \emph{line} consists of a nonempty stack of blocks $B_0, \dots, B_{r-1}$ with $B_i = (a_i, b_i) \in \R_{\ge 0}^2$ together with either a \emph{re-entry kernel} $R[t; s]$ ($t > 0, s > 0$) or a \emph{deterministic kernel} $D[d]$ ($d > 0$). The start line is $(e, e), (0, e)$ with kernel $R[C; e]$. Three transition rules are permitted:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{Split $S(z)$ (requires kernel $R[t; s]$ and $0 < z < t$):} Let $(a, b)$ be the top block. Update it to $(\max(a, z + s), \max(b, z + s))$, append a new block $(0, \max(b, s))$ (using the old $b$), and update the kernel to $R[t - z; s]$.
+  \item \emph{Elimination $E(g)$ ($1 \le g \le k$ and $r - g \ge 1$):} Pop the top $g$ blocks $B_{r-g}, \dots, B_{r-1}$. Let $\beta := b_{r-g-1}$ be the $b$-entry of the block now on top, and let $d_{\mathrm{ker}} := \max(t, s)$ (for $R[t; s]$) or $d$ (for $D[d]$). Define the \emph{measure}
+  \[
+    m \;:=\; \max\bigl(\{d_{\mathrm{ker}}, \beta\} \cup \{a_i, b_i : r - g \le i < r\}\bigr),
+  \]
+  and set the kernel to $D[c m]$.
+  \item \emph{Re-entry $X(g)$ ($1 \le g \le k$ and $r - g \ge 1$):} Pop the top $g$ blocks with the same $\beta$ and measure $m$ as in $E(g)$. Update the block now on top to $(\max(a, me), \max(\beta, me))$, append a new \emph{watch block} $(0, \max(\beta, me))$, and set the kernel to $R[Cm + \theta\beta;\, me]$.
+\end{itemize}
+The \emph{measure} of a line is $\max(\{d_{\mathrm{ker}}\} \cup \{a_i, b_i : 0 \le i < r\})$. A finite legal rule list is \emph{accepted} if the final line has at most $k$ blocks and measure strictly below $1$ (placing $\Sigma_k\mathrm{TIME}(n^D)$ inside $\Sigma_k\mathrm{TIME}(\tilde{O}(n^{Dm}))$ with $m < 1$, contradicting the alternating time hierarchy).
+
+A block $P$ is \emph{born $(t, s, y)$} when it enters the top of the stack under kernel $R[t; s]$ with $b$-entry $y$; in any elimination $E(g)$ or $X(g)$ removing $g$ blocks, the lowest popped block has \emph{position~$1$}, the next has \emph{position~$2$}, and so on up to position~$g$. Immediate structural facts from the rules are:
+\begin{enumerate}[leftmargin=2.2em,itemsep=1pt,label=(\text{P\arabic*})]
+  \item Every $b$-entry is at least $e$; every block is born with $s \le y$, and its $b$-entry never decreases below $y$.
+  \item A block born $(t, s, y)$ is split at most once (by the step immediately following its birth), producing a child born $(t - z, s, y)$; after $E$, only eliminations are legal and the next elimination has measure at least $cm$.
+  \item The bottom block $B_0$ is never popped, and its entry stays $(e, e)$ whenever all re-entries above it have measure at most $1$.
+\end{enumerate}
+In addition, every block is born $(t, s, y)$ satisfying the birth invariant
+\begin{equation}\label{eq:s4-I1}
+  \mathrm{(I1)} \qquad t \;\le\; \frac{C}{e}\, s + \theta y.
+\end{equation}
+(Indeed: block~$1$ satisfies $C = (C/e)e$; a watch block satisfies $Cm + \theta\beta = (C/e)(me) + \theta\beta \le (C/e)s + \theta y$; and a split lowers $t$ to $t - z$ while keeping $s, y$ unchanged.)
+\end{definition}
+
+For every $k \ge 2$, $c > 1$, $h \in \N$, and $j \in \{1, \dots, k\}$, define the exact geometric capacities and thresholds:
+\begin{align*}
+  G_h &\;:=\; k\sum_{i=1}^{h} c^{-i} + c^{-h}, \qquad
+  A_j(h) \;:=\; (k - j) + G_h, \qquad N_j(h) \;:=\; (k - j) + kh, \\
+  T_h &\;:=\; A_1(h) - N_1(h) e, \qquad
+  \CapOp_j(m; s, y) \;:=\; \max\bigl\{m A_j(h) - N_j(h) s : h \ge 0,\ y c^h \le m\bigr\}, \\
+  \Gamma &\;:=\; \max\bigl\{A_2(h) - N_2(h) e : h \ge 0,\ e c^h < 1\bigr\}, \\
+  \mu_F &\;:=\; \max\left\{\frac{A_2(h) - \theta e}{C + N_2(h) e} : h \ge 0,\ e c^h < 1\right\}, \qquad \zeta \;:=\; \max\bigl(1/c,\, \mu_F\bigr).
+\end{align*}
+Notice that $G_0 = 1$, $c G_{h+1} = k + G_h$, $G_{h+1} - G_h = (k + 1 - c) c^{-(h+1)}$, $\CapOp_j(m; s, y) = (m - s) + \CapOp_{j+1}(m; s, y)$ for $1 \le j < k$, and term $h + 1$ of $\CapOp_k(m; s, y)$ equals $(m/c - s)$ plus term $h$ of $\CapOp_1(m/c; s, y)$. The natural top-level \emph{floor conditions} $(F1)$--$(F3)$ and complementary \emph{ceiling conditions} $(H1)$--$(H3)$ are:
+\begin{align*}
+  \mathrm{(F1)} &\quad C < \Gamma, &
+  \mathrm{(H1)} &\quad C \ge \Gamma, \\
+  \mathrm{(F2)} &\quad \exists\, h\ (e c^h < \mu_F):\ \mu_F A_1(h) - N_1(h) e > C, \\
+  \mathrm{(H2)} &\quad \forall\, h\ (e c^h < \mu_F):\ \mu_F A_1(h) - N_1(h) e \le C, \\
+  \mathrm{(F3)} &\quad \exists\, h\ (e c^h < \mu_F):\ T_h > C \land \theta e < \mu_F(T_h - C), \\
+  \mathrm{(H3)} &\quad \forall\, h\ (e c^h < \zeta):\ \zeta(T_h - C) \le \theta e.
+\end{align*}
+Under~$(H3)$, for every $\nu \le \zeta$ and every depth $g \ge 0$ with $e c^g < \zeta$, the strengthened local bound
+\begin{equation}\label{eq:loc-plus}
+  (\mathrm{Loc}^+) \qquad \nu T_g \;\le\; \nu C + \theta e
+\end{equation}
+holds unconditionally: if $T_g \le C$ this is immediate from $\theta e \ge 0$, and if $T_g > C$ then $\nu(T_g - C) \le \zeta(T_g - C) \le \theta e$. (The weaker classical form $(\mathrm{Loc})$ invokes~\eqref{eq:loc-plus} only when $e c^g \le \nu < \zeta$.)
+
+\subsection{General-\texorpdfstring{$k$}{k} Floor, Exact Complementarity, and Unconditional \texorpdfstring{$c \ge k - 1$}{c >= k - 1} Closure}\label{sec:s4plus-general}
+
+\begin{proposition}[General-$k$ Floor, Exclusivity, and Unconditional $c \ge k - 1$ Closure]\label{prop:s4plus-general}
+Let $k \ge 2$, $c > 1$, $0 < e < 1$, $\tau \ge 0$, and $\theta \ge 0$.
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{(Floor):} If $(F1) \lor (F2) \lor (F3)$ holds, then there exists an accepted proof in $\mathcal{S}_4^+$.
+  \item \emph{(Exact complementarity and monotonicity):} Exactly one of $(F1) \lor (F2) \lor (F3)$ and $(H1) \land (H2) \land (H3)$ holds; $(H1) \land (H2) \land (H3)$ is preserved whenever $c$ or $\tau$ increases.
+  \item \emph{(Unconditional ceiling for $c \ge k - 1$):} If $c \ge k - 1$ and $(H1) \land (H2) \land (H3)$ hold, then no proof is accepted in $\mathcal{S}_4^+$. Consequently, for every $k \ge 2$ and $c \ge k - 1$, an $\mathcal{S}_4^+$ proof is accepted if and only if $(F1) \lor (F2) \lor (F3)$.
+\end{enumerate}
+\end{proposition}
+
+\emph{Conceptual insight.} Conditions $(F1)$--$(F3)$ enumerate the three ways top-level-only re-entry rounds can terminate below measure~$1$: finishing block~$1$ immediately in position~$2$ ($(F1)$), reaching below the finishing measure $\mu_F$ in one round ($(F2)$), or contracting geometrically via a slope-$< 1$ top-level round map ($(F3)$). When $c \ge k - 1$, a single elimination depth step $c^{-h} \le (k - 1)^{-1}$ already outpaces the $(k - j + 1)$-fold split-cost overhead of any interior block at position $j \ge 2$, so no inner re-entry can ever outpace the static capacity $\CapOp_j$.
+
+\begin{proof}
+(1) \emph{Builder lemma (induction on $h$ and downward induction on $j \in \{1, \dots, k\}$):} If the top block $Q$ has $b(Q) = y$ under kernel $R[t; s]$ with $s \le y$, $y c^h \le m$, $s < m c^{-h}$, and $t \le m A_j(h) - N_j(h) s$, then applying rules $S$ and $E$ leaves all blocks below $Q$ untouched, leaves $Q$ followed by at most $k - j$ blocks, and bounds all entries of $Q$ and its descendants and the kernel exponent by $m$ (with $b(Q) \le \max(y, m/c)$ when $j = k$). Indeed, if $t \le m$ there is nothing to do; for $j < k$ at depth $h$, apply $S(\min(m - s, t - m))$ and invoke $j + 1$ at depth $h$; for $j = k$ at depth $h + 1$, apply $S(\min(m/c - s, t - m/c))$, invoke $j = 1$ at depth $h$ with budget $m/c$ (using $m G_{h+1} - k(h+1)s = (m/c - s) + (m/c)A_1(h) - N_1(h)s$), and apply $E(g)$ ($g \le k$) of measure $\le m/c$ to reach $D[d]$ with $d \le m$.
+
+Write $\Sigma(\mu', t)$ for a line with bottom block $(e, e)$, watch block $(0, e)$, and kernel $R[t; \mu' e]$ ($\mu' \le 1$, $t \le C\mu' + \theta e$). Start is $\Sigma(1, C)$. Whenever $\mu' < \mu_F$, choosing $h$ with $e c^h < 1$ and $X \in (e c^h, 1)$ with $X A_2(h) \ge \mu'(C + N_2(h)e) + \theta e$, the builder at $j = 2, m = X$ finishes with $\le k$ blocks and measure $\le X < 1$. Under $(F1)$, the builder at $j = 2$ finishes the start line directly with $X < 1$ near $1$. Assuming $(F1)$ fails, $\mu_F \le 1$. Under $(F2)$, one top-level round (builder at $j = 1$ with budget $\mu < \mu_F$, followed by $X$) drops the measure below $\mu_F$, after which finishing succeeds. Under $(F3)$, the affine round map $\phi(x) := ((C + N_1(h)e)x + \theta e)/A_1(h)$ has slope $(C + N_1(h)e)/A_1(h) < 1$ (since $T_h > C$) and fixed point $x^* = \theta e/(T_h - C) < \mu_F$; iterating budgets $x_i = \max(\phi(x_{i-1}), \bar{\mu})$ for $\max(x^*, e c^h) < \bar{\mu} < \mu_F$ drives the measure below $\mu_F$ in finitely many top-level rounds, followed by finishing.
+
+(2) Clearly $(F1)$--$(F3)$ exclude $(H1)$--$(H3)$. Conversely, if $(F1)$--$(F3)$ all fail, then $(H1)$ and $(H2)$ hold directly, and $(H3)$ holds directly if $\mu_F \ge 1/c$ (so $\zeta = \mu_F$). If $\mu_F < 1/c$ (so $\zeta = 1/c$) and $e c^h < 1/c$, then depth $h + 1$ satisfies $e c^{h+1} < 1$ and thus enters $\mu_F$, yielding $c(A_2(h+1) - \theta e) < C + N_2(h+1)e$. Using $c A_2(h+1) = c(k - 2) + k + G_h$ gives
+\[
+  \frac{1}{c}(T_h - C) \;<\; \theta e - \frac{1 + c(k - 2) - (k - 1)e}{c} \;<\; \theta e,
+\]
+since $1 + c(k - 2) > 1 + (k - 2) = k - 1 > (k - 1)e$. Thus $(H3)$ holds. Monotonicity follows because every $G_h$ is nonincreasing in $c$, $C = c + \tau$ is nondecreasing, and all depth index sets $\{h : e c^h < \text{bound}\}$ shrink as $c$ or $\tau$ grows.
+
+(3) Assume $(H1) \land (H2) \land (H3)$ (which imply $\mu_F \le 1$ and $\zeta \le 1$). For every block $P$ born $(t, s, y)$, we prove by induction on the number of steps after the birth of $P$ the claims:
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt]
+  \item \emph{$(\mathrm{A}_1)$:} If $P$ is removed in position~$1$ with measure $m < \zeta$, then $t \le \CapOp_1(m; s, y)$.
+  \item \emph{$(\mathrm{A}_j)$ ($2 \le j \le k$):} If $P$ is removed in position~$j$ with measure $m < 1$, or sits in position~$j$ of a final line of at most $k$ blocks and measure $m < 1$, then $t \le \CapOp_j(m; s, y)$.
+  \item \emph{$(\mathrm{B})$:} If $P$ is a watch block made by $X$ of measure $\mu$ and removed in position~$1$ with measure $m < \zeta$, then $m \ge \mu$.
+\end{itemize}
+\emph{Claim $(\mathrm{B})$ from $(\mathrm{A}_1)$:} By $(\mathrm{A}_1)$, some $h$ with $e c^h \le y c^h \le m$ satisfies $C\mu + \theta e \le m A_1(h) - N_1(h)\mu e = m T_h - N_1(h)e(\mu - m) \le m C + \theta e - N_1(h)e(\mu - m)$ by~\eqref{eq:loc-plus} at $(m, h)$. Hence $(\mu - m)(C + N_1(h)e) \le 0$, giving $\mu \le m$.
+
+\emph{Claims $(\mathrm{A}_j)$:} If $P$ is never split, then $t \le d_{\mathrm{ker}} \le m \le m + (k - j)(m - s) \le \CapOp_j(m; s, y)$ (using depth $h = 0$, legal since $s \le y \le m$). Otherwise $P$ is split by $S(z)$, creating a chain $P_1, \dots, P_r$ of blocks directly above $P$ connected by re-entries of measures $m_1, \dots, m_{r-1}$ (with $P_r$ removed with $P$, or removed by $E$ while $P$ stays):
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+  \item \emph{Case~(a) ($r = 1$, $P_1$ removed with $P$ in position $j + 1 \le k$):} By $(\mathrm{A}_{j+1})$, $t - z \le \CapOp_{j+1}(m; s, y)$ and $z + s \le m$, so $t \le (m - s) + \CapOp_{j+1}(m; s, y) = \CapOp_j(m; s, y)$.
+  \item \emph{Case~(b) ($P_r$ removed by $E$ while $P$ stays):} By~(P2), $m \ge c m_r$, so $m_r \le m/c < 1/c \le \zeta$; Claim~$(\mathrm{B})$ along $P_r, \dots, P_2$ gives $m_1 \le m_r \le m/c$, and $(\mathrm{A}_1)$ for $P_1$ yields $t \le (m/c - s) + \CapOp_1(m/c; s, y) \le \CapOp_k(m; s, y) \le \CapOp_j(m; s, y)$.
+  \item \emph{Case~(c) ($r \ge 2$, watch block $P_r$ removed with $P$ in position $j + 1$, $1 \le j \le k - 1$):} Put $\nu := m_{r-1}$. Block $P_r$ is born $(C\nu + \theta\beta_r, \nu e, y_r)$ with $\beta_r \ge \max(y, z + s, e)$ and $y_r = \max(\beta_r, \nu e)$. By $(\mathrm{A}_{j+1})$, some depth $h$ with $y_r c^h \le m$ satisfies
+  \begin{equation}\label{eq:star-j}
+    (\star_j) \qquad C\nu + \theta e \;\le\; C\nu + \theta\beta_r \;\le\; m A_{j+1}(h) - N_{j+1}(h)\nu e.
+  \end{equation}
+  \emph{Step~1 ($\nu < m$ and $\nu < \zeta$):} For $j = 1$ ($m < \zeta$), assuming $\nu \ge m$ in $(\star_1)$ yields $Cm + \theta e \le m A_2(h) - N_2(h)me = m T_h - m(1 - e)$, contradicting~\eqref{eq:loc-plus} at $(m, h)$. For $j \ge 2$ ($m < 1$), depth $h$ enters $\Gamma$ (since $e c^h \le m < 1$), so $(H1)$ gives $C + N_{j+1}(h)e \ge A_2(h) - (N_2(h) - N_{j+1}(h))e = A_{j+1}(h) + (j - 1)(1 - e)$. Substituting into $(\star_j)$ gives
+  \begin{equation}\label{eq:spade-j}
+    (\spadesuit_j) \qquad \nu\bigl(A_{j+1}(h) + (j - 1)(1 - e)\bigr) \;\le\; m A_{j+1}(h),
+  \end{equation}
+  forcing $\nu < m$ (as $j \ge 2, e < 1$), and also $\nu < \frac{A_{j+1}(h) - \theta e}{C + N_{j+1}(h)e} \le \frac{A_2(h) - \theta e}{C + N_2(h)e} \le \mu_F \le \zeta$ (adding $(j - 1)(1, e)$ to numerator and denominator of a ratio $\le 1 < 1/e$ cannot lower it).
+
+  \emph{Step~2:} Claim~$(\mathrm{B})$ along $P_{r-1}, \dots, P_2$ gives $m_1 \le \nu < \zeta$, so $(\mathrm{A}_1)$ for $P_1$ yields $t \le z + \CapOp_1(\nu; s, y)$.
+
+  \emph{Step~3:} If $s < \nu e$, then~\eqref{eq:s4-I1} gives $t \le (C/e)s + \theta y < C\nu + \theta\beta_r \le \CapOp_{j+1}(m; \nu e, y_r) \le \CapOp_{j+1}(m; s, y) \le \CapOp_j(m; s, y)$. If $\nu \le m/c$, Case~(b)'s bound applies. Thus we enter the \emph{hard sub-case}: $s \ge \nu e$, $m/c < \nu < m$, and letting $h'$ maximize $\CapOp_1(\nu; s, y)$, set $d := h - h'$ and $u := c^{-h}$, so $z + s \le mu$, $e \le mu$, and $t \le z + \nu A_1(h') - N_1(h')s$.
+
+  By~\eqref{eq:loc-plus} at $(\nu, h')$ (valid since $e c^{h'} \le y c^{h'} \le \nu < \zeta$) combined with $(\star_j)$ and comparing against term~$h$ of $\CapOp_j(m; s, y)$, we obtain the general price bound
+  \begin{equation}\label{eq:bound-A}
+    \mathrm{(A)} \qquad \CapOp_j(m; s, y) - t \;\ge\; (m - z - s) - (kd - j)(s - \nu e).
+  \end{equation}
+  For $d \le 0$, \eqref{eq:bound-A} is at least $m - z - s \ge m - \nu > 0$. Assume $d \ge 1$ (so $0 \le h' < h$).
+
+  \emph{Position $j = 1$ (every $k \ge 2$, every $c > 1$):} For $c \ge k$, \eqref{eq:bound-A} gives $\CapOp_1 - t \ge m(1 - kdu) \ge 0$ since $c^h \ge c^d \ge k^d \ge kd$. For $1 < c \le k$, both depths $h'$ and $h' + 1 \le h$ are legal in $\CapOp_1(m; s, y)$ (as $y \le y_r \le mu$); using $z \le mu - s$ and $G_{h'+1} - G_{h'} = (k + 1 - c)c^{d-1}u$:
+  \begin{align*}
+    \Delta_{h'} &\;:=\; \CapOp_1(m) - t \;\ge\; (m - \nu)A_1(h') - mu + s, \\
+    \Delta_{h'+1} &\;:=\; \CapOp_1(m) - t \;\ge\; (m - \nu)A_1(h') + mu\bigl[(k + 1 - c)c^{d-1} - 1\bigr] - (k - 1)s.
+  \end{align*}
+  Then $(k - 1)\Delta_{h'} + \Delta_{h'+1} \ge k(m - \nu)A_1(h') + mu[(k + 1 - c)c^{d-1} - k]$. If $d \ge 2$, $(k + 1 - c)c^{d-1} - k \ge (k + 1 - c)c - k = (c - 1)(k - c) \ge 0$. If $d = 1$, combining~\eqref{eq:loc-plus} at $(m, h)$ with $(\star_1)$ yields $\nu(1 - e) \le (m - \nu)A_2(h)$, whence using $\nu > m/c$, $A_1(h - 1) = c G_h - 1$, monotonicity of $(cG - 1)/(c(k - 2 + G))$ in $G \ge G_1 = (k + 1)/c$, and $e \le mu < u$:
+  \[
+    (m - \nu)A_1(h - 1) \;>\; \frac{m(1 - e)(c G_h - 1)}{c(k - 2 + G_h)} \;\ge\; \frac{mk(1 - u)}{c(k - 2) + k + 1}.
+  \]
+  Since $(1 - u)/u \ge c - 1$ (as $u \le 1/c$) and $k^2 \ge c(k - 2) + k + 1$ (as $c \le k$), $k(m - \nu)A_1(h - 1) > mu(c - 1)$, closing Position~$1$ unconditionally for all $k \ge 2, c > 1$.
+
+  \emph{Positions $2 \le j \le k - 1$ when $c^h \ge k - j + 1$ (and $c \ge k - 1$):} If $c > k + 1$, then $c^h \ge c^d > (k + 1)^d \ge kd + 1 \ge kd - j + 1$, so~\eqref{eq:bound-A} yields $\CapOp_j - t > 0$. If $1 < c \le k + 1$ and $c^h \ge k - j + 1$: applying~\eqref{eq:loc-plus} at $(\nu, h - 1)$ (legal since $e c^{h-1} \le m/c < \nu < \zeta$) with $(\star_j)$, $c G_h = k + G_{h-1}$, and $N_{j+1}(h) - N_1(h - 1) = k - j$ yields
+  \begin{equation}\label{eq:heart-j}
+    (\heartsuit_j) \qquad \Bigl(\nu - \frac{m}{c}\Bigr) A_1(h - 1) \;\le\; (k - j - 1)m + \frac{m}{c} - (k - j)\nu e.
+  \end{equation}
+  Depth $h' + 1 \le h$ is legal in $\CapOp_j(m; s, y)$, and its difference against $t$ equals exactly $(k - j)m + m/c - (\nu - m/c)A_1(h') - (k - j + 1)s - z$. Because $c \le k + 1$, $A_1(h') \le A_1(h - 1)$, so~\eqref{eq:heart-j} and $z + s \le mu$, $s \le mu$ give
+  \[
+    \CapOp_j(m; s, y) - t \;\ge\; m + (k - j)\nu e - (k - j + 1)s - z \;\ge\; m\bigl(1 - (k - j + 1)u\bigr) + (k - j)\nu e \;>\; 0.
+  \]
+  When $c \ge k - 1$, every $h \ge 1$ and $2 \le j \le k - 1$ satisfies $c^h \ge c \ge k - 1 \ge k - j + 1$.
+\end{itemize}
+
+\emph{Top level (every $k \ge 2$):} Let $P_1, \dots, P_r$ be the watch-block chain above $B_0$ ($P_1$ is block~$1$, born $(C, e, e)$). Suppose for contradiction an accepted proof ends with $\le k$ blocks and measure $X < 1$. If $P_r$ is removed by $E$, then $c m_r \le X < 1$, so $(\mathrm{B})$ gives $m_1 \le m_r < 1/c \le \zeta$; $(\mathrm{A}_1)$ for $P_1$ yields $C \le m_1 A_1(h) - N_1(h)e < A_1(h)/c - N_1(h)e$ with $e c^{h+1} \le c m_1 < 1$, and $[A_2(h + 1) - N_2(h + 1)e] - [A_1(h)/c - N_1(h)e] = (k - 2) + 1/c - (k - 1)e > (k - 2)(1 - 1/c) \ge 0$ (since $e < 1/c$), giving $C < \Gamma$, contradicting $(H1)$. If instead $P_r$ stays in position~$2$ of the final line: for $r = 1$, $(\mathrm{A}_2)$ gives $C \le \CapOp_2(X; e, e) < \Gamma$, contradicting $(H1)$; for $r \ge 2$, $(\mathrm{A}_2)$ for $P_r$ gives $\nu(C + N_2(h)e) \le X A_2(h) - \theta e < A_2(h) - \theta e$ for some $h$ with $e c^h \le X < 1$, forcing $\nu < \mu_F$, whence $m_1 \le \nu < \mu_F$ by $(\mathrm{B})$ and $(\mathrm{A}_1)$ for $P_1$ yields $C < \mu_F A_1(h') - N_1(h')e$ with $e c^{h'} < \mu_F$, contradicting $(H2)$.
+\end{proof}
+
+\subsection{The Unscaled Measure-\texorpdfstring{$m$}{m} Obstruction and Complete Closure at \texorpdfstring{$k = 3$}{k = 3} and \texorpdfstring{$\tau = \theta = 0$}{tau = theta = 0}}\label{sec:s4plus-k3}
+
+By Proposition~\ref{prop:s4plus-general}(3), the sole remaining step of the ceiling induction at any $k \ge 3$ is the Case~(c) hard sub-case at interior positions $2 \le j \le k - 1$ with $1 < c < k - 1$ and $c^h < k - j + 1$. A subtle normalization pitfall arises if one divides all measures by $m < 1$ and writes $(\mathrm{Loc})$ at depths $g \ge h$ whenever $e c^g \le \nu/m$: because the witness fraction $e \in (0, 1)$ is dimensionless and does \emph{not} scale with $m$, the true legality condition $e c^g \le \nu = m(\nu/m)$ is strictly tighter when $m < 1$ (indeed, at the legal boundary $m = e c^h < 1$, $(\mathrm{Loc})$ at $(\nu, h)$ never applies). Conversely, imposing only $e c^g \le \nu$ overlooks $(\mathrm{Loc}^+)$ in~\eqref{eq:loc-plus}, which remains valid whenever $e c^g < \zeta$ even if $\nu < e c^g < \zeta$. The next lemma resolves both halves simultaneously while keeping $m \in (0, 1)$ fully explicit.
+
+\begin{lemma}[Universal $m$-Valid $\zeta$-Dichotomy]\label{lem:zeta-dichotomy}
+Let $k \ge 3$, $2 \le j \le k - 1$, $m \in (0, 1)$, and assume Case~(c) of Proposition~\ref{prop:s4plus-general}(3) holds under $(H1) \land (H2) \land (H3)$. For any depth $g \ge h$ with $e c^g < 1$ satisfying
+\[
+  B_g \;:=\; (1 - m) A_{j+1}(h) + \bigl(A_2(g) - A_{j+1}(h)\bigr) + \bigl(N_{j+1}(h) - N_2(g)\bigr) e^2 c^g \;>\; 0,
+\]
+one has the exact $m$-explicit upper bound
+\begin{equation}\label{eq:zeta-dichotomy}
+\begin{aligned}
+  \frac{\nu}{m} &\;\le\; \max(L_g, M_g), \\
+  L_g &\;:=\; \frac{A_{j+1}(h)}{A_1(g) + (N_{j+1}(h) - N_1(g)) e}, \qquad
+  M_g \;:=\; \frac{e c^g A_{j+1}(h)}{A_2(g) + (N_{j+1}(h) - N_2(g)) e^2 c^g}.
+\end{aligned}
+\end{equation}
+In particular, at $g = h$, $B_h = (1 - m) A_{j+1}(h) + (j - 1)(1 - e^2 c^h) > 0$ holds universally for every $k \ge 3$, $2 \le j \le k - 1$, and $m \in [e c^h, 1)$.
+\end{lemma}
+
+\emph{Conceptual insight.} Even when $\nu < e c^g$ prevents classical $(\mathrm{Loc})$ at depth $g$, the threshold $\zeta = \max(1/c, \mu_F)$ splits all parameter tuples into two exact regimes: either $e c^g < \zeta$ (so $(\mathrm{Loc}^+)$ from $(H3)$ applies at depth $g$ regardless of $\nu$, giving $\nu/m \le L_g$), or $e c^g \ge \zeta \ge \mu_F$ (so depth $g$ entering $\mu_F$ forces a lower bound on $\theta e$ that trades off against $(\star_j)$ and peaks at a unique worst-case $C = C^*_g$, giving $\nu/m \le M_g$). At $k = 5, j = 3, c = 5/4, e = 18/25, h = 1, h' = 0$, this exact dichotomy tightens the naive-relaxation bound $\nu/m \le 9/10$ to $\max(L_1, M_1) = \max(145/166, 435/542) = 145/166$, turning the negative slack $-1/50$ into $+467/4150 \approx +0.11253$.
+
+\begin{proof}
+We split on whether $e c^g < \zeta$.
+
+\emph{Branch~1 ($e c^g < \zeta$):} Since $\nu < \zeta$ (Step~1 of Proposition~\ref{prop:s4plus-general}(3)), $(\mathrm{Loc}^+)$ in~\eqref{eq:loc-plus} yields $\nu T_g \le \nu C + \theta e$. Combining this with $(\star_j)$ in~\eqref{eq:star-j} ($\nu C + \theta e \le m A_{j+1}(h) - N_{j+1}(h)\nu e$) gives $\nu(A_1(g) + (N_{j+1}(h) - N_1(g))e) \le m A_{j+1}(h)$, i.e., $\nu/m \le L_g$.
+
+\emph{Branch~2 ($e c^g \ge \zeta$):} Since $e c^g < 1$, depth $g$ enters $\mu_F \le \zeta \le e c^g$, so $(A_2(g) - \theta e)/(C + N_2(g)e) \le e c^g$, giving $\theta e \ge A_2(g) - e c^g(C + N_2(g)e)$. Put $C^*_g := A_2(g)/(e c^g) - N_2(g) e$. Note that
+\[
+  C^*_g + N_{j+1}(h) e \;=\; \frac{A_2(g) + (N_{j+1}(h) - N_2(g)) e^2 c^g}{e c^g} \;>\; \frac{m A_{j+1}(h)}{e c^g} \;>\; 0
+\]
+because $B_g > 0$. If $C \ge C^*_g$, dropping $\theta e \ge 0$ in $(\star_j)$ gives $\nu/m \le A_{j+1}(h)/(C + N_{j+1}(h)e) \le A_{j+1}(h)/(C^*_g + N_{j+1}(h)e) = M_g$. If $0 < C < C^*_g$, substituting the lower bound on $\theta e$ into $(\star_j)$ gives
+\[
+  \nu\bigl(C + N_{j+1}(h)e\bigr) \;\le\; e c^g\bigl(C + N_{j+1}(h)e\bigr) - B_g.
+\]
+Since $B_g > 0$, dividing by $C + N_{j+1}(h)e > 0$ yields a function strictly increasing in $C \in (0, C^*_g]$, maximized at $C = C^*_g$ where it equals $m A_{j+1}(h)/(C^*_g + N_{j+1}(h)e) = m M_g$. Finally, at $g = h$, $A_2(h) - A_{j+1}(h) = j - 1 = N_2(h) - N_{j+1}(h)$, so $B_h = (1 - m) A_{j+1}(h) + (j - 1)(1 - e^2 c^h) > 0$ because $m < 1$ and $e^2 c^h < e c^h \le m < 1$.
+\end{proof}
+
+We now close the re-entry calculus $\mathcal{S}_4^+$ completely at $k = 3$ for every parameter tuple, keeping the measure $m < 1$ completely explicit throughout.
+
+\begin{theorem}[Complete Algebraic Closure of $\mathcal{S}_4^+$ at $k = 3$]\label{thm:s4plus-k3}
+Let $k = 3$, $c > 1$, $0 < e < 1$, $\tau \ge 0$, and $\theta \ge 0$. Under $(H1) \land (H2) \land (H3)$, no proof is accepted in $\mathcal{S}_4^+$. Combined with Proposition~\ref{prop:s4plus-general}(1)--(2), for $k = 3$ and every $(c, e, \tau, \theta) \in (1, \infty) \times (0, 1) \times [0, \infty)^2$, an $\mathcal{S}_4^+$ proof is accepted if and only if $(F1) \lor (F2) \lor (F3)$ holds.
+\end{theorem}
+
+\emph{Conceptual insight.} At $k = 3$, the sole remaining open configuration is position $j = 2$ in the hard sub-case ($1 < c < 2$, $0 \le h' < h$). Weighting depth $h'$ by $1$ and depth $h' + 1$ by $2$ eliminates the step variable $s$ identically and reduces all $h' < h$ monotonically to a single target ceiling $\nu/m \le \nu^* := (G_h(c + 2) - 3u)/(3(c G_h - 1))$. For every $h \ge 2$, adding $(\heartsuit_2)$ and $(\spadesuit_2)$ cancels $e$ identically and yields $\nu/m \le 2/(c + 1)$, which clears $\nu^*$ by a linear expression in $u \in (0, c^{-2}]$ positive at both endpoints. For $h = 1$, splitting at $e_1 = (21 - 12c)/(4c + 5)$ closes $e \ge e_1$ via $(\heartsuit_2)$, closes $e < e_1$ with $ec < \zeta$ via $(\mathrm{Loc}^+)$ at depth~$1$, and rules out $e < e_1$ with $ec \ge \zeta$ outright via Lemma~\ref{lem:zeta-dichotomy} because $M_1 < 1/c$ contradicts $\nu > m/c$.
+
+\begin{proof}
+By Proposition~\ref{prop:s4plus-general}(3), it suffices to prove $t \le \CapOp_2(m; s, y)$ in the Case~(c) hard sub-case at $k = 3, j = 2$ with $1 < c < 2$, $m \in (0, 1)$, $0 \le h' < h$, $u := c^{-h}$, $e c^h \le m < 1$, $z + s \le mu$, $m/c < \nu < m$, $\nu < \zeta$, and $t \le z + \nu(2 + G_{h'}) - (2 + 3h')s$. Set $\nu' := \nu/m \in (1/c, 1)$, $\Gamma_h := G_h$, and recall the exact $k = 3$ identities
+\[
+  c G_g = 3 + G_{g-1}\ (g \ge 1), \qquad (c - 1)\Gamma_h = 3(1 - u) + (c - 1)u.
+\]
+Using $z \le mu - s$, depths $h'$ and $h' + 1 \le h$ are both legal in $\CapOp_2(m; s, y)$ and satisfy
+\begin{align*}
+  D_0 &\;:=\; \CapOp_2(m; s, y) - t \;\ge\; m(1 + G_{h'} - u) - \nu(2 + G_{h'}) + 2s, \\
+  D_1 &\;:=\; \CapOp_2(m; s, y) - t \;\ge\; m(1 + G_{h'+1} - u) - \nu(2 + G_{h'}) - s.
+\end{align*}
+Taking $D_0 + 2 D_1$ eliminates $s$ identically:
+\[
+  3\bigl(\CapOp_2(m; s, y) - t\bigr) \;\ge\; m\bigl(3 + G_{h'} + 2 G_{h'+1} - 3u\bigr) - 3\nu(2 + G_{h'}).
+\]
+Using $c G_{h'+1} = 3 + G_{h'}$, we have $3 + G_{h'} + 2 G_{h'+1} - 3u = \frac{c + 2}{c}(2 + G_{h'}) + \frac{c + 2 - 3cu}{c}$. Since $u \le 1/c$, $c + 2 - 3cu \ge c - 1 > 0$. Since $G_{g+1} - G_g = (4 - c)c^{-(g+1)} > 0$ for $c < 4$, we have $G_{h'} \le G_{h-1}$ and $2 + G_{h-1} = c\Gamma_h - 1 > 0$, whence
+\[
+  \frac{3 + G_{h'} + 2 G_{h'+1} - 3u}{3(2 + G_{h'})} \;=\; \frac{c + 2}{3c} + \frac{c + 2 - 3cu}{3c(2 + G_{h'})} \;\ge\; \frac{\Gamma_h(c + 2) - 3u}{3(c\Gamma_h - 1)} \;=:\; \nu^*.
+\]
+Thus $\nu' \le \nu^*$ suffices to establish $t \le \CapOp_2(m; s, y)$. We have two constraints from~\eqref{eq:heart-j} and~\eqref{eq:spade-j}:
+\[
+  (\heartsuit)\quad \nu'(c\Gamma_h - 1 + e) \;\le\; \Gamma_h, \qquad
+  (\spadesuit_2)\quad \nu'(1 + \Gamma_h - e) \;\le\; \Gamma_h.
+\]
+
+\emph{Case~1 ($h \ge 2$, every $c > 1$, every $m < 1$):} Adding $(\heartsuit)$ and $(\spadesuit_2)$ cancels $e$ identically and gives $\nu'(c + 1)\Gamma_h \le 2\Gamma_h$, so $\nu' \le \frac{2}{c + 1}$. Using $(c - 1)\Gamma_h = 3(1 - u) + (c - 1)u$, direct algebraic simplification yields the exact shortened identity
+\[
+  (c + 1)\bigl(\Gamma_h(c + 2) - 3u\bigr) - 6(c\Gamma_h - 1) \;=\; 3c + u(c^2 - 9c + 5).
+\]
+This right-hand side is linear in $u \in (0, c^{-2}]$. At $u = 0$ it equals $3c > 0$; at $u = c^{-2}$ it equals
+\[
+  3c + \frac{c^2 - 9c + 5}{c^2} \;=\; \frac{3c^3 + c^2 - 9c + 5}{c^2} \;=\; \frac{(c - 1)(3c^2 + 4c - 5)}{c^2} \;>\; 0 \qquad (\forall\, c > 1),
+\]
+since $3c^2 + 4c - 5 = 2 + 10(c - 1) + 3(c - 1)^2 > 0$. Therefore $\nu' \le \frac{2}{c + 1} < \nu^*$.
+
+\emph{Case~2 ($h = 1, h' = 0$, every $c > 1$, every $m < 1$):} Here $\Gamma_1 = 4/c$, $u = 1/c$, and $\nu^* = \frac{4c + 5}{9c}$. Define $e_1 := \frac{21 - 12c}{4c + 5}$ and $t := c - 1 > 0$.
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+  \item \emph{Sub-case~2a ($e \ge e_1$):} By $(\heartsuit)$ at $h = 1$, $\nu'(3 + e) \le 4/c$. Since $3 + e_1 = \frac{36}{4c + 5}$, $\nu' \le \frac{4}{c(3 + e)} \le \frac{4}{c(3 + e_1)} = \frac{4c + 5}{9c} = \nu^*$. (This covers all $c \ge 7/4$, where $e_1 \le 0 < e$.)
+  \item \emph{Sub-case~2b ($e < e_1$ and $ec < \zeta$):} By Lemma~\ref{lem:zeta-dichotomy} (Branch~1 at $g = h = 1$), $\nu' \le L_1 = \frac{4/c}{2 + 4/c - 2e} = \frac{4}{2c + 4 - 2ce}$. This is strictly below $\nu^*$ whenever $e < e_2 := \frac{4c^2 - 5c + 10}{c(4c + 5)}$, which holds because
+  \[
+    e_2 - e_1 \;=\; \frac{16c^2 - 26c + 10}{c(4c + 5)} \;=\; \frac{2(8c - 5)(c - 1)}{c(4c + 5)} \;>\; 0 \qquad (\forall\, c > 1).
+  \]
+  \item \emph{Sub-case~2c ($e < e_1$ and $ec \ge \zeta$):} By Lemma~\ref{lem:zeta-dichotomy} (Branch~2 at $g = h = 1$), $\nu' \le M_1 = \frac{4ec}{c + 4 - e^2 c^2}$. Define $\varphi(e) := e^2 c^2 + 4 e c^2 - c - 4$, which is strictly increasing for $e > 0$. Substituting $e_1 = \frac{21 - 12c}{4c + 5}$ and $c = 1 + t$ ($t > 0$) yields the exact polynomial certificate
+  \begin{equation}\label{eq:k3-subcase2c-cert}
+    (4c + 5)^2 \varphi(e) \;<\; (4c + 5)^2 \varphi(e_1) \;=\; -t\bigl(135 + 803 t + 616 t^2 + 48 t^3\bigr) \;<\; 0.
+  \end{equation}
+  Hence $4 e c^2 < c + 4 - e^2 c^2$ (with $c + 4 - e^2 c^2 > 4 e c^2 > 0$), forcing $\nu' \le M_1 < 1/c$, contradicting the hard sub-case hypothesis $\nu > m/c$. \qedhere
+\end{itemize}
+\end{proof}
+
+Before turning to the $k \ge 5$ refutation, we record one further exact boundary where the top-level threshold holds for \emph{every} $k \ge 2$.
+
+\begin{theorem}[Complete Closure on the $\tau = \theta = 0$ Slice for Every $k \ge 2$]\label{thm:s4plus-tau0}
+Let $k \ge 2$, $c > 1$, $0 < e < 1$, and set $\tau = \theta = 0$ (so $C = c$). Under $(H1) \land (H2) \land (H3)$, no proof is accepted in $\mathcal{S}_4^+$; hence on the zero-overhead zero-tax slice $\tau = \theta = 0$, an $\mathcal{S}_4^+$ proof is accepted if and only if $(F1) \lor (F2) \lor (F3)$ holds for every $k \ge 2$.
+\end{theorem}
+
+\emph{Conceptual insight.} With zero overhead ($\tau = 0$) and zero tax ($\theta = 0$), the depth-$0$ $(H3)$ condition forces $c \ge T_0 = k - (k - 1)e$ whenever $ec < 1$, which algebraically prohibits $c$ from falling below $k - 1$ while keeping $ec < 1$. Thus every parameter point with $\tau = \theta = 0$ either has $ec \ge 1$ (so no depth $h \ge 1$ is ever legal below measure $1$) or satisfies $c \ge k - 1$ (already closed unconditionally by Proposition~\ref{prop:s4plus-general}(3)).
+
+\begin{proof}
+Suppose $(H1) \land (H2) \land (H3)$ hold with $\tau = \theta = 0$. If $ec \ge 1$, then for every measure $m < 1$ and every block $b$-entry $y \ge e$, $yc \ge ec \ge 1 > m$, so only depth $h = 0$ can occur in $\CapOp_j(m; s, y)$; thus no Case~(c) hard sub-case with $h \ge 1$ ever arises, and the proof of Proposition~\ref{prop:s4plus-general}(3) closes every claim unconditionally. Suppose instead that $ec < 1$. Then $e < 1/c \le \zeta$, so $(H3)$ at depth $h = 0$ with $\theta = 0$ gives $T_0 \le C = c$, i.e., $k - (k - 1)e \le c$. Observe the exact rational identity
+\[
+  c\bigl(c - (k - (k - 1)e)\bigr) + (c - 1)(k - 1 - c) + (k - 1)(1 - ec) \;=\; 0.
+\]
+The first term is nonnegative (since $c > 0$ and $c \ge T_0$), and the third term is strictly positive (since $k \ge 2$ and $ec < 1$). Therefore $(c - 1)(k - 1 - c) < 0$; since $c > 1$, this forces $c > k - 1$, which is closed unconditionally for every $k \ge 2$ by Proposition~\ref{prop:s4plus-general}(3).
+\end{proof}
+
+\section{Universal Refutation of the Top-Level \texorpdfstring{$\mathcal{S}_4^+$}{S\_4\^{}+} Conjecture for Every \texorpdfstring{$k \ge 5$}{k >= 5} and Complete Phase Map}\label{sec:s4plus-refutation}
+
+Since Theorem~\ref{thm:s4plus-k3} completely closes $k = 3$ (matching $k = 2$) and Proposition~\ref{prop:s4plus-general} and Theorem~\ref{thm:s4plus-tau0} close $c \ge k - 1$ and $\tau = \theta = 0$ for every $k \ge 2$, it was natural to conjecture that $(H1) \land (H2) \land (H3)$ excludes accepted proofs in $\mathcal{S}_4^+$ for every $k \ge 2$. In fact, this conjecture is literally false for \emph{every} integer $k \ge 5$.
+
+\subsection{Self-Shrinking Top-Level Rounds and the Sharp Onset Polynomial \texorpdfstring{$\Phi(k, j)$}{Phi(k, j)}}\label{sec:s4plus-onset}
+
+At $\theta = 0$ and $C = T_0$, standard top-level $X$ rounds without inner re-entry stall at slope~$1$ because $\CapOp_1(m; me, e) = m T_0 = m C$. Placing a \emph{single inner re-entry $X$ at an interior position $j \in \{2, \dots, k - 1\}$} inside each top-level $X$ round lifts the effective position-$1$ capacity strictly above $m T_0$ as soon as $k \ge 5$.
+
+Concretely, suppose a top-level watch block is born $(C m_{\mathrm{prev}}, s, e)$ with $s = m_{\mathrm{prev}} e$, $m_{\mathrm{prev}} \le 1$, and $y = e$ (the bottom block stays $(e, e)$ by~(P3)). For a target round budget $m = \rho m_{\mathrm{prev}} < m_{\mathrm{prev}}$ with $e c < m$ and $\rho > ec$ (so $y = e < m/c$ and $s < m/c$):
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item Perform $j - 1$ splits of size $m - s$, followed by one split of size $z_{\mathrm{in}} := m/c - s$. (Each block created before the last has entry $\le m$; the block at position $j$ acquires $b$-entry $m/c$.)
+  \item Process the child block in position~$1$ at depth~$0$ using budget $\nu := m \nu_{\mathrm{norm}}$ ($\nu \in (m/c, m)$), where
+  \begin{equation}\label{eq:nu-norm-def}
+    \nu_{\mathrm{norm}} \;:=\; \frac{A_{j+1}(1)}{C + N_{j+1}(1) e} \;=\; \frac{(k - j - 1) + (k + 1)/c}{C + (2k - j - 1) e},
+  \end{equation}
+  and execute an inner re-entry $X$, spawning an inner watch block born $(C\nu, \nu e, y_r)$ with $y_r = \max(m/c, \nu e) = m/c$ (provided $e < 1/c$).
+  \item Process the inner watch block in position $j + 1$ at depth~$1$ with budget $m$ (exact by~\eqref{eq:nu-norm-def}, since $y_r c = m$ and $C\nu = m A_{j+1}(1) - N_{j+1}(1)\nu e$), and execute the top-level re-entry $X$.
+\end{enumerate}
+The remaining kernel time after the $j$ splits in Step~1 is $t_{\mathrm{rem}} = C m_{\mathrm{prev}} - (j - 1)(m - s) - (m/c - s) = C m_{\mathrm{prev}} + j s - ((j - 1) + 1/c)m$. Step~2 succeeds at depth~$0$ ($\CapOp_1(\nu; s, e) = k\nu - (k - 1)s$) whenever $t_{\mathrm{rem}} \le k m \nu_{\mathrm{norm}} - (k - 1)s$, which rearranges identically to
+\begin{equation}\label{eq:rho-min-def}
+  \rho \;\ge\; \rho_{\min}(k, j; c, e, C) \;:=\; \frac{C + (k + j - 1)e}{(j - 1) + 1/c + k\nu_{\mathrm{norm}}}.
+\end{equation}
+Whenever $\rho_{\min} < 1$, every top-level $X$ round strictly contracts the measure geometrically by $\rho \in (\rho_{\min}, 1)$. The next lemma identifies the exact integer threshold at which $\rho_{\min} < 1$ first becomes possible under $(H1)$--$(H3)$.
+
+\begin{lemma}[Exact Sharp Onset Polynomial $\Phi(k, j)$]\label{lem:onset-phi}
+Let $c = 1 + \varepsilon$ ($\varepsilon > 0$), $e = \frac{k + (k - 1)\varepsilon}{k(1 + \varepsilon)^2}$, $\theta = 0$, and $C = T_0 = k - (k - 1)e$. Define the quadratic onset polynomial
+\begin{equation}\label{eq:onset-phi}
+  \Phi(k, j) \;:=\; k^2 j - k j^2 + 2 k j - j^2 - 2 k^2.
+\end{equation}
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{(Universal miracle identity):} For every $k \ge 2$ and $\varepsilon > 0$,
+  \begin{equation}\label{eq:miracle-T0-T1}
+    T_0 - T_1 \;=\; 1 - \frac{k + 1}{c} + ke \;=\; \frac{\varepsilon^2}{c^2} \;>\; 0,
+  \end{equation}
+  independent of $k$. In addition, $e c = 1 - \frac{\varepsilon}{k c} < 1 < 1 + \frac{(k - 1)\varepsilon}{k} = e c^2$, so $(H1) \land (H2) \land (H3)$ all hold for every sufficiently small $\varepsilon > 0$ (and in particular at $\varepsilon = 1/100$ for all $k \ge 5$).
+  \item \emph{(First-order contraction law):} As $\varepsilon \to 0^+$, the contraction margin satisfies
+  \[
+    1 - \rho_{\min}(k, j; c, e, T_0) \;=\; \frac{\Phi(k, j)}{k^2 (2k - j)} \cdot \varepsilon^2 + O(\varepsilon^3).
+  \]
+  \item \emph{(Exact $k = 4$ / $k = 5$ phase boundary):} At $k = 4$, $5\Phi(4, j) = -(5j - 12)^2 - 16 \le -16$ for every $j \in \Z$ ($\Phi(4, 2) = -4$, $\Phi(4, 3) = -5$, real maximum $-16/5 = -3.2 < 0$). Conversely, for every integer $k \ge 5$, setting $j = 3$ yields
+  \[
+    \Phi(k, 3) \;=\; k^2 - 3k - 9 \;=\; (k - 5)(k + 2) + 1 \;\ge\; 1 \;>\; 0.
+  \]
+\end{enumerate}
+\end{lemma}
+
+\emph{Conceptual insight.} Choosing $e = (k + (k-1)\varepsilon)/(k c^2)$ places $e c$ just below $1$ and $e c^2$ just above $1$ so that only depths $h \in \{0, 1\}$ are active, while forcing the exact cancellation $T_0 - T_1 = \varepsilon^2/c^2 > 0$ so that $C = T_0$ satisfies $(H1)$--$(H3)$ identically. In this regime, the $O(\varepsilon)$ terms of the inner-re-entry contraction margin cancel identically, leaving $\Phi(k, j)\,\varepsilon^2$ as the leading coefficient: placing the inner re-entry at position $j$ saves $(j - 1)$ full splits but shrinks the inner watch block's available slots to $k - j - 1$, creating a concave quadratic in $j$ whose maximum crosses zero strictly between $k = 4$ (where $\max_j \Phi(4, j) = -3.2 < 0$) and $k = 5$ (where $\Phi(5, 3) = +1 > 0$).
+
+\begin{proof}
+(1) Writing $c = 1 + \varepsilon$, we have $k c^2(T_0 - T_1) = k c^2 - k(k + 1)c + k(k + (k - 1)\varepsilon) = k(1 + 2\varepsilon + \varepsilon^2) - k(k + 1)(1 + \varepsilon) + k^2 + k(k - 1)\varepsilon = k\varepsilon^2$, giving $T_0 - T_1 = \varepsilon^2/c^2 > 0$. Similarly, $k c^2(1 - ec) = k(1 + \varepsilon)^2 - (k + (k - 1)\varepsilon)(1 + \varepsilon) = \varepsilon(1 + \varepsilon)$, so $ec = 1 - \varepsilon/(kc) < 1$, and $e c^2 = (k + (k - 1)\varepsilon)/k = 1 + (k - 1)\varepsilon/k > 1$.
+
+(2) Substituting $c = 1 + \varepsilon$, $e = 1 - \frac{k + 1}{k}\varepsilon + \frac{k + 2}{k}\varepsilon^2 + O(\varepsilon^3)$, and $C = T_0 = 1 + \frac{k^2 - 1}{k}\varepsilon - \frac{(k - 1)(k + 2)}{k}\varepsilon^2 + O(\varepsilon^3)$ into~\eqref{eq:nu-norm-def} and~\eqref{eq:rho-min-def}:
+\begin{align*}
+  A_{j+1}(1) &= (2k - j) - (k + 1)\varepsilon + (k + 1)\varepsilon^2 + O(\varepsilon^3), \\
+  C + N_{j+1}(1) e &= (2k - j) - \frac{k^2 + (2 - j)k - (j + 1)}{k}\varepsilon + \frac{(k - j)(k + 2)}{k}\varepsilon^2 + O(\varepsilon^3),
+\end{align*}
+whose ratio expands to $\nu_{\mathrm{norm}} = 1 - \frac{(j + 1)(k - 1)}{k(2k - j)}\varepsilon + O(\varepsilon^2)$; multiplying $(2k - j)(C + N_{j+1}(1)e)$ against $[(j - 1) + 1/c + k\nu_{\mathrm{norm}}] - [C + (k + j - 1)e]$ cancels the $O(1)$ and $O(\varepsilon)$ terms identically and leaves $\frac{\Phi(k, j)}{k^2}\varepsilon^2 + O(\varepsilon^3)$ divided by $(2k - j) + O(\varepsilon)$, yielding the stated expansion. (For Theorem~\ref{thm:s4plus-all-k5}, exact non-asymptotic polynomial certificates replace all $O(\varepsilon^3)$ terms.)
+
+(3) Direct expansion gives $5\Phi(4, j) = 5(16 j - 4 j^2 + 8 j - j^2 - 32) = -25 j^2 + 120 j - 160 = -(5j - 12)^2 - 16 \le -16 < 0$ for all $j \in \Z$, with $\Phi(4, 2) = -4$ and $\Phi(4, 3) = -5$. At $j = 3$, $\Phi(k, 3) = 3k^2 - 9k + 6k - 9 - 2k^2 = k^2 - 3k - 9 = (k - 5)(k + 2) + 1 \ge 1$ for every $k \ge 5$.
+\end{proof}
+
+\subsection{Universal All-\texorpdfstring{$k \ge 5$}{k >= 5} Zero-Tax Refutation and Full-Tax Refutations}\label{sec:s4plus-all-k5}
+
+The single fixed slowdown constant $c = 101/100$ ($\varepsilon = 1/100$) turns Lemma~\ref{lem:onset-phi} into an exact, non-asymptotic refutation valid uniformly for every integer $k \ge 5$.
+
+\begin{theorem}[Universal Zero-Tax Refutation of $\mathcal{S}_4^+$ for Every Integer $k \ge 5$]\label{thm:s4plus-all-k5}
+For every integer $k \ge 5$, set
+\begin{equation}\label{eq:all-k5-params}
+\begin{aligned}
+  c &\;:=\; \frac{101}{100}, \qquad
+  e \;:=\; \frac{100(101 k - 1)}{10201 k}, \qquad
+  \theta \;:=\; 0, \\
+  C &\;:=\; T_0 \;=\; \frac{101 k^2 + 10200 k - 100}{10201 k}, \qquad
+  \tau \;:=\; C - c.
+\end{aligned}
+\end{equation}
+Then $(H1) \land (H2) \land (H3)$ all hold (so $(F1)$--$(F3)$ all fail), yet an explicit finite $\mathcal{S}_4^+$ proof using self-shrinking top-level $X$ rounds with one inner $X$ at position $j = 3$ is accepted, terminating with exactly $k$ blocks, deterministic kernel $D[X_{\mathrm{final}}]$, and measure $X_{\mathrm{final}} < 1$.
+\end{theorem}
+
+\emph{Conceptual insight.} At $c = 101/100$ and $j = 3$, every parameter in~\eqref{eq:all-k5-params} is an explicit rational function of $k$ whose denominators remain strictly positive for all $k \ge 5$. Shifting to $d := k - 5 \ge 0$ converts all nine required ceiling, legality, contraction, and stopping-window inequalities into univariate integer polynomials with strictly positive coefficients, yielding a completely uniform algebraic proof for all $k \ge 5$ simultaneously.
+
+\begin{proof}
+Put $d := k - 5 \ge 0$, and clear the common denominator $10201 k$ by defining the integer polynomials
+\begin{align*}
+  N_e(k) &\;:=\; 10100 k - 100, &
+  N_{T_0}(k) &\;:=\; 101 k^2 + 10200 k - 100, \\
+  D_\nu(k) &\;:=\; N_{T_0}(k) + (2k - 4) N_e(k), &
+  N_\nu(k) &\;:=\; 201 k - 304, \\
+  R_\rho(k) &\;:=\; N_{T_0}(k) + (k + 2) N_e(k), &
+  D_{\mu_1}(k) &\;:=\; N_{T_0}(k) + (2k - 2) N_e(k), \\
+  L_\rho(k) &\;:=\; 302\cdot 101 k\, D_\nu(k) + 10201\cdot 101 k^3 N_\nu(k),
+\end{align*}
+so that $e = \frac{N_e(k)}{10201 k}$, $C = T_0 = \frac{N_{T_0}(k)}{10201 k}$, $\nu_{\mathrm{norm}} = \frac{101 k N_\nu(k)}{D_\nu(k)}$, $\rho_{\min} = \frac{R_\rho(k) D_\nu(k)}{L_\rho(k)}$, and the depth-$1$ ratio in $\mu_F$ is $\mu_1 := \frac{A_2(1)}{C + N_2(1)e} = \frac{101 k(201 k - 102)}{D_{\mu_1}(k)}$.
+
+\emph{Step~1 (Verification of $(H1) \land (H2) \land (H3)$):} By Lemma~\ref{lem:onset-phi}(1) at $\varepsilon = 1/100$, we have $ec = 1 - \frac{1}{101 k} < 1 < 1 + \frac{k - 1}{100 k} = ec^2$ (so only depths $h \in \{0, 1\}$ satisfy $e c^h < 1$) and $T_0 - T_1 = \frac{1}{10201} > 0$, whence $C = T_0 > T_1$. Certificate~(1) in Table~\ref{tab:k5-certs} gives $\tau = C - c > 0$. For both $h \in \{0, 1\}$, $A_2(h) - N_2(h)e = T_h - (1 - e) < T_h \le C$, establishing $(H1)$ and forcing $\mu_F < 1$ strictly. Consequently, for every $h \in \{0, 1\}$ with $e c^h < \mu_F$, $\mu_F A_1(h) - N_1(h)e < A_1(h) - N_1(h)e = T_h \le C$, establishing $(H2)$. Finally, since $T_h \le C$ for both $h \in \{0, 1\}$ and $\theta = 0$, $\zeta(T_h - C) \le 0 = \theta e$, establishing $(H3)$.
+
+\emph{Step~2 (Nine strictly positive polynomial certificates):} Direct polynomial expansion in $d = k - 5 \ge 0$ verifies all nine identities listed in Table~\ref{tab:k5-certs}, every one of which has strictly positive integer coefficients and hence is strictly positive for every $k \ge 5$:
+\begin{itemize}[leftmargin=1.6em,itemsep=1pt]
+  \item Certificate~(2) gives $D_\nu(k) > 0$ (and hence $L_\rho(k) > 0$ and $D_{\mu_1}(k) = D_\nu(k) + 2 N_e(k) > 0$).
+  \item Certificate~(3) gives $L_\rho(k) - R_\rho(k) D_\nu(k) > 0$, proving strict contraction $\rho_{\min} < 1$.
+  \item Certificates~(4) and~(5) give $\frac{100}{101} = \frac{1}{c} < \nu_{\mathrm{norm}} < 1$.
+  \item Certificate~(6) gives $e c < \mu_1 \le \mu_F < 1$. In addition, since $C = k - (k - 1)e$, the depth-$0$ ratio $\mu_0 := \frac{k - 1}{C + (k - 2)e}$ satisfies $(101 k - 1)(N_{T_0} + (k - 2) N_e) - 101 \cdot 10201 k^2 (k - 1) = 100(202 k - 1) > 0$, whence $\mu_0 < ec < \mu_1 = \mu_F < 1$ (nonempty stopping window $(ec, \mu_F)$ attained uniquely at depth~$1$).
+  \item Certificate~(7) gives $e c < \rho_{\min}$.
+  \item Certificates~(8) and~(9) give $C > 3 - 2e$ and $C > 2 + 1/c - 3e$.
+\end{itemize}
+
+\emph{Step~3 (Legality and finite termination):} By Certificates~(3) and~(6), $\max(\rho_{\min}, e c/\mu_1) < 1$. Fix any rational $\rho \in (\max(\rho_{\min}, e c/\mu_1), 1)$. Starting from $m_0 = 1$ (block~$1$ born $(C, e, e)$), maintain the invariant that at the start of round $r \ge 1$ the stack is $(e, e), (0, e)$ with kernel $R[C m_{\mathrm{prev}}; m_{\mathrm{prev}} e]$ and $m_{\mathrm{prev}} \in [\mu_1, \rho^{r-1}]$. Set target budget $m := \rho m_{\mathrm{prev}}$. Then:
+\begin{itemize}[leftmargin=1.6em,itemsep=1pt]
+  \item Since $m_{\mathrm{prev}} \ge \mu_1$ and $\rho > e c/\mu_1$, $m = \rho m_{\mathrm{prev}} > e c$, so $y = e < m/c < \nu = m\nu_{\mathrm{norm}} < m < 1$.
+  \item Since $\rho > \rho_{\min} > e c$ (Certificate~(7)), $z_{\mathrm{in}} = m/c - m_{\mathrm{prev}} e = m_{\mathrm{prev}}(\rho/c - e) > 0$ and $m - s > z_{\mathrm{in}} > 0$.
+  \item Since $m < m_{\mathrm{prev}}$, Certificates~(8) and~(9) give $2(m - s) < (3 - 2e) m_{\mathrm{prev}} - m < C m_{\mathrm{prev}} - m$ and $2(m - s) + z_{\mathrm{in}} < (2 + 1/c - 3e) m_{\mathrm{prev}} < C m_{\mathrm{prev}}$, so all three splits of Step~1 in Section~\ref{sec:s4plus-onset} are strictly legal and take full steps $m - s, m - s, z_{\mathrm{in}}$.
+  \item Since $\rho > \rho_{\min}$, the depth-$0$ position-$1$ builder at budget $\nu = m\nu_{\mathrm{norm}}$ succeeds, the inner $X$ spawns an inner watch block with $y_r = \max(m/c, \nu e) = m/c$ (as $\nu < m$ and $e < 1/c$), the depth-$1$ position-$4$ builder at budget $m$ succeeds with exact equality, and because the first split $S(m - s)$ sets $b(B_1) = m$, the top-level $X$ produces a new top-level watch block of exact measure $m_{\mathrm{actual}} = m = \rho m_{\mathrm{prev}} \le \rho^r$.
+\end{itemize}
+Within at most $R \le \lceil \log(\mu_1)/\log(\rho) \rceil$ rounds, $m_{\mathrm{actual}}$ drops into $(ec, \mu_1)$. Selecting any $X_{\mathrm{final}} \in (\max(e c, m_{\mathrm{actual}}/\mu_1), 1)$ and invoking the position-$2$ builder at depth~$1$ with budget $X_{\mathrm{final}}$, we have $m_{\mathrm{actual}} > ec > \mu_0 > \mu_0 X_{\mathrm{final}}$ (so $C m_{\mathrm{actual}} - (k - 2)(X_{\mathrm{final}} - m_{\mathrm{actual}} e) > X_{\mathrm{final}}$, preventing early depth-$0$ termination); hence the builder reaches $j = k$, splits at budget $X_{\mathrm{final}}/c$, and terminates with an elimination $E(g)$ leaving exactly $k$ blocks, deterministic kernel $D[X_{\mathrm{final}}]$, and measure $X_{\mathrm{final}} < 1$.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}cll@{}}
+\toprule
+\# & Quantity Certified & Exact Positive Polynomial Identity in $d := k - 5 \ge 0$ \\
+\midrule
+(1) & $\tau = C - c > 0$ & $100 N_{T_0} - 101\cdot 10201 k = 190995 + 90699 d + 10100 d^2$ \\
+(2) & $D_\nu > 0$ & $D_\nu = 355825 + 172610 d + 20301 d^2$ \\
+(3) & $\rho_{\min} < 1$ (contraction) & $L_\rho - R_\rho D_\nu = 1985250 + 34809950 d + 11884670 d^2 + 999698 d^3$ \\
+(4) & $1/c < \nu_{\mathrm{norm}}$ & $10201 k N_\nu - 100 D_\nu = 172005 + 141906 d + 20301 d^2$ \\
+(5) & $\nu_{\mathrm{norm}} < 1$ & $D_\nu - 101 k N_\nu = 1820 + 304 d$ \\
+(6) & $ec < \mu_1 \le \mu_F$ & $10201 k^2(201 k - 102) - (101 k - 1) D_{\mu_1} = 148575 + 79690 d + 9999 d^2$ \\
+(7) & $ec < \rho_{\min}$ (safe step) & $101 k R_\rho D_\nu - (101 k - 1) L_\rho = 143544444625 + 99452977950 d$ \\
+    & & \quad ${}+ 25208895020 d^2 + 2742620458 d^3 + 106121003 d^4$ \\
+(8) & $2(1 - e) < C - 1$ & $N_{T_0} + 2 N_e - 3\cdot 10201 k = 1210 + 807 d + 101 d^2$ \\
+(9) & $2(1 - e) + (1/c - e) < C$ & $N_{T_0} + 3 N_e - 302\cdot 101 k = 52115 + 11008 d + 101 d^2$ \\
+\bottomrule
+\end{tabular}
+\caption{All nine strictly positive integer polynomial certificates in $d := k - 5 \ge 0$ proving Theorem~\ref{thm:s4plus-all-k5} uniformly for every integer $k \ge 5$ at $c = 101/100$, $j = 3$, $\theta = 0$.}
+\label{tab:k5-certs}
+\end{table}
+
+\begin{proposition}[Full-Standard-Tax $\theta = 1$ Refutation at $k = 15$ and $k = 20$]\label{prop:s4plus-full-tax}
+Even under full standard boundary tax $\theta = 1$, $(H1) \land (H2) \land (H3)$ does not preclude accepted proofs in $\mathcal{S}_4^+$: at $c = 9/5$, $e = 19/36$, $\theta = 1$, both
+\[
+  (k, \tau, j) = \Bigl(15,\, \frac{26971}{5000},\, 9\Bigr) \qquad\text{and}\qquad (k, \tau, j) = \Bigl(20,\, \frac{4884}{625},\, 11\Bigr)
+\]
+satisfy $(H1) \land (H2) \land (H3)$, yet admit single-group literal accepted proofs (of $44$ and $58$ rules, respectively) ending with $k$ blocks, deterministic kernel $D[9999/10000]$, and measure $9999/10000 < 1$.
+\end{proposition}
+
+\emph{Conceptual insight.} At large alternation depth $k$, a single inner re-entry placed near the midpoint $j \approx k/2$ of the final group gains enough extra capacity over $\CapOp_2(m; e, e)$ to overcome even full boundary tax $\theta = 1$ directly in one group, without needing multi-round contraction.
+
+\begin{proof}
+At $c = 9/5$ and $e = 19/36$, we have $ec = 19/20 < 1 < 171/100 = ec^2$, so only depths $h \in \{0, 1\}$ satisfy $e c^h < 1$. Direct exact-rational evaluation gives:
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+  \item At $k = 15, \tau = 26971/5000$ ($C = 7.1942$): $T_0 = 7.6111\dots$, $T_1 = 7.5833\dots$, $\Gamma = 7.1388\dots < C$, $\mu_F = \zeta \approx 0.972198 < 1$, $\mu_F A_1(h) - N_1(h)e < C$ for $h \in \{0, 1\}$, and $\zeta(T_0 - C) \approx 0.4053 < 19/36 = \theta e$ (and $T_1 < T_0$), verifying $(H1) \land (H2) \land (H3)$.
+  \item At $k = 20, \tau = 4884/625$ ($C = 9.6144$): $T_0 = 9.9722\dots$, $T_1 = 10.0833\dots$, $\Gamma = 9.6111\dots < C$, $\mu_F = \zeta \approx 0.982101 < 1$, $\mu_F A_1(h) - N_1(h)e < C$ for $h \in \{0, 1\}$, and $\zeta(T_1 - C) \approx 0.4605 < 19/36 = \theta e$, verifying $(H1) \land (H2) \land (H3)$.
+\end{itemize}
+In each case, setting $m = 9999/10000$ and executing $j - 2$ splits of $m - e$, one split of $m/c - e$, processing the child in position~$1$ at depth~$0$ with budget $\nu = (m A_{j+1}(1) - m/c)/(C + N_{j+1}(1)e)$ (giving $t_{\mathrm{rem}} \approx 3.8616 < 3.8777 \approx \CapOp_1(\nu; e, e)$ at $k = 15$, and $t_{\mathrm{rem}} \approx 5.3376 < 5.6405 \approx \CapOp_1(\nu; e, e)$ at $k = 20$), applying one inner $X$, and finishing the inner watch block in position $j + 1$ at depth~$1$ with budget $m$ yields a legal proof of $44$ rules ($k = 15$) or $58$ rules ($k = 20$) ending with $k$ blocks and kernel $D[9999/10000]$.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}rlllrrl@{}}
+\toprule
+$k$ & $(c, \tau, e, \theta)$ & Mechanism & $j$ & Rules & Measure $m$ & Outcome \\
+\midrule
+$5$ & $(101/100, 37447/10^6, 10080/10201, 0)$ & $136$ shrinking rds & $3$ & $2{,}185$ & $999999/10^6$ & Acc.\ ($5$ blk, $D$) \\
+$5..15, 20$ & Family~\eqref{eq:all-k5-params} ($12$ values) & $3$--$141$ shrinking rds & $3$ & $123$--$2{,}265$ & $999999/10^6$ & Acc.\ ($k$ blk, $D$) \\
+$6$ & $(27/25, 31/100, 11/12, 8/275)$ & Single inner $X$ ($A_4$) & $4$ & $25$ & $999/1000$ & Viol.\ $A_4$ ($t > \CapOp_4$) \\
+$9$ & $(109/100, 34679/54500, 903/1000, 97/903)$ & Single-group inner $X$ & $5$ & $26$ & $9999/10^4$ & Acc.\ ($9$ blk, $D$) \\
+$10$ & $(11/10, 79/100, 179/200, 21/179)$ & Single-group inner $X$ & $6$ & $29$ & $999/1000$ & Acc.\ ($10$ blk, $D$) \\
+$12$ & $(51/50, 533/2500, 2447/2500, 0)$ & Single-group inner $X$ & $7$ & $35$ & $9999/10^4$ & Acc.\ ($12$ blk, $D$) \\
+$15$ & $(9/5, 26971/5000, 19/36, 1)$ & Single-group, $\theta = 1$ & $9$ & $44$ & $9999/10^4$ & Acc.\ ($15$ blk, $D$) \\
+$20$ & $(9/5, 4884/625, 19/36, 1)$ & Single-group, $\theta = 1$ & $11$ & $58$ & $9999/10^4$ & Acc.\ ($20$ blk, $D$) \\
+\bottomrule
+\end{tabular}
+\caption{Exact rational witnesses where $(H1) \land (H2) \land (H3)$ all hold and $(F1)$--$(F3)$ all fail, replayed verbatim on fresh exact-rational $\mathcal{S}_4^+$ machines. Every accepted proof ends with exactly $k$ blocks, deterministic kernel $D[m]$, and $m < 1$.}
+\label{tab:s4plus-proofs}
+\end{table}
+
+\subsection{Complete Updated Phase Map of \texorpdfstring{$\mathcal{S}_4^+$}{S\_4\^{}+}}\label{sec:s4plus-phasemap}
+
+Combining Proposition~\ref{prop:s4plus-general}, Theorems~\ref{thm:s4plus-k3}, \ref{thm:s4plus-tau0}, and~\ref{thm:s4plus-all-k5}, and Proposition~\ref{prop:s4plus-full-tax} yields the complete phase map of $\mathcal{S}_4^+$ in Table~\ref{tab:s4plus-phasemap}, pinpointing $k = 4$ ($1 < c < 3, e < 1/c, (\tau, \theta) \neq (0, 0)$) as the unique remaining open alternation depth.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{10.8cm}@{}}
+\toprule
+Parameter Slice / Value of $k$ & Exact Status of the Top-Level Threshold Law $(F1)\lor(F2)\lor(F3)$ vs.\ $(H1)\land(H2)\land(H3)$ \\
+\midrule
+$k = 2$ (all $c, e, \tau, \theta$) & \textbf{Completely closed} (Proposition~\ref{prop:s4plus-general}(3) covers $c \ge 1$ directly at $k = 2$, since no interior position $2 \le j \le k - 1$ exists). \\
+$k = 3$ (all $c, e, \tau, \theta$) & \textbf{Completely closed} (Theorem~\ref{thm:s4plus-k3}, $m$-explicit proof for all $c > 1, h \ge 1$). \\
+All $k \ge 2$ with $c \ge k - 1$, $ec \ge 1$, or $\tau = \theta = 0$ & \textbf{Completely closed} (Proposition~\ref{prop:s4plus-general}(3) and Theorem~\ref{thm:s4plus-tau0}). \\
+$k = 4$ ($1 < c < 3, e < 1/c, (\tau, \theta) \neq (0, 0)$) & \textbf{Unique remaining open integer.} Exact onset polynomial satisfies $\Phi(4, j) \le -16/5 < 0$ for all $j \in \Z$ (Lemma~\ref{lem:onset-phi}(3)), and $0$ violations appear across $16{,}874$ exact grid tests; an unconditional algebraic proof remains open. \\
+Every integer $k \ge 5$ & \textbf{Literally refuted for every $k \ge 5$} at $\theta = 0$ (Theorem~\ref{thm:s4plus-all-k5}, explicitly replayed on $k \in \{5..15, 20\}$), and \textbf{refuted even at full standard tax $\theta = 1$} at $k = 15, 20$ (Proposition~\ref{prop:s4plus-full-tax}). \\
+\bottomrule
+\end{tabular}
+\caption{Complete algebraic phase map of the re-entry alternation calculus $\mathcal{S}_4^+$ across all alternation depths $k \ge 2$ and parameter regimes $(c, e, \tau, \theta)$.}
+\label{tab:s4plus-phasemap}
+\end{table}
+
+\section{Frobenius-Power Composed-Round Catalytic Evaluation over \texorpdfstring{$\F_{2^k}$}{F\_\{2\^{}k\}}}\label{sec:frobenius}
+
+We now turn to the second algebraic threshold of this paper: composing multiple rounds of a catalytic polynomial evaluator over $\F_q$ ($q = 2^k$, $n := q - 1 = 2^k - 1$) under a single interpolation variable $\lambda \in \F_q$.
+
+\subsection{Composed-Round Model, Exactness Criterion, and Zeckendorf Necessity for Plain Evaluators}\label{sec:frob-model}
+
+\begin{definition}[Two-Tile Composed Catalytic Rounds and Frobenius-Power Read Rules]\label{def:frob-model}
+Fix $q = 2^k$ ($k \ge 1$) and $n := q - 1$. In a catalytic interpolation frame with variable $\lambda \in \F_q$, each register holds $\lambda\tau + h$, where $\tau \in \F_q$ is an arbitrary bank content and $h \in \{0, 1\}$ is the clean Boolean value. Because $\mathrm{char}(\F_q) = 2$, a frame computing $Q(\lambda)$ recovers the desired value $Q(0)$ via $\sum_{\lambda \in \F_q^\times} Q(\lambda) = Q(0)$ if and only if
+\[
+  \sum_{\lambda \in \F_q} Q(\lambda) \;=\; 0.
+\]
+Consider two tiles $T_0, T_1$ communicating across a shared boundary in alternating rounds $r = 0, 1, 2, \dots$: even rounds run East ($T_0$ sends its exit bit to $T_1$) and odd rounds run West ($T_1$ sends to $T_0$). Under \emph{composed rounds}, all rounds share the same $\lambda$: round $r$ computes $\mathrm{val}_r$, the multilinear extension of the sender's exit bit evaluated on its fresh content cells $z_c = \lambda\tau_c + h_c$ and previously received boundary history cells $y_s = \lambda\tau'_s + \mathrm{val}_s$ ($s < r$, $s \not\equiv r \pmod 2$), and adds $\mathrm{val}_r$ into history register $y_r$.
+
+A \emph{Frobenius-power read rule} specifies shifts $a(r, c), b(r, s) \in \Z_k$: in round $r$, content cell $c$ is read as $z_c^{2^{a(r, c)}}$ and history cell $s$ as $y_s^{2^{b(r, s)}}$ (writing $x^{1/2}$ for $x^{2^{k-1}}$). Because $x \mapsto x^{2^t}$ fixes $\{0, 1\}$ and is an $\F_2$-linear in-place bijection of a $k$-bit register, every rule preserves clean Boolean semantics and uses zero clean workspace. The \emph{plain direct-read evaluator} sets $a(r, c) = b(r, s) = 0$ identically.
+
+In our monomial gate schedules, each tile keeps one clean boundary state cell; in each row $r$, the sender $\AND$s one fresh content cell $z_r$ into its state and emits the state, while the receiver either \emph{absorbs} the crossing into its state via $\AND$ (\texttt{A}), \emph{replaces} its state by the crossing (\texttt{X}), or \emph{ignores} the crossing (\texttt{I}). Thus
+\[
+  \mathrm{val}_r \;=\; \prod_{c \in A_r} z_c^{2^{a(r, c)}} \cdot \prod_{s \in B_r} y_s^{2^{b(r, s)}},
+\]
+where $B_r$ is the set of crossings absorbed since the sender's last replace and $A_r$ is the set of fresh cells added since then. Two canonical schedules are the \emph{$\AND$-chain} (\texttt{all\_A}: every receiver plays \texttt{A}) and the \emph{relay} (\texttt{all\_X}: every receiver plays \texttt{X}); the general classes of all schedules in $\{\texttt{A}, \texttt{X}\}^R$ and $\{\texttt{A}, \texttt{X}, \texttt{I}\}^R$ are denoted \texttt{AX} and \texttt{AXI}.
+\end{definition}
+
+\begin{lemma}[Bit-Submask Exactness Criterion over $\F_{2^k}$]\label{lem:frob-exactness}
+Let $q = 2^k$ and $n = 2^k - 1$.
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item Let $P \in \F_2[w_1, \dots, w_m]$ have all variable exponents reduced via $\red_k$ into $\{0, 1, \dots, n\}$. Then $\sum_{\lambda \in \F_q} P(\lambda \tau_1, \dots, \lambda \tau_m) = 0$ for every $\tau \in \F_q^m$ if and only if $P$ contains no nonconstant monomial whose exponent sum is divisible by $n$.
+  \item For a reduced monomial $Q(\lambda) = \prod_{v=0}^r (1 + \lambda \tau_v)^{E_v}$ with $1 \le E_v \le n$, $\sum_{\lambda \in \F_q} Q(\lambda) = 0$ holds for every $\tau \in \F_q^{r+1}$ if and only if there exist no binary bit-submasks $i_v \subseteq E_v$ ($0 \le v \le r$), not all zero, such that $\sum_{v=0}^r i_v \equiv 0 \pmod n$.
+\end{enumerate}
+\end{lemma}
+
+\emph{Conceptual insight.} Over $\F_{2^k}$, the power sum $\sum_{\lambda \in \F_{2^k}} \lambda^d$ vanishes except when $d \ge 1$ is a positive multiple of $n = 2^k - 1$. Reduced monomials with exponents in $\{0, \dots, n\}$ are linearly independent as functions on $\F_q^m$, so cancellation for all bank contents $\tau$ requires every individual monomial to avoid nonzero multiples of $n$; by Lucas's theorem in characteristic~$2$, $(1 + w)^E = \sum_{i \subseteq E} w^i$, translating monomial expansion directly into binary bit-submask sums.
+
+\begin{proof}
+(1) Over $\F_q$ ($q = 2^k$), $\sum_{\lambda \in \F_q} \lambda^0 = q \cdot 1 = 0$, and for $d \ge 1$, $\sum_{\lambda \in \F_q} \lambda^d = \sum_{\lambda \in \F_q^\times} \lambda^d$ equals $1$ if $n \mid d$ and $0$ otherwise. Expanding $\sum_{\lambda \in \F_q} P(\lambda\tau)$ yields the polynomial $\sum \tau^i$ over all nonconstant monomials $w^i$ of $P$ with $n \mid \sum_v i_v$. Because distinct monomials with exponents in $\{0, \dots, n\}$ are linearly independent functions on $\F_q^m$, this sum vanishes identically on $\F_q^m$ if and only if no such monomial exists.
+
+(2) By Lucas's theorem over $\F_2$~\cite{Lucas1878}, $(1 + w_v)^{E_v} = \sum_{i_v \subseteq E_v} w_v^{i_v}$ already has all exponents in $\{0, \dots, n\}$. Multiplying over $v = 0, \dots, r$ shows that $w^i$ appears with coefficient $1$ in $P(w) = \prod_v (1 + w_v)^{E_v}$ if and only if $i_v \subseteq E_v$ for every $v$, and applying part~(1) gives the criterion.
+\end{proof}
+
+\begin{theorem}[Plain Direct-Read Composed-Round Necessity via Zeckendorf's Theorem]\label{thm:plain-zeckendorf}
+Under the plain direct-read evaluator on the two-tile $\AND$-chain with clean history cells over $\F_{2^k}$ ($q = 2^k$, $n = q - 1$):
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item For every row $r \ge 0$, $\mathrm{val}_r = \prod_{q=0}^r z_q^{F_{r-q+1}}$, with total degree $\sum_{q=0}^r F_{r-q+1} = F_{r+3} - 1$.
+  \item Row $r$ sums exactly for all bank contents (even with dirty history cells) if $F_{r+3} \le 2^k - 1$, and fails for explicit bank contents in $\{0, 1\}^{r+1}$ whenever $F_{r+3} \ge 2^k$. Thus $R$ composed rounds remain exact for all bank contents if and only if $2^k > F_{R+2}$, forcing
+  \[
+    k \;>\; \log_2(F_{R+2}) \;=\; (\log_2\varphi)\,R + O(1) \qquad (\log_2\varphi \approx 0.69424).
+  \]
+  \item \emph{(Sharp scope controls):} If only a single entry ($z_0$) is dirty, $(1 + \lambda\tau_0)^{F_{r+1}}$ remains exact until $(2^k - 1) \mid F_{r+1}$ (e.g., rows $7, 19, 29, 23, 127, 179$ for $k = 3, \dots, 8$, far past the plain threshold $r^*(k) := \min\{r : F_{r+3} \ge 2^k\} = 3, 5, 6, 8, 9, 11$). Likewise, the \emph{geometric Frobenius rule} ($b(r, r - 1 - 2i) = -(i + 1)$, $a(r, r) = 0$, $a(r, r - 2j) = -(j + 1)$) achieves $\mathrm{val}_r = z_r (z_0 \cdots z_{r-1})^{1/2}$ on the $\AND$-chain, staying exact up to $r \le 2^k - 4$ (exponentially past $r^*(k)$), yet fails on the relay at row $k - 1$ and on dirty history cells at row $2k - 1$.
+\end{enumerate}
+\end{theorem}
+
+\emph{Conceptual insight.} Degree growth alone does not force summation failure (as the single-dirty-entry control shows); what forces linear field width $k \ge (\log_2\varphi)R - O(1)$ for plain direct-read evaluators is that the consecutive Fibonacci exponents $F_1, F_2, \dots, F_{r+1}$ form a complete additive basis of $[0, F_{r+3} - 1]$ by Zeckendorf's theorem~\cite{Zeckendorf1972}, allowing independent dirty bits to synthesize the exact cancelling-obstruction monomial $(1 + \lambda)^{2^k - 1}$ at the very first row $r^*(k)$ whose degree reaches $2^k - 1$. In contrast, free Frobenius powers make repeated reads recombine ($x^{1/2}\cdot x^{1/2} = x$), breaking the all-$\AND$ witness alone, though the $\AND$-chain and relay pull Frobenius shifts in opposite directions.
+
+\begin{proof}
+(1) On the $\AND$-chain with clean history cells, $A_r = \{c \le r : c \equiv r \pmod 2\}$ and $B_r = \{s < r : s \not\equiv r \pmod 2\}$, so $\mathrm{val}_r = \bigl(\prod_{c \in A_r} z_c\bigr)\bigl(\prod_{s \in B_r} \mathrm{val}_s\bigr)$ (equivalently $\mathrm{val}_0 = z_0$, $\mathrm{val}_1 = z_1 \mathrm{val}_0$, and $\mathrm{val}_r = z_r \mathrm{val}_{r-2} \mathrm{val}_{r-1}$ for $r \ge 2$). Hence the exponent $E_{r, q}$ of $z_q$ obeys $E_{q, q} = 1$, $E_{q+1, q} = 1$, and $E_{r, q} = E_{r-2, q} + E_{r-1, q}$ for $r \ge q + 2$, giving $E_{r, q} = F_{r-q+1}$ by induction. Summing gives $\sum_{q=0}^r F_{r-q+1} = \sum_{j=1}^{r+1} F_j = F_{r+3} - 1$.
+
+(2) If $F_{r+3} - 1 \le 2^k - 2$ (and dirty history terms $y_s = \lambda\tau'_s + \mathrm{val}_s$ have degree $\le \deg(\mathrm{val}_s)$ since $\deg(\mathrm{val}_s) \ge 1$), the total degree in $\lambda$ is at most $n - 1$, so no nonconstant monomial can have degree divisible by $n$. Conversely, if $F_{r+3} - 1 \ge n$, induction on $j$ (Zeckendorf's theorem~\cite{Zeckendorf1972}) shows that subset sums of $\{F_1, \dots, F_j\}$ cover the entire interval $[0, F_{j+2} - 1]$ (since adding $F_{j+1} \le F_{j+2}$ to $[0, F_{j+2} - 1]$ leaves no gap). Hence some subset $S \subseteq \{0, \dots, r\}$ satisfies $\sum_{q \in S} F_{r-q+1} = n$. Setting $z_q = 1 + \lambda$ for $q \in S$ and $z_q = 1$ for $q \notin S$ (bank contents in $\{0, 1\}$) produces $Q(\lambda) = (1 + \lambda)^n$, which equals $1$ for $\lambda \neq 1$ and $0$ at $\lambda = 1$, so $\sum_{\lambda \in \F_q} Q(\lambda) = (q - 1)\cdot 1 = 1 \neq 0$. Setting $R = r$ gives $2^k > F_{R+2}$ for $R$ rows $0, \dots, R - 1$.
+
+(3) Under the geometric Frobenius rule, induction on $r$ verifies that every $z_q$ ($q < r$) enters $\mathrm{val}_r$ with exponent $\sum_{i=0}^{j-1} 2^{-(i+1)}\cdot \tfrac{1}{2} + 2^{-(j+1)} = \tfrac{1}{2}(1 - 2^{-j}) + 2^{-(j+1)} = \tfrac{1}{2}$ (both for $q = r - 1 - 2j$ and $q = r - 2j, j \ge 1$), giving $\mathrm{val}_r = z_r (z_0 \cdots z_{r-1})^{1/2}$. Submask sums have the form $m\cdot 2^{k-1} + \varepsilon$ ($0 \le m \le r, \varepsilon \in \{0, 1\}$); doubling modulo $n$ yields $m + 2\varepsilon \pmod n$, which avoids nonzero multiples of $n$ iff $r + 2 < n$, i.e., $r \le q - 4$. On the relay, however, $\mathrm{val}_r = z_r \mathrm{val}_{r-1}^{2^{b(r, r-1)}}$ gives $z_q$ exponent $2^{-(r-q)}$, hitting $\sum_{j=0}^{k-1} 2^j = n$ at row $r = k - 1$; and with dirty history cells (clean content cells $z_c = 1$) on an instance where $T_1$ absorbs every crossing while $T_0$ ignores every crossing, odd row $r = 2k - 1$ (sender $T_1$) reads the $k$ even-row history cells $y_0, y_2, \dots, y_{2k-2}$ through all $k$ distinct shifts $2^{-1}, \dots, 2^{-k}$, again summing to $n$.
+\end{proof}
+
+\subsection{Exact Cyclic-Value Characterization and the \texorpdfstring{$O(k^2)$}{O(k\^{}2)} Safety Oracle}\label{sec:frob-cyclic}
+
+Theorem~\ref{thm:plain-zeckendorf}(3) shows that individual monomials with large unrotated integer degree (such as $r \cdot 2^{k-1} + 1$) can still sum exactly under Frobenius powers. Our next theorem proves that this escape is governed by a rigid global law: a monomial is exact if and only if a \emph{single} global Frobenius rotation brings its integer degree strictly below $2^k - 1$.
+
+\begin{theorem}[Exact Cyclic-Value Characterization of Monomial Exactness]\label{thm:frob-cyclic}
+Let $k \ge 1$, $n := 2^k - 1$, and $E = (E_0, \dots, E_r) \in \{1, \dots, n\}^{r+1}$. Define the bit-count vector $c_j := \#\{v \in \{0, \dots, r\} : \text{bit } j \text{ of } E_v \text{ is } 1\}$ for $j \in \Z_k$, and the cyclic values
+\[
+  V_s(E) \;:=\; \sum_{j=0}^{k-1} c_{(j + s) \bmod k}\, 2^j \;=\; \sum_{v=0}^{r} \rot_k(s, E_v) \qquad (s \in \Z_k), \qquad
+  \Valmin(E) \;:=\; \min_{s \in \Z_k} V_s(E).
+\]
+Then the reduced monomial $Q(\lambda) = \prod_{v=0}^r (1 + \lambda\tau_v)^{E_v}$ satisfies $\sum_{\lambda \in \F_{2^k}} Q(\lambda) = 0$ for every $\tau \in \F_{2^k}^{r+1}$ \emph{if and only if}
+\begin{equation}\label{eq:frob-valmin-iff}
+  \Valmin(E) \;\le\; 2^k - 2.
+\end{equation}
+\end{theorem}
+
+\emph{Conceptual insight.} Every bit-submask choice $i_v \subseteq E_v$ picks at most $c_j$ copies of $2^j$ at bit position $j$. If some cyclic rotation $s^*$ brings the total integer weight $V_{s^*}(E)$ below $n$, then rotating any nonempty submask sum by $2^{-s^*}$ lands strictly inside $[1, n - 1]$, preventing divisibility by $n$. Conversely, if \emph{every} cyclic rotation has weight at least $n$, the exact prefix identity $2^r V_r - V_0 = n P_r$ forces every prefix capacity $P_r$ at the minimum rotation to satisfy $P_r \ge 2^r - 1$, which inductively guarantees zero gaps across the entire contiguous integer interval $[0, P_k] \supseteq [0, n]$, ensuring that $n$ itself is hit.
+
+\begin{proof}
+By Lemma~\ref{lem:frob-exactness}(2), choosing bit-submasks $i_v \subseteq E_v$ (not all zero) is equivalent to choosing an integer vector $d = (d_0, \dots, d_{k-1}) \neq 0$ with $0 \le d_j \le c_j$ and evaluating $\sum_{j=0}^{k-1} d_j 2^j \pmod n$.
+
+($\Leftarrow$) Suppose $V_{s^*}(E) \le n - 1$ for some $s^* \in \Z_k$. For any nonzero $0 \le d \le c$, define the shifted vector $\tilde{d}_j := d_{(j + s^*) \bmod k}$. Then $1 \le \sum_{j=0}^{k-1} \tilde{d}_j 2^j \le V_{s^*}(E) \le n - 1$. Since $2^{s^*} \sum_{j=0}^{k-1} \tilde{d}_j 2^j \equiv \sum_{j=0}^{k-1} d_j 2^j \pmod n$ and $\gcd(2^{s^*}, n) = 1$, the unshifted sum is never divisible by $n$.
+
+($\Rightarrow$) Suppose $\Valmin(E) \ge n$. Reindex bit positions cyclically so that $V_0 = \Valmin(E) \le V_r$ for every $r \in \{1, \dots, k - 1\}$, and define the prefix sums $P_r := \sum_{j=0}^{r-1} c_j 2^j$ ($1 \le r \le k$, with $P_k = V_0 \ge n$) and tail sums $U_r := \sum_{j=r}^{k-1} c_j 2^{j-r}$. Then $V_0 = P_r + 2^r U_r$ and $V_r = U_r + 2^{k-r} P_r$, yielding the exact cyclic prefix scaling identity
+\begin{equation}\label{eq:prefix-scaling}
+  2^r V_r - V_0 \;=\; (2^k - 1) P_r \;=\; n P_r \qquad (1 \le r \le k).
+\end{equation}
+Because $V_r \ge V_0 \ge n$, \eqref{eq:prefix-scaling} gives $n P_r \ge (2^r - 1) V_0 \ge (2^r - 1) n$, hence $P_r \ge 2^r - 1$ for every $r \in \{1, \dots, k\}$. We prove by induction on $r \in \{1, \dots, k\}$ that the set $S_r := \{\sum_{j=0}^{r-1} d_j 2^j : 0 \le d_j \le c_j\}$ covers every integer in $[0, P_r]$:
+\begin{itemize}[leftmargin=1.6em,itemsep=1pt]
+  \item Base $r = 1$: $S_1 = \{0, 1, \dots, c_0\} = [0, P_1]$.
+  \item Step $r \to r + 1$: By induction, $S_r = [0, P_r]$. Since $2^r \le P_r + 1$, consecutive translates $[0, P_r] + d_r 2^r$ ($0 \le d_r \le c_r$) overlap or touch without gaps, covering $[0, P_r + c_r 2^r] = [0, P_{r+1}]$.
+\end{itemize}
+At $r = k$, $n \in [1, P_k] = S_k \setminus \{0\}$, yielding a nonzero vector $0 \le d \le c$ with exact sum $n \equiv 0 \pmod n$.
+\end{proof}
+
+\begin{corollary}[$O(k^2)$ Exact Safety Oracle and $2$-Adic Rotation Inequality]\label{cor:frob-oracle}
+Let $k \ge 1$ and $n = 2^k - 1$.
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{($O(k^2)$ safety oracle):} The cyclic values satisfy $V_{s+1}(E) = (V_s(E) + n c_s)/2$ (exact integer division, since $V_s(E) \equiv c_s \pmod 2$). Thus exactness of any reduced monomial $Q(\lambda)$ over $\F_{2^k}$ is decided in $O(k^2)$ bit operations rather than $O(2^k)$ bit-submask dynamic programming.
+  \item \emph{($2$-adic rotation inequality and sparsity limit):} For every $x \in \{0, 1, \dots, n\}$ and $s \in \{0, \dots, k\}$,
+  \begin{equation}\label{eq:two-adic-rot}
+    2^s\,\rot_k(s, x) \;=\; x + n(x \bmod 2^s), \qquad\text{hence}\qquad 2^s\,\rot_k(s, x) \;\ge\; x.
+  \end{equation}
+  In particular, any exponent tuple $E \in \{1, \dots, n - 1\}^m$ with $V_s(E) \le 2^k - 2$ contains strictly fewer than $2^s$ entries not divisible by $2^s$.
+\end{enumerate}
+\end{corollary}
+
+\emph{Conceptual insight.} Right-rotating a $k$-bit integer $x$ by $s$ bits divides $x$ by $2^s$ while promoting the remainder $x \bmod 2^s$ into the top $s$ bit positions (multiplying it by $2^{k-s}$). Because promotion can only increase the numerical value relative to pure division $x / 2^s$, every entry not divisible by $2^s$ pays an immediate penalty of at least $2^{k-s}$ toward the rotated sum $V_s(E)$, capping the number of non-multiples of $2^s$ strictly below $2^s$.
+
+\begin{proof}
+(1) From $V_s = c_s + 2\sum_{j=1}^{k-1} c_{(j+s)\bmod k} 2^{j-1}$ and $V_{s+1} = \sum_{j=0}^{k-2} c_{(j+s+1)\bmod k} 2^j + c_s 2^{k-1}$, we have $2 V_{s+1} = V_s - c_s + c_s 2^k = V_s + n c_s$, giving the exact recurrence in $O(k)$ additions of $O(k)$-bit integers.
+
+(2) Writing $x = q\cdot 2^s + r$ with $0 \le r < 2^s$, we have $2^{k-s} x = q\cdot 2^k + r\cdot 2^{k-s} \equiv q + r\cdot 2^{k-s} \pmod n$. Since $x \le n = 2^k - 1$, $q \le 2^{k-s} - 1$ and $r \le 2^s - 1$, so $q + r\cdot 2^{k-s} \le n$ (and equals $0$ iff $x = 0$), hence $\rot_k(s, x) = q + r\cdot 2^{k-s}$. Multiplying by $2^s$ yields $2^s \rot_k(s, x) = q\cdot 2^s + r\cdot 2^k = x + (2^k - 1)r = x + n(x \bmod 2^s) \ge x$. Finally, every $E_v$ with $2^s \nmid E_v$ has $r_v \ge 1$ and thus $\rot_k(s, E_v) \ge 2^{k-s}$, so $2^s$ or more such entries would force $V_s(E) \ge 2^s \cdot 2^{k-s} = 2^k > 2^k - 2$.
+\end{proof}
+
+\subsection{Closed-Form Lucas-Number Single-Halving Family (\texorpdfstring{$32.77\%$}{32.77\%} Density)}\label{sec:frob-lucas}
+
+Exhaustive search over all Frobenius rules at $k = 2, 3, 4$ against \texttt{AX} schedules confirms that no rule keeps more rows exact than the plain evaluator ($r^*(k) = 2, 3, 5$ rows, respectively), whereas at $k = 5$ a $7$-row rule strictly improves upon the plain cap $r^*(5) = 6$. We now give an explicit closed-form rule explaining this gain and extending it to a positive natural density of all field dimensions $k \ge 5$, against \emph{all} clean-history \texttt{AX} and \texttt{AXI} schedules and pure dirty-history interference (and, under a $1$-tighter threshold holding across the same $32.77\%$ density, even against simultaneously dirty content and history cells).
+
+\begin{definition}[Single-Halving Frobenius Recombination Rule $\mathcal{R}_{\mathrm{half}}$]\label{def:single-halving}
+Fix $k \ge 5$, let $r^* := r^*(k) = \min\{r \ge 1 : F_{r+3} \ge 2^k\}$ be the plain evaluator's exact row count, and put $L := r^* - 1$. Define the Frobenius read shifts of $\mathcal{R}_{\mathrm{half}}$ on rows $0, \dots, L + 1$ by:
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt]
+  \item Rows $0 \le r < L$: plain ($a(r, q) = b(r, s) = 0$).
+  \item Row $r = L$: halve only the most recent crossing, $b(L, L - 1) := -1 \pmod k$; all other $b(L, s) = 0$ and all $a(L, q) = 0$.
+  \item Row $r = L + 1$: keep the newest content and crossing unshifted ($a(L + 1, L + 1) = b(L + 1, L) = 0$), and halve all older reads ($b(L + 1, s) = -1$ for $s < L$, $a(L + 1, q) = -1$ for $q < L + 1$).
+\end{itemize}
+\end{definition}
+
+\begin{theorem}[Positive-Density Lucas-Number Advantage Over Plain Evaluation]\label{thm:lucas-family}
+Let $L_m := F_{m-1} + F_{m+1}$ ($m \ge 1$) be the $m$-th Lucas number.
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item For every $r \ge 5$, $L_{r+1} + 1 < F_{r+3} - 1$ (specifically, $(F_{r+3} - 1) - (L_{r+1} + 1) = F_{r-1} - 2 > 0$).
+  \item Whenever $k \ge 5$ satisfies
+  \begin{equation}\label{eq:lucas-win-cond}
+    L_{r^*(k) + 1} + 1 \;\le\; 2^k - 2,
+  \end{equation}
+  the single-halving rule $\mathcal{R}_{\mathrm{half}}$ remains exact for $r^*(k) + 1$ rows (strictly exceeding the plain evaluator's exact cap $r^*(k)$) across \emph{all} $2^{r^*(k)+1}$ clean-history \texttt{AX} schedules, \emph{all} $3^{r^*(k)+1}$ clean-history \texttt{AXI} schedules, and \emph{all} pure dirty-history (clean-content) interference instances. Whenever the $1$-tighter condition $L_{r^*(k)+1} + 2 \le 2^k - 2$ holds (satisfied by $31$ of the $32$ winners in $[5, 100]$, every winner other than the tight boundary $k = 5$), $\mathcal{R}_{\mathrm{half}}$ remains exact even when content cells and history cells are \emph{simultaneously} dirty across all \texttt{AXI} schedules.
+  \item Both~\eqref{eq:lucas-win-cond} and $L_{r^*(k)+1} + 2 \le 2^k - 2$ hold for an asymptotic natural density
+  \[
+    2 - \log_\varphi\sqrt{5} \;\approx\; 0.327724 \quad (32.77\%)
+  \]
+  of all integers $k \ge 5$ (specifically $32$ of the $96$ integers in $k \in [5, 100]$ for~\eqref{eq:lucas-win-cond}, beginning with $k = 5, 7, 12, 14, 16, 21, 23, 25, 30, 32, 37, 39, \dots$).
+\end{enumerate}
+\end{theorem}
+
+\emph{Conceptual insight.} Plain evaluation first fails at row $r^* = L + 1$ because the $\AND$-chain reads $\mathrm{val}_{L-1}$ twice (once directly through the sender of row $L + 1$, and once indirectly inside $\mathrm{val}_L$). Halving $\mathrm{val}_{L-1}$ at row $L$ and halving all older reads at row $L + 1$ makes those two square roots recombine ($\mathrm{val}_{L-1}^{1/2}\cdot \mathrm{val}_{L-1}^{1/2} = \mathrm{val}_{L-1}$) whenever row $L$ plays \texttt{A}, collapsing row $L + 1$'s unrotated degree to $F_{r^*+2}$; meanwhile, if row $L$ plays \texttt{X} or \texttt{I}, rotating globally by $s = k - 1$ (doubling every exponent) keeps the rotated weight bounded by $2(F_{r^*+2} - 1) - (F_{r^*+1} - 1) + 2 = L_{r^*+1} + 1$. Because $L_{r^*+1} \sim \varphi^{r^*+1}$ whereas $F_{r^*+3} \sim \varphi^{r^*+3}/\sqrt{5}$, the ratio $L_{r^*+1}/F_{r^*+3} \to \sqrt{5}/\varphi^2 \approx 0.8541 < 1$ opens a permanent fractional window of width $2 - \log_\varphi\sqrt{5} \approx 32.77\%$ for $k\log_\varphi 2 \bmod 1$.
+
+\begin{proof}
+(1) Using $F_{r+3} = F_{r+2} + F_{r+1} = 2 F_{r+1} + F_r$ and $L_{r+1} = F_r + F_{r+2} = F_{r+1} + 2 F_r$, we have $(F_{r+3} - 1) - (L_{r+1} + 1) = (F_{r+1} - F_r) - 2 = F_{r-1} - 2$. For $r \ge 5$, $F_{r-1} \ge F_4 = 3$, so $F_{r-1} - 2 \ge 1$.
+
+(2) Let $\mathrm{ops} \in \{\texttt{A}, \texttt{X}, \texttt{I}\}^{L+2}$ be any \texttt{AXI} schedule. Replacing \texttt{A} by \texttt{X} or \texttt{I} only drops nonnegative terms from unreduced exponent vectors; we verify $\Valmin(E_r) \le 2^k - 2$ at every row $r \le L + 1$ using Theorem~\ref{thm:frob-cyclic}:
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+  \item \emph{Rows $0 \le r < L$:} Plain shifts give $V_0(E_r) \le F_{r+3} - 1 \le F_{r^*+1} - 1 < F_{r^*+2} - 1 \le 2^k - 2$.
+  \item \emph{Row $r = L$:} Write $\mathrm{val}_L = u_L \cdot \mathrm{val}_{L-1}^{1/2}$ if $\mathrm{ops}[L - 1] \in \{\texttt{A}, \texttt{X}\}$ (and $\mathrm{val}_L = u_L$ if $\mathrm{ops}[L - 1] = \texttt{I}$), where $u_L$ collects the remaining plain factors of row $L$. Notice $V_0(E_L^{\mathrm{plain}}(\texttt{all\_A})) = F_{L+3} - 1$ and $V_0(E_{L-1}^{\mathrm{plain}}(\texttt{all\_A})) = F_{L+2} - 1$, so $V_0(u_L) \le (F_{L+3} - 1) - (F_{L+2} - 1) = F_{L+1}$. Rotating by $s = k - 1$ (doubling every exponent) clears the half-power and yields
+  \begin{align*}
+    V_{k-1}(E_L)
+    &\;\le\; 2 V_0(u_L) + V_0\bigl(E_{L-1}^{\mathrm{plain}}(\texttt{all\_A})\bigr) \\
+    &\;=\; 2(F_{r^*+2} - 1) - (F_{r^*+1} - 1) \;=\; L_{r^*+1} - 1 \;\le\; 2^k - 4.
+  \end{align*}
+  \item \emph{Row $r = L + 1$:}
+  \begin{enumerate}[leftmargin=1.5em,itemsep=1pt,label=(\alph*)]
+    \item If $\mathrm{ops}[L] = \texttt{X}$: $E_{L+1} = e_{L+1} + E_L$, so $V_{k-1}(E_{L+1}) \le 2 + (L_{r^*+1} - 1) = L_{r^*+1} + 1 \le 2^k - 2$.
+    \item If $\mathrm{ops}[L] = \texttt{I}$: $E_{L+1} = e_{L+1} + \frac{1}{2} E_{L-1}$, so $V_{k-1}(E_{L+1}) \le 2 + (F_{r^*+1} - 1) \le L_{r^*+1} + 1 \le 2^k - 2$.
+    \item If $\mathrm{ops}[L] = \texttt{A}$ and $\mathrm{ops}[L - 1] \in \{\texttt{A}, \texttt{X}\}$: the sender of row $L + 1$ (same tile as row $L - 1$) did not reset at row $L$, so its older reads $(A_{L+1} \setminus \{L + 1\}, B_{L+1} \setminus \{L\})$ equal $(A_{L-1}, B_{L-1})$ identically, contributing $\mathrm{val}_{L-1}^{1/2}$. Multiplied by $\mathrm{val}_L = u_L \cdot \mathrm{val}_{L-1}^{1/2}$, the two square roots recombine into $\mathrm{val}_{L-1}$, giving $\mathrm{val}_{L+1} = z_{L+1}\cdot \mathrm{val}_L^{\mathrm{plain}}(\mathrm{ops})$. Thus $V_0(E_{L+1}) \le 1 + (F_{r^*+2} - 1) = F_{r^*+2} < L_{r^*+1} + 1 \le 2^k - 2$.
+    \item If $\mathrm{ops}[L] = \texttt{A}$ and $\mathrm{ops}[L - 1] = \texttt{I}$: then $\mathrm{val}_L = u_L$ carries no square root, so $\mathrm{val}_{L+1} = z_{L+1}\cdot u_L \cdot \mathrm{val}_{L-1}^{1/2}$, giving $V_{k-1}(E_{L+1}) = 2 + 2 V_0(u_L) + V_0(E_{L-1}) \le 2 + (L_{r^*+1} - 1) = L_{r^*+1} + 1 \le 2^k - 2$.
+  \end{enumerate}
+  \item \emph{Pure dirty-history interference (clean content cells):} In any row $r \le L + 1$, the sender reads at most $\lceil r/2 \rceil \le \lfloor (r^* + 2)/2 \rfloor$ history cells, each through a shift in $\{0, -1\}$. Rotating by $s = k - 1$ bounds the history-cell weight by $2 \lfloor (r^* + 2)/2 \rfloor \le L_{r^*+1} + 1 \le 2^k - 2$ (inductively $2\lfloor (r + 2)/2 \rfloor \le L_{r+1} + 1$ for all $r \ge 1$).
+  \item \emph{Simultaneously dirty content and history cells ($L_{r^*+1} + 2 \le 2^k - 2$):} Expanding $y_s^{2^t} = (\lambda\tau'_s)^{2^t} + \mathrm{val}_s^{2^t}$ in characteristic~$2$, replacing any $\mathrm{val}_s$ ($s \neq L - 1$) by $\lambda\tau'_s$ never increases $V_{k-1}$. On branch~(c) ($\mathrm{ops}[L] = \texttt{A}$, $\mathrm{ops}[L - 1] \in \{\texttt{A}, \texttt{X}\}$), the sender's older reads still equal $\mathrm{val}_{L-1}(\lambda)$ identically (including all dirty history cells $y_s, s < L - 1$), so expanding $y_L$ and $y_{L-1}$ yields three terms: $z_{L+1}(\lambda\tau'_L)\mathrm{val}_{L-1}^{1/2}$ ($V_{k-1} \le F_{r^*+1} + 3 \le L_{r^*+1} + 1$), the recombination term $z_{L+1} u_L \mathrm{val}_{L-1}^{1/2}\mathrm{val}_{L-1}^{1/2} = z_{L+1} u_L \mathrm{val}_{L-1}$ ($V_0 \le F_{r^*+2} < L_{r^*+1} + 1$), and the single cross-term $z_{L+1} u_L (\lambda\tau'_{L-1})^{1/2}\mathrm{val}_{L-1}^{1/2}$, whose rotated weight satisfies $V_{k-1} \le 2 + 2 V_0(u_L) + 1 + V_0(E_{L-1}) \le L_{r^*+1} + 2 \le 2^k - 2$. (At the tight boundary $k = 5$, where $L_7 + 1 = 30 = 2^5 - 2$, this cross-term reaches $L_7 + 2 = 31 = 2^5 - 1$ and genuinely fails on \texttt{all\_A} over $\F_{32}$ when $\tau_0 = \dots = \tau_6 = 1$ and $\tau'_4 = 1$, giving $\sum_{\lambda \in \F_{32}} \mathrm{val}_6(\lambda) = 1 \neq 0$.)
+\end{itemize}
+
+(3) By definition of $r^* = r^*(k)$, $F_{r^*+2} < 2^k \le F_{r^*+3}$. Since $F_m = \varphi^m/\sqrt{5} + O(\varphi^{-m})$ and $L_m = \varphi^m + O(\varphi^{-m})$, setting $\alpha_k := \{k\log_\varphi 2 + \log_\varphi\sqrt{5}\} \in [0, 1)$ gives $r^* + 2 = k\log_\varphi 2 + \log_\varphi\sqrt{5} - \alpha_k + o(1)$, whence
+\[
+  \log_\varphi(L_{r^*+1} / 2^k) \;=\; (r^* + 1) - k\log_\varphi 2 + o(1) \;=\; (\log_\varphi\sqrt{5} - 1) - \alpha_k + o(1).
+\]
+Because $\log_\varphi 2 = \frac{\ln 2}{\ln\varphi}$ is irrational (indeed $\varphi^a = 2^b$ with integers $a, b > 0$ is impossible since $\varphi^a \in \Z[\varphi] \setminus \Z$ for $a \ge 1$), the sequence $\alpha_k$ is equidistributed modulo~$1$ by Weyl's criterion~\cite{Weyl1916}. Therefore the asymptotic fraction of integers $k$ with $\alpha_k > \log_\varphi\sqrt{5} - 1$ equals $1 - (\log_\varphi\sqrt{5} - 1) = 2 - \log_\varphi\sqrt{5} \approx 0.327724$.
+\end{proof}
+
+\subsection{Unconditional Non-Wrapping Upper Bound and the Modular Wrap-Around Frontier}\label{sec:frob-nonwrapping}
+
+Theorem~\ref{thm:lucas-family} demonstrates that Frobenius-power recombination can strictly improve upon plain evaluation across $32.77\%$ of all field dimensions. Can any Frobenius-power rule compose super-logarithmically many rounds (exceeding $O(k)$) without exploiting modular wrap-around modulo $2^k - 1$? Our final theorem answers this unconditionally in the negative, isolating genuine modular wrap-around as the sole remaining route to super-logarithmic composed rounds.
+
+\begin{theorem}[Unconditional Non-Wrapping Composed-Round Upper Bound]\label{thm:nonwrapping-bound}
+Let $k \ge 2$ and let $(a, b)$ be any Frobenius-power read rule over $\F_{2^k}$. Define the cumulative relay shift $\Phi(r) := \sum_{i=1}^r b(i, i - 1) \pmod k$ ($\Phi(0) := 0$) and pass to the \emph{relay-flat gauge}
+\[
+  \tilde{a}(r, q) \;:=\; \bigl(a(r, q) - \Phi(r)\bigr) \bmod k, \qquad
+  \tilde{b}(r, s) \;:=\; \bigl(b(r, s) - \Phi(r) + \Phi(s)\bigr) \bmod k,
+\]
+taking integer representatives in $\{0, 1, \dots, k - 1\}$ (so $\tilde{b}(r, r - 1) = 0$ identically for all $r \ge 1$, and every clean-history row value is merely rotated globally by $2^{-\Phi(r)}$ without changing exactness). Let $\widetilde{E}_r \in \Z_{\ge 1}^{r+1}$ denote the unreduced integer exponent vector of $\mathrm{val}_r$ on the $\AND$-chain in this gauge. If $\widetilde{E}_r$ avoids modular wrap-around at row $r = R - 1$ (that is, $\widetilde{E}_{r, q} \le 2^k - 2$ for every $0 \le q \le r$) and row $r = R - 1$ sums exactly for all bank contents, then:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{(Exact Fibonacci weight bound):} $F_{R+2} - 1 \;\le\; 2^{k-1}(2^k - 2)$, and hence $F_{R+2} < 2^{2k - 1}$.
+  \item \emph{(Sharp real round limit):}
+  \[
+    R \;<\; \frac{2}{\log_2\varphi}\,k + \frac{\log_2\sqrt{5} - 1}{\log_2\varphi} - 2 \;\approx\; 2.88084\,k - 1.768 \;<\; 2.885\,k + 1.
+  \]
+  \item \emph{(Pure-integer elementary bounds):} For every $k \ge 2$,
+  \[
+    R \;<\; 3k \qquad\text{and}\qquad 9R \;\le\; 26k + 87.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\emph{Conceptual insight.} Passing to the relay-flat gauge normalizes away trivial per-row Frobenius re-encodings while keeping every integer power $2^{\tilde{a}(r, q)}, 2^{\tilde{b}(r, s)} \ge 1$. On the $\AND$-chain, this forces the unreduced exponents to grow at least as fast as the Fibonacci numbers ($\widetilde{E}_{r, q} \ge F_{r-q+1}$, total weight at least $F_{R+2} - 1$). As long as no single entry wraps modulo $2^k - 1$, the $2$-adic rotation inequality of Corollary~\ref{cor:frob-oracle}(2) guarantees that even the best global Frobenius rotation $s \le k - 1$ can reduce the total weight by at most a factor of $2^{k-1}$, immediately capping $F_{R+2} - 1 \le 2^{k-1}(2^k - 2)$.
+
+\begin{proof}
+(1) Under the gauge transformation, $\widetilde{\mathrm{val}}_r = \mathrm{val}_r^{2^{-\Phi(r)}}$ on every clean-history instance (by induction on $r$, since $\F_2$-multilinear evaluation commutes with Frobenius powers), so exactness at row $r$ is invariant. Because every unreduced shift factor $2^{\tilde{a}(r, q)} \ge 1$ and $2^{\tilde{b}(r, s)} \ge 1$ in $\{1, 2, \dots, 2^{k-1}\}$, the unreduced $\AND$-chain exponents obey $\widetilde{E}_{0, 0} \ge 1$, $\widetilde{E}_{1, 0} \ge 1$, $\widetilde{E}_{1, 1} \ge 1$, $\widetilde{E}_{r+2, r+2} \ge 1$, $\widetilde{E}_{r+2, r+1} \ge \widetilde{E}_{r+1, r+1}$, and $\widetilde{E}_{r+2, q} \ge \widetilde{E}_{r+1, q} + \widetilde{E}_{r, q}$ for $q \le r$. Induction on $r$ yields $\widetilde{E}_{r, q} \ge F_{r-q+1}$ for all $0 \le q \le r$, whence $\|\widetilde{E}_{R-1}\|_1 = \sum_{q=0}^{R-1} \widetilde{E}_{R-1, q} \ge \sum_{q=0}^{R-1} F_{R-q} = F_{R+2} - 1$.
+
+By Theorem~\ref{thm:frob-cyclic}, exactness at row $r = R - 1$ yields $s \in \{0, \dots, k - 1\}$ with $V_s(\widetilde{E}_{R-1}) \le 2^k - 2$. Because $\widetilde{E}_{R-1, q} \le 2^k - 2 < 2^k - 1$ for every $q$ (no wrap-around), Corollary~\ref{cor:frob-oracle}(2) gives $\widetilde{E}_{R-1, q} \le 2^s\,\rot_k(s, \widetilde{E}_{R-1, q})$. Summing over $q = 0, \dots, R - 1$ gives
+\[
+  F_{R+2} - 1 \;\le\; \|\widetilde{E}_{R-1}\|_1 \;\le\; 2^s V_s(\widetilde{E}_{R-1}) \;\le\; 2^{k-1}(2^k - 2) \;=\; 2^{2k-1} - 2^k.
+\]
+Since $k \ge 2$, $2^k \ge 4 > 1$, so $F_{R+2} \le 2^{2k-1} - 2^k + 1 < 2^{2k-1}$.
+
+(2) By Binet's formula, $F_m = (\varphi^m - (-\varphi)^{-m})/\sqrt{5} > \varphi^m/\sqrt{5} - 1$ for all $m \ge 1$. Since $F_{R+2} \le 2^{2k-1} - 3$ for $k \ge 2$, we obtain $\varphi^{R+2}/\sqrt{5} < F_{R+2} + 1 < 2^{2k-1}$, and taking $\log_2$ yields $R + 2 < (2k - 1 + \log_2\sqrt{5})/\log_2\varphi$, giving the stated bound.
+
+(3) For pure-integer proofs independent of real logarithms: first, $F_{m+5} = 3 F_{m+2} + 2 F_{m+1} \ge 3 F_{m+2} + (F_{m+1} + F_m) = 4 F_{m+2}$ for all $m \ge 0$, so induction on $k$ yields $2^{2k} \le F_{3k+2}$ (base $k = 0$: $1 \le 1$). Since $F_{R+2} < 2^{2k-1} < 2^{2k} \le F_{3k+2}$ and $F$ is nondecreasing, $R + 2 < 3k + 2$, i.e., $R < 3k$. Second, from the classical Fibonacci addition identity $F_{a+b+1} = F_{a+1} F_{b+1} + F_a F_b$ at $a = 13, b = m + 3$ (with $F_{14} = 377, F_{13} = 233$), we have
+\[
+  F_{m+17} - 512 F_{m+4} \;=\; 377 F_{m+4} + 233 F_{m+3} - 512 F_{m+4} \;=\; 61 F_{m+1} - 37 F_m \;\ge\; 0
+\]
+(expanding $F_{m+4} = F_{m+3} + F_{m+2}$, $F_{m+3} = F_{m+2} + F_{m+1}$, $F_{m+2} = F_{m+1} + F_m$, and using $F_m \le F_{m+1}$). Induction on $q \ge 0$ then gives $3\cdot 2^{9q} \le F_{13q+4}$ (base $q = 0$: $3 \le 3$). Setting $q := \lfloor (2k + 6)/9 \rfloor$ satisfies $9q \le 2k + 6$ and $2k - 1 \le 9q + 1$, whence $F_{R+2} < 2^{2k-1} \le 2\cdot 2^{9q} < 3\cdot 2^{9q} \le F_{13q+4}$, forcing $R + 2 < 13q + 4$, i.e., $9R \le 117 q + 9 \le 13(2k + 6) + 9 = 26k + 87$.
+\end{proof}
+
+\begin{remark}[Status of Arbitrary Modular-Wrapping Rules]\label{rem:wrapping-status}
+Theorem~\ref{thm:nonwrapping-bound} traps every non-wrapping Frobenius rule (including the plain evaluator, all per-row re-encodings, and the Lucas-number family $\mathcal{R}_{\mathrm{half}}$) strictly below $2.881\,k$ rounds. Empirical beam searches on the $(R + 1)$-instance prefix schedule family $\texttt{X}^*\texttt{A}^*$ up to $k = 10$ yield maximum surviving row counts $[4, 5, 7, 8, 9, 11, 12, 14]$ for $k = 3, \dots, 10$ (within $+1$ of plain $r^*(k)$), and high-row wrapping Toeplitz rules ($14$ rows on $\{\texttt{A}, \texttt{X}\}$ at $k = 6$, $17$ rows at $k = 7$) fail immediately at rows $5$ and $6$ on $\texttt{X}^*\texttt{A}^*$. Establishing an unconditional $O(k)$ upper bound for \emph{arbitrary} modular-wrapping rules against \texttt{AX} schedules remains an open problem (Section~\ref{sec:open-problems}).
+\end{remark}
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$k$ & $2^k - 2$ & Plain $r^*(k)$ & $F_{r^*(k)+3} - 1$ & $L_{r^*(k)+1} + 1$ & $\mathcal{R}_{\mathrm{half}}$ exact rows & Non-wrapping cap (Thm.~\ref{thm:nonwrapping-bound}) \\
+\midrule
+$5$  & $30$          & $6$  & $33$          & $30$         & $7$ ($+1$)  & $12$ \\
+$7$  & $126$         & $9$  & $143$         & $124$        & $10$ ($+1$) & $18$ \\
+$12$ & $4{,}094$     & $16$ & $4{,}180$     & $3{,}572$    & $17$ ($+1$) & $32$ \\
+$14$ & $16{,}382$    & $19$ & $17{,}710$    & $15{,}128$   & $20$ ($+1$) & $38$ \\
+$16$ & $65{,}534$    & $22$ & $75{,}024$    & $64{,}080$   & $23$ ($+1$) & $44$ \\
+$21$ & $2{,}097{,}150$ & $29$ & $2{,}178{,}308$ & $1{,}860{,}499$ & $30$ ($+1$) & $58$ \\
+\bottomrule
+\end{tabular}
+\caption{First six field dimensions $k \ge 5$ where the single-halving Frobenius rule $\mathcal{R}_{\mathrm{half}}$ strictly exceeds plain direct-read evaluation across all clean-history \texttt{AX}/\texttt{AXI} schedules and pure dirty-history instances (Theorem~\ref{thm:lucas-family}; for $k \ge 7$ here, $L_{r^*(k)+1} + 2 \le 2^k - 2$ also holds, giving exactness under simultaneously dirty content and history cells), compared with the unconditional non-wrapping upper bound $F_{R+2} - 1 \le 2^{k-1}(2^k - 2)$ (Theorem~\ref{thm:nonwrapping-bound}).}
+\label{tab:frobenius-summary}
+\end{table}
+
+\section{Formal Mechanization, Verification, Scope Limits, and Open Frontiers}\label{sec:verification}
+
+\subsection{Pure Zero-Mathlib Lean~4.37.1 Mechanization}\label{sec:lean}
+
+\begingroup\raggedright
+All six core parametric algebraic, modular-arithmetic, combinatorial, and rational polynomial-certificate theorems of this paper are formally mechanized in pure zero-Mathlib Lean~4.37.1 inside the standalone module \texttt{Algebraic\allowbreak{}Alternation\allowbreak{}AndFrobenius\allowbreak{}Laws.lean} ($2{,}554$ lines total, $118$ theorems and lemmas; zero external imports, zero Mathlib, zero \texttt{sorry}, zero \texttt{admit}, zero \texttt{axiom}, zero \texttt{unsafe}, zero \texttt{partial}, zero \texttt{opaque}, zero \texttt{native\_decide}, compiling cleanly with $0$ errors and $0$ warnings under the strictly standard Lean core axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound} only):
+\begin{enumerate}[leftmargin=1.8em,itemsep=3pt]
+  \item \texttt{frobenius\_\allowbreak{}cyclic\_\allowbreak{}value\_\allowbreak{}and\_\allowbreak{}rotation\_\allowbreak{}law} (Theorem~\ref{thm:frob-cyclic} and Corollary~\ref{cor:frob-oracle}): For every $k \ge 1$ ($n = 2^k - 1$), mechanizes exact modular reduction \texttt{red k}, cyclic rotation \texttt{rot k s x}, exact congruence $2^s \rot_k(s, x) \equiv x \pmod n$, list prefix scaling identity $2^r V_r(E) = V_0(E) + n P_r(E)$, $2$-adic rotation inequality $x \le 2^s \rot_k(s, x)$, and the full equivalence $\Valmin(E) \le 2^k - 2$ if and only if no nonempty bit-submask of $E$ sums to $0 \pmod n$ (via mechanized binary interval coverage \texttt{binary\_interval\_coverage}).
+  \item \texttt{lucas\_\allowbreak{}fibonacci\_\allowbreak{}gen\_\allowbreak{}ru5\_\allowbreak{}recombination\_\allowbreak{}law} (Theorem~\ref{thm:lucas-family}): Mechanizes the exact Lucas--Fibonacci identity $L_n = F_{n-1} + F_{n+1}$ ($n \ge 1$), plain $\AND$-chain total weight $\sum_{q=0}^m F_{m+1-q} = F_{m+3} - 1$, all four \texttt{AXI} branch bounds and dirty-history bound for the single-halving recombination rule $\mathcal{R}_{\mathrm{half}}$ ($\le L_{r+1} + 1$), strict degree reduction $L_{r+1} + 1 < F_{r+3} - 1$ for every $r \ge 5$, and concrete winners at $k = 5, 7, 12$.
+  \item \texttt{nonwrapping\_\allowbreak{}frobenius\_\allowbreak{}composed\_\allowbreak{}round\_\allowbreak{}barrier} (Theorem~\ref{thm:nonwrapping-bound}): Mechanizes the pure-integer Fibonacci exponential lower bounds $2^{2k} \le F_{3k+2}$ and $3\cdot 2^{9q} \le F_{13q+4}$, the relay-flat $\AND$-chain recurrence lower bound $\sum_{q=0}^r E(r, q) \ge F_{r+3} - 1$, and the unconditional non-wrapping upper bound for every $k \ge 2$: $\Valmin(E) \le 2^k - 2$ forces $F_{R+2} - 1 \le 2^{k-1}(2^k - 2)$, $F_{R+2} < 2^{2k-1}$, $R < 3k$, and $9R \le 26k + 87$.
+  \item \texttt{s4plus\_\allowbreak{}k3\_\allowbreak{}shortened\_\allowbreak{}and\_\allowbreak{}subcase2c\_\allowbreak{}closure} (Theorem~\ref{thm:s4plus-k3}): Over exact rationals \texttt{Q}, mechanizes the $(G_3)$ recurrence identity, the shortened $h \ge 2$ identity $(c + 1)(G(c + 2) - 3u) - 6(cG - 1) = 3c + u(c^2 - 9c + 5) > 0$ for all $c > 1, 0 < u \le c^{-2}$, the exact $h = 1$ Sub-case~2c certificate $(4c + 5)^2\varphi(e_1) = -t(135 + 803t + 616t^2 + 48t^3) < 0$ forcing $M_1 < 1/c$ for all $0 < e \le e_1$, and Sub-cases~2a and~2b.
+  \item \texttt{s4plus\_\allowbreak{}all\_\allowbreak{}k5\_\allowbreak{}onset\_\allowbreak{}and\_\allowbreak{}miracle\_\allowbreak{}identities} (Lemma~\ref{lem:onset-phi} and Theorem~\ref{thm:s4plus-all-k5}): Mechanizes the exact sharp onset polynomial $\Phi(k, j)$ ($\Phi(4, 2) = -4$, $\Phi(4, 3) = -5$, $\Phi(4, j) < 0$ for all $j \in \Z$, and $\Phi(k, 3) = (k - 5)(k + 2) + 1 \ge 1$ for every $k \ge 5$), the universal miracle identity $c^2(T_0 - T_1) = \varepsilon^2$ and $T_0 - T_1 = 1/10201$ at $c = 101/100$, all nine positive polynomial certificates in $d = k - 5 \ge 0$ (Table~\ref{tab:k5-certs}), and the resulting exact rational inequalities $\tau > 0$, $ec < 1 < ec^2$, $1/c < \nu_{\mathrm{norm}} < 1$, $ec < \rho_{\min} < 1$, and $ec < \mu_1$ for every $k \ge 5$.
+  \item \texttt{s4plus\_\allowbreak{}tau0\_\allowbreak{}theta0\_\allowbreak{}and\_\allowbreak{}b1plus\_\allowbreak{}cubic\_\allowbreak{}law} (Theorems~\ref{thm:s4plus-tau0} and~\ref{thm:b1plus-cubic}(1)--(2)): Mechanizes (a) the exact $\tau = \theta = 0$ dichotomy $ec \ge 1 \lor c \ge k - 1$ for every $k \ge 2$ and rational $c > 1$, and (b) the universal $\mathcal{B}_1^+$ cubic law: exact factorizations~\eqref{eq:b1plus-fac}, the $2\cos(\pi/7)$ cyclotomic identity and bracket $(18019/10000, 18020/10000)$, exact endpoint signs $P_k(0) = \delta\beta_k^2 > 0$, $P_k(\beta_k) = -\delta^k\beta_k^2 < 0$, $P_k(1 + \delta\beta_k) = \delta^k > 0$, universal strict monotonicity and root uniqueness on $[\beta, \infty)$ for all $\delta > 0, \beta \ge 1$, and the standing assumptions $0 < c - \delta\beta < 1$ and $\beta < c(c - \delta\beta)$.
+\end{enumerate}
+\par\endgroup
+
+\subsection{Standalone Executable Python~3 Verification}\label{sec:suites}
+
+Every finite identity, literal stack-machine and $\mathcal{S}_4^+$ machine replay, exhaustive small-field Frobenius search, and finite-field evaluation is independently checked by zero-dependency exact-rational Python~3 suites (all run under \texttt{python3 -B} with exit status $0$):
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{Unbounded-nesting $\mathcal{B}_1^+$ bridge and cubic verification:} Exact agreement between the literal stack machine and typed tree recursion across $54{,}420$ $(\text{tree}, \gamma)$ pairs and all $5{,}718$ legal empty-to-empty lists up to lengths $7$--$9$ ($k = 1, \dots, 4$); $760$ line-by-line $\mathrm{R0}$--$\mathrm{R2}$ checks at $\gamma = 0$; $10^{-15}$ enclosures of all Table~\ref{tab:b1plus-roots} roots; and literal proofs reaching $c_k^+(\gamma) - 10^{-6}$ ($1{,}415{,}315$ checks).
+  \item \emph{Re-entry $\mathcal{S}_4^+$ closure and universal refutation verification:} Exact polynomial verification of Theorem~\ref{thm:s4plus-k3} ($54{,}664$ $m$-explicit checks across $21{,}786$ lattice points), general-$k$ Position~$1$ and Top-Level identities ($50{,}017$ checks), $0$ violations across $16{,}874$ exact $k = 4$ grid points, exact verification of all nine certificates in Table~\ref{tab:k5-certs}, fresh-machine replay of all literal accepted proofs in Table~\ref{tab:s4plus-proofs} ($k \in \{5, \dots, 15, 20\}$, single-group $k \in \{9, 10, 12\}$, and full-tax $\theta = 1$ at $k \in \{15, 20\}$), and $300$ random exact $\tau = \theta = 0$ checks.
+  \item \emph{Frobenius composed-round verification:} Exhaustive agreement between $\Valmin(E) \le 2^k - 2$ and bit-submask exactness for $k = 2, 3, 4$ plus $2{,}450$ random tests ($k = 2, \dots, 8$); exhaustive small-field rule searches ($k = 2, 3, 4$: $2, 3, 5$ rows); live $\F_{2^k}$ Zeckendorf evaluations ($k = 2, \dots, 12$); exhaustive $\mathcal{R}_{\mathrm{half}}$ verification across all $2^7 = 128$ \texttt{AX} and $3^7 = 2{,}187$ \texttt{AXI} schedules plus live $\F_{32}$ sums at $k = 5$, all $2^{10} = 1{,}024$ \texttt{AX} schedules at $k = 7$, and dirty-history checks ($14{,}633$ checks); and exact verification of Theorem~\ref{thm:nonwrapping-bound} for $k = 2, \dots, 100$.
+\end{itemize}
+
+\subsection{Scope Limits}\label{sec:scope}
+
+The theorems of Sections~\ref{sec:b1plus}--\ref{sec:s4plus-refutation} establish exact laws for the formal alternation-trading calculi $\mathcal{B}_1^+$ and $\mathcal{S}_4^+$; machine-level soundness of $\mathcal{B}_1^+$ at $\gamma = 0$ follows from classical speedup and slowdown lemmas (Proposition~\ref{prop:b1plus-r0r2}(3)), while machine-level soundness for $\gamma > 0$ or for $\mathcal{S}_4^+$ lies outside the scope of this paper. Likewise, \texttt{AlgebraicAlternationAndFrobeniusLaws.lean} mechanizes the exact parametric algebraic, bit-submask, recurrence, and rational polynomial-certificate laws listed in Section~\ref{sec:lean}, and does not claim to mechanize Turing-machine semantics, continuous real roots, or finite-field catalytic evaluators. In Section~\ref{sec:frobenius}, Theorem~\ref{thm:nonwrapping-bound} proves an unconditional $O(k)$ round upper bound for every non-wrapping Frobenius rule; the status of arbitrary modular-wrapping rules against \texttt{AX} schedules remains open (Remark~\ref{rem:wrapping-status}).
+
+\subsection{Open Frontiers}\label{sec:open-problems}
+
+Three sharp open problems emerge directly from our phase maps:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{The unique remaining open integer $k = 4$ for $\mathcal{S}_4^+$.} For $k = 4$ with $1 < c < 3$, $ec < 1$, and $(\tau, \theta) \neq (0, 0)$, the sharp onset polynomial satisfies $\Phi(4, j) \le -16/5 < 0$ for all $j \in \Z$ and no violation occurs across $16{,}874$ exact grid points. Does $(H1) \land (H2) \land (H3)$ unconditionally preclude accepted $\mathcal{S}_4^+$ proofs at $k = 4$?
+  \item \textbf{Exact inner-re-entry threshold law for $\mathcal{S}_4^+$ at $k \ge 5$.} Theorem~\ref{thm:s4plus-all-k5} and Proposition~\ref{prop:s4plus-full-tax} show that inner re-entries strictly surpass top-level-only re-entries for every $k \ge 5$ (and even under full tax $\theta = 1$ at $k \ge 15$). What exact algebraic law characterizes acceptance in $\mathcal{S}_4^+$ when arbitrary inner re-entries are permitted, and what is the smallest $k \ge 5$ admitting a full-tax ($\theta = 1$) refutation under $(H1)$--$(H3)$?
+  \item \textbf{General modular-wrapping Frobenius rules over $\F_{2^k}$.} Does there exist a universal constant $C > 0$ such that every Frobenius-power read rule (including arbitrary modular wrap-around $\widetilde{E}_{r, q} \ge 2^k - 1$ in the relay-flat gauge) fails on some \texttt{AX} (or non-monotone \texttt{XOR}/\texttt{NOT}) instance within $C k$ rounds, or can genuine modular wrap-around sustain super-logarithmic composed rounds across all instances?
+\end{enumerate}
+
+\section*{Code and Reproducibility}
+\begingroup\raggedright All exact-rational algebraic checks, literal machine replays, exhaustive small-field searches, and live $\F_{2^k}$ evaluations are verified by standalone zero-dependency Python~3 suites, accompanied by the pure zero-Mathlib Lean~4.37.1 module \texttt{Algebraic\allowbreak{}Alternation\allowbreak{}AndFrobenius\allowbreak{}Laws.lean} ($2{,}554$ lines, $118$ theorems and lemmas, compiling with $0$ errors and $0$ warnings under standard Lean core axioms only). A versioned archive of the reviewed sources is pending final public staging.\par\endgroup
+
+\section*{Acknowledgments and AI-Assistance Disclosure}
+This work was conducted in collaboration with multiple large language model systems. The models assisted with proof exploration, reciprocal proof auditing, bug identification (including the unscaled measure-$m$ normalization obstruction and the Sub-case~2c certificate refinement at $k = 3$), counterexample construction (the universal $k \ge 5$ self-shrinking inner-re-entry family and full-tax $k = 15, 20$ refutations), the cyclic-value characterization, Lucas-number single-halving family, and non-wrapping upper bound for Frobenius composed rounds, manuscript drafting, and preparation of the standalone Python~3 verification suites and pure Lean~4.37.1 mechanization documented in Section~\ref{sec:verification}. Final independent human author review, attestation, and public archive staging remain pending in this technical review copy.
+
+\begin{thebibliography}{15}\raggedright
+\bibitem{Bennett1989}
+C.~H.~Bennett, \emph{Time/space trade-offs for reversible computation}, SIAM J.\ Comput.\ \textbf{18}(4) (1989), 766--776.
+\bibitem{BussWilliams2015}
+S.~Buss and R.~Williams, \emph{Limits on alternation-trading proofs for time--space lower bounds}, Comput.\ Complexity \textbf{24}(3) (2015), 533--600.
+\bibitem{CookMertz2024}
+J.~Cook and I.~Mertz, \emph{Tree evaluation is in space $O(\log n \cdot \log\log n)$}, Proc.\ 56th Annual ACM Symposium on Theory of Computing (STOC 2024), 1268--1278.
+\bibitem{DiehlVanMelkebeek2006}
+S.~Diehl and D.~van~Melkebeek, \emph{Time--space lower bounds for the polynomial-time hierarchy on randomized machines}, SIAM J.\ Comput.\ \textbf{36}(3) (2006), 563--594.
+\bibitem{FortnowVanMelkebeek2000}
+L.~Fortnow and D.~van~Melkebeek, \emph{Time--space tradeoffs for nondeterministic computation}, Proc.\ 15th Annual IEEE Conference on Computational Complexity (CCC 2000), 2--13.
+\bibitem{Kannan1984}
+R.~Kannan, \emph{Towards separating nondeterminism from determinism}, Math.\ Systems Theory \textbf{17}(1) (1984), 29--45.
+\bibitem{LiptonViglas1999}
+R.~J.~Lipton and A.~Viglas, \emph{On the complexity of SAT}, Proc.\ 40th Annual IEEE Symposium on Foundations of Computer Science (FOCS 1999), 459--464.
+\bibitem{Lucas1878}
+E.~Lucas, \emph{Th\'{e}orie des fonctions num\'{e}riques simplement p\'{e}riodiques}, Amer.\ J.\ Math.\ \textbf{1}(2--4) (1878), 184--240 and 289--321.
+\bibitem{Nepomnjascii1970}
+V.~A.~Nepomnja\v{s}\v{c}i\u{\i}, \emph{Rudimentary predicates and Turing calculations}, Dokl.\ Akad.\ Nauk SSSR \textbf{195} (1970), 282--284 (Russian); English transl.\ Soviet Math.\ Dokl.\ \textbf{11} (1970), 1462--1465.
+\bibitem{Weyl1916}
+H.~Weyl, \emph{\"{U}ber die Gleichverteilung von Zahlen mod.\ Eins}, Math.\ Ann.\ \textbf{77}(3) (1916), 313--352.
+\bibitem{Williams2006}
+R.~Williams, \emph{Inductive time--space lower bounds for SAT and related problems}, Comput.\ Complexity \textbf{15}(4) (2006), 433--470.
+\bibitem{Williams2008}
+R.~Williams, \emph{Time--space tradeoffs for counting NP solutions modulo integers}, Comput.\ Complexity \textbf{17}(2) (2008), 179--219.
+\bibitem{Williams2010}
+R.~Williams, \emph{Alternation-trading proofs, linear programming, and lower bounds}, Proc.\ 27th International Symposium on Theoretical Aspects of Computer Science (STACS 2010), 669--680; arXiv:1001.0746.
+\bibitem{Williams2025}
+R.~Williams, \emph{Simulating time with square-root space}, Proc.\ 57th Annual ACM Symposium on Theory of Computing (STOC 2025), 13--23.
+\bibitem{Zeckendorf1972}
+E.~Zeckendorf, \emph{Repr\'{e}sentation des nombres naturels par une somme de nombres de Fibonacci ou de nombres de Lucas}, Bull.\ Soc.\ Roy.\ Sci.\ Li\`{e}ge \textbf{41} (1972), 179--182.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,65 @@
+Because each factor M_J depends solely on its two adjacent seams (s_J-1, s_J), the round-r polynomial sum over sigma = (s_0,..., s_N-2) factors along the path graph P_N and evaluates via middle-seam divide-and-conquer:
+
+holding at most ceil(log_2 N) live seam guesses (O(u w log N) clean stack bits per epoch) and calling Eval (C(e, J), X_0) only at single-tile leaves i = j = J. With packed F_2^2p banks (p = Theta (log T)), tile banks X_0, X_1 use O(a) bits, history banks A_0, A_1 use O((W/a) b w) = O((W/a) b log T) bits, and across E = ceil((D_rev + 1)/b) epochs the recursion stack uses O((D_rev)/(b) ((b)/(u) log T + u w log N)) bits (u in [1, b]). Write L:= log T and g:= log W.
+
+If D_rev >= sqrt(W g / L), setting a = ceil(D_rev^1/2 W^1/4 L^3/4 g^1/4), b = ceil(a^2 / (W L)) = Theta (D_rev W^-1/2 L^1/2 g^1/2) >= g, and u = ceil(sqrt(b / log N)) >= 1 balances all four terms identically at O(D_rev^1/2 W^1/4 L^3/4 g^1/4) (valid for W >= L g, else trivial O(W) wins).
+
+If W^1/2 L^-1/2 g^-1 <= D_rev < sqrt(W g / L), pinning u = 1, a = ceil((W D_rev)^1/3 L^2/3 g^1/3), and b = ceil(D_rev^2/3 W^-1/3 L^1/3 g^2/3) >= 1 balances tile bank, history bank, and divide-and-conquer stack at O((W D_rev)^1/3 L^2/3 g^1/3), dominating round frames D_rev L across this interval.
+
+For all D_rev (in particular D_rev < W^1/2 L^-1/2 g^-1), setting a = 1 and E = R = 1 (zero catalytic banks, pure reversal-layered middle-seam divide-and-conquer) achieves Savitch's bound O(D_rev L g).
+
+Because D_rev^1/2 W^1/4 L^3/4 g^1/4 >= (W D_rev)^1/3 L^2/3 g^1/3 iff D_rev >= sqrt(W g / L), combining all three regimes with trivial O(W) and Theorem 2.3(2) yields the stated bound.
+
+Explicit Odd-Degree Serret Trinomial Field Towers
+
+To nest path-seam divide-and-conquer to arbitrary fixed depth k >= 1 while keeping leaf-tile banks over a small O(log T)-bit subfield, we use the classical cyclotomic trinomial family of Serret, which admits zero-reduction sparse embeddings and O(1)-space bit-extraction trace projections.
+
+For every integer c >= 0, set k(c):= 2 * 3^c and define the three-term polynomial
+
+Then:
+
+Phi_3^c+1(x) is irreducible over F_2 of degree k(c) = 2 * 3^c (yielding explicit extension fields within a factor of 3 of any target bit width without irreducibility search).
+
+For any integers c_1 > c_2 >= 0, set m:= k(c_1)/k(c_2) = 3^c_1 - c_2 (always odd). Letting alpha be a root of Phi_3^c+1 for c = c_1 in F_2^k(c_1) and beta:= alpha^m (a root of Phi_3^c_2+1), the unique field embedding F_2^k(c_2) -> F_2^k(c_1) is the zero-reduction sparse coordinate map sum_j=0^k(c_2)-1 u_j beta^j -> sum_j=0^k(c_2)-1 u_j alpha^j m.
+
+The field trace Tr_F_2^k(c_1)/ F_2^k(c_2)(v):= sum_t=0^m-1 v^2^t * k(c_2) equals the O(1)-space sparse bit extraction
+
+(requiring zero field operations and O(1) auxiliary bits). In particular, Tr is F_2^k(c_2)-linear and satisfies Tr (u) = u for every u in F_2^k(c_2) (including 0, 1 and packed p-bit words).
+
+Conceptual insight. Because 2 generates (Z /3^c+1 Z)^x for every c >= 0, the cyclotomic trinomial Phi_3^c+1 defines a tower of odd-degree extensions whose Galois conjugates partition every non-subfield basis monomial alpha^r (m does not divide r) into cube-root-of-unity triples x, x omega, x omega^2 summing to 0, while preserving every subfield monomial alpha^j m an odd number m of times. Projecting an outer field element back into the small leaf subfield therefore reduces to sampling every m-th coefficient bit.
+
+(1) Since 2 = 2 mod 3 and 2^2 = 4 = 1 + 3 mod 9, Lifting the Exponent gives ord_3^c+1(2) = phi (3^c+1) = 2 * 3^c for all c >= 0. Hence the 3^c+1-th cyclotomic polynomial Phi_3^c+1(x) = (x^3^c+1 - 1)/(x^3^c - 1) = x^2 * 3^c + x^3^c + 1 is irreducible over F_2 of degree k(c) = 2 * 3^c.
+
+(2) The root alpha has multiplicative order N:= 3^c_1 + 1, so beta:= alpha^m has order N/m = 3^c_2 + 1 and satisfies Phi_3^c_2+1(beta) = 0. Because (k(c_2) - 1)m = k(c_1) - m < k(c_1), every power beta^j = alpha^j m (0 <= j < k(c_2)) is already a basis vector of F_2^k(c_1) with zero modular reduction.
+
+(3) Set q:= 2^k(c_2). By Lifting the Exponent, v_3(q - 1) = v_3(2^2 * 3^c_2 - 1) = c_2 + 1, so the Frobenius subgroup H:= < q mod N > subset of (Z /N Z)^x consists of all residues h = 1 mod 3^c_2 + 1 (order m = 3^c_1 - c_2). By F_2-linearity of Tr, check basis vectors alpha^r (0 <= r < k(c_1)): if m | r, write r = j m, so alpha^r = beta^j in F_q and Tr (beta^j) = m beta^j = beta^j because m is odd. If m does not divide r, write r = 3^s r' with 0 <= s < c_1 - c_2 and 3 does not divide r'. Then h_0:= 1 + 3^c_1 - s = 1 mod 3^c_2 + 1 lies in H and shifts r h -> r h + r' 3^c_1 = r h + r'(N/3) modulo N, partitioning alpha^r h: h in H into triples x, x omega, x omega^2 where omega:= alpha^r' N / 3 in F_4 minus F_2 satisfies 1 + omega + omega^2 = 0; hence Tr (alpha^r) = 0.
+
+Non-Oblivious k-Level Serret Trinomial Towers Surpassing Savitch
+
+Let M be any deterministic non-oblivious offline h-input-head single-work-tape Turing machine running in time T, visiting at most W contiguous work-tape cells, and making at most D_rev inter-leaf-tile head reversals (changes in crossing direction E <-> W between consecutive width-a_k leaf-tile seam crossings; arbitrary data-dependent reversal positions and arbitrary intra-leaf motion are permitted). Write L:= log T, g:= log W, and for every fixed nesting depth k >= 1 define
+
+Then for every fixed k >= 1, M is simulated deterministically in space:
+
+(Packed Serret tower F_2^p subset of F_2^3p = F_2^m_k subset of... subset of F_2^m_1 with p = 2 * 3^c_p = Theta (log T)):
+
+In particular, whenever D_rev^k + 1 L >= W g^2k^2 - k (equivalently tau_k^pack <= sigma_k^pack iff sigma_k^pack <= D_rev L), we obtain S_k^pack (W, D_rev) = O_k(sigma_k^pack) (which is O_k(D_rev^(2k^2)/(2k^2 + k + 1) W^(1)/(2k^2 + k + 1) L^(4k^2)/(2k^2 + k + 1)) since W <= T, and recovers Theorem 3.1 identically at k = 1).
+
+(Unpacked Serret tower, one bit per F_2^m_j cell):
+
+which equals O_k(sigma_k^unp) whenever D_rev^k + 1 >= W L^k g^2k^2 - k (equivalently tau_k^unp <= sigma_k^unp iff sigma_k^unp <= D_rev L).
+
+(Wide non-oblivious regime surpassing Savitch without obliviousness): Writing D_rev = T^alpha and W = T^1 - alpha across exact phase-transition thresholds alpha_k, k+1:= (4k + 3)/(2k^2 + 10k + 5) (with alpha_1, 2 = 7/17, alpha_2, 3 = 1/3, alpha_3, 4 = 15/53, alpha_4, 5 = 19/77, alpha_5, 6 = 23/105, alpha_6, 7 = 27/137), optimizing k = k^*(alpha) strictly improves upon Theorem 2.3, Theorem 3.1, and Savitch's O(D_rev log W) bound across alpha in (0, 7/17), attaining O (T^19/55) at alpha = 2/5 (k^* = 2), O (T^10/33) at alpha = 1/3 (k^* = 2), O (T^35/148) at alpha = 1/4 (k^* = 4), O (T^76/395) at alpha = 1/5 (k^* = 6; k = 4 already attains O (T^36/185)), and o(D_rev) for every constant alpha in (0, 1/2] with zero obliviousness assumption.
+
+Conceptual insight. Nesting path-seam divide-and-conquer to depth k splits the work tape geometrically into k tile scales W = a_0 >= a_1 >=... >= a_k, cutting the leaf tile bank from W^1/4 toward W^1/(2k^2+k+1). Two structural mechanisms prevent the nested non-oblivious transcript from blowing up bank widths or inter-epoch dependencies: embedding the single O(log T)-bit pending_entry record inside each leaf-tile state C_k decouples consecutive epochs so every history bank starts at zero (H_j(e_1, 0) = 0), while climbing the odd-degree Serret trinomial tower with packed L_y(z) indicators confines the O(R^k-1 log T)-bit outer field strictly to the thin seam history banks and projects leaf updates back into the O(log T)-bit subfield via the O(1)-space sparse trace (6).
+
+Partition the W work-tape cells hierarchically into k geometric levels W = a_0 >= a_1 >=... >= a_k >= 1 with branching factors N_j:= a_j-1/a_j (g_j:= ceil(log_2 N_j) <= log_2 W, j = 1,..., k), equal epoch heights b_1 =... = b_k = b (E_1:= ceil((D_rev + 1)/b), E_2 =... = E_k = 1), and equal round heights u_1 =... = u_k = u (R:= ceil(b / u)).
+
+Global leaf-reversal monotonicity and pending_entry
+
+decoupling. Tag every seam crossing across any level-j seam (1 <= j <= k) with the global leaf-level reversal counter rv in 0,..., D_rev (incremented whenever M reverses crossing direction between consecutive width-a_k leaf seams). Because every level-j seam coincides with a level-k leaf seam, within any fixed rv-layer the head moves strictly monotonically across all seams at all levels 1,..., k; hence every level-j seam is crossed at most once per rv-value and carries at most one crossing record of bit-width w = O(log T) per layer (<= u w bits per round, <= b w bits per epoch).
+
+At the boundary between outer epoch e_1 - 1 (layers [(e_1 - 1)b - b, (e_1 - 1)b)) and epoch e_1 (starting at layer v^*:= (e_1 - 1)b), at most one leaf tile across the entire tape has an incoming crossing at layer v^* - 1 whose visit reverses inside that leaf tile to exit at layer v^*. Instead of carrying layer v^* - 1 through all k history banks A^(1),..., A^(k), augment each leaf-tile state C_k(e_1, J_1,..., j_k) with a single w-bit field pending_entry (total width a_k + w bits; at e_1 = 0, pending_entry holds START in the unique leaf tile containing cell 0 and NONE elsewhere). When Eval (C_k) advances leaf tile (J_1,..., j_k) across epoch e_1 - 1, it replays all chronological entries (starting from C_k(e_1 - 1, *) and its pending_entry) whose simulated exit satisfies rv_out < v^*; if the unique entry at layer v^* - 1 reverses inside that leaf tile (rv_out = v^*), it is left unexecuted and stored as the new pending_entry of C_k(e_1, *). Because within layer v^* - 1 each leaf tile is entered at most once, one w-bit field suffices with zero ambiguity. Consequently H_j(e_1, 0) = 0 identically for all j = 1,..., k, and exact per-leaf outgoing exit-set equality enforces uniqueness across all k nested levels by the identical minimum-timestamp induction of Theorem 3.1.
+
+Packed Serret field tower, three-bank leaf rotation, and degree accounting.
+
+Set L:= log T and g:= log W. Choose p:= 2 * 3^c_p = Theta (L) large enough that 2^p > N_k(a_k + b w) + 4, set m_k:= 3p = 2 * 3^c_p + 1 = Theta (L), and climb the explicit Serret trinomial tower of Lemma 3.2:

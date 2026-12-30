@@ -1,0 +1,63 @@
+For complexity classes, DTS (t(n)) denotes deterministic time t(n) * n^o(1) and space n^o(1) (following), and Sigma_k TIME (t(n)) denotes the k-th level of the alternating time hierarchy with outer existential quantifier.
+
+The Universal Cubic Law and Stack-Machine Bridge of Unbounded-Nesting Alternation Trading
+
+We begin with the unbounded-nesting alternation-trading calculus B_1^+, parameterized by an integer alternation depth k >= 1, a space-retention exponent gamma in [0, 1) (with complementary witness-savings factor delta:= 1 - gamma in (0, 1]), and a hypothetical deterministic slowdown exponent c > 0 (in applications c >= 1).
+
+Fix k >= 1, gamma in [0, 1), delta:= 1 - gamma, c > 0, and an input exponent u_0 >= 0 (default normalization u_0 = 0; classical published normalization u_0 = 1). A line is a tuple L = (B_1,..., B_m; d; p) consisting of m >= 0 quantifier blocks B_i = (a_i, b_i) in R_>= 0^2, a kernel time exponent d > 0, and a persistent-input exponent p = pers >= 0, with convention b_0:= u_0. The start line is the empty line (; 1; u_0). Two transition rules are permitted:
+
+Speedup S(sigma) (0 < sigma <= d): Put w:= d - delta sigma. If m >= 1, update the last block to B_m:= (max (a_m, w), max (b_m, w)); if m = 0, create B_1:= (w, max (u_0, w)). Append a new block B_m+1:= (0, max (p, gamma sigma)) (with index 2 if m = 0), set d:= sigma, and leave p unchanged.
+
+Slowdown P(j) (1 <= j <= min (k, m)): Remove the last j blocks B_m-j+1,..., B_m, set
+
+A finite legal rule sequence starting and ending at the empty line is a contradiction if its final kernel exponent is strictly smaller than its initial kernel exponent (for start (; 1; 0), final d < 1).
+
+Inductively define typed trees of type j in 1,..., k:
+
+pop has every type j in 1,..., k;
+
+chain (s, I, R) (0 < s <= 1) has type j if I has type 1 and R has type j;
+
+join (s, T) (0 < s <= 1) has type j if j < k and T has type j + 1.
+
+A root tree is a type-1 tree other than pop. Given a kernel exponent d > 0 at the moment each speedup executes, the flattening flat_j(t) is the rule sequence defined by flat_j(pop):= P(j), flat_j(chain (s, I, R)):= S(sd), flat_1(I), flat_j(R), and flat_j(join (s, T)):= S(sd), flat_j+1(T). For d >= 0, y >= 0, define the tree value V_j(t; d, y) recursively using sigma:= sd and y:= max (y, d - delta sigma):
+
+Exact Stack-Machine to Typed-Tree Bijection and Classical Correspondence
+
+A line L = (B_1,..., B_m; d; p) satisfies Invariant (H) if a_i <= b_i for all 1 <= i <= m, d > 0, and whenever m >= 1,
+
+Notice that at gamma = 0, (2) simplifies to b_m = p. For gamma > 0, both inequalities of (2) carry independent work in the bijection below.
+
+For every k >= 1, every gamma in [0, 1), and every c > 0:
+
+(Trees to legal lists): Let t be a tree of type j and let L = (B_1,..., B_m; d; p) satisfy Invariant (H) with m >= j. Then flat_j(t) is legal from L, never modifies B_1,..., B_m-1 or removes B_m before its last rule, preserves Invariant (H) on every intermediate line, ends with a slowdown removing exactly B_m-j+1,..., B_m, and terminates at (B_1,..., B_m-j; d_out; b_m-j) with
+
+From the empty line (; d; u_0), any root tree t flattens to a legal sequence returning to the empty line (; V_1(t; d, u_0); u_0).
+
+(Unique parsing of legal lists): Every nonempty legal rule list from the empty line to the empty line is, in a unique way, a concatenation flat_1(t_1),..., flat_1(t_r) of flattened root trees t_1,..., t_r.
+
+(Regularity and contradiction criterion): Each V_j(t; d, y) is homogeneous of degree 1 in (d, y), continuous in (d, y, c) and in every speedup ratio s in [0, 1], nondecreasing in (d, y, c), and satisfies V_j(t; d, y) >= c y. Under u_0 = 0 and start exponent d = 1, a contradiction exists in B_1^+ if and only if V_1(t; 1, 0) < 1 for a single root tree t; in particular, the set of c > 0 admitting a contradiction is downward closed.
+
+Conceptual insight. A slowdown removes a contiguous suffix of blocks, while a speedup modifies only the top block and pushes one fresh picker block whose entry max (p, gamma sigma) stays bounded by max (p, gamma d). Both halves of Invariant (H) ensure that this temporary picker-block entry gamma sigma never leaks into the final exponent: at a speedup, w = d - delta sigma >= gamma d absorbs b_m <= max (p, gamma d) so max (b_m, w) = max (p, w) = y; at a slowdown, d >= gamma d absorbs b_m so max (d, b_m) = max (d, p). Consequently, the persistent-input register p (not the transient top-block entry b_m) is the exact second state variable of the tree recursion, and each c b_i term in a multi-block slowdown is accounted for uniquely by the join or chain step that froze b_i.
+
+(1) We induct on the structure of t.
+
+Case t = pop: Since 1 <= j <= min (k, m), P(j) is legal and produces d_out = c * max (d, b_m-j union a_i, b_i: m - j < i <= m) with new persistent value b_m-j. By a_i <= b_i, all a_i drop out. By (2), p <= b_m <= max (p, gamma d) <= max (p, d), whence max (d, b_m) = max (d, p). Hence d_out = max (c max (d, p), c b_m-j,..., c b_m-1). The resulting line satisfies (H) because its top block (if m > j) has entry b_m-j = pers.
+
+Speedup step of chain and join: Putting sigma = sd in (0, d] gives w = d - delta sigma >= d - delta d = gamma d. By the lower half of (2), max (b_m, w) >= max (p, w) = y; by the upper half, b_m <= max (p, gamma d) <= max (p, w) = y, so max (b_m, w) = y exactly. Also max (a_m, w) <= y, and the new top block B_m+1 = (0, max (p, gamma sigma)) under kernel sigma satisfies p <= max (p, gamma sigma) = max (p, gamma sigma) with 0 <= max (p, gamma sigma). Thus the intermediate line L' satisfies (H) with m + 1 blocks, top entry y on B_m, and B_1,..., B_m-1 untouched.
+
+Case t = join (s, T) (j < k): Applying the induction hypothesis to T (type j + 1 <= k) on L' (m + 1 >= j + 1 blocks) shows that the last rule removes B_m-j+1,..., B_m+1 and outputs
+
+with pers = b_m-j.
+
+Case t = chain (s, I, R): By induction on I (type 1) from L', flat_1(I) removes only B_m+1 and leaves L" = (B_1,..., B_m-1, (*, y); d"; y) with d" = max (V_1(I; sigma, p), c y), which satisfies (H) since its top entry equals pers = y. Applying induction to R (type j) on L" produces d_out = max (V_j(R; d", y), c b_m-j,..., c b_m-1), matching V_j(chain (s, I, R); d, p).
+
+From the empty line (; d; u_0), the initial speedup of a root tree creates B_1 = (w, y) with y = max (u_0, w) and B_2 = (0, max (u_0, gamma sigma)), which is precisely L' with m = 1, p = u_0. Applying the result above to I then R (for chain) or T (for join) leaves the empty line with exponent max (V_1(t; d, u_0), c u_0) = V_1(t; d, u_0), using V_j >= c y from part (3).
+
+(2) First consider any legal list rho starting from a line with m >= 1 blocks whose last rule is the first rule that removes B_m, and let j be the number of blocks among B_1,..., B_m removed by rho. We show by induction on | rho | that 1 <= j <= k and rho = flat_j(t) for a unique type-j tree t. If the first rule is a slowdown, it must remove B_m and hence ends rho, so rho = P(j) = flat_j(pop) with 1 <= j <= k. Otherwise the first rule is S(sigma) (s:= sigma /d in (0, 1]), pushing B_m+1. Because slowdowns remove suffixes, B_m+1 is removed no later than B_m. Let rho_1 be the prefix after S(sigma) ending at the first removal of B_m+1; by induction, rho_1 = flat_j'(t') for a unique type-j' tree t', where 1 <= j' <= k is the count of blocks removed among B_1,..., B_m+1. If j' = 1, then B_m survives rho_1, so the nonempty suffix rho_2 after rho_1 parses uniquely by induction as flat_j(R), yielding rho = flat_j(chain (s, t', R)). If j' >= 2, then the final slowdown of rho_1 removes B_m as well, forcing rho_1 to terminate rho with j' = j + 1 <= k, hence rho = flat_j(join (s, t')).
+
+At the empty line, any nonempty legal list rho returning to the empty line must begin with a speedup (creating B_1, B_2). Splitting rho at the first slowdown removing B_1 decomposes its prefix into a unique root tree (applying the paragraph above to B_2 gives chain if j' = 1 and join if j' = 2), and induction on the remaining suffix yields the unique concatenation flat_1(t_1),..., flat_1(t_r).
+
+(3) Homogeneity of degree 1 in (d, y), continuity in (d, y, c, s), and monotonicity in (d, y, c) follow immediately by structural induction, since sigma = sd and y = max (y, (1 - delta s)d) are homogeneous of degree 1 in (d, y), continuous in (d, y, s), and nondecreasing in (d, y) (as 1 - delta s >= 0), and V_j >= cy holds for pop directly and inductively for chain and join via y >= y. By parts (1) and (2) and homogeneity, a legal empty-to-empty sequence flat_1(t_1),..., flat_1(t_r) starting at (; 1; 0) ends at prod_i=1^r V_1(t_i; 1, 0). This product is strictly below 1 if and only if some single factor V_1(t_i; 1, 0) is strictly below 1. Since tree legality is independent of c and V_1 is nondecreasing in c, the contradicting set of c is downward closed.
+
+At gamma = 0 (delta = 1), writing x:= d - sigma = w:

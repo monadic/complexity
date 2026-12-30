@@ -1,0 +1,49 @@
+For k = 1 and input exponent u_0 = 1, every rule of B_1^+ coincides line by line with the published alternation-trading system R0-R2 of Buss and Williams (denoting line (B_1,..., B_m; d; p) by ^u_0(Q_1 n^a_1)^b_1... (Q_m n^a_m)^b_m DTS (n^d) with p = b_m by Invariant (H)).
+
+The literal normalization (u_0 = 0, start exponent 1, s in (0, 1]) and the published normalization (u_0 = 1, arbitrary start exponent a > 0, s in (0, 1)) refute the exact same set of exponents c > 0.
+
+For every k >= 1 at gamma = 0, a contradiction in B_1^+ refutes the inclusion Sigma_k TIME (n) subset of DTS (n^c) via the classical Nepomnjasci\i-Kannan speedup and padding slowdown lemmas. At k = 1, the classical proof shapes [1, 0, 0], [1, 1, 0, 0, 0] / [1, 0, 1, 0, 0], [1, 1, 0, 0, 1, 0, 0], and [1^n 0^n+1] achieve exact thresholds sqrt(2), the real root 1.5213797... of c^3 - c - 2 = 0, the real root 1.6004851... of c^4 - c^2 - 4 = 0, and an increasing sequence converging to phi = (1 + sqrt(5))/2, respectively.
+
+Conceptual insight. At gamma = 0, Invariant (H) collapses to b_m = pers, erasing all distinction between persistent-input tracking and the classical last-block output length. Continuity and homogeneity of V_1 allow the fixed input exponent u_0 = 1 to be scaled away as 1/a -> 0 and open-interval speedup ratios s in (0, 1) to approach boundary endpoints without changing which exponents c admit a contradiction.
+
+(1) Substituting gamma = 0, delta = 1, x = d - sigma and p = b_m into Definition 2.1: on an empty line (u_0 = 1), S(sigma) produces (x, max (1, x)), (0, 1) with kernel d - x, matching R0; on a nonempty line, S(sigma) updates B_m to (max (a_m, x), max (b_m, x)) and appends (0, b_m) with kernel d - x, matching R1 (in dual-polarity normal form); and P(1) replaces the top block by kernel c max (d, b_m-1, a_m, b_m) and updates p:= b_m-1, matching R2.
+
+(2) For any root tree t, if V_1(t; a, 1) < a for some a > 0, then monotonicity in y and homogeneity give a V_1(t; 1, 0) = V_1(t; a, 0) <= V_1(t; a, 1) < a, so V_1(t; 1, 0) < 1. Conversely, if V_1(t; 1, 0) < 1, continuity of V_1 in (y, s_1,..., s_l) yields an integer a >= 1 and interior ratios s'_i in (0, 1) with V_1(t'; 1, 1/a) < 1, i.e., V_1(t'; a, 1) < a. By Lemma 2.2(3), concatenations give no extra power beyond a single root tree.
+
+(3) In any line of B_1^+, consecutive blocks alternate polarity, so the top j <= k blocks with kernel DTS (n^d) form a Sigma_j or Pi_j computation of time n^e (e = max (d, b_m-j, a_m-j+1,..., b_m)) on n^b_m-j input bits. Assuming Sigma_k TIME (n) subset of DTS (n^c) (hence also Pi_k and all j <= k by closure of DTS under complement), padding justifies P(j), while partitioning a DTS (n^d) run into n^d- sigma segments of n^sigma steps justifies S(sigma). For the classical k = 1 shapes (coding S as 1 and P(1) as 0): [1, 0, 0] = chain (s, pop, pop) minimizes c max (c max (s, 1-s), 1-s) at s = 1/2 to c^2/2 < 1 iff c < sqrt(2); [1, 1, 0, 0, 1, 0, 0] = chain (s_1, chain ((1)/(2), pop, pop), chain ((1)/(2), pop, pop)) minimizes c^2 max (c^2 s_1 / 4, 1 - s_1) to c^4/(c^2 + 4) < 1 iff c^4 - c^2 - 4 < 0; and [1^n 0^n+1] minimizes max (c^2(sigma_0 - sigma_1),..., c^n+1(sigma_n-1 - sigma_n), c^n+1 sigma_n) (sigma_0 = 1) to (c^-2 +... + c^-(n+1) + c^-(n+1))^-1, which is < 1 at thresholds increasing strictly to phi (n = 2 gives c^3 - c - 2 < 0, also attained by [1, 0, 1, 0, 0]).
+
+The Universal Cubic Law Across All k >= 1 and gamma in [0, 1)
+
+For every integer k >= 1 and delta = 1 - gamma in (0, 1], put beta_k:= sum_i=0^k-1 delta^i (so 1 + delta beta_k = beta_k + delta^k, and at gamma = 0, beta_k = k) and define the universal cubic polynomial
+
+Fix any integer k >= 1 and any gamma in [0, 1) (delta = 1 - gamma in (0, 1], beta:= beta_k = sum_i=0^k-1 delta^i).
+
+(Exact algebraic structure and root uniqueness): The polynomial P_k(c) satisfies the exact factorizations
+
+takes endpoint values P_k(0) = delta beta^2 > 0, P_k(beta) = - delta^k beta^2 < 0, and P_k(1 + delta beta) = delta^k > 0, and is strictly increasing on every interval [c_1, infinity) with c_1 >= beta and P_k(c_1) >= 0 (where c_1 > delta beta and P'_k(c_1) > 0). Hence P_k has a unique root c_k^+(gamma) in (beta_k, 1 + delta beta_k), satisfying P_k(c) < 0 on [beta_k, c_k^+(gamma)) and P_k(c) > 0 on (c_k^+(gamma), infinity), as well as 0 < c - delta beta < 1 and c(c - delta beta) > beta for all c in [c_k^+(gamma), 1 + delta beta).
+
+(Cyclotomic recovery of 2 cos (pi /7) and QBF_k polynomial): At k = 1, gamma = 0, P_1(c) = c^3 - c^2 - 2c + 1; for any x, z with xz = z^2 + 1, z^3 P_1(x) = z^6 - z^5 + z^4 - z^3 + z^2 - z + 1 = (z^7 + 1)/(z + 1), so c_1^+(0) = 2 cos (pi /7) ~ 1.801937735804838. At gamma = 0 and general k >= 1, P_k(c) = c^3 - k c^2 - 2k c + k^2 = k(c^3/k - c^2 - 2c + k). For every fixed gamma in (0, 1), beta_k -> 1/ gamma and c_k^+(gamma) -> 1/ gamma as k -> infinity.
+
+(Exact contradiction threshold): A contradiction exists in B_1^+ for slowdown exponent c > 0 if and only if c < c_k^+(gamma).
+
+Conceptual insight. Every multi-block join operation enters an optimal alternation-trading proof only once, constructing a base pair of effective capacity beta_k = 1 + delta +... + delta^k-1; all deeper nesting reduces to the k = 1 chain dynamics rescaled by beta_k. Along the optimal main orbit (Z_n, X_n) under the affine map Phi (z, X) = (qz, rho + delta q X), consecutive chord slopes decay geometrically by delta, forming a concave polygonal envelope E. The cubic threshold P_k(c) = 0 is precisely the geometric balance point delta mu = 1 at which the first chord below rho = beta_k/c reaches slope -1 and the orbit ceiling X_infinity = rho /(1 - delta q) meets c.
+
+(1) Both identities in (4) follow by direct expansion. Evaluating at c = 0 gives P_k(0) = delta beta^2 > 0. Since 1 + delta beta = beta + delta^k, substituting c = beta into (3) gives P_k(beta) = beta^2(beta - (1 + delta beta)) = - delta^k beta^2 < 0, and substituting c = 1 + delta beta into the second form of (4) gives P_k(1 + delta beta) = 1 * (1 + delta beta - beta) = delta^k > 0.
+
+Now suppose c_1 >= beta >= 1 and P_k(c_1) >= 0. Since P_k(1) = - delta < 0 when beta = 1, we have c_1 > 1 or beta > 1, so c_1^2 > beta in all cases. From the first identity in (4), (c_1^2 - beta)(c_1 - delta beta) = P_k(c_1) + delta beta c_1 > 0, forcing c_1 - delta beta > 0. Next, the exact derivative identity
+
+yields P'_k(c_1) > 0. For any c_2 = c_1 + h with h > 0, Taylor expansion gives
+
+Hence P_k has a unique root c_k^+(gamma) in (beta, 1 + delta beta) (the remaining two roots lie in (- infinity, 0) and (0, beta) since P_k(0) > 0, P_k(beta) < 0, and product of roots is - delta beta^2 < 0). Finally, for c in [c_k^+(gamma), 1 + delta beta), 0 < c - delta beta < 1 and the second identity in (4) yields (c - delta beta)(c^2 - delta beta c - beta) = P_k(c) + delta beta c(1 + delta beta - c) > 0, so c(c - delta beta) > beta.
+
+(2) Setting k = 1, delta = 1, beta = 1 gives P_1(c) = c^3 - c^2 - 2c + 1. Substituting xz = z^2 + 1 into z^3 P_1(x) = (xz)^3 - (xz)^2 z - 2(xz)z^2 + z^3 expands directly to z^6 - z^5 + z^4 - z^3 + z^2 - z + 1. Evaluating at z = e^i pi /7 (a root of z^7 + 1 = 0 with z!= -1) gives x = z + z^-1 = 2 cos (pi /7) in (1, 2), which must be the unique root in (1, 2). For gamma = 0, delta = 1, beta_k = k gives P_k(c) = c^3 - k c^2 - 2k c + k^2. For fixed gamma in (0, 1), beta_k = (1 - delta^k)/ gamma -> 1/ gamma and 1 + delta beta_k = beta_k + delta^k -> 1/ gamma, squeezing c_k^+(gamma) -> 1/ gamma.
+
+(3) Upper bound (no contradiction for c >= c_k^+(gamma)). By Lemma 2.2(3), it suffices to prove V_1(t; 1, 0) >= 1 for every root tree t and every c in [c_k^+(gamma), 1 + delta beta) (larger c follow by monotonicity in c).
+
+Step A (Capacity reduction). Suppose W_1,..., W_k: [0, 1] -> [1, infinity) are nonincreasing, left-continuous on (0, 1] with W_j(0) = W_j(0+), and satisfy:
+
+Define Lambda_j(d, y):= min lambda >= y: d <= lambda W_j(y/ lambda) (the feasible set is closed since lambda -> lambda W_j(y/ lambda) is increasing and W_j is left-continuous). We claim V_j(t; d, y) >= c Lambda_j(d, y) for every type-j tree t:
+
+For t = pop: lambda = max (d, y) is feasible because W_j >= 1, so V_j = c max (d, y) >= c Lambda_j(d, y).
+
+For t = join (s, T) (j < k): put lambda ':= max (Lambda_j+1(sigma, y), y), so V_j >= c lambda ' by induction. Since y <= lambda ' and sigma <= lambda ' W_j+1(y/ lambda '), (J_j) gives d <= y + delta sigma <= lambda '(1 + delta W_j+1(y/ lambda ')) <= lambda ' W_j(y/ lambda '), so Lambda_j(d, y) <= lambda '.

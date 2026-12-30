@@ -1,0 +1,19 @@
+The theorems of Sections 2-4 establish exact laws for the formal alternation-trading calculi B_1^+ and S_4^+; machine-level soundness of B_1^+ at gamma = 0 follows from classical speedup and slowdown lemmas (Proposition 2.3(3)), while machine-level soundness for gamma > 0 or for S_4^+ lies outside the scope of this paper. Likewise, AlgebraicAlternationAndFrobeniusLaws.lean mechanizes the exact parametric algebraic, bit-submask, recurrence, and rational polynomial-certificate laws listed in Section 6.1, and does not claim to mechanize Turing-machine semantics, continuous real roots, or finite-field catalytic evaluators. In Section 5, Theorem 5.8 proves an unconditional O(k) round upper bound for every non-wrapping Frobenius rule; the status of arbitrary modular-wrapping rules against AX schedules remains open (Remark 5.9).
+
+Open Frontiers
+
+Three sharp open problems emerge directly from our phase maps:
+
+The unique remaining open integer k = 4 for S_4^+. For k = 4 with 1 < c < 3, ec < 1, and (tau, theta)!= (0, 0), the sharp onset polynomial satisfies Phi (4, j) <= -16/5 < 0 for all j in Z and no violation occurs across 16,874 exact grid points. Does (H1) AND (H2) AND (H3) unconditionally preclude accepted S_4^+ proofs at k = 4?
+
+Exact inner-re-entry threshold law for S_4^+ at k >= 5. Theorem 4.2 and Proposition 4.3 show that inner re-entries strictly surpass top-level-only re-entries for every k >= 5 (and even under full tax theta = 1 at k >= 15). What exact algebraic law characterizes acceptance in S_4^+ when arbitrary inner re-entries are permitted, and what is the smallest k >= 5 admitting a full-tax (theta = 1) refutation under (H1)-(H3)?
+
+General modular-wrapping Frobenius rules over F_2^k. Does there exist a universal constant C > 0 such that every Frobenius-power read rule (including arbitrary modular wrap-around E_r, q >= 2^k - 1 in the relay-flat gauge) fails on some AX (or non-monotone XOR/NOT) instance within C k rounds, or can genuine modular wrap-around sustain super-logarithmic composed rounds across all instances?
+
+Code and Reproducibility
+
+All exact-rational algebraic checks, literal machine replays, exhaustive small-field searches, and live F_2^k evaluations are verified by standalone zero-dependency Python 3 suites, accompanied by the pure zero-Mathlib Lean 4.37.1 module AlgebraicAlternationAndFrobeniusLaws.lean (2,554 lines, 118 theorems and lemmas, compiling with 0 errors and 0 warnings under standard Lean core axioms only). A versioned archive of the reviewed sources is pending final public staging.
+
+Acknowledgments and AI-Assistance Disclosure
+
+This work was conducted in collaboration with multiple large language model systems. The models assisted with proof exploration, reciprocal proof auditing, bug identification (including the unscaled measure-m normalization obstruction and the Sub-case 2c certificate refinement at k = 3), counterexample construction (the universal k >= 5 self-shrinking inner-re-entry family and full-tax k = 15, 20 refutations), the cyclic-value characterization, Lucas-number single-halving family, and non-wrapping upper bound for Frobenius composed rounds, manuscript drafting, and preparation of the standalone Python 3 verification suites and pure Lean 4.37.1 mechanization documented in Section 6. Final independent human author review, attestation, and public archive staging remain pending in this technical review copy.

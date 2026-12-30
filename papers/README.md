@@ -1,8 +1,8 @@
 # Published Papers (`papers/`)
 
-Fourteen continuous, self-contained arXiv-ready LaTeX manuscripts (`Papers 1–14` — zero proof sketches, zero AI-tells, strict TeX linter PASS across all 14, and zero-warning Tectonic PDF visual checks across all 14), staged in **`github.com/monadic/complexity`** alongside compiled PDFs in [`../docs/pdfs/`](../docs/pdfs/) and a static GitHub Pages index in [`../docs/index.html`](../docs/index.html).
+Seventeen continuous, self-contained arXiv-ready LaTeX manuscripts (`Papers 1–17` — zero proof sketches, zero AI-tells, strict TeX linter PASS across all 17, and zero-warning Tectonic PDF visual checks across all 17), staged in **`github.com/monadic/complexity`** alongside compiled PDFs in [`../docs/pdfs/`](../docs/pdfs/) and a static GitHub Pages index in [`../docs/index.html`](../docs/index.html).
 
-## Continuous Manuscript Suite (`14/14`)
+## Continuous Manuscript Suite (`17/17`)
 
 | Paper | Target arXiv | PDF | arXiv LaTeX | Readable Mirror | Rewrite Outline |
 |---|---|---|---|---|---|
@@ -20,10 +20,13 @@ Fourteen continuous, self-contained arXiv-ready LaTeX manuscripts (`Papers 1–1
 | **Paper 12:** *Compositional Possible-Worlds Path Calculus, Williams-Board Trees, Forward Meetings, and Motion-Entropy Blocker Conservation* | `cs.CC`, `cs.IT`, `cs.DS` | [PDF](../docs/pdfs/paper12-possible-worlds-path-calculus-williams-boards-and-motion-entropy.pdf) | [`.tex`](paper12-possible-worlds-path-calculus-williams-boards-and-motion-entropy.tex) | [`.md`](paper12-possible-worlds-path-calculus-williams-boards-and-motion-entropy.md) | [`paper12-outline.md`](rewrite-outlines/paper12-outline.md) |
 | **Paper 13:** *Constructive Holonomy, Non-Abelian $A_5$ Fiber Sheaves, Weakly-Terminal Gauge Orbits, and Physical Work Conservation* | `cs.CC`, `cs.DS`, `cs.IT`, `math.CO`, `math.CT` | [PDF](../docs/pdfs/paper13-constructive-holonomy-nonabelian-sheaves-and-weakly-terminal-orbits.pdf) | [`.tex`](paper13-constructive-holonomy-nonabelian-sheaves-and-weakly-terminal-orbits.tex) | [`.md`](paper13-constructive-holonomy-nonabelian-sheaves-and-weakly-terminal-orbits.md) | — |
 | **Paper 14:** *Minor-Closed Circuit Evaluation in Sub-$\sqrt{T}$ Space: Vortices, Universal $T^{2/5}$ Nesting Conservation, $T^{1/3}$ Bounded-Pass Bounds, $T^{3/8}$ Seam Divide-and-Conquer, and $o(D)$ Serret-Tower Nesting* | `cs.CC`, `cs.DS`, `math.CO` | [PDF](../docs/pdfs/paper14-minor-closed-cvp-wall-divide-and-conquer-and-sub-two-fifths-space.pdf) | [`.tex`](paper14-minor-closed-cvp-wall-divide-and-conquer-and-sub-two-fifths-space.tex) | [`.md`](paper14-minor-closed-cvp-wall-divide-and-conquer-and-sub-two-fifths-space.md) | — |
+| **Paper 15:** *Sub-Square-Root Deterministic Space for Non-Oblivious One-Tape Turing Machines, Serret-Tower Reversal Compression, and Hybrid-Memory Phase Diagrams* | `cs.CC`, `cs.DS`, `math.CO` | [PDF](../docs/pdfs/paper15-nonoblivious-one-tape-sub-sqrt-space-and-hybrid-phase-diagrams.pdf) | [`.tex`](paper15-nonoblivious-one-tape-sub-sqrt-space-and-hybrid-phase-diagrams.tex) | [`.md`](paper15-nonoblivious-one-tape-sub-sqrt-space-and-hybrid-phase-diagrams.md) | — |
+| **Paper 16:** *Nonlinear Certificates, Overlapping Skip-Tree Rounds, Basis-Leaving $A_5$ Forecasting, and Self-Modifying Non-Abelian Table Walks* | `cs.CC`, `cs.DS`, `cs.IT`, `math.CO`, `math.GR` | [PDF](../docs/pdfs/paper16-nonlinear-certificates-skip-tree-rounds-and-nonabelian-forecasting.pdf) | [`.tex`](paper16-nonlinear-certificates-skip-tree-rounds-and-nonabelian-forecasting.tex) | [`.md`](paper16-nonlinear-certificates-skip-tree-rounds-and-nonabelian-forecasting.md) | — |
+| **Paper 17:** *An Algebraic Phase Map of Alternation-Trading Calculi and Frobenius-Power Composed Catalytic Rounds* | `cs.CC`, `math.CO`, `math.NT`, `cs.LO` | [PDF](../docs/pdfs/paper17-algebraic-alternation-trading-phase-map-and-frobenius-rounds.pdf) | [`.tex`](paper17-algebraic-alternation-trading-phase-map-and-frobenius-rounds.tex) | [`.md`](paper17-algebraic-alternation-trading-phase-map-and-frobenius-rounds.md) | — |
 
 ---
 
-## Running Local Hygiene & Pangram Labs AI-Detection (`14/14`)
+## Running Local Hygiene & Pangram Labs AI-Detection (`17/17`)
 
 ```bash
 python3 -B prose_hygiene_and_pangram.py --export-pangram

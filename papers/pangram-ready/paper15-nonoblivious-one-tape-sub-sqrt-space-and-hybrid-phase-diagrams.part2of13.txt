@@ -1,0 +1,73 @@
+Reread-surprise topology-to-exponent spectrum and schedule boundaries (Section 6): Theorem 6.1 lifts bounded-treewidth, bounded-pass planar/K_h-minor-free, single-bank vertex-level, and general planar/K_h-minor-free catalytic evaluators to b-bit surprise-event DAGs (b = O(s + log (n + T))). Theorem 6.2 proves that one-work-tape batch-stack graphs remain 2-page planar under arbitrary s-bit observer states yet can have data-dependent schedules even on oblivious head trajectories, documents the exact Omega (sqrt(L_o)) schedule-guessing and cross-slab coupling floor for general non-oblivious 2-stack runs, proves deterministic O((s + b + log T) log (E_o + 2)) Dyck-centroid simulation for non-oblivious one-stack controllers with zero schedule storage, and establishes a (log L_o)^1/4 refinement for non-oblivious bounded-pass 2-stack machines.
+
+Unconditional all-polynomial-clock lower bounds against DSPACE (n) (Section 7): Because time T sits strictly inside logarithms in our reversal-tower, joint Bit-RAM, and reread-surprise evaluators, Theorems 7.1 and 7.2 diagonalize against L_diag in DSPACE (n) minus DSPACE (o(n)) across every polynomial clock T = n^K (K >= 1) simultaneously, forcing strictly superlinear reversals D_rev = Omega_c(n^1 + 1/(8(c-1))/ log^2 n) for every polynomial space bound W = O(n^c), simultaneous Omega (n^3/2/ log^3/2 n) movement on both tapes of sub-n^5/2-time two-tape machines, Bit-RAM write bounds W = Omega (n/ log n) unconditionally (W = Omega (n^3/2/ log^3/2 n) for M = O(W), W M = Omega (n^3/ log^3 n) for M >= sqrt(W), and W = Omega (n^2/ log^2 n) for M <= sqrt(W)), bounded-pass public reread-surprise bounds Omega (n^3/ log^3 n), and exponential 2^Omega (n/ log n) bounds for non-oblivious one-stack controllers.
+
+Table 1 summarizes our formal results together with their exact structural limits and controls. Section 8 documents the pure zero-Mathlib Lean 4.37.1 mechanization (NonObliviousOneTapeAndBayesianLaws.lean) of our three core parametric laws, the four standalone zero-copy Python 3 verification suites (55,063,801 live catalytic calls total), scope limits, and open frontiers.
+
+table[p]
+
+\arraystretch0.96
+
+Summary of main theorems, propositions, and lemmas together with their exact structural boundaries and controls.
+
+table
+
+Machine Models, Notation, and Characteristic-2 Preliminaries
+
+Throughout this paper, log denotes base-2 logarithm (log_2) unless stated otherwise, ln denotes natural logarithm, and all deterministic space bounds are measured in bits (excluding the read-only input tape, except on combined single-tape Model A). Time bounds T = T(n) >= n are assumed space-constructible (or discovered by standard geometric doubling T = 1, 2, 4,... until a halting transcript is obtained, without changing asymptotic deterministic space).
+
+Offline single-work-tape Turing machines and Model A.
+
+An offline h-input-head single-work-tape Turing machine (h >= 1 fixed) has a read-only input tape holding x in 0, 1^n equipped with h independent two-way read-only heads (or h random-access input index registers in [-1, n]), a finite control state set Q, and a single bi-infinite one-dimensional read/write work tape over a finite alphabet Gamma (assumed without loss of generality to be 0, 1 after a constant-factor cell encoding). A combined single-tape Turing machine (Model A, h = 0) has no separate read-only input tape: the input x in 0, 1^n is placed initially in cells 0,..., n - 1 of the single read/write work tape, with blanks elsewhere, and the machine halts within T steps. In all models, the head motion may depend arbitrarily on both the input and the work-tape contents (non-oblivious). For d >= 1, a d-dimensional single-work-tape machine replaces Z with Z^d, moving by at most +/- 1 along one coordinate axis per step.
+
+Hybrid-memory machines and Bit-RAMs.
+
+We analyze four deterministic non-oblivious extensions of sequential tape and random-access computation:
+
+One-work-tape plus s-bit free random-access cache: an offline h-input-head one-work-tape machine augmented with an s-bit mutable register array that may be read and updated arbitrarily at every step with zero spatial locality constraint.
+
+One-work-tape plus auxiliary sparse-write or sparse-access Bit-RAM: an offline h-input-head one-work-tape machine coupled to an auxiliary N = poly (T)-address 1-bit random-access memory making at most W_2 writes and R_2 reads across a T-step run.
+
+Asymmetric two-work-tape Turing machine: an offline h-input-head two-work-tape machine whose primary Tape 1 runs for T steps and whose secondary Tape 2 makes at most M_2 head moves (with arbitrary unbounded reads and writes of Tape 2's currently scanned cell).
+
+Uniform k-cell Bit-RAM: a deterministic random-access machine over N = poly (T) addressable 1-bit cells with O(log T)-bit CPU configuration registers, locally computable initial memory, and k = O(1) distinct cell accesses per step (reading all k bits first and then updating configuration and optionally writing cells, making W total cell writes across T steps).
+
+Catalytic characteristic-2 interpolation.
+
+All catalytic evaluators in this paper maintain a fixed number of global dirty banks holding elements of a finite field F = F_2^k of characteristic 2. Every recursive procedure satisfies the strict additive contract: given arbitrary initial bank contents, it XOR-adds the exact target transcript (embedded into 0, 1 subset of F or a subfield F_2^p subset of F_2^2p) into its designated destination bank while restoring every other bank bit-for-bit. Because | F^x | = 2^k - 1 is odd and char (F) = 2, every polynomial P(lambda) = sum_d=0^D c_d lambda^d in F [lambda] of degree D <= 2^k - 2 satisfies
+
+since sum_lambda in F^x lambda^d = 0 whenever 1 <= d <= 2^k - 2 (multiplying by a generator g in F^x multiplies the sum by g^d!= 1). The same identity holds verbatim when P(lambda) in K [lambda] has coefficients in an extension field K superset of F while lambda ranges over F^x, by pulling coefficients c_d in K outside sum_lambda in F^x lambda^d.
+
+Non-Oblivious One-Work-Tape Machines in O(T^2/5 log^3/5 T)
+
+O(T\^(2/5) log\^(3/5) T) Space
+
+We now establish our main standalone compression theorem: every deterministic non-oblivious offline single-work-tape Turing machine running in time T can be simulated deterministically in space O(T^2/5 log^3/5 T) (and O(T^2/5 log^1/5 T) on combined single-tape Model A), improving upon the O(sqrt(T)) bound of Hopcroft-Ullman and Paterson and the O(sqrt(T log T)) multitape bound of Williams by a full T^1/10 polynomial factor.
+
+Shifted Spatial Tiling, Packed Indicators, and Three-Element Linear Extraction
+
+We isolate two algebraic and combinatorial primitives that underlie every simulation in Sections 2-4. Both are formally mechanized in pure zero-Mathlib Lean 4.37.1 (Section 8.1).
+
+Fix integer tile width a >= 1 and time horizon T >= 1.
+
+(One-dimensional shifted tiling): For each shift r in 0, 1,..., a - 1, partition Z into width-a tiles Tile_r(J):= [J a + r, (J + 1)a + r) (J in Z), assigning cell x in Z to tile index tile_a, r(x):= floor((x - r) / a). For every unit-step head trajectory pos: 0,..., T -> Z satisfying | pos (t + 1) - pos (t)| <= 1 (0 <= t < T), let K(r):= |t in 0,..., T - 1: tile_a, r(pos (t + 1))!= tile_a, r(pos (t))| be the number of tile-seam crossings under shift r. Then there exists a good shift r^* in 0,..., a - 1 satisfying
+
+(Exact crossing-visit budget and shifted initial tile index): Every run making K <= floor(T/a) tile-seam crossings executes K + 1 tile visits and emits its halting record in visit slot K + 1; hence choosing E_max * b >= floor(T/a) + 1 guarantees that every good shift r^* reaches a canonical absorbing halt record by slot b of epoch E_max. Under shift r in 0,..., a - 1, the initial head cell 0 lies in tile
+
+(d-dimensional shifted hypercube tiling): For every fixed dimension d >= 1 and every unit-step trajectory pos: 0,..., T -> Z^d with \| pos (t + 1) - pos (t)\|_infinity <= 1, there exists a shift vector r^* = (r_1^*,..., r_d^*) in 0,..., a - 1^d whose total count of coordinate-hyperplane face crossings satisfies a * sum_i=1^d K_i(r_i^*) <= d T, hence at most floor(d T / a) hypercube face crossings.
+
+Conceptual insight. A unit-step transition between two adjacent integers x and x + 1 straddles the boundary point J a + r for exactly one residue r = (x + 1) mod a. Because the a candidate shifts partition the boundary positions disjointly, summing crossings over all a shifts counts every single computation step at most once, so averaging yields a shift with at most floor(T/a) crossings without knowing the head trajectory in advance.
+
+(1) Fix t in 0,..., T - 1 with | pos (t + 1) - pos (t)| <= 1. If pos (t + 1) = pos (t), then step t crosses zero tile seams for every r in 0,..., a - 1. Otherwise pos (t), pos (t + 1) = x, x + 1 for a unique integer x in Z. We have floor((x + 1 - r)/a)!= floor((x - r)/a) if and only if a | (x + 1 - r), which holds for the unique residue r = x + 1 mod a in 0,..., a - 1. Summing over r and swapping summation order gives
+
+Let r^* in 0,..., a - 1 minimize K(r). Then a * K(r^*) <= sum_r=0^a-1 K(r) <= T, giving K(r^*) <= floor(T/a).
+
+(2) Each seam crossing ends one tile visit and begins the next, so K seam crossings partition the run into K + 1 visits (visit 0 starts at cell 0, and visit K halts). Recording the start of visit 0 in slot 0 and the exit of visit t in slot t + 1 places the halting exit in slot K + 1 <= floor(T/a) + 1 <= E_max b. For cell 0, when r = 0 we have 0 in [0, a) = Tile_0(0) at offset 0; when 1 <= r <= a - 1, we have -a + r <= 0 < r, so 0 in [-a + r, r) = Tile_r(-1) at local offset 0 - (-a + r) = a - r.
+
+(3) Applying part (1) independently to each coordinate projection pos_i: 0,..., T -> Z (i = 1,..., d) selects r_i^* in 0,..., a - 1 with a * K_i(r_i^*) <= T; summing over i = 1,..., d yields a sum_i=1^d K_i(r_i^*) <= d T.
+
+Let p >= 1 and k >= 2 be integers.
+
+(Closed-form packed Lagrange indicator): Embed p-bit strings additively into the subfield F_2^p subset of F_2^2p. For every y in F_2^p and every z in F_2^2p, the degree-(2^p - 1) polynomial
+
+is computable in O(p) field operations and O(p) scratch space, and satisfies L_y(y) = 1 and L_y(z) = 0 for all z in F_2^p minus y. Consequently, every function f: F_2^p^m -> F_2^2p admits the exact degree-m(2^p - 1) extension f (Z) = sum_Y in F_2^p^m f(Y) prod_j=0^m-1 L_Y_j(Z_j) on F_2^2p^m.

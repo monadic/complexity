@@ -1,0 +1,47 @@
+Consider the binary two-offset quadratic ring p^(t+1)_i:= p^(t)_i p^(t)_2i XOR p^(t)_i+1 p^(t)_2i+1 on N = 2^k bits (k >= 7, M:= N/2, m:= N/32, d:= k - 3), read across the d second-wrap dates k + 1 + tau (tau in 0,..., d-1) at sites 3 + 16v (v in 0,..., m-1) to form the m x d binary matrix T = (T_v, tau). Given selection vectors a in 0, 1^m and l, r in 0, 1^d, define the raw mixer-free readings q_1:= a^T T(l AND r), q_2:= a^T T l, q_3:= a^T T r and verdict F(a, R, l, r):= 1 [q_2 + q_1 = 0] (without adding any external F_16-bilinear mixer a^T H_lambda z). Under the dense switch promise, the even-indexed ring half E is stationary (carrying m switch bits s_v:= E_2j_v - 1 at j_v:= 2 + 8v) while the odd-indexed ring half O is supported on D:= 2^r(4u + 1) < M: 1 <= r <= k - 3 (initialized from free bits X), keeping T full-rank and preserving its md multi-output AND cost. We dissect precisely which lower bounds collapse and which survive once the external mixer is removed.
+
+Removing the external bilinear mixer from binary second-wrap selection separates the complexity across three sharp regimes (summarized in Table 17):
+
+(Regime 1: Fair independent ring R ~ Unif (0, 1^N)): Under the fair-ring prior, the quadratic rule drives T to 0 before date k + 1 with probability 1 - o(1) (confirmed empirically with T = 0 identically on 196/200 rings at k = 9 and 200/200 at k = 10, 11), collapsing adaptive parity budget, dispute choice, order-free ROBP width, and one-head time to O(1).
+
+(Regime 2: Dense switch promise, exponential order-free ROBP collapse 2^Omega (N/ log N) -> O(N^3)): On the entire dense switch promise (k >= 7), there exist fixed d x d binary matrices L, M_0 (independent of v) such that
+
+The 3m - 1 addresses (2^r j_v) mod M: 0 <= r < d form a complete binary tree with level sizes [m, m, m/2, m/4,..., 2, 1] whose bottom two levels (r = 0, 1) are private to leaf v and whose upper d - 2 = k - 5 levels (r >= 2) are shared. Ordering leaves v in 0,..., m-1 in bit-reversed order makes the balanced half-cut share literally 1 variable (X_M/4) and every prefix cut share at most d - 2 = k - 5 variables. Consequently:
+
+adaptive parity budget given (R, l, r) drops from m - 1 to exact 2 (query q_1, then q_2 + q_1), and dispute choice given (T, l, r, q_2, q_3) drops from Omega (m) to 1 parity (q_1);
+
+an explicit oblivious preorder-DFS ROBP (even without revealing R, l, r) computes F(a, R, l, r) exactly using at most 3d + 1 = 3k - 8 state bits, i.e., width at most 2^3k-8 = N^3 / 256 = O(N^3) (and width at most 2^k-2 = N / 4 = O(N) for any fixed l, r), collapsing order-free ROBP width exponentially from 2^Omega (N/ log N) to O(N^3).
+
+(Regime 3: Separated physical cut a | R retains full cross rank m): Across the fixed separated physical order (a) | (R, l, r) on the dense switch promise (k >= 7), for exactly 2^d-1 (50%) of all lists l in 0, 1^d, the linear map X -> T l has full rank m simultaneously for every switch vector s in 0, 1^m (and for exact (3)/(4) * 2^d lists at s = 1^m, (1)/(2) * 2^d at s = 0^m). Hence one-head two-way time Omega (N^2 / s_space) across the separated cut a | R survives without any mixer.
+
+Conceptual insight. Under the switch promise, the doubling map j -> 2j mod M merges leaf addresses pairwise by shifting binary digits, turning the raw second-wrap matrix T into a complete binary tree over X. Reordering the input bits in bit-reversed leaf order aligns every tree subtree contiguously, so an oblivious preorder-DFS branching program keeps only the k - 5 active ancestor bits on its root-to-leaf path, collapsing order-free width from exponential to O(N^3). By contrast, a fixed separated tape layout a | R prohibits interleaving a_v with X, and the private level-0/1 leaf addresses (X_j_v, X_2j_v) guarantee full rank m across a | R for half of all lists l regardless of the switch bits s.
+
+(1) Under R ~ Unif (0, 1^N), the expected density of 1-bits decays multiplicatively per round (with surviving 1-bits concentrating on even/periodic orbits away from odd sites 3 + 16v), leaving T = 0 with probability 1 - o(1), so F = 1 with probability 1 - o(1).
+
+(2) On the dense switch promise, E remains fixed and O'_j = E_2j-1 O_j XOR E_j O_2j propagates each odd site O_j_v linearly across the d binary-tree ancestors (2^r j_v) mod M (0 <= r <= d - 1) with fixed binomial transition matrices L, M_0 depending only on the local switch bit s_v, giving (16). Since j_v = 2 + 8v, the addresses (2^0 j_v) and (2^1 j_v) are distinct across all v in [m] (sizes m, m), while for r >= 2, (2^r j_v) mod M drops the top r - 1 bits of v, producing level sizes m/2, m/4,..., 2, 1 (total 3m - 1). Reversing the (k - 5)-bit binary representation of v turns the prefix-sharing structure into standard left-to-right binary-tree preorder: the balanced half-cut separates the two children of the root X_M/4 (sharing only X_M/4), and every prefix cut intersects at most one root-to-leaf path of the d - 2 shared upper levels. An oblivious ROBP first reads (l, r) (2d state bits), then traverses the tree in bit-reversed preorder, reading each shared node X_u on entry (keeping at most d - 2 active ancestor bits), and at each leaf v reading (a_v, s_v, X_j_v, X_2j_v) to accumulate the three running parities (q_1, q_2, q_3) (3 bits). Total state is at most 2d + (d - 2) + 3 = 3d + 1 = 3k - 8 bits (width <= 2^3k-8 = N^3/256), dropping to d + 1 = k - 2 bits (width <= N/4) when (l, r) is fixed. Given (R, l, r), q_1, q_2, q_3 are linear forms in a, so 2 adaptive parities compute F exactly.
+
+(3) Write c_L:= L^T l in F_2^d and c_1:= (L XOR M_0)^T l in F_2^d for the coefficient vectors multiplying (X_(2^r j_v) mod M)_r=0^d-1 when s_v = 0 and s_v = 1, respectively. Direct computation of the triangular matrices L, M_0 shows that the top-left 2 x 2 blocks satisfy (c_L)_1 = 1 and ((c_1)_0, (c_1)_1)!= (0, 0) for exactly half (2^d-1) of all lists l in 0, 1^d. For every such l and every switch vector s in 0, 1^m, row v of T l has a nonzero coefficient on at least one of its two private variables (X_j_v, X_2j_v) (which appear in no other row v'!= v), guaranteeing full rank m for X -> T l simultaneously for all s in 0, 1^m. Across the separated cut a | R, computing q_2 = a^T T l therefore has randomized communication complexity Omega (m), forcing one-head two-way time Omega (N m / s_space) = Omega (N^2 / s_space).
+
+table[ht]
+
+Three-regime separation of binary second-wrap selection with and without the external bilinear mixer.
+
+table
+
+Self-Modifying A5 Table Walks, Pointer Doubling, and Multitape Thresholds
+
+We conclude by examining the gap between static-table non-abelian alignment walks and self-modifying sequential table walks on multitape Turing machines and sparse-write Bit-RAMs.
+
+Literal Three-Tape Pointer-Doubling Collapse of Static-Table Walks
+
+Let F: Sigma -> Sigma be any deterministic transition map on a finite state space | Sigma | = M equipped with an edge weight w: Sigma -> H into a finite monoid (H, *, e) (such as Sigma = [n] x A_5 with M = 60n and H = A_5, or Sigma = A_5 with M = 60 for GlobalDynAlign_A_5). Given the M records (s, F(s), w(s)) (width b = O(log M + log |H|) bits), an initial state s_0 in Sigma, and a hop count d >= 1 in binary, we seek (F^d(s_0), W_d(s_0)) where W_d(s_0):= prod_t=0^d-1 w(F^t(s_0)).
+
+Every time-homogeneous static-table walk on | Sigma | = M states collapses on an unrestricted 3-tape deterministic Turing machine (tapes 0, 1, 2; no fourth tape needed):
+
+(Tagged self-join squaring): A literal 3-tape Turing machine computes (F^d(s_0), W_d(s_0)) for any d >= 1 in at most 18 M ceil(log_2(2M)) ceil(log_2(d + 1)) record-head moves, i.e., O(M b log M * log d) = O(M log^2 M * log d) bit steps and O(M log M) bits of space (and O(M log^3 M * log d) bit steps on 2 tapes via Hennie-Stearns).
+
+(Weighted self-loop F_v cycle shortcut for d > M): For arbitrary d (even d = 2^n^100), a 3-tape Turing machine computes (F^d(s_0), W_d(s_0)) in
+
+bit steps, collapsing all time-homogeneous static-table A_5 alignment walks (including M = 60n walks and 60-state GlobalDynAlign_A_5) to quasilinear time in M plus O(log d log M).
+
+Conceptual insight. A static transition table F has only M distinct entries, so repeated squaring F^2^k -> F^2^k+1 is a single self-join of L_k with itself. Tagging each entry as both a target (tag =0) and a query (tag =1) reduces the entire self-join to one 3-tape bottom-up merge-sort of 2M records followed by one linear latch scan. Once d > M, stepping M hops lands on the unique eventual cycle at v = F^M(s_0), and redirecting v to a weight-0 self-loop makes M-step weighted pointer doubling measure the exact cycle length L_cyc and cycle product in O(log M) squarings.

@@ -1,0 +1,89 @@
+so that e = (N_e(k))/(10201 k), C = T_0 = N_T_0(k)10201 k, nu_norm = (101 k N_nu (k))/(D_nu (k)), rho_min = (R_rho (k) D_nu (k))/(L_rho (k)), and the depth-1 ratio in mu_F is mu_1:= (A_2(1))/(C + N_2(1)e) = 101 k(201 k - 102)D_mu_1(k).
+
+Step 1 (Verification of (H1) AND (H2) AND (H3)): By Lemma 4.1(1) at epsilon = 1/100, we have ec = 1 - (1)/(101 k) < 1 < 1 + (k - 1)/(100 k) = ec^2 (so only depths h in 0, 1 satisfy e c^h < 1) and T_0 - T_1 = (1)/(10201) > 0, whence C = T_0 > T_1. Certificate (1) in Table 20 gives tau = C - c > 0. For both h in 0, 1, A_2(h) - N_2(h)e = T_h - (1 - e) < T_h <= C, establishing (H1) and forcing mu_F < 1 strictly. Consequently, for every h in 0, 1 with e c^h < mu_F, mu_F A_1(h) - N_1(h)e < A_1(h) - N_1(h)e = T_h <= C, establishing (H2). Finally, since T_h <= C for both h in 0, 1 and theta = 0, (T_h - C) <= 0 = theta e, establishing (H3).
+
+Step 2 (Nine strictly positive polynomial certificates): Direct polynomial expansion in d = k - 5 >= 0 verifies all nine identities listed in Table 20, every one of which has strictly positive integer coefficients and hence is strictly positive for every k >= 5:
+
+Certificate (2) gives D_nu (k) > 0 (and hence L_rho (k) > 0 and D_mu_1(k) = D_nu (k) + 2 N_e(k) > 0).
+
+Certificate (3) gives L_rho (k) - R_rho (k) D_nu (k) > 0, proving strict contraction rho_min < 1.
+
+Certificates (4) and (5) give (100)/(101) = (1)/(c) < nu_norm < 1.
+
+Certificate (6) gives e c < mu_1 <= mu_F < 1. In addition, since C = k - (k - 1)e, the depth-0 ratio mu_0:= (k - 1)/(C + (k - 2)e) satisfies (101 k - 1)(N_T_0 + (k - 2) N_e) - 101 * 10201 k^2 (k - 1) = 100(202 k - 1) > 0, whence mu_0 < ec < mu_1 = mu_F < 1 (nonempty stopping window (ec, mu_F) attained uniquely at depth 1).
+
+Certificate (7) gives e c < rho_min.
+
+Certificates (8) and (9) give C > 3 - 2e and C > 2 + 1/c - 3e.
+
+Step 3 (Legality and finite termination): By Certificates (3) and (6), max (rho_min, e c/ mu_1) < 1. Fix any rational rho in (max (rho_min, e c/ mu_1), 1). Starting from m_0 = 1 (block 1 born (C, e, e)), maintain the invariant that at the start of round r >= 1 the stack is (e, e), (0, e) with kernel R[C m_prev; m_prev e] and m_prev in [mu_1, rho^r-1]. Set target budget m:= rho m_prev. Then:
+
+Since m_prev >= mu_1 and rho > e c/ mu_1, m = rho m_prev > e c, so y = e < m/c < nu = m nu_norm < m < 1.
+
+Since rho > rho_min > e c (Certificate (7)), z_in = m/c - m_prev e = m_prev (rho /c - e) > 0 and m - s > z_in > 0.
+
+Since m < m_prev, Certificates (8) and (9) give 2(m - s) < (3 - 2e) m_prev - m < C m_prev - m and 2(m - s) + z_in < (2 + 1/c - 3e) m_prev < C m_prev, so all three splits of Step 1 in Section 4.1 are strictly legal and take full steps m - s, m - s, z_in.
+
+Since rho > rho_min, the depth-0 position-1 builder at budget nu = m nu_norm succeeds, the inner X spawns an inner watch block with y_r = max (m/c, nu e) = m/c (as nu < m and e < 1/c), the depth-1 position-4 builder at budget m succeeds with exact equality, and because the first split S(m - s) sets b(B_1) = m, the top-level X produces a new top-level watch block of exact measure m_actual = m = rho m_prev <= rho^r.
+
+Within at most R <= ceil(log (mu_1)/ log (rho)) rounds, m_actual drops into (ec, mu_1). Selecting any X_final in (max (e c, m_actual / mu_1), 1) and invoking the position-2 builder at depth 1 with budget X_final, we have m_actual > ec > mu_0 > mu_0 X_final (so C m_actual - (k - 2)(X_final - m_actual e) > X_final, preventing early depth-0 termination); hence the builder reaches j = k, splits at budget X_final /c, and terminates with an elimination E(g) leaving exactly k blocks, deterministic kernel D[X_final], and measure X_final < 1.
+
+table[ht]
+
+All nine strictly positive integer polynomial certificates in d:= k - 5 >= 0 proving Theorem 4.2 uniformly for every integer k >= 5 at c = 101/100, j = 3, theta = 0.
+
+table
+
+Even under full standard boundary tax theta = 1, (H1) AND (H2) AND (H3) does not preclude accepted proofs in S_4^+: at c = 9/5, e = 19/36, theta = 1, both
+
+satisfy (H1) AND (H2) AND (H3), yet admit single-group literal accepted proofs (of 44 and 58 rules, respectively) ending with k blocks, deterministic kernel D[9999/10000], and measure 9999/10000 < 1.
+
+Conceptual insight. At large alternation depth k, a single inner re-entry placed near the midpoint j ~ k/2 of the final group gains enough extra capacity over Cap_2(m; e, e) to overcome even full boundary tax theta = 1 directly in one group, without needing multi-round contraction.
+
+At c = 9/5 and e = 19/36, we have ec = 19/20 < 1 < 171/100 = ec^2, so only depths h in 0, 1 satisfy e c^h < 1. Direct exact-rational evaluation gives:
+
+At k = 15, tau = 26971/5000 (C = 7.1942): T_0 = 7.6111..., T_1 = 7.5833..., Gamma = 7.1388... < C, mu_F = ~ 0.972198 < 1, mu_F A_1(h) - N_1(h)e < C for h in 0, 1, and (T_0 - C) ~ 0.4053 < 19/36 = theta e (and T_1 < T_0), verifying (H1) AND (H2) AND (H3).
+
+At k = 20, tau = 4884/625 (C = 9.6144): T_0 = 9.9722..., T_1 = 10.0833..., Gamma = 9.6111... < C, mu_F = ~ 0.982101 < 1, mu_F A_1(h) - N_1(h)e < C for h in 0, 1, and (T_1 - C) ~ 0.4605 < 19/36 = theta e, verifying (H1) AND (H2) AND (H3).
+
+In each case, setting m = 9999/10000 and executing j - 2 splits of m - e, one split of m/c - e, processing the child in position 1 at depth 0 with budget nu = (m A_j+1(1) - m/c)/(C + N_j+1(1)e) (giving t_rem ~ 3.8616 < 3.8777 ~ Cap_1(nu; e, e) at k = 15, and t_rem ~ 5.3376 < 5.6405 ~ Cap_1(nu; e, e) at k = 20), applying one inner X, and finishing the inner watch block in position j + 1 at depth 1 with budget m yields a legal proof of 44 rules (k = 15) or 58 rules (k = 20) ending with k blocks and kernel D[9999/10000].
+
+table[ht]
+
+Exact rational witnesses where (H1) AND (H2) AND (H3) all hold and (F1)-(F3) all fail, replayed verbatim on fresh exact-rational S_4^+ machines. Every accepted proof ends with exactly k blocks, deterministic kernel D[m], and m < 1.
+
+table
+
+Complete Updated Phase Map of S_4^+
+
+S_4\^+
+
+Combining Proposition 3.2, Theorems 3.4, 3.5, and 4.2, and Proposition 4.3 yields the complete phase map of S_4^+ in Table 22, pinpointing k = 4 (1 < c < 3, e < 1/c, (tau, theta)!= (0, 0)) as the unique remaining open alternation depth.
+
+table[ht]
+
+Complete algebraic phase map of the re-entry alternation calculus S_4^+ across all alternation depths k >= 2 and parameter regimes (c, e, tau, theta).
+
+table
+
+Frobenius-Power Composed-Round Catalytic Evaluation over F_2^k
+
+F_\2\^k\
+
+We now turn to the second algebraic threshold of this paper: composing multiple rounds of a catalytic polynomial evaluator over F_q (q = 2^k, n:= q - 1 = 2^k - 1) under a single interpolation variable lambda in F_q.
+
+Composed-Round Model, Exactness Criterion, and Zeckendorf Necessity for Plain Evaluators
+
+Fix q = 2^k (k >= 1) and n:= q - 1. In a catalytic interpolation frame with variable lambda in F_q, each register holds lambda tau + h, where tau in F_q is an arbitrary bank content and h in 0, 1 is the clean Boolean value. Because char (F_q) = 2, a frame computing Q(lambda) recovers the desired value Q(0) via sum_lambda in F_q^x Q(lambda) = Q(0) if and only if
+
+Consider two tiles T_0, T_1 communicating across a shared boundary in alternating rounds r = 0, 1, 2,...: even rounds run East (T_0 sends its exit bit to T_1) and odd rounds run West (T_1 sends to T_0). Under composed rounds, all rounds share the same lambda: round r computes val_r, the multilinear extension of the sender's exit bit evaluated on its fresh content cells z_c = lambda tau_c + h_c and previously received boundary history cells y_s = lambda tau '_s + val_s (s < r, s!= r mod 2), and adds val_r into history register y_r.
+
+A Frobenius-power read rule specifies shifts a(r, c), b(r, s) in Z_k: in round r, content cell c is read as z_c^2^a(r, c) and history cell s as y_s^2^b(r, s) (writing x^1/2 for x^2^k-1). Because x -> x^2^t fixes 0, 1 and is an F_2-linear in-place bijection of a k-bit register, every rule preserves clean Boolean semantics and uses zero clean workspace. The plain direct-read evaluator sets a(r, c) = b(r, s) = 0 identically.
+
+In our monomial gate schedules, each tile keeps one clean boundary state cell; in each row r, the sender ANDs one fresh content cell z_r into its state and emits the state, while the receiver either absorbs the crossing into its state via AND (A), replaces its state by the crossing (X), or ignores the crossing (I). Thus
+
+where B_r is the set of crossings absorbed since the sender's last replace and A_r is the set of fresh cells added since then. Two canonical schedules are the AND-chain (all_A: every receiver plays A) and the relay (all_X: every receiver plays X); the general classes of all schedules in A, X^R and A, X, I^R are denoted AX and AXI.
+
+Let q = 2^k and n = 2^k - 1.
+
+Let P in F_2[w_1,..., w_m] have all variable exponents reduced via red_k into 0, 1,..., n. Then sum_lambda in F_q P(lambda tau_1,..., lambda tau_m) = 0 for every tau in F_q^m if and only if P contains no nonconstant monomial whose exponent sum is divisible by n.

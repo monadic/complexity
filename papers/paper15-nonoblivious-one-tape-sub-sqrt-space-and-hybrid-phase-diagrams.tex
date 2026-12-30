@@ -1,0 +1,1143 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
+
+\allowdisplaybreaks
+\sloppy
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{problem}[theorem]{Open Problem}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\DTIME}{\mathrm{DTIME}}
+\newcommand{\NTIME}{\mathrm{NTIME}}
+\newcommand{\DSPACE}{\mathrm{DSPACE}}
+\newcommand{\DTISP}{\mathrm{DTISP}}
+\newcommand{\PSPACE}{\mathrm{PSPACE}}
+\newcommand{\SAT}{\mathrm{SAT}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\polylog}{\operatorname{polylog}}
+\newcommand{\Eq}{\mathrm{Eq}}
+\newcommand{\Tile}{\mathrm{Tile}}
+\newcommand{\UpdateTile}{\mathrm{UpdateTile}}
+\newcommand{\Eval}{\mathrm{Eval}}
+\newcommand{\ReachZ}{\mathrm{Reach}_0}
+\newcommand{\ReachO}{\mathrm{Reach}_1}
+\newcommand{\DLBA}{\mathrm{DLBA\text{-}ACC}}
+\newcommand{\Drev}{D_{\mathrm{rev}}}
+\newcommand{\PADACC}{\mathsf{PAD\_ACC}}
+\newcommand{\PADREJ}{\mathsf{PAD\_REJ}}
+\newcommand{\START}{\mathsf{START}}
+\newcommand{\LEFT}{\mathsf{LEFT}}
+\newcommand{\RIGHT}{\mathsf{RIGHT}}
+\newcommand{\NONE}{\mathsf{NONE}}
+\newcommand{\HALTACC}{\mathsf{HALT\_ACC}}
+\newcommand{\HALTREJ}{\mathsf{HALT\_REJ}}
+\newcommand{\CROSS}{\mathsf{CROSS}}
+\newcommand{\MISMATCH}{\mathsf{RAM\_MISMATCH}}
+
+\title{\textbf{Sub-Square-Root Deterministic Space for Non-Oblivious\\
+One-Tape Turing Machines, Serret-Tower Reversal\\
+Compression, and Hybrid-Memory Phase Diagrams}}
+
+\author{Technical review copy\\
+\small Author review and independent replication pending}
+
+\date{December 2026}
+
+\begin{document}
+\emergencystretch=2em
+\maketitle
+
+\begin{abstract}
+Can deterministic space simulation drop polynomially below $O(\sqrt{T})$ for arbitrary non-oblivious offline single-work-tape Turing machines, without obliviousness assumptions, planar circuit pre-compilation, or separator oracles? We answer this question affirmatively and map the surrounding computational frontier across reversal-bounded trajectories, hybrid memory architectures, joint write-and-reread random-access machines, reread-surprise topologies, and all-polynomial-clock space-hierarchy separations.
+
+First, combining Paterson shifted tiling, catalytic four-bank epoching over characteristic~$2$, packed Lagrange indicators $L_y(z) = 1 \oplus (z \oplus y)^{2^p - 1}$ over $\F_{2^p} \subset \F_{2^{2p}}$, and three-element $S_3 = \{1, \alpha, \alpha \oplus 1\}$ linear slot extraction, we simulate every deterministic non-oblivious offline single-work-tape Turing machine (with any fixed number $h \ge 1$ of two-way or random-access read-only input heads) running in time $T$ in deterministic space $O(T^{2/5}\log^{3/5} T)$ (unpacked: $O(T^{2/5}\log^{6/5} T)$; combined single-tape Model~A with $h = 0$ and relative crossing offsets: $O(T^{2/5}\log^{1/5} T)$), improving upon Paterson's $O(\sqrt{T})$ bound and Williams's $O(\sqrt{T\log T})$ bound by a full $T^{1/10}$ polynomial factor while increasing round sizes shave an additional exact factor of $2^{-1/5}$ off the leading constant. Extending shifted tiling to $d$-dimensional single-work-tape machines yields space $O_d(T^{\frac{2d}{3d+2}}\allowbreak(\log T)^{\frac{3d}{3d+2}})$, isolating $d = 1$ as the unique sub-$\sqrt{T}$ dimension, while two-line linear-programming duals explain why $k \ge 2$ coupled work tapes lock at $\Omega(\sqrt{T\log T})$ (joint components) or $\Omega(T^{2/3}\log^{1/3} T)$ (snapshots inside crossings). Diagonalization yields the unconditional separation $\DSPACE(n) \not\subseteq \DTIME_{1\text{-work-tape}, h}(\allowbreak o(n^{5/2}/\log^{3/2} n))$ and sublinear-space collapse for sub-$n^{5/2}$-time one-work-tape $\SAT$ solvers, while we document explicitly why exponential-time $\DSPACE$ simulation does not feed simultaneous $\DTISP$ alternation trading at $\gamma = 2/5$.
+
+Second, for non-oblivious offline one-work-tape machines using work space $W$ and making at most $\Drev$ inter-tile head reversals at arbitrary data-dependent positions, tagging seam crossings with the global reversal count and checking exact per-tile outgoing exit-set equality enables middle-seam path divide-and-conquer in space $O(\Drev^{1/2} W^{1/4}\allowbreak(\log T)^{3/4}\allowbreak(\log W)^{1/4})$ (reaching $O(T^{3/8}\log T)$ at $\Drev = W = \sqrt{T}$ without obliviousness). Embedding a single pending-entry record inside leaf-tile states and evaluating over explicit odd-degree Serret trinomial towers $\Phi_{3^{c+1}}(x) = x^{2\cdot 3^c} + x^{3^c} + 1$ with $O(1)$-space sparse trace projection lifts this bound for every fixed nesting depth $k \ge 1$ to $O_k(\Drev^{\frac{2k^2}{2k^2+k+1}} W^{\frac{1}{2k^2+k+1}} \allowbreak(\log T)^{\frac{2k^2+k}{2k^2+k+1}} \allowbreak(\log W)^{\frac{2k^2-k}{2k^2+k+1}})$, reaching $\widetilde{O}(T^{10/33})$ at $\alpha = 1/3$, $\widetilde{O}(T^{35/148})$ at $\alpha = 1/4$, and $o(\Drev)$ across every constant $\alpha \in (0, 1/2]$, surpassing Savitch without obliviousness.
+
+Third, we resolve the complete non-oblivious hybrid-memory phase diagram attaching random-access or second-tape memory to a time-$T$ one-work-tape machine: an $s$-bit free random-access cache exhibits three exact regimes, attaining $O((T(s + \log T))^{2/5}\log^{1/5} T)$ for $s + \log T \le T^{1/4}\log^{3/4} T$ and a logarithm-free $O(T^{1/3}(s + \log T)^{2/3})$ across $T^{1/4}\log^{3/4} T \le s + \log T \le T^{1/2}\log^{1/2} T$ (meeting general-RAM $O(T^{2/3}\log^{1/3} T)$ continuously); an auxiliary RAM with $W_2$ writes and unlimited $T$ reads runs in $O(T^{2/5}\log^{3/5} T + W_2\log T)$ (sub-$\sqrt{T}$ up to $W_2 = o(\sqrt{T}/\log T)$); and sparse-access RAM ($W_2$ writes, $R_2$ reads) or asymmetric two-work-tape machines ($M_2$ Tape-$2$ moves) run in $O(T^{2/5}\log^{3/5} T + W_2^{2/3}\log T + R_2^{2/3}\log^{2/3} T)$ and $O(T^{2/5}\log^{3/5} T + M_2^{2/3}\log T)$ (holding exponent $2/5$ up to $T^{3/5}$ and sub-$\sqrt{T}$ up to $o(T^{3/4})$). For general non-oblivious Bit-RAMs with $W$ writes and $M$ same-epoch short rereads (and unlimited free long rereads), joint write-and-reread catalytic evaluation gives space $O_k(\min\{W\log T,\; \sqrt{W}\log T + (W M \ell)^{1/3}\log^{2/3} T\})$ ($\sigma(\alpha, \mu) = \min(\alpha, \max(\alpha/2, (\alpha+\mu)/3))$), paired with read-symbol slot-indexed compression recovering $O_k(T^{2/3}\log^{1/3} T)$ and a dynamic planar access-graph threshold at exponent $1/3$.
+
+Fourth, we map the reread-surprise topology-to-exponent spectrum across public and non-oblivious schedules, proving deterministic $O((s + b + \log T)\log(E_o + 2))$ Dyck-centroid simulation for non-oblivious one-stack controllers and a $(\log\mathcal{L}_o)^{1/4}$ refinement for non-oblivious bounded-pass two-stack machines alongside an explicit oblivious-TM non-oblivious-schedule separation. Because time $T$ sits strictly inside logarithms in our reversal-tower, joint Bit-RAM, and reread-surprise evaluators, space-hierarchy diagonalization yields unconditional all-polynomial-clock ($T = n^K$ for every fixed $K \ge 1$) lower bounds against $\DSPACE(n)$: strictly superlinear reversals $\Drev = \Omega_c(n^{1 + 1/(8(c-1))}/\log^2 n)$ for every polynomial work space $W = O(n^c)$, simultaneous $\Omega(n^{3/2}/\log^{3/2} n)$ movement on both tapes of any sub-$n^{5/2}$-time two-work-tape machine, Bit-RAM write bounds $W = \Omega(n/\log n)$ unconditionally ($W = \Omega(n^{3/2}/\log^{3/2} n)$ for $M = O(W)$, $W\cdot M = \Omega(n^3/\log^3 n)$ for $M \ge \sqrt{W}$, and $W = \Omega(n^2/\log^2 n)$ for $M \le \sqrt{W}$), bounded-pass public reread-surprise bounds $\Omega(n^3/\log^3 n)$, and exponential $2^{\Omega(n/\log n)}$ bounds for non-oblivious one-stack controllers. Three core parametric theorems are mechanized in pure zero-Mathlib Lean~4.37.1 (\texttt{NonObliviousOneTapeAndBayesianLaws.lean}).
+\end{abstract}
+
+\tableofcontents
+\clearpage
+\section{Introduction and Summary of Results}\label{sec:intro}
+
+Understanding how deterministic workspace scales with computation time is one of the oldest themes in computational complexity theory. Nearly six decades ago, Hopcroft and Ullman~\cite{HopcroftUllman1968} and Paterson~\cite{Paterson1972} proved that every single-work-tape Turing machine running in time $T$ can be simulated in deterministic space $O(\sqrt{T})$, using a shifted spatial partition to locate a cut set with at most $\lfloor T/a \rfloor$ crossings and balancing crossing storage against tile width at $a = \lceil\sqrt{T}\rceil$. For general multitape Turing machines, Hopcroft, Paul, and Valiant~\cite{HPV1977} established the landmark $O(T/\log T)$ pebbling simulation, which stood unimproved for nearly five decades alongside classical time--space and crossing-sequence investigations by Hennie~\cite{Hennie1965}, Hennie and Stearns~\cite{HennieStearns1966}, Maass~\cite{Maass1985}, Maass and Schorr~\cite{MaassSchorr1987}, Fortnow and van Melkebeek~\cite{FvM2000,FLMV2005}, and van Melkebeek and Raz~\cite{vMR2005}.
+
+A transformative recent wave began with the catalytic computation framework of Buhrman, Cleve, Kouck\'y, Loff, and Speelman~\cite{BCKLS2014} and the catalytic tree evaluation algorithm of Cook and Mertz~\cite{CookMertz2024}, which evaluates height-$h$, width-$b$ trees in space $O(b + h\log b)$ by borrowing and restoring dirty memory registers via finite-field polynomial interpolation. Building on this framework, Williams~\cite{Williams2025} proved $\DTIME(T) \subseteq \DSPACE(O(\sqrt{T\log T}))$ for general one-dimensional multitape Turing machines and $O((T\log T)^{d/(d+1)})$ for $d$-dimensional multitape Turing machines. Subsequent contributions extended these ideas across height-compressed computation trees (Nye~\cite{Nye2025}) and bounded-fan-in Boolean circuits (Shalunov~\cite{Shalunov2026}, matching $O(\sqrt{T\log T})$ for general circuits).
+
+These advances raise a foundational question for the classical single-work-tape model: Paterson's $O(\sqrt{T})$ bound from 1972 already matches the square-root exponent of Williams's multitape theorem without using catalytic memory at all. Does combining Paterson's shifted spatial tiling with characteristic-$2$ catalytic epoching break the $O(\sqrt{T})$ threshold polynomially for \emph{every deterministic non-oblivious offline single-work-tape Turing machine}, with zero obliviousness assumption, zero planar circuit pre-compilation, and zero separator oracle? And once that threshold is crossed, how does sub-$\sqrt{T}$ deterministic space behave across reversal-bounded trajectories, hybrid memory architectures (caches, sparse-write and sparse-access RAMs, asymmetric two-work-tape machines, and joint write-and-reread Bit-RAMs), and reread-surprise topologies?
+
+This paper resolves these questions across six closely connected parts, pairing each upper bound with its matching structural obstruction, negative control, and unconditional space-hierarchy separation:
+
+\begin{enumerate}[leftmargin=1.8em,itemsep=3pt]
+  \item \textbf{Non-oblivious offline single-work-tape machines in $O(T^{2/5}\log^{3/5} T)$ space (Section~\ref{sec:one-tape}):} Combining Paterson shifted tiling (Lemma~\ref{lem:paterson-tiling}) with four-bank characteristic-$2$ catalytic epoching, packed Lagrange indicators $L_y(z) = 1 \oplus (z \oplus y)^{2^p - 1}$ over $\F_{2^p} \subset \F_{2^{2p}}$, and three-element $S_3 = \{1, \alpha, \alpha \oplus 1\}$ linear extraction (Lemma~\ref{lem:char2-packing-s3}), Theorem~\ref{thm:nonoblivious-one-tape} simulates every deterministic non-oblivious offline $h$-input-head single-work-tape Turing machine running in time $T$ in deterministic space $O(T^{2/5}\log^{3/5} T)$ (unpacked: $O(T^{2/5}\log^{6/5} T)$; combined single-tape Model~A with $h = 0$ and relative crossing offsets: $O(T^{2/5}\log^{1/5} T)$), improving upon Paterson's $O(\sqrt{T})$ and Williams's $O(\sqrt{T\log T})$ bounds by a full $T^{1/10}$ polynomial factor while increasing round sizes reduce the leading constant by an exact factor of $2^{-1/5} \approx 0.87055$. Proposition~\ref{prop:ddim-and-multitape} generalizes the method to $d$-dimensional single-work-tape machines at exponent $\gamma_d = \frac{2d}{3d+2}$ (identifying $d = 1$ as the unique sub-$\sqrt{T}$ dimension) and proves via two-line linear-programming duals that $k \ge 2$ coupled work tapes lock at $\Omega(\sqrt{T\log T})$ or $\Omega(T^{2/3}\log^{1/3} T)$. Theorem~\ref{thm:n52-separation-and-honest-dtisp} derives $\DSPACE(n) \not\subseteq \DTIME_{1\text{-work-tape}, h}(o(n^{5/2}/\log^{3/2} n))$ and sublinear-space collapse for sub-$n^{5/2}$-time one-work-tape $\SAT$ solvers, while documenting honestly why exponential-time $\DSPACE$ simulation does not feed simultaneous $\DTISP$ alternation trading at $\gamma = 2/5$.
+  \item \textbf{Non-oblivious reversal-layered path-seam divide-and-conquer and $k$-level Serret trinomial towers (Section~\ref{sec:serret}):} For arbitrary non-oblivious offline one-work-tape machines using work space $W$ and at most $\Drev$ inter-tile head reversals (with arbitrary data-dependent reversal positions and unbounded intra-tile motion), Theorem~\ref{thm:reversal-path-seam} tags seam crossings with the global reversal count and checks exact outgoing exit-set equality per tile (precluding phantom heads by minimum-timestamp induction), achieving space $O(\Drev^{1/2} W^{1/4}(\log T)^{3/4}(\log W)^{1/4})$ and reaching $O(T^{3/8}\log T)$ at $\Drev = W = \sqrt{T}$ without obliviousness. Using explicit odd-degree Serret trinomial towers $\Phi_{3^{c+1}}(x) = x^{2\cdot 3^c} + x^{3^c} + 1$ with $O(1)$-space sparse trace projection (Lemma~\ref{lem:serret-tower}) and embedding a single pending-entry record inside leaf-tile states $C_k$, Theorem~\ref{thm:nonoblivious-serret} achieves $O_k(\Drev^{\frac{2k^2}{2k^2+k+1}} W^{\frac{1}{2k^2+k+1}}(\log T)^{\frac{2k^2+k}{2k^2+k+1}}(\log W)^{\frac{2k^2-k}{2k^2+k+1}})$ for every fixed $k \ge 1$, reaching $\widetilde{O}(T^{19/55})$ at $\alpha = 2/5$, $\widetilde{O}(T^{10/33})$ at $\alpha = 1/3$, $\widetilde{O}(T^{35/148})$ at $\alpha = 1/4$, and $o(\Drev)$ across every constant $\alpha \in (0, 1/2]$, surpassing Savitch without obliviousness.
+  \item \textbf{The complete non-oblivious hybrid-memory phase diagram (Section~\ref{sec:hybrid}):} Theorem~\ref{thm:hybrid-cache} resolves a time-$T$ one-work-tape machine augmented with an $s$-bit free random-access cache into three continuous regimes: $O((T(s + \log T))^{2/5}\log^{1/5} T)$ for $s + \log T \le T^{1/4}\log^{3/4} T$, logarithm-free $O(T^{1/3}(s + \log T)^{2/3})$ across $T^{1/4}\log^{3/4} T \le s + \log T \le T^{1/2}\log^{1/2} T$, and general-RAM $O(T^{2/3}\log^{1/3} T)$ for $s + \log T \ge T^{1/2}\log^{1/2} T$. Theorem~\ref{thm:hybrid-sparse-ram-twotape} resolves sparse-write RAM with unlimited $T$ reads ($O(T^{2/5}\log^{3/5} T + W_2\log T)$, sub-$\sqrt{T}$ up to $\alpha_2 < 1/2$), sparse-access RAM ($O(T^{2/5}\log^{3/5} T + W_2^{2/3}\log T + R_2^{2/3}\log^{2/3} T)$), and asymmetric two-work-tape machines ($O(T^{2/5}\log^{3/5} T + M_2^{2/3}\log T)$, keeping exact $2/5$ up to $\mu_2 \le 3/5$ and sub-$\sqrt{T}$ up to $\mu_2 < 3/4$), paired with an explicit proof of the leaf-enumeration stacking obstruction for backward RAM lookup.
+  \item \textbf{Joint write-and-reread Bit-RAM compression and the dynamic planar $1/3$ threshold (Section~\ref{sec:joint-ram}):} Theorem~\ref{thm:joint-ram-evaluator} analyzes the joint write-and-reread Bit-RAM evaluator achieving space $O_k(\min\{W\log T,\; \sqrt{W}\log T + (W M \ell)^{1/3}\log^{2/3} T\})$ ($\sigma(\alpha, \mu) = \min(\alpha, \max(\alpha/2, (\alpha+\mu)/3))$, with $T$ sitting strictly inside logarithms), completes the proof of read-symbol slot-indexed epoch compression ($O_k(\sqrt{T\log T} + (T M \ell\log T)^{1/3})$, matching $O_k(T^{2/3}\log^{1/3} T)$ at $M = kT$), proves accounting optimality inside this epoch design, and resolves a subtle characteristic-$2$ parity-cancellation phenomenon on unused binary guess entries. Proposition~\ref{prop:planar-ram-threshold} separates standard write-every-step one-tape planarity from a $12$-step read-without-write $K_{3,3}$-minor witness and establishes the dynamic planar access-graph threshold at exponent $1/3$ for all sparse $\poly(T)$-address RAMs.
+  \item \textbf{Reread-surprise topology-to-exponent spectrum and schedule boundaries (Section~\ref{sec:reread-spectrum}):} Theorem~\ref{thm:public-reread-spectrum} lifts bounded-treewidth, bounded-pass planar/$K_h$-minor-free, single-bank vertex-level, and general planar/$K_h$-minor-free catalytic evaluators to $b$-bit surprise-event DAGs ($b = O(s + \log(n + T))$). Theorem~\ref{thm:nonoblivious-schedule-dichotomy} proves that one-work-tape batch-stack graphs remain $2$-page planar under arbitrary $s$-bit observer states yet can have data-dependent schedules even on oblivious head trajectories, documents the exact $\Omega(\sqrt{\mathcal{L}_o})$ schedule-guessing and cross-slab coupling floor for general non-oblivious $2$-stack runs, proves deterministic $O((s + b + \log T)\log(E_o + 2))$ Dyck-centroid simulation for non-oblivious one-stack controllers with zero schedule storage, and establishes a $(\log\mathcal{L}_o)^{1/4}$ refinement for non-oblivious bounded-pass $2$-stack machines.
+  \item \textbf{Unconditional all-polynomial-clock lower bounds against $\DSPACE(n)$ (Section~\ref{sec:all-poly-lb}):} Because time $T$ sits strictly inside logarithms in our reversal-tower, joint Bit-RAM, and reread-surprise evaluators, Theorems~\ref{thm:all-poly-reversals-hybrid} and~\ref{thm:all-poly-bitram-reread} diagonalize against $L_{\mathrm{diag}} \in \DSPACE(n) \setminus \DSPACE(o(n))$ across \emph{every} polynomial clock $T = n^K$ ($K \ge 1$) simultaneously, forcing strictly superlinear reversals $\Drev = \Omega_c(n^{1 + 1/(8(c-1))}/\allowbreak\log^2 n)$ for every polynomial space bound $W = O(n^c)$, simultaneous $\Omega(n^{3/2}/\allowbreak\log^{3/2} n)$ movement on both tapes of sub-$n^{5/2}$-time two-tape machines, Bit-RAM write bounds $W = \Omega(n/\log n)$ unconditionally ($W = \Omega(n^{3/2}/\allowbreak\log^{3/2} n)$ for $M = O(W)$, $W M = \Omega(n^3/\allowbreak\log^3 n)$ for $M \ge \sqrt{W}$, and $W = \Omega(n^2/\allowbreak\log^2 n)$ for $M \le \sqrt{W}$), bounded-pass public reread-surprise bounds $\Omega(n^3/\allowbreak\log^3 n)$, and exponential $2^{\Omega(n/\log n)}$ bounds for non-oblivious one-stack controllers.
+\end{enumerate}
+
+Table~\ref{tab:overview} summarizes our formal results together with their exact structural limits and controls. Section~\ref{sec:verification} documents the pure zero-Mathlib Lean~4.37.1 mechanization (\texttt{NonOblivious\allowbreak{}OneTape\allowbreak{}AndBayesian\allowbreak{}Laws.lean}) of our three core parametric laws, the four standalone zero-copy Python~3 verification suites ($55{,}063{,}801$ live catalytic calls total), scope limits, and open frontiers.
+
+\begin{table}[p]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{0.96}
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.30cm}>{\raggedright\arraybackslash}p{6.95cm}>{\raggedright\arraybackslash}p{5.75cm}@{}}
+\toprule
+Result & Core Mathematical Statement & Exact Boundary / Control \\
+\midrule
+Lems.~\ref{lem:paterson-tiling}--\ref{lem:char2-packing-s3} &
+Paterson $1$D/$d$D shifted tiling ($K(r^*) \le \lfloor T/a\rfloor$, $J_{\mathrm{init}}(r) \in \{0, -1\}$, budget $E_{\max} b \ge \lfloor T/a\rfloor + 1$); packed indicator $L_y(z) = 1 \oplus (z \oplus y)^{2^p - 1}$; $3$-element $S_3 = \{1, \alpha, \alpha \oplus 1\}$ extraction in $2$ stack bits. &
+Mechanized in zero-Mathlib Lean~4.37.1; bad shifts rejected with exact $4$-bank restoration. \\
+\midrule
+Thm.~\ref{thm:nonoblivious-one-tape} &
+Non-oblivious offline $h$-input-head $1$-work-tape TM in space $O(T^{2/5}\log^{3/5} T)$ packed, $O(T^{2/5}\log^{6/5} T)$ unpacked, and $O(T^{2/5}\log^{1/5} T)$ on combined $h = 0$ Model~A; increasing rounds $u_r = \lceil r k / w\rceil$ shave $2^{-1/5}$ off the leading constant. &
+Integrates all $6$ invariants (slot~$0$ $c_0^{(e)}$, direct $\Eq$ guard for $T(\sigma) = \emptyset$, bad-shift rejection, $J_{\mathrm{init}}$, catalytic transparency, $S_3$); $27.68\text{M}$ live zero-copy calls. \\
+\midrule
+Prop.~\ref{prop:ddim-and-multitape} &
+$d$-D single-work-tape space $O_d(T^{\frac{2d}{3d+2}}(\log T)^{\frac{3d}{3d+2}})$ packed ($O_d(T^{\frac{2d}{3d+2}}(\log T)^{\frac{4d+2}{3d+2}})$ unpacked); $k \ge 2$ work tapes lock at $\Omega(\sqrt{T\log T})$ (coupled component) or $\Omega(T^{2/3}\log^{1/3} T)$ (snapshots in crossings). &
+$d = 1$ ($\gamma_1 = 2/5$) is the unique sub-$\sqrt{T}$ dimension ($\gamma_2 = 1/2$, $\gamma_d > 1/2$ for $d \ge 3$); both LP duals mechanized in Lean~4.37.1. \\
+\midrule
+Thm.~\ref{thm:n52-separation-and-honest-dtisp} &
+Unconditional $\DSPACE(n) \not\subseteq \DTIME_{1\text{-work-tape}, h}(o(n^{5/2}/\log^{3/2} n))$ (Model~A: $o(n^{5/2}/\log^{1/2} n)$); sub-$n^{5/2}$-time $1$-work-tape $\SAT \implies \SAT \in \DSPACE(o(n))$. &
+Exponential-time $\DSPACE$ does not feed simultaneous $\DTISP$ alternation trading; unconditional $\SAT$/$\Sigma_k\SAT$ roots stay at $\gamma = 1/2$ ($1.3407, 1.6881, 1.8473$). \\
+\midrule
+Thm.~\ref{thm:reversal-path-seam} &
+Non-oblivious reversal-layered path-seam D\&C: $O(\Drev^{1/2} W^{1/4}(\log T)^{3/4}(\log W)^{1/4})$, reaching $O(T^{3/8}\log T)$ at $\Drev = W = \sqrt{T}$ for arbitrary data-dependent reversal tiles. &
+Exact outgoing exit-set equality precludes phantom heads by minimum-timestamp induction; meets $T^{2/5}$ smoothly at $\alpha = 3/5$. \\
+\midrule
+Lem.~\ref{lem:serret-tower}, Thm.~\ref{thm:nonoblivious-serret} &
+Explicit Serret towers $\Phi_{3^{c+1}}(x) = x^{2\cdot 3^c} + x^{3^c} + 1$ with $O(1)$-space sparse trace and leaf \texttt{pending\_entry} achieve $O_k(\Drev^{\frac{2k^2}{2k^2+k+1}} W^{\frac{1}{2k^2+k+1}}\allowbreak(\log T)^{\frac{2k^2+k}{2k^2+k+1}}\allowbreak(\log W)^{\frac{2k^2-k}{2k^2+k+1}})$. &
+Reaches $\widetilde{O}(T^{19/55})$ ($\alpha=2/5$), $\widetilde{O}(T^{10/33})$ ($\alpha=1/3$), $\widetilde{O}(T^{35/148})$ ($\alpha=1/4$), and $o(\Drev)$ for all $\alpha \in (0, 1/2]$, surpassing Savitch without obliviousness. \\
+\midrule
+Thm.~\ref{thm:hybrid-cache} &
+Non-oblivious $1$-work-tape + $s$-bit free cache: $O((T(s+\log T))^{2/5}\log^{1/5} T)$ ($s + \log T \le T^{1/4}\log^{3/4} T$), logarithm-free $O(T^{1/3}(s+\log T)^{2/3})$ (up to $T^{1/2}\log^{1/2} T$), $O(T^{2/3}\log^{1/3} T)$ ($s + \log T \ge T^{1/2}\log^{1/2} T$). &
+Sub-$\sqrt{T}$ for all $s = o(T^{1/4}/\log^{1/2} T)$ (and below $\sqrt{T\log T}$ up to $o(T^{1/4}\log^{3/4} T)$); exact duals across all three continuous regimes. \\
+\midrule
+Thm.~\ref{thm:hybrid-sparse-ram-twotape} &
+$1$-work-tape + $W_2$-write RAM (unlimited reads): $O(T^{2/5}\log^{3/5} T + W_2\log T)$; sparse-access RAM: $O(T^{2/5}\log^{3/5} T + W_2^{2/3}\log T + R_2^{2/3}\log^{2/3} T)$; asymmetric $2$-tape ($M_2$ moves): $O(T^{2/5}\log^{3/5} T + M_2^{2/3}\log T)$. &
+Free zone up to $\alpha_2 \le 2/5$ (unlimited reads) and $\beta_2, \mu_2 \le 3/5$; sub-$\sqrt{T}$ up to $\alpha_2 < 1/2$ and $\beta_2, \mu_2 < 3/4$; explicit leaf-enumeration stacking obstruction for backward RAM lookup. \\
+\midrule
+Thm.~\ref{thm:joint-ram-evaluator}, Prop.~\ref{prop:planar-ram-threshold} &
+Joint $(W, M)$ Bit-RAM evaluator: $O_k(\min\{W\log T,\; \sqrt{W}\log T + (WM\ell)^{1/3}\log^{2/3} T\})$ ($\sigma(\alpha, \mu) = \min(\alpha, \max(\alpha/2, (\alpha+\mu)/3))$); read-symbol slot-indexed compression: $O_k(\sqrt{T\log T} + (TM\ell\log T)^{1/3})$. &
+$T$ cancels outside logs; char-$2$ parity preserves all-unused binary guesses; $12$-step read-without-write $K_{3,3}$ minor; sparse-RAM planar threshold at $\beta < 1/3$ ($< 1/4$ multitape). \\
+\midrule
+Thms.~\ref{thm:public-reread-spectrum}--\ref{thm:nonoblivious-schedule-dichotomy} &
+Public $b$-bit surprise-DAG spectrum ($E_o^{1/k}$, $(\kappa E_o)^{1/3}$, $1$-bank $D_\partial$, $E_o^{2/5}$); non-oblivious $1$-stack Dyck centroid $O((s+b+\log T)\log(E_o+2))$; non-oblivious bounded-pass $2$-stack $O(b_0 + b_0^{1/3}(\kappa\mathcal{L}_o)^{1/3}L^{1/3} + \sqrt{\mathcal{L}_o}(\kappa L)^{1/4} + L^3)$. &
+$1$-tape batch-stack stays $2$-page planar under $s$-bit state, yet oblivious head paths yield non-oblivious surprise schedules; general non-oblivious $2$-stack hits $\Omega(\sqrt{\mathcal{L}_o})$ and cross-slab coupling. \\
+\midrule
+Thms.~\ref{thm:all-poly-reversals-hybrid}--\ref{thm:all-poly-bitram-reread} &
+All-polynomial-clock ($T = n^K$) $\DSPACE(n)$ lower bounds: $\Drev = \Omega_c(n^{1 + 1/(8(c-1))}/\log^2 n)$ for $W = O(n^c)$; both tapes $M_1, M_2 = \Omega(n^{3/2}/\log^{3/2} n)$ at $T = o(n^{5/2}/\log^{3/2} n)$; Bit-RAM $W = \Omega(n/\log n)$ ($\Omega(n^{3/2}/\log^{3/2} n)$ if $M = O(W)$, $\Omega(n^2/\log^2 n)$ if $M \le \sqrt{W}$); public bounded-pass $E_o = \Omega(n^3/\log^3 n)$; non-oblivious $1$-stack $E_o = 2^{\Omega(n/\log n)}$. &
+Holds for every fixed polynomial clock $T = n^K$ simultaneously; catalytic evaluators run in super-polynomial time and do not feed polynomial-time alternation trading. \\
+\bottomrule
+\end{tabular}
+\caption{Summary of main theorems, propositions, and lemmas together with their exact structural boundaries and controls.}
+\label{tab:overview}
+\end{table}
+\clearpage
+
+\subsection{Machine Models, Notation, and Characteristic-2 Preliminaries}\label{sec:notation}
+
+Throughout this paper, $\log$ denotes base-$2$ logarithm ($\log_2$) unless stated otherwise, $\ln$ denotes natural logarithm, and all deterministic space bounds are measured in bits (excluding the read-only input tape, except on combined single-tape Model~A). Time bounds $T = T(n) \ge n$ are assumed space-constructible (or discovered by standard geometric doubling $T = 1, 2, 4, \dots$ until a halting transcript is obtained, without changing asymptotic deterministic space).
+
+\paragraph{Offline single-work-tape Turing machines and Model~A.}
+An \emph{offline $h$-input-head single-work-tape Turing machine} ($h \ge 1$ fixed) has a read-only input tape holding $x \in \{0, 1\}^n$ equipped with $h$ independent two-way read-only heads (or $h$ random-access input index registers in $[-1, n]$), a finite control state set $Q$, and a single bi-infinite one-dimensional read/write work tape over a finite alphabet $\Gamma$ (assumed without loss of generality to be $\{0, 1\}$ after a constant-factor cell encoding). A \emph{combined single-tape Turing machine} (\emph{Model~A}, $h = 0$) has no separate read-only input tape: the input $x \in \{0, 1\}^n$ is placed initially in cells $0, \dots, n - 1$ of the single read/write work tape, with blanks elsewhere, and the machine halts within $T$ steps. In all models, the head motion may depend arbitrarily on both the input and the work-tape contents (\emph{non-oblivious}). For $d \ge 1$, a $d$-dimensional single-work-tape machine replaces $\Z$ with $\Z^d$, moving by at most $\pm 1$ along one coordinate axis per step.
+
+\paragraph{Hybrid-memory machines and Bit-RAMs.}
+We analyze four deterministic non-oblivious extensions of sequential tape and random-access computation:
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+  \item \emph{One-work-tape plus $s$-bit free random-access cache:} an offline $h$-input-head one-work-tape machine augmented with an $s$-bit mutable register array that may be read and updated arbitrarily at every step with zero spatial locality constraint.
+  \item \emph{One-work-tape plus auxiliary sparse-write or sparse-access Bit-RAM:} an offline $h$-input-head one-work-tape machine coupled to an auxiliary $N = \poly(T)$-address $1$-bit random-access memory making at most $W_2$ writes and $R_2$ reads across a $T$-step run.
+  \item \emph{Asymmetric two-work-tape Turing machine:} an offline $h$-input-head two-work-tape machine whose primary Tape~$1$ runs for $T$ steps and whose secondary Tape~$2$ makes at most $M_2$ head moves (with arbitrary unbounded reads and writes of Tape~$2$'s currently scanned cell).
+  \item \emph{Uniform $k$-cell Bit-RAM:} a deterministic random-access machine over $N = \poly(T)$ addressable $1$-bit cells with $O(\log T)$-bit CPU configuration registers, locally computable initial memory, and $k = O(1)$ distinct cell accesses per step (reading all $k$ bits first and then updating configuration and optionally writing cells, making $W$ total cell writes across $T$ steps).
+\end{itemize}
+
+\paragraph{Catalytic characteristic-$2$ interpolation.}
+All catalytic evaluators in this paper maintain a fixed number of global \emph{dirty} banks holding elements of a finite field $\F = \F_{2^k}$ of characteristic~$2$. Every recursive procedure satisfies the strict additive contract: given arbitrary initial bank contents, it XOR-adds the exact target transcript (embedded into $\{0, 1\} \subset \F$ or a subfield $\F_{2^p} \subset \F_{2^{2p}}$) into its designated destination bank while restoring every other bank bit-for-bit. Because $|\F^\times| = 2^k - 1$ is odd and $\operatorname{char}(\F) = 2$, every polynomial $P(\lambda) = \sum_{d=0}^D c_d \lambda^d \in \F[\lambda]$ of degree $D \le 2^k - 2$ satisfies
+\begin{equation}\label{eq:char2-zero-sum}
+  \sum_{\lambda \in \F^\times} P(\lambda) \;=\; \sum_{d=0}^D c_d \sum_{\lambda \in \F^\times} \lambda^d \;=\; (2^k - 1)\,c_0 \;=\; c_0 \;=\; P(0),
+\end{equation}
+since $\sum_{\lambda \in \F^\times} \lambda^d = 0$ whenever $1 \le d \le 2^k - 2$ (multiplying by a generator $g \in \F^\times$ multiplies the sum by $g^d \neq 1$). The same identity holds verbatim when $P(\lambda) \in \mathbb{K}[\lambda]$ has coefficients in an extension field $\mathbb{K} \supseteq \F$ while $\lambda$ ranges over $\F^\times$, by pulling coefficients $c_d \in \mathbb{K}$ outside $\sum_{\lambda \in \F^\times} \lambda^d$.
+
+\section{Non-Oblivious One-Work-Tape Machines in \texorpdfstring{$O(T^{2/5}\log^{3/5} T)$}{O(T\^{}(2/5) log\^{}(3/5) T)} Space}\label{sec:one-tape}
+
+We now establish our main standalone compression theorem: every deterministic non-oblivious offline single-work-tape Turing machine running in time $T$ can be simulated deterministically in space $O(T^{2/5}\log^{3/5} T)$ (and $O(T^{2/5}\log^{1/5} T)$ on combined single-tape Model~A), improving upon the $O(\sqrt{T})$ bound of Hopcroft--Ullman~\cite{HopcroftUllman1968} and Paterson~\cite{Paterson1972} and the $O(\sqrt{T\log T})$ multitape bound of Williams~\cite{Williams2025} by a full $T^{1/10}$ polynomial factor.
+
+\subsection{Shifted Spatial Tiling, Packed Indicators, and Three-Element Linear Extraction}\label{sec:one-tape-lemmas}
+
+We isolate two algebraic and combinatorial primitives that underlie every simulation in Sections~\ref{sec:one-tape}--\ref{sec:hybrid}. Both are formally mechanized in pure zero-Mathlib Lean~4.37.1 (Section~\ref{sec:lean}).
+
+\begin{lemma}[Paterson Shifted-Tiling Pigeonhole and Boundary-Index Accounting]\label{lem:paterson-tiling}
+Fix integer tile width $a \ge 1$ and time horizon $T \ge 1$.
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{(One-dimensional shifted tiling):} For each shift $r \in \{0, 1, \dots, a - 1\}$, partition $\Z$ into width-$a$ tiles $\Tile_r(J) := [J a + r,\; (J + 1)a + r)$ ($J \in \Z$), assigning cell $x \in \Z$ to tile index $\mathrm{tile}_{a, r}(x) := \lfloor (x - r) / a \rfloor$. For every unit-step head trajectory $\mathrm{pos}: \{0, \dots, T\} \to \Z$ satisfying $|\mathrm{pos}(t + 1) - \mathrm{pos}(t)| \le 1$ ($0 \le t < T$), let $K(r) := |\{t \in \{0, \dots, T - 1\} : \mathrm{tile}_{a, r}(\mathrm{pos}(t + 1)) \neq \mathrm{tile}_{a, r}(\mathrm{pos}(t))\}|$ be the number of tile-seam crossings under shift $r$. Then there exists a good shift $r^* \in \{0, \dots, a - 1\}$ satisfying
+  \[
+    a \cdot K(r^*) \;\le\; T \qquad\text{and hence}\qquad K(r^*) \;\le\; \lfloor T / a \rfloor.
+  \]
+  \item \emph{(Exact crossing-visit budget and shifted initial tile index):} Every run making $K \le \lfloor T/a\rfloor$ tile-seam crossings executes $K + 1$ tile visits and emits its halting record in visit slot $K + 1$; hence choosing $E_{\max} \cdot b \ge \lfloor T/a \rfloor + 1$ guarantees that every good shift $r^*$ reaches a canonical absorbing halt record by slot $b$ of epoch $E_{\max}$. Under shift $r \in \{0, \dots, a - 1\}$, the initial head cell $0$ lies in tile
+  \[
+    J_{\mathrm{init}}(r) \;:=\; \mathrm{tile}_{a, r}(0) \;=\; \begin{cases} 0 & \text{if } r = 0 \text{ (local offset } 0\text{)}, \\ -1 & \text{if } 1 \le r \le a - 1 \text{ (local offset } a - r\text{)}. \end{cases}
+  \]
+  \item \emph{($d$-dimensional shifted hypercube tiling):} For every fixed dimension $d \ge 1$ and every unit-step trajectory $\mathrm{pos}: \{0, \dots, T\} \to \Z^d$ with $\|\mathrm{pos}(t + 1) - \mathrm{pos}(t)\|_\infty \le 1$, there exists a shift vector $r^* = (r_1^*, \dots, r_d^*) \in \{0, \dots, a - 1\}^d$ whose total count of coordinate-hyperplane face crossings satisfies $a \cdot \sum_{i=1}^d K_i(r_i^*) \le d T$, hence at most $\lfloor d T / a \rfloor$ hypercube face crossings.
+\end{enumerate}
+\end{lemma}
+
+\emph{Conceptual insight.} A unit-step transition between two adjacent integers $x$ and $x + 1$ straddles the boundary point $J a + r$ for exactly one residue $r = (x + 1) \bmod a$. Because the $a$ candidate shifts partition the boundary positions disjointly, summing crossings over all $a$ shifts counts every single computation step at most once, so averaging yields a shift with at most $\lfloor T/a \rfloor$ crossings without knowing the head trajectory in advance.
+
+\begin{proof}
+(1) Fix $t \in \{0, \dots, T - 1\}$ with $|\mathrm{pos}(t + 1) - \mathrm{pos}(t)| \le 1$. If $\mathrm{pos}(t + 1) = \mathrm{pos}(t)$, then step $t$ crosses zero tile seams for every $r \in \{0, \dots, a - 1\}$. Otherwise $\{\mathrm{pos}(t), \mathrm{pos}(t + 1)\} = \{x, x + 1\}$ for a unique integer $x \in \Z$. We have $\lfloor (x + 1 - r)/a \rfloor \neq \lfloor (x - r)/a \rfloor$ if and only if $a \mid (x + 1 - r)$, which holds for the unique residue $r \equiv x + 1 \pmod a$ in $\{0, \dots, a - 1\}$. Summing over $r$ and swapping summation order gives
+\[
+  \sum_{r=0}^{a-1} K(r) \;=\; \sum_{t=0}^{T-1} \sum_{r=0}^{a-1} \mathbf{1}\bigl[\mathrm{tile}_{a, r}(\mathrm{pos}(t + 1)) \neq \mathrm{tile}_{a, r}(\mathrm{pos}(t))\bigr] \;\le\; \sum_{t=0}^{T-1} 1 \;=\; T.
+\]
+Let $r^* \in \{0, \dots, a - 1\}$ minimize $K(r)$. Then $a \cdot K(r^*) \le \sum_{r=0}^{a-1} K(r) \le T$, giving $K(r^*) \le \lfloor T/a \rfloor$.
+
+(2) Each seam crossing ends one tile visit and begins the next, so $K$ seam crossings partition the run into $K + 1$ visits (visit $0$ starts at cell $0$, and visit $K$ halts). Recording the start of visit $0$ in slot $0$ and the exit of visit $t$ in slot $t + 1$ places the halting exit in slot $K + 1 \le \lfloor T/a \rfloor + 1 \le E_{\max} b$. For cell $0$, when $r = 0$ we have $0 \in [0, a) = \Tile_0(0)$ at offset $0$; when $1 \le r \le a - 1$, we have $-a + r \le 0 < r$, so $0 \in [-a + r, r) = \Tile_r(-1)$ at local offset $0 - (-a + r) = a - r$.
+
+(3) Applying part~(1) independently to each coordinate projection $\mathrm{pos}_i: \{0, \dots, T\} \to \Z$ ($i = 1, \dots, d$) selects $r_i^* \in \{0, \dots, a - 1\}$ with $a \cdot K_i(r_i^*) \le T$; summing over $i = 1, \dots, d$ yields $a \sum_{i=1}^d K_i(r_i^*) \le d T$.
+\end{proof}
+
+\begin{lemma}[Packed Characteristic-$2$ Lagrange Indicator and Three-Element $S_3$ Linear Extraction]\label{lem:char2-packing-s3}
+Let $p \ge 1$ and $k \ge 2$ be integers.
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{(Closed-form packed Lagrange indicator):} Embed $p$-bit strings additively into the subfield $\F_{2^p} \subset \F_{2^{2p}}$. For every $y \in \F_{2^p}$ and every $z \in \F_{2^{2p}}$, the degree-$(2^p - 1)$ polynomial
+  \begin{equation}\label{eq:packed-lagrange}
+    L_y(z) \;:=\; 1 \oplus (z \oplus y)^{2^p - 1} \;\in\; \F_{2^{2p}}[z]
+  \end{equation}
+  is computable in $O(p)$ field operations and $O(p)$ scratch space, and satisfies $L_y(y) = 1$ and $L_y(z) = 0$ for all $z \in \F_{2^p} \setminus \{y\}$. Consequently, every function $f: \F_{2^p}^m \to \F_{2^{2p}}$ admits the exact degree-$m(2^p - 1)$ extension $\widetilde{f}(Z) = \sum_{Y \in \F_{2^p}^m} f(Y) \prod_{j=0}^{m-1} L_{Y_j}(Z_j)$ on $\F_{2^{2p}}^m$.
+  \item \emph{(Three-element $S_3$ linear extraction):} Let $\alpha \in \F_{2^k} \setminus \{0, 1\}$ (possible for every $k \ge 2$) and define the three-element subset $S_3 := \{1,\; \alpha,\; \alpha \oplus 1\} \subset \F_{2^k}^\times$. The elements of $S_3$ are pairwise distinct and nonzero, and satisfy $1 \oplus \alpha \oplus (\alpha \oplus 1) = 0$ and $1 \oplus 1 \oplus 1 = 1$. Therefore, for every degree-$1$ affine function $\ell(\lambda) = d \oplus \lambda \tau$ ($d, \tau \in \F_{2^k}$),
+  \[
+    \sum_{\lambda \in S_3} \ell(\lambda) \;=\; \ell(1) \oplus \ell(\alpha) \oplus \ell(\alpha \oplus 1) \;=\; d,
+    \qquad
+    \ell(\alpha) \oplus \ell(\alpha \oplus 1) \;=\; \tau.
+  \]
+\end{enumerate}
+\end{lemma}
+
+\emph{Conceptual insight.} Over $\F_{2^p}$, every nonzero difference $z \oplus y \in \F_{2^p}^\times$ satisfies Fermat's identity $(z \oplus y)^{2^p - 1} = 1$, compressing the entire $(2^p - 1)$-factor Lagrange denominator into the single exponentiation $1 \oplus (z \oplus y)^{2^p - 1}$ and packing $p = \Theta(\log T)$ Boolean bits per bank cell without increasing field-element bit width beyond $2p$. Likewise, extracting a constant term from a linear function $d \oplus \lambda \tau$ needs only three nonzero scalars summing to zero rather than a full $2^k - 1$ field sweep, reducing linear hand-off stack overhead from $O(\log T)$ bits to exactly $2$ clean bits.
+
+\begin{proof}
+(1) When $z = y$, $z \oplus y = 0$ and $2^p - 1 \ge 1$, so $L_y(y) = 1 \oplus 0^{2^p - 1} = 1$. When $z \in \F_{2^p} \setminus \{y\}$, $z \oplus y \in \F_{2^p}^\times$ has multiplicative order dividing $|\F_{2^p}^\times| = 2^p - 1$, so $(z \oplus y)^{2^p - 1} = 1$ and $L_y(z) = 1 \oplus 1 = 0$. Computing $(z \oplus y)^{2^p - 1}$ via binary exponentiation (multiplying $(z \oplus y)^{2^j}$ for $j = 0, \dots, p - 1$ via repeated squaring) uses $2p - 2$ multiplications and $O(p)$ register bits.
+
+(2) Since $\alpha \notin \{0, 1\}$, we have $\alpha \oplus 1 \neq 0$ (else $\alpha = 1$), $\alpha \oplus 1 \neq 1$ (else $\alpha = 0$), and $\alpha \oplus 1 \neq \alpha$ (else $1 = 0$). In characteristic~$2$, $1 \oplus \alpha \oplus (\alpha \oplus 1) = (1 \oplus 1) \oplus (\alpha \oplus \alpha) = 0$ and $1 \oplus 1 \oplus 1 = 1$, so $\ell(1) \oplus \ell(\alpha) \oplus \ell(\alpha \oplus 1) = (1 \oplus 1 \oplus 1) d \oplus (1 \oplus \alpha \oplus (\alpha \oplus 1))\tau = d$ and $\ell(\alpha) \oplus \ell(\alpha \oplus 1) = (d \oplus d) \oplus (\alpha \oplus \alpha \oplus 1)\tau = \tau$.
+\end{proof}
+
+\subsection{Four-Bank Catalytic Epoching for Non-Oblivious One-Work-Tape Machines}\label{sec:one-tape-main}
+
+\begin{theorem}[Sub-$\sqrt{T}$ Deterministic Space for Non-Oblivious Offline One-Work-Tape TMs]\label{thm:nonoblivious-one-tape}
+Let $M$ be any deterministic non-oblivious offline single-work-tape Turing machine with a fixed number $h \ge 1$ of two-way or random-access read-only input heads on $x \in \{0, 1\}^n$ and one bi-infinite one-dimensional read/write work tape over a finite alphabet $\Gamma$, deciding $x$ within space-constructible time $T = T(n) \ge n$. Then $L(M)$ is decided deterministically in space:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{(Unpacked $\F_{2^k}$, one bit per bank cell):} $\DSPACE(O(T^{2/5}\log^{6/5} T))$;
+  \item \emph{(Packed $\F_{2^{2p}}$, $p = \Theta(\log T)$ bits per bank cell via~\eqref{eq:packed-lagrange}):} $\DSPACE(O(T^{2/5}\log^{3/5} T))$;
+  \item \emph{(Model~A, single combined $1$D tape, $h = 0$, halting within $T$ steps, packed $\F_{2^{2p}}$ with relative crossing offsets $\delta_t \in \{-1, +1\}$):} $\DSPACE(O(T^{2/5}\log^{1/5} T))$;
+  \item \emph{(Increasing round-size refinement):} Replacing equal rounds by linearly increasing round sizes $u_r = \lceil r k / w \rceil$ ($r = 1, \dots, R$, where $k$ is the interpolation field bit-width and $w$ is the crossing-record bit-width) improves the leading multiplicative constant in all three bounds by an exact factor of $2^{-1/5} \approx 0.87055$.
+\end{enumerate}
+\end{theorem}
+
+\emph{Conceptual insight.} On a single one-dimensional work tape, whenever the head crosses a tile seam between adjacent width-$a$ tiles, the entire interface passed to the next tile visit consists solely of the $O(\log T)$-bit control configuration (state, input-head positions, timestamp, and entry side), while every other tile sits untouched until revisited. Because visits to distinct tiles interact only through these compact crossing records, the consistency predicate of a $u$-crossing round factorizes cleanly as a product $\mathrm{Eq} \cdot \prod_{J \in T(\sigma)} M_J$ over individual tiles, enabling four catalytic banks (two tile banks $X_0, X_1$ and two history banks $A_0, A_1$) to evaluate each tile factor one at a time without copying any bank and balancing bank widths ($a$ and $b\log T$) against epoch-level recursion stack ($\frac{T}{a\sqrt{b}}\log T$) at exact exponent $2/5$.
+
+\begin{proof}
+Assume without loss of generality that $\Gamma = \{0, 1\}$. Fix integer tile width $a \ge 1$ and epoch crossing count $b \ge 1$, and set $E_{\max} := \lceil (\lfloor T / a \rfloor + 1) / b \rceil$ per Lemma~\ref{lem:paterson-tiling}(2). Partition each epoch $e \in \{1, \dots, E_{\max}\}$ into $R$ sequential rounds of positive integer sizes $u_1, \dots, u_R$ with $\sum_{r=1}^R u_r = b$, cumulative sums $s_0 := 0$ and $s_r := \sum_{q=1}^r u_q$ ($s_R = b$), and $u_{\max} := \max_r u_r$.
+
+\paragraph{Crossing records and exact Boolean transcripts.}
+Try every candidate Paterson shift $r \in \{0, 1, \dots, a - 1\}$ sequentially ($O(\log T)$ clean bits). For a fixed shift $r$, a \emph{crossing record} $c = (\mathrm{tile\_id}, \mathrm{side}, q, \mathrm{heads}, t)$ has fixed binary width $w = O(\log T)$, storing:
+\begin{itemize}[leftmargin=1.6em,itemsep=1pt]
+  \item $\mathrm{tile\_id} \in [-\lceil T/a \rceil - 1,\; \lceil T/a \rceil + 1]$ ($O(\log T)$ bits);
+  \item $\mathrm{side} \in \{\START, \LEFT, \RIGHT, \HALTACC, \HALTREJ\}$ ($3$ bits);
+  \item control state $q \in Q$ ($O(1)$ bits), $h$ input-head indices $\mathrm{heads} \in [-1, n]^h$ ($O(h\log n)$ bits), and step timestamp $t \in [0, T]$ ($O(\log T)$ bits).
+\end{itemize}
+Define two canonical absorbing halt records $\PADACC := (0, \HALTACC, 0, 0^h, 0)$ and $\PADREJ := (0, \HALTREJ, 0, 0^h, 0)$ that pad the transcript once $M$ halts (if $T$ is discovered by geometric doubling rather than known in advance, hitting the trial step cap $T'$ emits a distinct absorbing $\mathsf{TIMEOUT}$ record so the doubling loop advances to $2 T'$ cleanly; for known halting time $T$, malformed off-trajectory leaf arguments are capped at $T$ steps), and define the shifted initial entry record $c_{\mathrm{init}}(r) := (J_{\mathrm{init}}(r), \START, q_{\mathrm{start}}, 0^h, 0)$ per Lemma~\ref{lem:paterson-tiling}(2).
+
+For each $1 \le e \le E_{\max}$ and tile index $J \in \Z$, let $C(e, J) \in \{0, 1\}^a$ denote the exact tape content of $\Tile_r(J)$ at the start of epoch $e$ ($C(1, J) = 0^a$ offline; on Model~A, $C(1, J) = x|_{\Tile_r(J)}$, readable directly from $x$ in $O(1)$ space). For each $1 \le e \le E_{\max}$ and $0 \le r \le R$, let $H(e, r) \in \{0, 1\}^{(b + 1) w}$ hold $1 + b$ crossing slots $0, \dots, b$: slots $0, \dots, s_r$ hold the true sequence $(c_0^{(e)}, c_1^{(e)}, \dots, c_{s_r}^{(e)})$ of epoch $e$ through round $r$, and slots $s_r + 1, \dots, b$ are $0$. Explicitly including slot~$0$ with $c_0^{(1)} := c_{\mathrm{init}}(r)$ and $c_0^{(e)} := c_b^{(e - 1)}$ for $e \ge 2$ ensures that epoch $e$ executes visits $0, \dots, b - 1$ (entries $c_0^{(e)}, \dots, c_{b-1}^{(e)}$ producing exits $c_1^{(e)}, \dots, c_b^{(e)}$) with zero off-by-one boundary error even when the work head begins epoch $e$ already inside tile $J$.
+
+\paragraph{Four-bank zero-copy recursive evaluator (unpacked version).}
+Fix $\F := \F_{2^k}$ with $2^k - 2 \ge \max(a + b w,\; w + u_{\max}(a + (b - 1)w))$, so $k = O(\log T)$. Allocate four global dirty banks with arbitrary initial contents: two tile banks $X_0, X_1 \in \F^a$ and two history banks $A_0, A_1 \in \F^{(b + 1) w}$. Order transcript keys strictly:
+\[
+  C(1, \cdot) \;<\; H(1, 0) \;<\; H(1, 1) \;<\; \dots \;<\; H(1, R) \;<\; C(2, \cdot) \;<\; H(2, 0) \;<\; \dots \;<\; H(E_{\max}, R).
+\]
+We construct a recursive routine $\Eval(\mathrm{key}, \mathrm{target})$ whose inductive contract is to XOR-add the exact Boolean transcript $\mathrm{val}(\mathrm{key}) \subset \{0, 1\} \subset \F$ into $\mathrm{target}$ while restoring the other three banks bit-for-bit:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{$\Eval(C(e, J), X_p)$ ($p \in \{0, 1\}$):} If $e = 1$, add $C(1, J)$ directly to $X_p$ and return. For $e \ge 2$, open one $\lambda$-frame ($k$ clean bits). For every $\lambda \in \F^\times$: scale $X_{1-p}$ and $A_0$ by $\lambda$; call $\Eval(C(e - 1, J), X_{1-p})$ and $\Eval(H(e - 1, R), A_0)$; iterate cleanly over $(v_X, v_A) \in \{0, 1\}^a \times \{0, 1\}^{b w}$ (using $a + b w$ bits of clean leaf scratch never held across any recursive call) to replay visits $0, \dots, b - 1$ of $v_A$ entering $\Tile_r(J)$ starting from tape $v_X$ (capping every visit at $T$ steps so malformed off-trajectory arguments always terminate), accumulating into $X_p$ the multilinear extension
+  \[
+    \widetilde{\UpdateTile}_J(X_{1-p}, A_0) \;=\; \sum_{v_X, v_A} \UpdateTile_J(v_X, v_A) \prod_{i=0}^{a-1} L_{v_X[i]}(X_{1-p}[i]) \prod_{j=0}^{b w - 1} L_{v_A[j]}(A_0[j]),
+  \]
+  where $L_1(z) = z$ and $L_0(z) = 1 \oplus z$; unload via $\Eval(H(e - 1, R), A_0)$ and $\Eval(C(e - 1, J), X_{1-p})$; scale $A_0$ and $X_{1-p}$ by $\lambda^{-1}$. By catalytic transparency, even when both $A_0$ and $A_1$ hold live data in an outer round call, scaling $A_0$, adding and cancelling $H(e - 1, R)$ in characteristic~$2$, and unscaling $A_0$ restores both $A_0$ and $A_1$ bit-for-bit.
+  \item \emph{$\Eval(H(e, 0), A_i)$ ($i \in \{0, 1\}$):} If $e = 1$, add $c_{\mathrm{init}}(r)$ into slot~$0$ of $A_i$ and return. For $e \ge 2$, fix $S_3 := \{1, \alpha, \alpha \oplus 1\} \subset \F^\times$ from Lemma~\ref{lem:char2-packing-s3}(2) ($2$ clean stack bits). For each $\lambda \in S_3$: scale only slot~$b$ of $A_{1-i}$ by $\lambda$; call $\Eval(H(e - 1, R), A_{1-i})$; XOR slot~$b$ of $A_{1-i}$ into slot~$0$ of $A_i$; unload via $\Eval(H(e - 1, R), A_{1-i})$; scale slot~$b$ of $A_{1-i}$ by $\lambda^{-1}$.
+  \item \emph{$\Eval(H(e, r), A_i)$ ($1 \le r \le R$, $s_{\mathrm{prev}} := s_{r-1}$, $u := u_r$):} First execute the prefix call $\Eval(H(e, r - 1), A_i)$ with zero $\lambda$-frame and zero round guess held. Then open one $\lambda$-frame ($k$ clean bits). For every $\lambda \in \F^\times$: scale $A_{1-i}$ and $X_0$ by $\lambda$; load $\Eval(H(e, r - 1), A_{1-i})$; iterate cleanly over all syntactically legal round guesses $\sigma = (c_0', c_1', \dots, c_u')$ ($(u + 1)w$ clean stack bits, where halted $c_{t-1}'$ forces $c_t' = c_{t-1}'$, and live $c_{t-1}'$ forces either halting or an adjacent tile $c_t'.\mathrm{tile\_id} = c_{t-1}'.\mathrm{tile\_id} \pm 1$ with matching $\LEFT/\RIGHT$ side and strictly increasing timestamp):
+  \begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+    \item Initialize $\mathrm{prod} := \Eq(c_0', A_{1-i}[s_{\mathrm{prev}}]) = \prod_{j=0}^{w-1} L_{c_0'[j]}(A_{1-i}[s_{\mathrm{prev}}, j])$. Multiplying directly by this degree-$w$ equality factor binds $c_0'$ even when $M$ has already halted and the active-tile set $T(\sigma)$ below is empty.
+    \item Let $T(\sigma) := \{c_{t-1}'.\mathrm{tile\_id} : 1 \le t \le u,\; c_{t-1}'\text{ live}\}$ ($|T(\sigma)| \le u$). For each distinct tile $J \in T(\sigma)$: load $\Eval(C(e, J), X_0)$; evaluate the multilinear consistency factor $M_J(\sigma; X_0, A_{1-i})$ via clean leaf enumeration over $(v_X, v_A) \in \{0, 1\}^a \times \{0, 1\}^{s_{\mathrm{prev}} w}$ (replaying visits $0, \dots, s_{\mathrm{prev}} - 1$ of $v_A$ in tile $J$ starting from $v_X$, then simulating each round-$r$ visit $t \in [1, u]$ whose entry $c_{t-1}'$ enters tile $J$ and testing exact exit equality with $c_t'$); unload $\Eval(C(e, J), X_0)$; update $\mathrm{prod} \leftarrow \mathrm{prod} \cdot M_J$.
+    \item For every $t = 1, \dots, u$ and bit $j \in [0, w)$ with $c_t'[j] = 1$, XOR $\mathrm{prod}$ into $A_i[s_{\mathrm{prev}} + t, j]$.
+  \end{itemize}
+  Unload $\Eval(H(e, r - 1), A_{1-i})$; scale $X_0$ and $A_{1-i}$ by $\lambda^{-1}$.
+  \item \emph{Top-level decoding and bad-shift rejection:} For each shift $r = 0, \dots, a - 1$, decode slot~$b$ of $H(E_{\max}, R)$ cleanly (one bit at a time via $\text{before} \oplus \text{after}$ on $A_0$, calling $\Eval(H(E_{\max}, R), A_0)$ twice to restore $A_0$ bit-for-bit). If the decoded record equals $\PADACC$ (respectively $\PADREJ$), accept (respectively reject) immediately. Otherwise the decoded record is a live seam crossing ($K(r) \ge E_{\max} b$), so reject shift $r$ cleanly and advance to $r + 1$. By Lemma~\ref{lem:paterson-tiling}, at least one shift $r^* \in \{0, \dots, a - 1\}$ halts by slot $K(r^*) + 1 \le E_{\max} b$ and decides $M(x)$ correctly.
+\end{enumerate}
+
+\paragraph{Uniqueness, degree verification, and inductive soundness.}
+We verify first that for every fixed $(e, r)$ and true Boolean inputs $(C(e, \cdot), H(e, r - 1))$, the true round-$r$ transcript $\sigma^* = (c_{s_{\mathrm{prev}}}^*, \dots, c_{s_{\mathrm{prev}} + u}^*)$ is the \emph{unique} syntactically legal sequence $\sigma = (c_0', \dots, c_u')$ satisfying $\Eq(c_0', H(e, r - 1)[s_{\mathrm{prev}}]) \cdot \prod_{J \in T(\sigma)} M_J(\sigma) = 1$. Clearly $\sigma^*$ satisfies every factor. Conversely, suppose $\sigma$ satisfies $\Eq = 1$ and $M_J(\sigma) = 1$ for every $J \in T(\sigma)$. We induct on $t = 0, \dots, u$: for $t = 0$, $\Eq = 1$ forces $c_0' = H(e, r - 1)[s_{\mathrm{prev}}] = c_{s_{\mathrm{prev}}}^*$. Assuming $c_0' = c_{s_{\mathrm{prev}}}^*, \dots, c_{t-1}' = c_{s_{\mathrm{prev}} + t - 1}^*$: if $c_{t-1}'$ is a halting record, syntactic legality forces $c_t' = c_{t-1}' = c_{s_{\mathrm{prev}} + t}^*$; if $c_{t-1}'$ is live entering tile $J \in T(\sigma)$, then $M_J(\sigma) = 1$ replays tile $J$ from true $C(e, J)$ through true visits $0, \dots, s_{\mathrm{prev}} - 1$ and true earlier round-$r$ visits $1, \dots, t - 1$, so deterministic execution of $M(x)$ forces $c_t' = c_{s_{\mathrm{prev}} + t}^*$.
+
+We now prove the recursive $\Eval$ contract by induction along the strict key order. Base cases $e = 1$ are immediate. For each inductive step, by the induction hypothesis every subcall XOR-adds its exact Boolean transcript while restoring all other banks bit-for-bit, so during any $\lambda$-iteration each bank entry read equals $\lambda \tau \oplus d_{\mathrm{true}}$ (degree at most $1$ in $\lambda$):
+\begin{itemize}[leftmargin=1.6em,itemsep=1pt]
+  \item In $\Eval(H(e, 0))$, Lemma~\ref{lem:char2-packing-s3}(2) gives $\sum_{\lambda \in S_3} (\lambda \tau \oplus d) = d = H(e - 1, R)[b]$ identically.
+  \item In $\Eval(C(e, J))$, $\deg_\lambda(\widetilde{\UpdateTile}_J) \le a + b w \le 2^k - 2$, so~\eqref{eq:char2-zero-sum} gives $\sum_{\lambda \in \F^\times} Q(\lambda) = Q(0) = C(e, J)$.
+  \item In $\Eval(H(e, r))$, $\deg_\lambda(\Eq) \le w$, each $M_J$ has $\deg_\lambda(M_J) \le a + s_{\mathrm{prev}} w \le a + (b - 1)w$, and $|T(\sigma)| \le u$, so $\deg_\lambda(\Eq \cdot \prod_{J \in T(\sigma)} M_J) \le w + u(a + (b - 1)w) \le 2^k - 2$. Applying~\eqref{eq:char2-zero-sum} yields $\sum_{\lambda \in \F^\times} \sum_\sigma \mathrm{prod}(\lambda)\,\sigma = \sum_\sigma \mathrm{prod}(0)\,\sigma = \sigma^*$ by uniqueness.
+\end{itemize}
+Because every subcall is invoked an even number of times (twice per $\lambda$-iteration) in characteristic~$2$ and every scaling by $\lambda$ is undone by $\lambda^{-1}$, all three non-target banks return to their exact initial states bit-for-bit.
+
+\paragraph{Space complexity across all four regimes.}
+Track live stack frames across the $E = E_{\max} = \lceil(\lfloor T/a\rfloor + 1)/b\rceil$ epochs. Along any call chain, within epoch $e$, a chain of prefix loads $\Eval(H(e, R)) \to \Eval(H(e, R - 1)) \to \dots \to \Eval(H(e, r))$ holds at most $R - r + 1$ open $\lambda$-frames ($k$ bits each), and only when round $r$ descends into $\Eval(C(e, J))$ (entering epoch $e - 1$) does epoch $e$ hold one open guess $\sigma$ ($(u_r + 1)w + k$ bits) and one $\Eval(C)$ $\lambda$-frame ($k$ bits); $\Eval(H(e, 0))$ holds only $2$ bits for $S_3$ and is never simultaneous with $\sigma$. Clean leaf scratch $O(a + b w)$ is never held across any recursive call.
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{(Unpacked $\F_{2^k}$, $k = O(\log T)$, $w = O(\log T)$):} Equal rounds $u_r = u$ give per-epoch stack $O((b/u)k + u w)$, minimized at $u = \lceil\sqrt{b k / w}\rceil$ to $O(\sqrt{b k w})$. Adding bank sizes $O(k a + k b w)$ yields
+  \[
+    S_{\mathrm{unp}} \;=\; O\left(k a + k b w + \frac{T}{a b}\sqrt{b k w}\right)
+    \;=\; O\left(a\log T + b\log^2 T + \frac{T}{a\sqrt{b}}\log T\right).
+  \]
+  Setting $a = \lceil T^{2/5}\log^{1/5} T \rceil$ and $b = \lceil T^{2/5}\log^{-4/5} T \rceil$ balances all three terms identically at $O(T^{2/5}\log^{6/5} T)$.
+  \item \emph{(Packed $\F_{2^{2p}}$):} Choose $p := \lceil\log_2(2 + u_{\max}(a + b w) + w)\rceil + 2 = \Theta(\log T)$ and pack $p$ Boolean bits per $\F_{2^p} \subset \F_{2^{2p}}$ cell, using Lemma~\ref{lem:char2-packing-s3}(1)'s closed-form indicator $L_y(z) = 1 \oplus (z \oplus y)^{2^p - 1}$. Aligning each $w$-bit crossing slot to $\lceil w/p \rceil = O(1)$ cells keeps slot~$b$ directly accessible for $S_3$ extraction while shrinking bank sizes by $\Theta(\log T)$ to $4a + O(p)$ bits ($X_0, X_1$) and $O(b(w + p)) = O(b\log T)$ bits ($A_0, A_1$). The number of packed cells read by any tile factor is $m_C = \lceil a/p \rceil + (b + 1)\lceil w/p \rceil \le a + b w + 2$, so the $\lambda$-degree satisfies $(\lceil w/p \rceil + u_{\max} m_C)(2^p - 1) < (2^p - 1)^2 < 2^{2p} - 2 = |\F_{2^{2p}}^\times| - 1$. Total space becomes
+  \[
+    S_{\mathrm{pack}} \;=\; O\left(a + b\log T + \frac{T}{a\sqrt{b}}\log T\right),
+  \]
+  which balances at $a = \lceil T^{2/5}\log^{3/5} T \rceil$ and $b = \lceil T^{2/5}\log^{-2/5} T \rceil$ to $O(T^{2/5}\log^{3/5} T)$.
+  \item \emph{(Model~A, $h = 0$, halting within $T$ steps, packed $\F_{2^{2p}}$):} Since $M$ has no separate input head and halts within $T$ steps (omitting timestamps; clean leaf replay caps malformed inputs at $T$ steps), represent $H(e, r)$ using three fields: an $O(\log T)$-bit epoch-start record $c_0^{(e)} = (\mathrm{tile\_id}_0, \mathrm{side}_0, q_0)$ in $O(1)$ aligned cells; a dedicated $O(\log T)$-bit round-$r$ frontier record $\mathrm{end}_r^{(e)} = (\mathrm{tile\_id}_{s_r}, \mathrm{side}_{s_r}, q_{s_r})$ in $O(1)$ aligned cells; and $b$ packed relative crossing offsets $(\delta_t \in \{-1, +1, \HALTACC, \HALTREJ\},\; q_t \in Q)$ of constant bit-width $w_{\mathrm{rec}} = O(1)$ packed $\lfloor p / w_{\mathrm{rec}} \rfloor$ records per $\F_{2^p}$ cell (zero-padded). Banks $A_0, A_1$ take $O(b + \log T)$ bits; $\Eval(H(e, 0))$ initializes both $A_i[c_0]$ and $A_i[\mathrm{end}]$ to $c_{\mathrm{init}}(r)$ for $e = 1$, and for $e \ge 2$ extracts $c_0^{(e)} = \mathrm{end}_0^{(e)} = \mathrm{end}_R^{(e-1)}$ from the aligned frontier cells of $A_{1-i}[\mathrm{end}]$ via $S_3$ in $2$ stack bits (XORing into both $A_i[c_0]$ and $A_i[\mathrm{end}]$); in round $r$, a guess $\sigma$ specifies $\mathrm{end}_{r-1}'$ ($O(\log T)$ bits) plus $u$ relative offsets ($O(u)$ bits), checks $\Eq(\mathrm{end}_{r-1}', A_{1-i}[\mathrm{end}])$, derives $\mathrm{end}_r'$ deterministically, and XORs $\mathrm{end}_{r-1}' \oplus \mathrm{end}_r'$ into $A_i[\mathrm{end}]$ while adding the $u$ relative offsets into their bit positions (valid by $\F_2$-linearity of $\F_{2^p}$). Clean leaf replay tracks $\mathrm{cur\_tile}$ and entry side from $c_0^{(e)}$ using $\delta_1, \dots, \delta_{s_{\mathrm{prev}}}$ in $O(\log T)$ scratch. Minimizing per-epoch stack $O((b/u)\log T + u + \log T)$ at $u = \lceil\sqrt{b\log T}\rceil$ gives
+  \[
+    S_{\mathrm{Model\,A}} \;=\; O\left(a + b + \frac{T}{a\sqrt{b}}\sqrt{\log T}\right)
+    \;\xrightarrow{\;a = b = \lceil T^{2/5}\log^{1/5} T \rceil\;}\; O\left(T^{2/5}\log^{1/5} T\right).
+  \]
+  \item \emph{(Increasing round sizes):} For general round sizes $u_1, \dots, u_R$ summing to $b$, epoch $e$'s peak suspended stack across $r \in \{1, \dots, R\}$ is $\max_{1 \le r \le R} ((R - r + 1)k + u_r w) + O(k + w)$. Choosing $u_r = \lceil r k / w \rceil$ equalizes every round $r$ at $(R + 1)k + O(k + w)$ while $\sum_{r=1}^R u_r = \frac{k R^2}{2 w} + O(R) = b$ gives $R = \sqrt{2 b w / k} + O(1)$, reducing the per-epoch stack constant from equal-round $X_{\mathrm{eq}} = 2\sqrt{b k w}$ to $X_{\mathrm{inc}} = \sqrt{2 b k w} = 2^{-1/2} X_{\mathrm{eq}}$. In the three-term balance $S(a, b) = c_1 a + c_2 b + c_3 T / (a\sqrt{b})$, weighted AM--GM with exact dual weights $(2/5, 1/5, 2/5)$ gives $\min_{a, b} S(a, b) \propto c_1^{2/5} c_2^{1/5} c_3^{2/5} T^{2/5}$; replacing $c_3$ by $2^{-1/2} c_3$ multiplies the optimum by $(2^{-1/2})^{2/5} = 2^{-1/5} \approx 0.87055$.
+\end{enumerate}
+This completes the proof of Theorem~\ref{thm:nonoblivious-one-tape}.
+\end{proof}
+
+\subsection{Exact Dimensional Law and Multi-Tape Coupling Obstruction}\label{sec:ddim-multitape}
+
+Theorem~\ref{thm:nonoblivious-one-tape} extends directly to $d$-dimensional single-work-tape machines via Lemma~\ref{lem:paterson-tiling}(3), isolating $d = 1$ as the unique dimension strictly below $\sqrt{T}$, while two short linear-programming duals explain precisely why $k \ge 2$ coupled work tapes do not inherit the $T^{2/5}$ bound.
+
+\begin{proposition}[$d$-Dimensional Single-Work-Tape Space Law and $k \ge 2$ Coupling Obstruction]\label{prop:ddim-and-multitape}
+Fix integer dimension $d \ge 1$ and tape count $k \ge 2$.
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{($d$-dimensional single-work-tape law):} Every deterministic non-oblivious offline $h$-input-head $d$-dimensional single-work-tape Turing machine running in time $T$ is simulated deterministically in space
+  \[
+    S_d^{\mathrm{pack}}(T) \;=\; O_d\left(T^{\frac{2d}{3d + 2}}\, (\log T)^{\frac{3d}{3d + 2}}\right),
+    \qquad
+    S_d^{\mathrm{unp}}(T) \;=\; O_d\left(T^{\frac{2d}{3d + 2}}\, (\log T)^{\frac{4d + 2}{3d + 2}}\right).
+  \]
+  In particular, the polynomial exponent $\gamma_d := \frac{2d}{3d + 2}$ satisfies $\gamma_d < 1/2$ if and only if $d = 1$ ($\gamma_1 = 2/5$), $\gamma_2 = 1/2$, and $\gamma_d > 1/2$ for every $d \ge 3$.
+  \item \emph{($k \ge 2$ coupled work-tape factorization obstruction):} Consider any $k$-work-tape Turing machine ($k \ge 2$) tiled into width-$a$ tiles with epochs of $b$ seam crossings and rounds of $u$ crossings ($E = \Theta(T / (a b))$, $R = \Theta(b / u)$). Across a round in which Tape~$2$ sweeps across $u$ tiles while interacting with an active Tape-$1$ tile $J_1$, the round consistency predicate does not factor into independent single-tile predicates:
+  \begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+    \item \emph{(Joint coupled tile bank):} Materializing the coupled component of $\Theta(u)$ tiles in one unfactored bank ($S \ge \Omega(u a)$) alongside round-frame stack $S \ge \Omega(\frac{T}{a u}\log T)$ forces $S = \Omega(\sqrt{T\log T})$ for all choices of $(a, b, u)$.
+    \item \emph{(Snapshots inside crossing records):} Restoring single-tile factorization by embedding the $a$-bit state of non-crossing tapes into every crossing record ($w = \Theta(a)$) imposes $S \ge \Omega(b a)$, $S \ge \Omega(\frac{T}{a u}\log T)$, and $S \ge \Omega(\frac{T}{a b} u a) = \Omega(\frac{T u}{b})$, forcing $S = \Omega(T^{2/3}\log^{1/3} T)$ for all $(a, b, u)$.
+  \end{itemize}
+\end{enumerate}
+\end{proposition}
+
+\emph{Conceptual insight.} In $d$ dimensions, an $a^d$-cell hypercube holds volume $a^d$ while Lemma~\ref{lem:paterson-tiling}(3) cuts crossings only in proportion to side length $T / a$; the ratio of volume growth ($a^d$) to crossing reduction ($1/a$) drops the polynomial exponent below $1/2$ exclusively at $d = 1$. On $k \ge 2$ work tapes, whenever one head crosses a seam, every other head sits in the interior of its own width-$a$ tile, so $a$ bits of live state cross the visit boundary rather than $O(\log T)$ bits; either keeping those coupled tiles together or copying $a$-bit snapshots into crossings restores $\Omega(\sqrt{T\log T})$ or $\Omega(T^{2/3}\log^{1/3} T)$.
+
+\begin{proof}
+(1) Apply Lemma~\ref{lem:paterson-tiling}(3) to search over $r \in \{0, \dots, a - 1\}^d$ ($O(d\log T)$ bits), guaranteeing a good shift with at most $\lfloor d T / a \rfloor$ face crossings. Each tile has volume $a^d$ bits, and each face-crossing record specifies tile coordinates in $\Z^d$, entry face ($2d$ choices), $(d - 1)$-dimensional entry offset in $\{0, \dots, a - 1\}^{d-1}$, state, input heads, and timestamp, totaling $w = O(d\log T)$ bits. Running the packed four-bank evaluator of Theorem~\ref{thm:nonoblivious-one-tape} with $E = \lceil(\lfloor d T/a\rfloor + 1)/b\rceil$ gives packed space $O_d(a^d + b\log T + \frac{T}{a\sqrt{b}}\log T)$. Setting $b = \lceil a^d / \log T \rceil$ and balancing $a^d = T\log^{3/2} T / a^{1 + d/2}$ yields $a^{(3d + 2)/2} = T\log^{3/2} T$, hence $S_d^{\mathrm{pack}}(T) = O_d(T^{\frac{2d}{3d+2}}(\log T)^{\frac{3d}{3d+2}})$. Unpacked banks $O_d(a^d\log T + b\log^2 T + \frac{T}{a\sqrt{b}}\log T)$ balance at $b = \lceil a^d / \log T \rceil$ and $a^{(3d+2)/2} = T\log^{1/2} T \implies a^d\log T = T^{\frac{2d}{3d+2}}(\log T)^{\frac{4d+2}{3d+2}}$. Finally, $2(2d) < 3d + 2 \iff d < 2$, $2(2d) = 3d + 2 \iff d = 2$, and $2(2d) > 3d + 2 \iff d \ge 3$.
+
+(2) Under joint coupled tile evaluation, multiplying $(S \ge c_1 u a)^{1/2}$ by $(S \ge c_2 \frac{T\log T}{a u})^{1/2}$ cancels $a$ and $u$ identically, yielding $S \ge \sqrt{c_1 c_2}\,\sqrt{T\log T}$. Under snapshot-in-crossing factorization, multiplying $(S \ge c_1 b a)^{1/3}$, $(S \ge c_2 \frac{T\log T}{a u})^{1/3}$, and $(S \ge c_3 \frac{T u}{b})^{1/3}$ cancels $a, b, u$ identically, yielding $S \ge (c_1 c_2 c_3)^{1/3}\, T^{2/3}\log^{1/3} T$.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}lrrrl@{}}
+\toprule
+Dimension / Tape Model & Exp.\ $\gamma_d$ & Packed Log & Unpacked Log & Comparison vs.\ $O(\sqrt{T\log T})$ \\
+\midrule
+$d = 1$, $1$ work tape & $2/5 = 0.4000$ & $3/5$ (Model~A: $1/5$) & $6/5$ & Unique sub-$\sqrt{T}$ dimension (saves $T^{1/10}$) \\
+$d = 2$, $1$ work tape & $1/2 = 0.5000$ & $3/4$ & $5/4$ & Improves $2$D $T^{2/3}$; matches $T^{1/2}$ \\
+$d = 3$, $1$ work tape & $6/11 \approx 0.5455$ & $9/11$ & $14/11$ & Strictly above $1/2$; improves $3$D $T^{3/4}$ \\
+$d = 4$, $1$ work tape & $4/7 \approx 0.5714$ & $6/7$ & $9/7$ & Strictly above $1/2$ \\
+$d = 1$, $k \ge 2$ tapes & $\ge 1/2$ (dual) & $\ge 1/2$ (or $T^{2/3} L^{1/3}$) & $\ge 1/2$ & Coupled component locks at $\Omega(\sqrt{T\log T})$ \\
+\bottomrule
+\end{tabular}
+\caption{Exact dimensional exponent law $\gamma_d = \frac{2d}{3d+2}$ for single-work-tape Turing machines and the $k \ge 2$ multi-tape coupling obstruction (Proposition~\ref{prop:ddim-and-multitape}; $L := \log T$).}
+\label{tab:ddim-multitape}
+\end{table}
+
+\subsection{Unconditional \texorpdfstring{$n^{5/2}$}{n\^{}(5/2)} Space--Time Separation and Honest Alternation-Trading Scope}\label{sec:n52-separation}
+
+Combining Theorem~\ref{thm:nonoblivious-one-tape} with the Deterministic Space Hierarchy Theorem~\cite{SHL1965} yields an unconditional $n^{5/2}$ time lower bound against $\DSPACE(n)$ for non-oblivious offline single-work-tape Turing machines, improving upon the classical $n^2$ threshold of Paterson~\cite{Paterson1972} and Williams~\cite{Williams2025} by a full $n^{1/2}/\polylog n$ factor. At the same time, we separate this unconditional space-hierarchy consequence cleanly from polynomial-time alternation trading~\cite{FvM2000,FLMV2005,vMR2005,Williams2008,BussWilliams2015}.
+
+\begin{theorem}[Unconditional $n^{5/2}$ Space--Time Separation, $\SAT$ Space Collapse, and Honest $\DTISP$ Boundary]\label{thm:n52-separation-and-honest-dtisp}
+For every fixed integer $h \ge 1$ of two-way or random-access read-only input heads and one one-dimensional read/write work tape:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{(Unconditional space--time separation):}
+  \[
+    \DSPACE(n) \;\not\subseteq\; \DTIME_{1\text{-work-tape},\, h}\left(o\left(\frac{n^{5/2}}{\log^{3/2} n}\right)\right)
+  \]
+  (and $\DSPACE(n) \not\subseteq \DTIME_{1\text{-tape}}(o(n^{5/2}/\log^{1/2} n))$ on combined Model~A; $o(n^{5/2}/\log^3 n)$ via the unpacked bound). In particular, the linear-reduction $\DSPACE(n)$-complete problem $\DLBA$ (Deterministic Linear Bounded Automaton Acceptance) requires time $\Omega(n^{5/2}/\log^{3/2} n)$ on every non-oblivious $h$-input-head one-work-tape machine.
+  \item \emph{(Unconditional sublinear-space $\SAT$ collapse):} If $\SAT \in \DTIME_{1\text{-work-tape}, h}(O(n^c))$ for any constant $c < 5/2$, then
+  \begin{align*}
+    \SAT &\;\in\; \DSPACE\left(O\left(n^{2c/5}\log^{3/5} n\right)\right) \\
+         &\;=\; \DSPACE\left(O\left(n^{1 - \frac{2(5/2 - c)}{5}}\log^{3/5} n\right)\right) \;\subseteq\; \DSPACE(o(n)).
+  \end{align*}
+  \item \emph{(Honest exponential-time versus $\DTISP$ alternation-trading scope boundary):} Theorem~\ref{thm:nonoblivious-one-tape} simulates time-$T$ machines in $\DSPACE(O(T^{2/5}\log^{3/5} T))$ using exponential deterministic time $2^{O(T^{2/5}\polylog T)}$ (due to clean leaf enumeration and recursive $\lambda$-interpolation); it does \emph{not} establish simultaneous $\DTISP(T, T^{2/5})$ or time-preserving $\mathrm{SEP\text{-}TIME}_{2/5}(T)$ witness decompositions. Therefore Theorem~\ref{thm:nonoblivious-one-tape} does \emph{not} unconditionally supply a $\gamma = 2/5$ speedup rule for polynomial-time alternation trading: the sharpest unconditional $\SAT$ and $\Sigma_k\SAT$ time lower bounds for non-oblivious offline one-work-tape machines remain anchored at $\gamma = 1/2$ (Table~\ref{tab:alternation-audit}), whereas the $\gamma = 2/5$ alternation-trading roots remain strictly conditional on a future time-preserving upgrade.
+\end{enumerate}
+\end{theorem}
+
+\emph{Conceptual insight.} Space-hierarchy diagonalization cares only about the deterministic space of a simulation, not its running time, so an exponential-time $O(T^{2/5}\log^{3/5} T)$-space simulator immediately lifts the unconditional $\DSPACE(n)$ time threshold from $n^2$ to $n^{5/2}/\log^{3/2} n$. By contrast, alternation trading for $\SAT$ and $\Sigma_k\SAT$ replaces deterministic time-$n^d$ blocks by polynomial-time $\Sigma_2$ verifiers with witness length $n^{d - (1-\gamma)\sigma}$ and kernel time $n^\sigma$; an exponential-time catalytic simulator cannot instantiate that kernel, cleanly separating unconditional space-hierarchy gains from conditional $\DTISP$ bounds.
+
+\begin{proof}
+(1) Suppose for contradiction that $\DSPACE(n) \subseteq \DTIME_{1\text{-work-tape}, h}(T(n))$ for some $T(n) = o(n^{5/2}/\log^{3/2} n)$ (using geometric doubling with the $\mathsf{TIMEOUT}$ absorbing record if $T$ is not space-constructible). Applying Theorem~\ref{thm:nonoblivious-one-tape}(2) yields
+\[
+  \DSPACE(n) \;\subseteq\; \DSPACE\left(O\left(T(n)^{2/5}\log^{3/5} T(n)\right)\right) \;=\; \DSPACE(o(n)),
+\]
+contradicting the Deterministic Space Hierarchy Theorem~\cite{SHL1965}. Substituting Theorem~\ref{thm:nonoblivious-one-tape}(3) (Model~A) gives $T(n)^{2/5}\log^{1/5} T(n) = o(n)$ whenever $T(n) = o(n^{5/2}/\log^{1/2} n)$, and substituting Theorem~\ref{thm:nonoblivious-one-tape}(1) gives $o(n^{5/2}/\log^3 n)$. Because every language in $\DSPACE(n)$ reduces to $\DLBA$ via a linear-length logspace reduction (with input length $O(n)$), $\DLBA$ cannot lie in $\DTIME_{1\text{-work-tape}, h}(o(n^{5/2}/\log^{3/2} n))$.
+
+(2) Immediate by composing the hypothesis $\SAT \in \DTIME_{1\text{-work-tape}, h}(O(n^c))$ with Theorem~\ref{thm:nonoblivious-one-tape}(2), since $2c/5 = 1 - \frac{2(5/2 - c)}{5} < 1$ whenever $c < 5/2$.
+
+(3) Every polynomial-time alternation-trading proof~\cite{FLMV2005,Williams2008,BussWilliams2015} alternates between a nondeterministic complementation assumption ($\NTIME(t) \subseteq \DTIME(t^c)$) and a time-preserving speedup rule reducing $\DTIME(n^d)$ into $\Sigma_2\mathrm{TIME}(n^{d - (1-\gamma)\sigma}, n^\sigma)$ (obtained from simultaneous $\DTISP(T, T^\gamma)$ or $O(T/L)$-bit crossing-sequence witnesses~\cite{MaassSchorr1987,vMR2005} at $\gamma = 1/2$). In Theorem~\ref{thm:nonoblivious-one-tape}, each leaf call to $\widetilde{\UpdateTile}_J$ and $M_J$ enumerates $2^{a + s_{\mathrm{prev}} w} = 2^{\Theta(T^{2/5}\polylog T)}$ clean configurations, so the simulation runs in time $2^{\Theta(T^{2/5}\polylog T)}$ rather than $\poly(T)$ and cannot instantiate a polynomial-time $\Sigma_2$ speedup rule at $\gamma = 2/5$. Table~\ref{tab:alternation-audit} records the exact rational cubic enclosures separating the unconditional $\gamma = 1/2$ bounds from the conditional $\gamma = 2/5$ bounds.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Level $k$ & Uncond.\ ($\gamma = 1/2$) & Check ($\gamma = 1/2$) & Cond.\ Only ($\gamma = 2/5$) & Check ($\gamma = 2/5$) \\
+\midrule
+$k = 1$ ($\SAT$) & $1.3406653218$ & $c = 1.340$ ($d < 1$) & $1.4266980539$ (needs $\DTISP$) & $c = 1.426$ ($d < 1$) \\
+$k = 2$ ($\Sigma_2\SAT$) & $1.6880837215$ & $c = 1.687$ ($d < 1$) & $1.8856394311$ (needs $\DTISP$) & $c = 1.885$ ($d < 1$) \\
+$k = 3$ ($\Sigma_3\SAT$) & $1.8472821766$ & $c = 1.846$ ($d < 1$) & $2.1384438344$ (needs $\DTISP$) & $c = 2.138$ ($d < 1$) \\
+Ceiling ($k \to \infty$) & $1/\gamma = 2.0000$ & -- & $1/\gamma = 2.5000$ (Thm.~\ref{thm:n52-separation-and-honest-dtisp}) & -- \\
+\bottomrule
+\end{tabular}
+\caption{Exact cubic enclosures comparing unconditional $\gamma = 1/2$ alternation-trading lower bounds for non-oblivious offline one-work-tape Turing machines against conditional-only $\gamma = 2/5$ roots (which would require a time-preserving $\DTISP(T, T^{2/5})$ upgrade of Theorem~\ref{thm:nonoblivious-one-tape}).}
+\label{tab:alternation-audit}
+\end{table}
+
+\section{Reversal-Layered Path-Seam Divide-and-Conquer and Serret Trinomial Towers}\label{sec:serret}
+
+Can deterministic space drop even below Theorem~\ref{thm:nonoblivious-one-tape}'s $O(T^{2/5}\log^{3/5} T)$ for non-oblivious offline single-work-tape Turing machines whose work space $W$ and inter-tile head reversals $\Drev$ satisfy $\Drev \ll W^{3/2}$? We first prove a single-level non-oblivious path-seam divide-and-conquer bound attaining $O(T^{3/8}\log T)$ at $\Drev = W = \sqrt{T}$ without obliviousness, and then lift it via explicit odd-degree Serret trinomial towers to arbitrary nesting depth $k \ge 1$, reaching $o(\Drev)$ across the entire wide regime $\alpha \in (0, 1/2]$ and surpassing Savitch's $O(\Drev\log W)$ bound~\cite{Savitch1970} without obliviousness.
+
+\subsection{Non-Oblivious Reversal-Layered Path-Seam Divide-and-Conquer}\label{sec:reversal-path-seam}
+
+\begin{theorem}[Non-Oblivious Reversal-Layered Path-Seam Divide-and-Conquer]\label{thm:reversal-path-seam}
+Let $M$ be any deterministic non-oblivious offline $h$-input-head single-work-tape Turing machine running in time $T$, visiting at most $W$ contiguous work-tape cells, and making at most $\Drev$ \emph{inter-tile head reversals} (changes in crossing direction $\mathsf{E} \leftrightarrow \mathsf{W}$ between consecutive tile-seam crossings; arbitrary data-dependent reversal locations and arbitrary intra-tile motion are permitted). Then $M$ is simulated deterministically in space
+\begin{align*}
+  S(W, \Drev) \;=\; O\Bigl(\min\Bigl\{&W,\;\; T^{2/5}\log^{3/5} T,\;\; \Drev\log W\log T, \\
+  &\Drev^{1/2}\, W^{1/4}\, (\log T)^{3/4}(\log W)^{1/4} \;+\; (W\Drev)^{1/3}(\log T)^{2/3}(\log W)^{1/3}\Bigr\}\Bigr).
+\end{align*}
+Whenever $\Drev \ge \sqrt{W\log W/\log T}$ (which includes every regime $\Drev = T^\alpha$, $W = T^{1 - \alpha}$ with $\alpha > 1/3$), the first summand dominates and yields $O(\Drev^{1/2} W^{1/4}(\log T)^{3/4}(\log W)^{1/4})$. In particular, whenever $W^{1/2} \ll \Drev \ll W^{3/2}$ ($\alpha \in (1/3, 3/5)$), this bound strictly improves upon trivial $O(W)$, Savitch's $O(\Drev\log W\log T)$, and Theorem~\ref{thm:nonoblivious-one-tape}'s $O(T^{2/5}\log^{3/5} T)$, attaining $O(T^{3/8}\log T)$ at $\Drev = W = \sqrt{T}$ with zero obliviousness assumption and meeting $T^{2/5}$ smoothly at $\alpha = 3/5$.
+\end{theorem}
+
+\emph{Conceptual insight.} Even when a non-oblivious head reverses at completely data-dependent tape coordinates, tagging every seam crossing with the integer count $\mathrm{rv}$ of completed inter-tile reversals guarantees strict monotonicity within each $\mathrm{rv}$-layer: every tile seam is crossed at most once per layer. Because each tile's consistency factor checks exact equality between its simulated outgoing exits and the guessed outgoing crossings on its two bounding seams, minimum-timestamp induction rules out spurious phantom heads in unvisited tiles and lets the round sum factor along the path graph $P_N$, evaluated by middle-seam divide-and-conquer at depth $\lceil\log_2 N\rceil$.
+
+\begin{proof}
+If $W$ or $\Drev$ is unknown in advance, standard geometric doubling over $(W, \Drev)$ discovers the halting run without increasing asymptotic space. Partition the $W$ work-tape cells into $N := \lceil W / a \rceil$ contiguous tiles $0, \dots, N - 1$ of width $a$, separated by $N - 1$ interior tile seams $0, \dots, N - 2$. Tag every seam crossing with an integer counter $\mathrm{rv} \in \{0, \dots, \Drev\}$ recording the number of completed inter-tile reversals strictly prior to that crossing: when a visit enters tile $J$ from direction $\mathrm{dir}_{\mathrm{in}} \in \{\START, \mathsf{E}, \mathsf{W}\}$ with counter $\mathrm{rv}$ and exits across seam $J - 1$ ($\mathrm{dir}_{\mathrm{out}} = \mathsf{W}$) or seam $J$ ($\mathrm{dir}_{\mathrm{out}} = \mathsf{E}$), assign $\mathrm{rv}_{\mathrm{out}} := \mathrm{rv}$ if $\mathrm{dir}_{\mathrm{out}} = \mathrm{dir}_{\mathrm{in}}$ (or $\mathrm{dir}_{\mathrm{in}} = \START$), and $\mathrm{rv}_{\mathrm{out}} := \mathrm{rv} + 1$ otherwise.
+
+\paragraph{Per-layer monotonicity.}
+Within any fixed layer $\mathrm{rv} \in \{0, \dots, \Drev\}$, the head crosses consecutive seams in a single direction ($\mathsf{E}$ or $\mathsf{W}$) without reversing between seam crossings, so \emph{every seam $j \in \{0, \dots, N - 2\}$ is crossed at most once at layer $\mathrm{rv}$}. Partition the reversal layers $\{0, \dots, \Drev\}$ into $E := \lceil(\Drev + 1)/b\rceil$ epochs of $b$ consecutive layers and split each epoch into $R := \lceil b / u \rceil$ rounds of $u$ layers. In round $r$ (covering layers $[v_0, v_0 + u)$), each seam $j$ carries a transcript $s_j$ of $u$ layer slots, each holding either $\NONE$ or a crossing record $(t, \mathrm{dir}, q, \mathrm{heads}, \mathrm{rv})$ of width $w = O(\log T)$, so $|s_j| \le u w$ bits.
+
+Define $C(e, J) \in \{0, 1\}^a$ as tile $J$'s tape content after executing all visits whose outgoing exit satisfies $\mathrm{rv}_{\mathrm{out}} < (e - 1)b$, and initialize slot~$0$ of $H(e, 0)$ to hold layer $(e - 1)b - 1$ of $H(e - 1, R)$ across all $N - 1$ seams (extracted via Lemma~\ref{lem:char2-packing-s3}(2)'s $3$-element $S_3$ trick in $2$ clean stack bits). For a round-$r$ seam pair $(s_{J-1}, s_J)$ flanking tile $J$ (with empty outer boundaries on $J = 0$ and $J = N - 1$), define tile $J$'s consistency factor $M_J(s_{J-1}, s_J; C(e, J), H(e, r - 1))$ to replay all chronological entries into tile $J$ ordered by timestamp $t$ (including any pending reversal entry from layer $v_0 - 1$ recorded in $H(e, r - 1)$ and all incoming crossings into tile $J$ in $(s_{J-1}, s_J)$) and verify \emph{exact set equality}:
+\begin{align*}
+  \bigl\{\text{simulated exits of tile } J \text{ with } &\mathrm{rv}_{\mathrm{out}} \in [v_0, v_0 + u)\bigr\} \\
+  &\;=\; \bigl\{\text{outgoing crossings from tile } J \text{ in } (s_{J-1}, s_J)\bigr\}.
+\end{align*}
+
+\paragraph{Uniqueness by minimum-timestamp induction (zero phantom heads).}
+Fix true inputs $(C(e, \cdot), H(e, r - 1))$ and let $\sigma^* = (s_0^*, \dots, s_{N-2}^*)$ be the true round-$r$ transcript. Clearly $\prod_{J=0}^{N-1} M_J(\sigma^*) = 1$. Suppose for contradiction that some assignment $\sigma = (s_0, \dots, s_{N-2}) \neq \sigma^*$ also satisfies $\prod_{J=0}^{N-1} M_J(\sigma) = 1$. Let $e^*$ be a crossing record of \emph{minimum timestamp $t^*$} in the symmetric difference $\sigma \triangle \sigma^*$, and let $J$ be the unique source tile from which $e^*$ is outgoing. Because every tile visit consumes at least one step, every entry into tile $J$ with timestamp strictly less than $t^*$ agrees identically between $\sigma$ and $\sigma^*$. Consequently tile $J$ simulates the exact same sequence of exits at timestamps $\le t^*$ under $\sigma$ as under $\sigma^*$, contradicting exact outgoing exit-set equality for tile $J$ on $e^* \in \sigma \triangle \sigma^*$. In particular, no spurious phantom head can appear in an unvisited region of the tape.
+
+\paragraph{Middle-seam path divide-and-conquer and space balance.}
+Because each factor $M_J$ depends solely on its two adjacent seams $(s_{J-1}, s_J)$, the round-$r$ polynomial sum over $\sigma = (s_0, \dots, s_{N-2})$ factors along the path graph $P_N$ and evaluates via middle-seam divide-and-conquer:
+\[
+  P[i \dots j](s_L, s_R) \;=\; \sum_{s_m} P[i \dots m](s_L, s_m)\, P[m + 1 \dots j](s_m, s_R)
+  \qquad \bigl(m := \lfloor (i + j)/2 \rfloor\bigr),
+\]
+holding at most $\lceil\log_2 N\rceil$ live seam guesses ($O(u w \log N)$ clean stack bits per epoch) and calling $\Eval(C(e, J), X_0)$ only at single-tile leaves $i = j = J$. With packed $\F_{2^{2p}}$ banks ($p = \Theta(\log T)$), tile banks $X_0, X_1$ use $O(a)$ bits, history banks $A_0, A_1$ use $O((W/a) b w) = O((W/a) b \log T)$ bits, and across $E = \lceil(\Drev + 1)/b\rceil$ epochs the recursion stack uses $O(\frac{\Drev}{b}(\frac{b}{u}\log T + u w \log N))$ bits ($u \in [1, b]$). Write $L := \log T$ and $g := \log W$.
+\begin{itemize}[leftmargin=1.6em,itemsep=1pt]
+  \item If $\Drev \ge \sqrt{W g / L}$, setting $a = \lceil\Drev^{1/2} W^{1/4} \allowbreak L^{3/4} g^{1/4}\rceil$, $b = \lceil a^2 / (W L) \rceil = \allowbreak\Theta(\Drev W^{-1/2}\allowbreak L^{1/2} g^{1/2}) \ge g$, and $u = \lceil\sqrt{b / \log N}\rceil \ge 1$ balances all four terms identically at $O(\Drev^{1/2} W^{1/4} L^{3/4} g^{1/4})$ (valid for $W \ge L g$, else trivial $O(W)$ wins).
+  \item If $W^{1/2} L^{-1/2} g^{-1} \le \Drev < \sqrt{W g / L}$, pinning $u = 1$, $a = \lceil(W\Drev)^{1/3} L^{2/3} g^{1/3}\rceil$, and $b = \lceil\Drev^{2/3} W^{-1/3} L^{1/3} g^{2/3}\rceil \ge 1$ balances tile bank, history bank, and divide-and-conquer stack at $O((W\Drev)^{1/3} L^{2/3} g^{1/3})$, dominating round frames $\Drev L$ across this interval.
+  \item For all $\Drev$ (in particular $\Drev < W^{1/2} L^{-1/2} g^{-1}$), setting $a = 1$ and $E = R = 1$ (zero catalytic banks, pure reversal-layered middle-seam divide-and-conquer) achieves Savitch's bound $O(\Drev L g)$.
+\end{itemize}
+Because $\Drev^{1/2} W^{1/4} L^{3/4} g^{1/4} \ge (W\Drev)^{1/3} L^{2/3} g^{1/3} \iff \Drev \ge \sqrt{W g / L}$, combining all three regimes with trivial $O(W)$ and Theorem~\ref{thm:nonoblivious-one-tape}(2) yields the stated bound.
+\end{proof}
+
+\subsection{Explicit Odd-Degree Serret Trinomial Field Towers}\label{sec:serret-lemma}
+
+To nest path-seam divide-and-conquer to arbitrary fixed depth $k \ge 1$ while keeping leaf-tile banks over a small $O(\log T)$-bit subfield, we use the classical cyclotomic trinomial family of Serret~\cite{Serret1866}, which admits zero-reduction sparse embeddings and $O(1)$-space bit-extraction trace projections.
+
+\begin{lemma}[Explicit Odd-Degree Serret Trinomial Tower and $O(1)$-Space Sparse Trace]\label{lem:serret-tower}
+For every integer $c \ge 0$, set $k(c) := 2\cdot 3^c$ and define the three-term polynomial
+\[
+  \Phi_{3^{c+1}}(x) \;:=\; x^{2\cdot 3^c} + x^{3^c} + 1 \;\in\; \F_2[x].
+\]
+Then:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item $\Phi_{3^{c+1}}(x)$ is irreducible over $\F_2$ of degree $k(c) = 2\cdot 3^c$ (yielding explicit extension fields within a factor of $3$ of any target bit width without irreducibility search).
+  \item For any integers $c_1 > c_2 \ge 0$, set $m := k(c_1)/k(c_2) = 3^{c_1 - c_2}$ (always odd). Letting $\alpha$ be a root of $\Phi_{3^{c+1}}$ for $c = c_1$ in $\F_{2^{k(c_1)}}$ and $\beta := \alpha^m$ (a root of $\Phi_{3^{c_2+1}}$), the unique field embedding $\F_{2^{k(c_2)}} \hookrightarrow \F_{2^{k(c_1)}}$ is the zero-reduction sparse coordinate map $\sum_{j=0}^{k(c_2)-1} u_j \beta^j \mapsto \sum_{j=0}^{k(c_2)-1} u_j \alpha^{j m}$.
+  \item The field trace $\Tr_{\F_{2^{k(c_1)}}/\F_{2^{k(c_2)}}}(v) := \sum_{t=0}^{m-1} v^{2^{t\cdot k(c_2)}}$ equals the $O(1)$-space sparse bit extraction
+  \begin{equation}\label{eq:serret-sparse-trace}
+    \Tr_{\F_{2^{k(c_1)}}/\F_{2^{k(c_2)}}}\left(\sum_{r=0}^{k(c_1)-1} v_r \alpha^r\right) \;=\; \sum_{j=0}^{k(c_2)-1} v_{j m}\, \beta^j
+  \end{equation}
+  (requiring zero field operations and $O(1)$ auxiliary bits). In particular, $\Tr$ is $\F_{2^{k(c_2)}}$-linear and satisfies $\Tr(u) = u$ for every $u \in \F_{2^{k(c_2)}}$ (including $\{0, 1\}$ and packed $p$-bit words).
+\end{enumerate}
+\end{lemma}
+
+\emph{Conceptual insight.} Because $2$ generates $(\Z/3^{c+1}\Z)^\times$ for every $c \ge 0$, the cyclotomic trinomial $\Phi_{3^{c+1}}$ defines a tower of odd-degree extensions whose Galois conjugates partition every non-subfield basis monomial $\alpha^r$ ($m \nmid r$) into cube-root-of-unity triples $\{x, x\omega, x\omega^2\}$ summing to $0$, while preserving every subfield monomial $\alpha^{j m}$ an odd number $m$ of times. Projecting an outer field element back into the small leaf subfield therefore reduces to sampling every $m$-th coefficient bit.
+
+\begin{proof}
+(1) Since $2 \equiv 2 \pmod 3$ and $2^2 = 4 \equiv 1 + 3 \pmod 9$, Lifting the Exponent gives $\operatorname{ord}_{3^{c+1}}(2) = \varphi(3^{c+1}) = 2\cdot 3^c$ for all $c \ge 0$. Hence the $3^{c+1}$-th cyclotomic polynomial $\Phi_{3^{c+1}}(x) = (x^{3^{c+1}} - 1)/(x^{3^c} - 1) = x^{2\cdot 3^c} + x^{3^c} + 1$ is irreducible over $\F_2$ of degree $k(c) = 2\cdot 3^c$.
+
+(2) The root $\alpha$ has multiplicative order $N := 3^{c_1 + 1}$, so $\beta := \alpha^m$ has order $N/m = 3^{c_2 + 1}$ and satisfies $\Phi_{3^{c_2+1}}(\beta) = 0$. Because $(k(c_2) - 1)m = k(c_1) - m < k(c_1)$, every power $\beta^j = \alpha^{j m}$ ($0 \le j < k(c_2)$) is already a basis vector of $\F_{2^{k(c_1)}}$ with zero modular reduction.
+
+(3) Set $q := 2^{k(c_2)}$. By Lifting the Exponent, $v_3(q - 1) = v_3(2^{2\cdot 3^{c_2}} - 1) = c_2 + 1$, so the Frobenius subgroup $H := \langle q \bmod N \rangle \subset (\Z/N\Z)^\times$ consists of all residues $h \equiv 1 \pmod{3^{c_2 + 1}}$ (order $m = 3^{c_1 - c_2}$). By $\F_2$-linearity of $\Tr$, check basis vectors $\alpha^r$ ($0 \le r < k(c_1)$): if $m \mid r$, write $r = j m$, so $\alpha^r = \beta^j \in \F_q$ and $\Tr(\beta^j) = m\beta^j = \beta^j$ because $m$ is odd. If $m \nmid r$, write $r = 3^s r'$ with $0 \le s < c_1 - c_2$ and $3 \nmid r'$. Then $h_0 := 1 + 3^{c_1 - s} \equiv 1 \pmod{3^{c_2 + 1}}$ lies in $H$ and shifts $r h \mapsto r h + r' 3^{c_1} = r h + r'(N/3)$ modulo $N$, partitioning $\{\alpha^{r h} : h \in H\}$ into triples $\{x, x\omega, x\omega^2\}$ where $\omega := \alpha^{r' N / 3} \in \F_4 \setminus \F_2$ satisfies $1 + \omega + \omega^2 = 0$; hence $\Tr(\alpha^r) = 0$.
+\end{proof}
+
+\subsection{Non-Oblivious \texorpdfstring{$k$}{k}-Level Serret Trinomial Towers Surpassing Savitch}\label{sec:serret-main}
+
+\begin{theorem}[Non-Oblivious $k$-Level Serret-Tower Path-Seam Divide-and-Conquer]\label{thm:nonoblivious-serret}
+Let $M$ be any deterministic non-oblivious offline $h$-input-head single-work-tape Turing machine running in time $T$, visiting at most $W$ contiguous work-tape cells, and making at most $\Drev$ inter-leaf-tile head reversals (changes in crossing direction $\mathsf{E} \leftrightarrow \mathsf{W}$ between consecutive width-$a_k$ leaf-tile seam crossings; arbitrary data-dependent reversal positions and arbitrary intra-leaf motion are permitted). Write $L := \log T$, $g := \log W$, and for every fixed nesting depth $k \ge 1$ define
+\begin{align*}
+  \sigma_k^{\mathrm{pack}} &\;:=\; \Drev^{\frac{2k^2}{2k^2 + k + 1}}\, W^{\frac{1}{2k^2 + k + 1}}\, L^{\frac{2k^2 + k}{2k^2 + k + 1}}\, g^{\frac{2k^2 - k}{2k^2 + k + 1}}, &
+  \tau_k^{\mathrm{pack}} &\;:=\; W^{\frac{1}{k + 1}}\, L^{\frac{k}{k + 1}}\, g^{\frac{2k^2 - k}{k + 1}}, \\
+  \sigma_k^{\mathrm{unp}} &\;:=\; \Drev^{\frac{2k^2}{2k^2 + k + 1}}\, W^{\frac{1}{2k^2 + k + 1}}\, L^{\frac{2k^2 + 2k + 1}{2k^2 + k + 1}}\, g^{\frac{2k^2 - k}{2k^2 + k + 1}}, &
+  \tau_k^{\mathrm{unp}} &\;:=\; W^{\frac{1}{k + 1}}\, L^{\frac{2k + 1}{k + 1}}\, g^{\frac{2k^2 - k}{k + 1}}.
+\end{align*}
+Then for every fixed $k \ge 1$, $M$ is simulated deterministically in space:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{(Packed Serret tower $\F_{2^p} \subset \F_{2^{3p}} = \F_{2^{m_k}} \subset \dots \subset \F_{2^{m_1}}$ with $p = 2\cdot 3^{c_p} = \Theta(\log T)$):}
+  \begin{equation}\label{eq:serret-packed}
+    S_k^{\mathrm{pack}}(W, \Drev) \;=\; O_k\left(\min\left\{W,\;\; \Drev L g,\;\; \sigma_k^{\mathrm{pack}} + \tau_k^{\mathrm{pack}}\right\}\right).
+  \end{equation}
+  In particular, whenever $\Drev^{k + 1} L \ge W g^{2k^2 - k}$ (equivalently $\tau_k^{\mathrm{pack}} \le \sigma_k^{\mathrm{pack}} \iff \sigma_k^{\mathrm{pack}} \le \Drev L$), we obtain $S_k^{\mathrm{pack}}(W, \Drev) = O_k(\sigma_k^{\mathrm{pack}})$ (which is $O_k(\Drev^{\frac{2k^2}{2k^2 + k + 1}} W^{\frac{1}{2k^2 + k + 1}} L^{\frac{4k^2}{2k^2 + k + 1}})$ since $W \le T$, and recovers Theorem~\ref{thm:reversal-path-seam} identically at $k = 1$).
+  \item \emph{(Unpacked Serret tower, one bit per $\F_{2^{m_j}}$ cell):}
+  \[
+    S_k^{\mathrm{unp}}(W, \Drev) \;=\; O_k\left(\min\left\{W,\;\; \Drev L g,\;\; \sigma_k^{\mathrm{unp}} + \tau_k^{\mathrm{unp}}\right\}\right),
+  \]
+  which equals $O_k(\sigma_k^{\mathrm{unp}})$ whenever $\Drev^{k + 1} \ge W L^k g^{2k^2 - k}$ (equivalently $\tau_k^{\mathrm{unp}} \le \sigma_k^{\mathrm{unp}} \iff \sigma_k^{\mathrm{unp}} \le \Drev L$).
+  \item \emph{(Wide non-oblivious regime surpassing Savitch without obliviousness):} Writing $\Drev = T^\alpha$ and $W = T^{1 - \alpha}$ across exact phase-transition thresholds $\alpha_{k, k+1} := \frac{4k + 3}{2k^2 + 10k + 5}$ (with $\alpha_{1, 2} = 7/17$, $\alpha_{2, 3} = 1/3$, $\alpha_{3, 4} = 15/53$, $\alpha_{4, 5} = 19/77$, $\alpha_{5, 6} = 23/105$, $\alpha_{6, 7} = 27/137$), optimizing $k = k^*(\alpha)$ strictly improves upon Theorem~\ref{thm:nonoblivious-one-tape}, Theorem~\ref{thm:reversal-path-seam}, and Savitch's $O(\Drev\log W)$ bound across $\alpha \in (0, 7/17)$, attaining $\widetilde{O}(T^{19/55})$ at $\alpha = 2/5$ ($k^* = 2$), $\widetilde{O}(T^{10/33})$ at $\alpha = 1/3$ ($k^* = 2$), $\widetilde{O}(T^{35/148})$ at $\alpha = 1/4$ ($k^* = 4$), $\widetilde{O}(T^{76/395})$ at $\alpha = 1/5$ ($k^* = 6$; $k = 4$ already attains $\widetilde{O}(T^{36/185})$), and $o(\Drev)$ for every constant $\alpha \in (0, 1/2]$ with zero obliviousness assumption.
+\end{enumerate}
+\end{theorem}
+
+\emph{Conceptual insight.} Nesting path-seam divide-and-conquer to depth $k$ splits the work tape geometrically into $k$ tile scales $W = a_0 \ge a_1 \ge \dots \ge a_k$, cutting the leaf tile bank from $W^{1/4}$ toward $W^{1/(2k^2+k+1)}$. Two structural mechanisms prevent the nested non-oblivious transcript from blowing up bank widths or inter-epoch dependencies: embedding the single $O(\log T)$-bit \texttt{pending\_entry} record inside each leaf-tile state $C_k$ decouples consecutive epochs so every history bank starts at zero ($H_j(e_1, 0) = 0$), while climbing the odd-degree Serret trinomial tower with packed $L_y(z)$ indicators confines the $O(R^{k-1}\log T)$-bit outer field strictly to the thin seam history banks and projects leaf updates back into the $O(\log T)$-bit subfield via the $O(1)$-space sparse trace~\eqref{eq:serret-sparse-trace}.
+
+\begin{proof}
+Partition the $W$ work-tape cells hierarchically into $k$ geometric levels $W = a_0 \ge a_1 \ge \dots \ge a_k \ge 1$ with branching factors $N_j := a_{j-1}/a_j$ ($g_j := \lceil\log_2 N_j\rceil \le \log_2 W$, $j = 1, \dots, k$), equal epoch heights $b_1 = \dots = b_k = b$ ($E_1 := \lceil(\Drev + 1)/b\rceil$, $E_2 = \dots = E_k = 1$), and equal round heights $u_1 = \dots = u_k = u$ ($R := \lceil b / u \rceil$).
+
+\paragraph{Global leaf-reversal monotonicity and \texttt{pending\_entry} decoupling.}
+Tag every seam crossing across any level-$j$ seam ($1 \le j \le k$) with the global leaf-level reversal counter $\mathrm{rv} \in \{0, \dots, \Drev\}$ (incremented whenever $M$ reverses crossing direction between consecutive width-$a_k$ leaf seams). Because every level-$j$ seam coincides with a level-$k$ leaf seam, within any fixed $\mathrm{rv}$-layer the head moves strictly monotonically across all seams at all levels $1, \dots, k$; hence every level-$j$ seam is crossed at most once per $\mathrm{rv}$-value and carries at most one crossing record of bit-width $w = O(\log T)$ per layer ($\le u w$ bits per round, $\le b w$ bits per epoch).
+
+At the boundary between outer epoch $e_1 - 1$ (layers $[(e_1 - 1)b - b,\; (e_1 - 1)b)$) and epoch $e_1$ (starting at layer $v^* := (e_1 - 1)b$), at most one leaf tile across the entire tape has an incoming crossing at layer $v^* - 1$ whose visit reverses inside that leaf tile to exit at layer $v^*$. Instead of carrying layer $v^* - 1$ through all $k$ history banks $A^{(1)}, \dots, A^{(k)}$, augment each leaf-tile state $C_k(e_1, J_1, \dots, j_k)$ with a single $w$-bit field \texttt{pending\_entry} (total width $a_k + w$ bits; at $e_1 = 0$, \texttt{pending\_entry} holds $\START$ in the unique leaf tile containing cell~$0$ and $\NONE$ elsewhere). When $\Eval(C_k)$ advances leaf tile $(J_1, \dots, j_k)$ across epoch $e_1 - 1$, it replays all chronological entries (starting from $C_k(e_1 - 1, \cdot)$ and its \texttt{pending\_entry}) whose simulated exit satisfies $\mathrm{rv}_{\mathrm{out}} < v^*$; if the unique entry at layer $v^* - 1$ reverses inside that leaf tile ($\mathrm{rv}_{\mathrm{out}} = v^*$), it is left unexecuted and stored as the new \texttt{pending\_entry} of $C_k(e_1, \cdot)$. Because within layer $v^* - 1$ each leaf tile is entered at most once, one $w$-bit field suffices with zero ambiguity. Consequently $H_j(e_1, 0) = 0$ identically for all $j = 1, \dots, k$, and exact per-leaf outgoing exit-set equality enforces uniqueness across all $k$ nested levels by the identical minimum-timestamp induction of Theorem~\ref{thm:reversal-path-seam}.
+
+\paragraph{Packed Serret field tower, three-bank leaf rotation, and degree accounting.}
+Set $L := \log T$ and $g := \log W$. Choose $p := 2\cdot 3^{c_p} = \Theta(L)$ large enough that $2^p > N_k(a_k + b w) + 4$, set $m_k := 3p = 2\cdot 3^{c_p + 1} = \Theta(L)$, and climb the explicit Serret trinomial tower of Lemma~\ref{lem:serret-tower}:
+\[
+  \F_{2^p} \;\subset\; \F_{2^{3p}} = \F_{2^{m_k}} \;\subset\; \F_{2^{m_{k-1}}} \;\subset\; \dots \;\subset\; \F_{2^{m_1}}
+  \qquad \bigl(m_j = 2\cdot 3^{c_j},\;\; m_{j-1}/m_j = 3^{c_{j-1} - c_j}\text{ odd}\bigr).
+\]
+Pack $p$ bits into one element $y \in \F_{2^p}$, so each $w$-bit crossing record occupies $O(1 + w/p) = O(1)$ packed cells. Its exact degree-$(2^p - 1)$ Lagrange indicator $L_y(z) = 1 \oplus (z \oplus y)^{2^p - 1}$ (Lemma~\ref{lem:char2-packing-s3}(1)) evaluates identically over every level $\F_{2^{m_j}}$ simultaneously. Allocate $2k$ history banks $A^{(1)}[0..1], \dots, A^{(k)}[0..1]$ over $\F_{2^{m_1}}$ (size $O(m_1 N_j b)$ bits packed; $O(m_1 N_j b w)$ bits unpacked) and $3$ leaf-tile banks $X^{(k)}[0..2]$ over the small subfield $\F_{2^{m_k}} = \F_{2^{3p}}$ (size $O(a_k + L)$ bits packed; $O(a_k L)$ bits unpacked).
+
+At every level $j < k$, $\Eval(H_j(e_1, r_j))$ executes middle-seam divide-and-conquer over $\F_{2^{m_j}}^\times$; at each coarse leaf tile $J_j$, it evaluates the level-$j$ tile consistency factor $M_{J_j}(s_L, s_R)$ by calling level $j + 1$ with outer dirty history banks $A^{(1..j)}$ held as fixed degree-$0$ constants in $\lambda_{j+1}$. Inside $\Eval(C_k(e_1, J_1, \dots, j_k), x_{\mathrm{dst}})$ ($e_1 \ge 1$), set $x_{\mathrm{prev}} := (x_{\mathrm{dst}} + 1) \bmod 3$ and $x_{\mathrm{tmp}} := (x_{\mathrm{dst}} + 2) \bmod 3$: nested interpolation loops over $\lambda_1 \in \F_{2^{m_1}}^\times, \dots, \lambda_k \in \F_{2^{m_k}}^\times$ load $H_1(e_1 - 1, R), \dots, H_k(e_1 - 1, R)$ into $A^{(1)}[0], \dots, A^{(k)}[0]$ (using $x_{\mathrm{tmp}}$ as scratch bank so $x_{\mathrm{dst}}$ and $x_{\mathrm{prev}}$ have zero conflict) and $C_k(e_1 - 1, \cdot)$ into $X^{(k)}[x_{\mathrm{prev}}]$, compute the multilinear update $Q(\lambda_1, \dots, \lambda_k) \in \F_{2^{m_1}}^{\lceil (a_k + w)/p\rceil}$, project back to $\F_{2^{m_k}}$ via Lemma~\ref{lem:serret-tower}'s $O(1)$-space sparse trace $\Tr_{\F_{2^{m_1}}/\F_{2^{m_k}}}(Q)$, and XOR into $X^{(k)}[x_{\mathrm{dst}}]$. Because $\Tr$ is $\F_{2^{m_k}}$-linear and fixes every packed word $y \in \F_{2^p} \subset \F_{2^{m_k}}$ (since $m_1 / m_k$ is odd), summing over all $\lambda_j \in \F_{2^{m_j}}^\times$ yields $\Tr(Q(0, \dots, 0)) = C_k(e_1, \cdot)$ while double-call unloading restores all $2k + 3$ banks bit-for-bit.
+
+To bound field bit-widths $m_j$, observe that at leaf level $k$, $\deg_{\lambda_k} \le N_k \cdot O((a_k + b w)/p)(2^p - 1) < 2^{2p} < 2^{3p} - 2 = |\F_{2^{m_k}}^\times| - 1$. In round $q \in \{1, \dots, R\}$ of level $k$, each packed cell read from earlier round $t < q$ of $A^{(k)}$ multiplies degree by $(2^p - 1)$, giving $e_q \le N_k(2^p - 1) O(\frac{u w}{p}\sum_{t<q} e_t + \frac{b w}{p} d_{\mathrm{in}})$, hence $e_R \le d_{\mathrm{in}}\cdot (2^{O(L)})^R$. Taking $\log_2$ absorbs both $w$ and $2^p$ into a single $L = \log T$ factor. Downward induction over $j = k - 1, \dots, 1$ yields
+\[
+  m_j \;=\; \Theta_k\left(R^{k - j}\, L\right) \quad (j = 1, \dots, k),
+  \qquad
+  m_1 \;=\; \Theta_k\left(\left(\prod_{m=1}^{k-1} \frac{b_m}{u_{m+1}}\right) L\right).
+\]
+
+\paragraph{Exact space optimization and unconditional feasibility.}
+Across all $E_1 = \lceil(\Drev + 1)/b\rceil$ epochs, total packed space satisfies: leaf bank $O(a_k)$, $k$ history banks $O(m_1 b_j a_{j-1}/a_j)$ ($j = 1, \dots, k$), Level-$1$ round frames $O((\Drev/u_1)m_1)$, Level-$j$ divide-and-conquer guess stacks $O((\Drev/b_j) g (u_j L + m_1))$ ($j = 1, \dots, k$), and $m_1 = \Theta_k(L\prod_{m=1}^{k-1}(b_m/u_{m+1}))$. Applying the exact positive integer dual weights $(1;\; 1, \dots, 1;\; k;\; k, 2k, \dots, 2k;\; 2k)$ (total weight $1 + k + k + k + 2k(k - 1) = 2k^2 + k + 1$, supplemented by $b_{j+1}/b_j \le 1$ with weights $k + j$) cancels every internal parameter $(a_1, \dots, a_k, b_1, \dots, b_k, u_1, \dots, u_k, m_1)$ identically: the exponents on the right-hand side collect $\Drev^{2k^2}$, $W^1$, $L^{k + 2k(k-1) + 2k} = L^{2k^2 + k}$, and $g^{k + 2k(k-1)} = g^{2k^2 - k}$, matching~\eqref{eq:serret-packed} on the nose. In the unpacked model, the leaf bank adds $L^1$ (weight~$1$) and the $k$ history banks add $L^k$ (weight~$1$ each), raising the $L$-exponent from $2k^2 + k$ to $2k^2 + 2k + 1$.
+
+Setting $\sigma := (\Drev^{2k^2} W L^{2k^2 + k} g^{2k^2 - k})^{1/(2k^2 + k + 1)}$ realizes all constraints simultaneously via the exact balanced primal parameters
+\begin{align*}
+  a_k &\;=\; \Theta(\sigma), &
+  N_1 = \dots = N_k &\;=\; \left(\frac{W}{\sigma}\right)^{1/k}, &
+  R &\;=\; \Theta_k\left(\frac{\Drev g L}{\sigma}\right), \\
+  m_1 &\;=\; \Theta_k\left(R^{k-1} L\right), &
+  u &\;=\; \Theta_k\left(\frac{\Drev m_1}{\sigma}\right), &
+  b &\;=\; R u.
+\end{align*}
+Direct substitution verifies $m_1 b N_1 = \Theta_k(\sigma)$, and confirms every feasibility constraint cleanly: first,
+\[
+  \frac{b}{\Drev} \;=\; \Theta_k\left(\left(\frac{g^{2k} L^{k + 1}}{\Drev^{k(k - 1)} W^{k + 1}}\right)^{\frac{1}{2k^2 + k + 1}}\right) \;\le\; 1
+\]
+for all $k \ge 1$ whenever $W$ exceeds $\polylog(T)$ (if $W \le \polylog(T)$, trivial $O(W)$ simulation already suffices); second, $m_1 / (u L) = \Theta_k(\sigma / (\Drev L)) \le 1$ and $u = \Theta_k(R^k / g) \ge g^{k - 1} \ge 1$ hold simultaneously whenever $\sigma \le \Drev L$, which is algebraically equivalent to $\Drev^{k+1} L \ge W g^{2k^2 - k}$ and to $\tau_k^{\mathrm{pack}} \le \sigma_k^{\mathrm{pack}}$ (raising $\tau_k^{\mathrm{pack}} / \sigma_k^{\mathrm{pack}}$ to $2k^2 + k + 1$ yields $(W g^{2k^2 - k} / (\Drev^{k+1} L))^{2k^2/(k+1)}$). Whenever $\sigma_k^{\mathrm{pack}} > \Drev L$ (so $\tau_k^{\mathrm{pack}} > \sigma_k^{\mathrm{pack}} > \Drev L$), pinning $R := \lceil g \rceil$, $u := \lceil g^{k - 1} \rceil \ge 1$, $b := R u = \Theta_k(g^k)$, $m_1 := \Theta_k(g^{k-1} L) = \Theta_k(u L)$, and balancing leaf bank $a_k$ against history banks $g^{2k-1} L (W/a_k)^{1/k}$ sets $a_k = \Theta_k(\tau_k^{\mathrm{pack}})$ and achieves $O_k(\Drev L + \tau_k^{\mathrm{pack}}) = O_k(\tau_k^{\mathrm{pack}})$ (assuming $\Drev \ge g^k$; if $\Drev < g^k$, reversal-layered Savitch achieves $O(\Drev L g)$ directly). Combining both regimes with trivial $O(W)$ and Savitch $O(\Drev L g)$ establishes~\eqref{eq:serret-packed}; the identical argument with leaf bank $a_k L$ and history banks $m_1 b L N_j$ yields the unpacked bound with $\tau_k^{\mathrm{unp}} \le \sigma_k^{\mathrm{unp}} \iff \sigma_k^{\mathrm{unp}} \le \Drev L \iff \Drev^{k+1} \ge W L^k g^{2k^2 - k}$. In the wide regime $\Drev = T^\alpha$, $W = T^{1 - \alpha}$ ($\alpha \in (\frac{1}{k+2}, \frac{2k+1}{4k+1}]$), letting $\delta := \alpha - \frac{2k^2\alpha + 1 - \alpha}{2k^2 + k + 1} = \frac{(k+2)\alpha - 1}{2k^2 + k + 1} > 0$ gives $\sigma_k^{\mathrm{pack}} \ll \Drev L$ and $m_1 = \widetilde{\Theta}(T^{(k-1)\delta}) \ll u L = \widetilde{\Theta}(T^{k\delta})$. Equating $s_k(\alpha) = s_{k+1}(\alpha)$ yields $\alpha_{k, k+1} = \frac{4k + 3}{2k^2 + 10k + 5}$; in particular, $\alpha_{5, 6} = 23/105 > 1/5 > 27/137 = \alpha_{6, 7}$ uniquely selects $k^* = 6$ ($s_6(1/5) = 76/395$) at $\alpha = 1/5$, and choosing $k > \frac{1}{\alpha} - 2$ gives $s_k(\alpha) < \alpha$ for every constant $\alpha \in (0, 1/2]$, establishing Table~\ref{tab:serret-wide}.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{}lrrrrl@{}}
+\toprule
+Regime ($\Drev \times W$) & Thm.~\ref{thm:nonoblivious-one-tape} & Savitch & Thm.~\ref{thm:reversal-path-seam} ($k=1$) & Thm.~\ref{thm:nonoblivious-serret} (Optimal $k^*$) & Gain \\
+\midrule
+$\alpha = 2/5$ ($T^{2/5}\times T^{3/5}$) & $T^{0.400}$ & $T^{0.400} L$ & $T^{7/20} = T^{0.3500}$ & $k^*=2$: $O(T^{19/55} L^{16/11})$ & $T^{1/220}$ over $k=1$ \\
+$\alpha = 1/3$ ($T^{1/3}\times T^{2/3}$) & $T^{0.400}$ & $T^{0.333} L$ & $T^{1/3} = T^{0.3333}$ & $k^*=2$: $O(T^{10/33} L^{16/11})$ & $T^{1/33}$ below $T^{1/3}$ \\
+$\alpha = 1/4$ ($T^{1/4}\times T^{3/4}$) & $T^{0.400}$ & $T^{0.250} L$ & $T^{5/16} = T^{0.3125}$ & $k^*=4$: $O(T^{35/148} L^{64/37})$ & $T^{1/74}$ below Savitch \\
+$\alpha = 1/5$ ($T^{1/5}\times T^{4/5}$) & $T^{0.400}$ & $T^{0.200} L$ & $T^{3/10} = T^{0.3000}$ & $k^*=6$: $O(T^{76/395} L^{144/79})$ & $T^{3/395}$ below Savitch \\
+\bottomrule
+\end{tabular}
+\caption{Wide non-oblivious single-work-tape compression across $k$-level Serret trinomial towers (Theorem~\ref{thm:nonoblivious-serret}; $L := \log T$; at $\alpha = 1/4$, $k = 3$ already achieves $\widetilde{O}(T^{21/88}) \approx \widetilde{O}(T^{0.2386})$, and at $\alpha = 1/5$, $k = 4, 5$ achieve $\widetilde{O}(T^{36/185}), \widetilde{O}(T^{27/140})$).}
+\label{tab:serret-wide}
+\end{table}
+
+\section{The Complete Non-Oblivious Hybrid-Memory Phase Diagram}\label{sec:hybrid}
+
+How much random-access or secondary-tape memory can be attached to a deterministic non-oblivious offline single-work-tape Turing machine while still strictly improving upon $O(\sqrt{T})$ and $O(\sqrt{T\log T})$ deterministic space? We resolve the complete phase diagram across three canonical hybrid architectures, proving tight linear-programming duals and isolating the exact leaf-enumeration stacking obstruction that governs backward RAM lookup.
+
+\subsection{One-Work-Tape Machine Plus an \texorpdfstring{$s$}{s}-Bit Free Random-Access Cache}\label{sec:hybrid-cache}
+
+\begin{theorem}[Non-Oblivious One-Work-Tape Plus $s$-Bit Free Random-Access Cache]\label{thm:hybrid-cache}
+Let $M$ be any deterministic non-oblivious offline $h$-input-head single-work-tape Turing machine running in time $T$, augmented with an $s$-bit free random-access cache (arbitrary reads and writes to all $s$ bits at every step with zero spatial locality constraint). Write $L := \log T$. Applying Paterson shifted tiling to Tape~$1$ and packing the full $s$-bit cache snapshot inside every crossing record ($w = s + O(L)$ bits, packed into $\lceil w/p \rceil = O(1 + s/L)$ cells of $\F_{2^p} \subset \F_{2^{2p}}$ via~\eqref{eq:packed-lagrange}) simulates $M$ deterministically in space
+\[
+  S_{\mathrm{cache}}^{\mathrm{pack}}(T, s) = \begin{cases}
+    O\bigl((T(s + L))^{2/5} L^{1/5}\bigr) & s + L \le T^{1/4} L^{3/4}\;\text{(Reg.~1: } u^* \ge 1\text{)}, \\[6pt]
+    O\bigl(T^{1/3}(s + L)^{2/3}\bigr) & T^{1/4} L^{3/4} \le s + L \le T^{1/2} L^{1/2}\;\text{(Reg.~2: } u = 1\text{, 0-log)}, \\[6pt]
+    O\bigl(T^{2/3} L^{1/3}\bigr) & s + L \ge T^{1/2} L^{1/2}\;\text{(Reg.~3: Bit-RAM)}.
+  \end{cases}
+\]
+(Unpacked $\F_{2^k}$ in Regime~1 gives $O((T(s + \log T))^{2/5}(\log T)^{4/5})$, recovering Theorem~\ref{thm:nonoblivious-one-tape}(1) at $s = 0$; combined Model~A replaces $s + \log T$ by $s + 1$, recovering Theorem~\ref{thm:nonoblivious-one-tape}(3) at $s = 0$.) In particular, $S_{\mathrm{cache}}^{\mathrm{pack}}(T, s)$ strictly improves upon Paterson's $O(\sqrt{T})$ for every free cache $s = o(T^{1/4}/\log^{1/2} T)$, strictly improves upon Williams's $O(\sqrt{T\log T})$ for every $s = o(T^{1/4}\log^{3/4} T)$, and in Regime~2 achieves logarithm-free sub-$T^{2/3}$ space (such as $O(T^{5/9})$ at $s = T^{1/3}$) across $s + \log T \in [T^{1/4}\log^{3/4} T,\; o(T^{1/2}))$ and sub-$T^{2/3}\log^{1/3} T$ space up to $s + \log T = o(T^{1/2}\log^{1/2} T)$, meeting Regime~3 continuously.
+\end{theorem}
+
+\emph{Conceptual insight.} Treating an $s$-bit random-access cache as an extension of the finite control enlarges every Tape-$1$ seam-crossing record from $O(\log T)$ bits to $s + O(\log T)$ bits without breaking single-tile factorization, because intra-tile cache mutations remain completely local to clean leaf replay. While $s + \log T \le T^{1/4}\log^{3/4} T$, round batching stays active ($u^* \ge 1$) and the exponent rises smoothly as $\frac{2}{5}(1 + \beta)$ for $s = T^\beta$, crossing $1/2$ at $\beta = 1/4$; above that threshold, pinning $u = 1$ eliminates round-frame dominance completely and yields the logarithm-free balance $T^{1/3}(s + \log T)^{2/3}$ all the way to $s + \log T = T^{1/2}\log^{1/2} T$.
+
+\begin{proof}
+Because Tape~$1$ moves by at most $\pm 1$ per step, Lemma~\ref{lem:paterson-tiling}(1) guarantees a good shift $r^* \in \{0, \dots, a - 1\}$ with at most $\lfloor T/a \rfloor$ crossings. Inside clean leaf replay for $\UpdateTile_J$ and $M_J$, holding the $s$-bit cache locally alongside the $a$-bit tile requires $a + s$ clean scratch bits (never stacked across recursive calls). With packed $\F_{2^{2p}}$ banks ($p = \Theta(L)$), tile banks $X_0, X_1$ use $O(a)$ bits, history banks $A_0, A_1$ use $O(b(s + L))$ bits, and across $E = \lceil(\lfloor T/a\rfloor + 1)/b\rceil$ epochs with round size $u \in [1, b]$, the exact space constraints are:
+\[
+  (1)\; S \ge a, \qquad
+  (2)\; S \ge b(s + L), \qquad
+  (3)\; S \ge \frac{T}{a u} L, \qquad
+  (4)\; S \ge \frac{T}{a b} u(s + L), \qquad
+  (5)\; u \ge 1.
+\]
+\emph{Regime~1 ($s + L \le T^{1/4} L^{3/4}$):} Balancing $(1)$--$(4)$ sets $a = \lceil (T(s + L))^{2/5} L^{1/5} \rceil$, $b = \lceil a / (s + L) \rceil = \Theta(T^{2/5}(s + L)^{-3/5} L^{1/5})$, and $u^* = \sqrt{b L / (s + L)} = \Theta(T^{1/5} (s + L)^{-4/5} L^{3/5})$. Note that $u^* \ge 1 \iff T^{1/5} L^{3/5} \ge (s + L)^{4/5} \iff s + L \le T^{1/4} L^{3/4}$, and every constraint evaluates to $O((T(s + L))^{2/5} L^{1/5})$. Multiplying $(1)^{2/5}(2)^{1/5}(3)^{1/5}(4)^{1/5}$ cancels $a, b, u$ identically, certifying dual optimality inside this crossing-carry design.
+
+\emph{Regime~2 ($T^{1/4} L^{3/4} \le s + L \le T^{1/2} L^{1/2}$):} Pin $u = 1$, $a = \lceil T^{1/3}(s + L)^{2/3} \rceil$, and $b = \lceil T^{1/3}(s + L)^{-1/3} \rceil \ge 1$ (valid whenever $s + L \le T$, which holds across $s + L \le T^{1/2} L^{1/2}$ for all $T \ge L$). Constraints $(1)$, $(2)$, and $(4)$ all equal $O(T^{1/3}(s + L)^{2/3})$ with zero $\log T$ factor, while round-frame stack $(3) = \frac{T}{a} L = T^{2/3}(s + L)^{-2/3} L \le T^{1/3}(s + L)^{2/3} \iff T^{1/3} L \le (s + L)^{4/3} \iff s + L \ge T^{1/4} L^{3/4}$. At $s + L = T^{1/2} L^{1/2}$, Regime~2 evaluates to $O(T^{2/3} L^{1/3})$, meeting Regime~3 continuously. Multiplying $(1)^{1/3}(2)^{1/3}(4)^{1/3}(5)^{1/3}$ cancels $a, b, u$ identically, certifying exact dual optimality.
+
+\emph{Regime~3 ($s + L \ge T^{1/2} L^{1/2}$):} Simulating the coupled machine directly as a non-oblivious $T$-time Bit-RAM (Theorem~\ref{thm:joint-ram-evaluator}(2) at $M = k T$) yields $O(T^{2/3}\log^{1/3} T)$. Comparing $(T(s + L))^{2/5} L^{1/5}$ against $T^{1/2}$ and $T^{1/2} L^{1/2}$ directly yields the thresholds $s = o(T^{1/4}/\log^{1/2} T)$ and $s = o(T^{1/4}\log^{3/4} T)$.
+\end{proof}
+
+\subsection{Sparse-Write / Sparse-Access RAM and Asymmetric Two-Work-Tape Machines}\label{sec:hybrid-sparse}
+
+Now attach to a time-$T$ non-oblivious one-work-tape machine either an auxiliary $N = \poly(T)$-address Bit-RAM making at most $W_2 = T^{\alpha_2}$ writes and $R_2 = T^{\rho_2}$ reads ($A_2 := W_2 + R_2 = T^{\beta_2}$ total accesses), or a second one-dimensional read/write Work Tape~$2$ making at most $M_2 = T^{\mu_2}$ head moves (with arbitrary unbounded reads and writes of Tape~$2$'s currently scanned cell).
+
+\begin{theorem}[Sparse-Write RAM, Sparse-Access RAM, and Asymmetric Two-Work-Tape Space Laws]\label{thm:hybrid-sparse-ram-twotape}
+Write $L := \log T$. Every deterministic non-oblivious machine in the hybrid models above is simulated deterministically in space:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{(Algorithm~A, outer write-transcript enumeration with unlimited $R_2 = T$ RAM reads):}
+  \begin{align*}
+    S_{\mathrm{A}}(T, W_2) &\;=\; O\left(T^{2/5}\log^{3/5} T \;+\; W_2\log T\right), \\
+    \sigma_{\mathrm{A}}(\alpha_2) &\;=\; \max\left(\frac{2}{5},\; \alpha_2\right) \qquad (\alpha_2 \le 2/3).
+  \end{align*}
+  This preserves exact exponent $2/5$ up to $\alpha_2 \le 2/5$ ($W_2 \le T^{2/5}/\log^{2/5} T$ RAM writes are completely absorbed even with $T$ random-access reads) and strictly improves upon $O(\sqrt{T})$ for all $\alpha_2 < 1/2$ ($W_2 = o(\sqrt{T}/\log T)$).
+  \item \emph{(Algorithm~B, unified factored simulation for sparse-access RAM and asymmetric two-work-tape TMs):}
+  \[
+    S_{\mathrm{B}}(T, W_2, R_2) \;=\; O\left(T^{2/5}\log^{3/5} T \;+\; W_2^{2/3}\log T \;+\; R_2^{2/3}\log^{2/3} T\right),
+  \]
+  \[
+    S_{\text{2-tape}}(T, M_2) \;=\; O\left(T^{2/5}\log^{3/5} T \;+\; M_2^{2/3}\log T\right).
+  \]
+  Both preserve exact exponent $2/5$ all the way to $\beta_2, \mu_2 \le 3/5$ (more than $\sqrt{T}$ RAM accesses or Tape-$2$ moves are completely absorbed) and strictly improve upon $O(\sqrt{T\log T})$ for all $\beta_2, \mu_2 < 3/4$ ($A_2, M_2 = o(T^{3/4}/\log^{3/2} T)$).
+  \item \emph{(Leaf-enumeration stacking obstruction for backward RAM lookup):} Calling a recursive backward last-write scanner $\mathrm{Old}_{\mathrm{RAM}}(e - 1, x)$ from inside a Tape-$1$ leaf factor $M_{J_1}$'s enumeration over $(v_X, v_A) \in \{0, 1\}^{a_1} \times \{0, 1\}^{s_{\mathrm{prev}} w}$ suspends $a_1$ bits of $v_X$ across all $E$ epochs ($E\cdot a_1 \ge T/b_1$), preventing direct plug-in of backward RAM lookup when RAM read addresses depend on dirty Tape-$1$ contents. By contrast, when RAM read addresses are Tape-$1$-oblivious, $\mathrm{Old}_{\mathrm{RAM}}$ sits strictly outside every leaf enumeration and combines directly with Theorem~\ref{thm:joint-ram-evaluator}(1) to give $O(T^{2/5} L^{3/5} + \sqrt{W_2} L + (W_2 M_2 \ell)^{1/3} L^{2/3})$.
+\end{enumerate}
+\end{theorem}
+
+\emph{Conceptual insight.} An auxiliary memory becomes expensive only when its state must be copied through Tape-$1$ crossing records or held open across recursive calls. When RAM writes are sparse ($W_2 \ll \sqrt{T}$), fixing the entire $W_2$-write transcript once at the outermost level answers arbitrarily many reads inside Tape-$1$ leaves in $O(\log T)$ space with zero recursion penalty (Algorithm~A). When total auxiliary accesses or Tape-$2$ moves are below $T^{3/4}$, guessing the round's auxiliary entries cleanly decouples Tape-$1$ tile replay ($M_{J_1}^{(1)}$, reading only $X_1$) from auxiliary memory continuity ($M_{J_2}^{(2)}$, reading only $X_2$), reducing the auxiliary cost to the $2/3$-power balance $M_2^{2/3}\log T$ while leaving Tape-$1$ at $T^{2/5}\log^{3/5} T$ (Algorithm~B).
+
+\begin{proof}
+(1) \emph{Algorithm~A:} At the outermost level (never stacked inside recursion), enumerate every candidate chronological sequence $\mathcal{W} = ((t_1, x_1, v_1), \dots, (t_{W_2}, x_{W_2}, v_{W_2}))$ of at most $W_2$ RAM writes ($O(W_2\log T)$ clean bits). With $\mathcal{W}$ held read-only on the outer level, run the packed four-bank evaluator of Theorem~\ref{thm:nonoblivious-one-tape}(2) on Tape~$1$ ($O(T^{2/5}\log^{3/5} T)$ bits, crossing records of width $w = O(\log T)$ carrying zero RAM state). Inside clean leaf replay of any Tape-$1$ tile visit $[t_{\mathrm{in}}, t_{\mathrm{out}})$ within $\UpdateTile_J$ and $M_J$:
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+  \item Every RAM read of address $x$ at step $t$ is answered cleanly in $O(\log T)$ space by scanning $\mathcal{W}$ for the last entry $(t_i, x_i, v_i)$ with $x_i = x$ and $t_i < t$ (defaulting to the locally computable initial RAM value if none exists).
+  \item Each visit verifies that the RAM writes executed during $[t_{\mathrm{in}}, t_{\mathrm{out}})$ coincide identically with the restriction $\mathcal{W}|_{[t_{\mathrm{in}}, t_{\mathrm{out}})}$, transitioning to a canonical absorbing mismatch record $\MISMATCH$ on any discrepancy (and verifying at halt that no trailing entries remain in $\mathcal{W}$).
+\end{itemize}
+By induction on the earliest mismatched timestamp, the true write log $\mathcal{W}^*$ is the unique transcript avoiding $\MISMATCH$ across all visits, yielding total deterministic space $O(T^{2/5}\log^{3/5} T + W_2\log T)$.
+
+(2) \emph{Algorithm~B (asymmetric two-work-tape and sparse-access RAM):} Apply Paterson shifted tiling to Tape~$1$ (tile width $a_1$, shift $r_1^* \in \{0, \dots, a_1 - 1\}$, at most $\lfloor T/a_1 \rfloor$ crossings), and partition Tape~$2$ (respectively Bit-RAM) into single-cell locations $a_2 = 1$ (so each of the $M_2$ Tape-$2$ head moves, or each RAM access, is a single-cell transition). Define a \emph{unified event} to be either a Tape-$1$ seam crossing or a Tape-$2$ head move (respectively RAM write or read). Carry Tape~$1$'s local tile offset $o_1 \in [0, a_1)$ and Tape~$2$'s head position $p_2$ together with the outgoing symbol written to the departed cell and the guessed incoming symbol of the entered cell inside each unified event record ($w = O(L)$ bits). Maintain six global dirty packed $\F_{2^{2p}}$ banks: $X_1[0..1]$ ($O(a_1)$ bits for Tape-$1$ tiles), $X_2[0..1]$ ($O(L)$ bits for a single Tape-$2$ or RAM cell), and $A[0..1]$ (unified epoch transcript).
+
+Close unified epochs whenever Tape-$1$ crossings reach $b_1$, Tape-$2$ moves reach $b_2$ (respectively RAM writes reach $b_w$ or RAM reads reach $b_r$), and close unified rounds at $u_1$, $u_2$ (respectively $u_w, u_r$). A round guess $\sigma$ specifies the round's Tape-$1$ crossings together with the entries/exit snapshots of the round's Tape-$2$ moves (or $(\mathrm{addr}, \mathrm{val})$ pairs for RAM accesses). The round consistency predicate therefore \emph{factors strictly}:
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+  \item $M_{J_1}^{(1)}$ loads only $C_1(e, J_1)$ into $X_1[0]$ (zero access to $X_2$), replays all intervals of Tape~$1$ inside tile $J_1$ using the guessed Tape-$2$ / RAM read values in $\sigma$ (and continuing across any internal Tape-$2$ moves or RAM accesses paused inside $J_1$), and verifies all outgoing events and written values;
+  \item $M_{J_2}^{(2)}$ loads only $C_2(e, J_2)$ into $X_2[0]$ (zero access to $X_1$, no Tape-$1$ replay), scans earlier epoch writes to cell $J_2$ in $A_{1-i}$ and round-$r$ writes in $\sigma$, and verifies exact memory continuity for every read/entry of cell $J_2$ in $\sigma$.
+\end{itemize}
+For asymmetric two-work-tape machines ($N_{\mathrm{ev}} = \lfloor T/a_1 \rfloor + M_2$ events of width $O(L)$), balancing $X_1$ ($a_1$), $A$-bank ($b L$), round frames ($\frac{N_{\mathrm{ev}}}{u} L$), and guess stack ($\frac{N_{\mathrm{ev}}}{b} u L$) at $u = \sqrt{b}$ and $b = N_{\mathrm{ev}}^{2/3}$ yields $S = O(a_1 + (T/a_1 + M_2)^{2/3} L)$; choosing $a_1 = \lceil T^{2/5} L^{3/5} \rceil$ gives $O(T^{2/5} L^{3/5} + M_2^{2/3} L)$.
+
+For sparse-access Bit-RAM ($W_2$ writes, $R_2$ reads), observe that future rounds and $\UpdateTile_{J_1}$ never need the \emph{addresses} of past RAM reads stored inside $A$: each Tape-$1$ crossing record carries the starting offset into the epoch's $1$-bit read-answer stream, and Tape-$1$ clean leaf replay computes every read address deterministically, consuming only the $1$-bit read value from $A$. Storing $b_r$ read values in $O(b_r)$ bits inside $A$ (while $\sigma$ still guesses $u_r$ pairs $(\mathrm{addr}, \mathrm{val})$ in $O(u_r L)$ stack bits so $M_x^{(2)}$ knows which cell $x$ to load) gives the read-component balance: $A$-bank $b_r$, round frames $\frac{R_2}{u_r} L$, and guess stack $\frac{R_2}{b_r} u_r L$. Minimizing at $u_r = \sqrt{b_r}$ and $b_r = R_2^{2/3} L^{2/3}$ yields $O(R_2^{2/3} L^{2/3})$ (while writes retain $(\mathrm{addr}, \mathrm{val})$ in $A$ and contribute $O(W_2^{2/3} L)$), giving $O(T^{2/5} L^{3/5} + W_2^{2/3} L + R_2^{2/3} L^{2/3})$.
+
+(3) If a Tape-$1$ leaf factor $M_{J_1}$ enumerates $(v_X, v_A) \in \{0, 1\}^{a_1} \times \{0, 1\}^{s_{\mathrm{prev}} w}$ and encounters a RAM read whose address $x = x(v_X, v_A)$ depends on the enumerated dirty tile bits $v_X$, invoking a recursive $\mathrm{Old}_{\mathrm{RAM}}(e - 1, x)$ inside the $v_X$-loop must retain the $a_1$-bit loop variable $v_X$ on the recursion stack while descending through epochs $e - 1, \dots, 1$, requiring $\Omega(E \cdot a_1) = \Omega((T/(a_1 b_1)) a_1) = \Omega(T / b_1)$ stack bits (which paired with $A$-bank $b_1$ forces $\Omega(\sqrt{T})$). Conversely, if every RAM read address is Tape-$1$-oblivious, $\mathrm{Old}_{\mathrm{RAM}}(e - 1, x)$ runs cleanly before entering the $v_X$-loop, combining cleanly with Theorem~\ref{thm:joint-ram-evaluator}(1).
+\end{proof}
+
+\begin{remark}[Logarithmic sharpening for asymmetric two-work-tape machines]\label{rem:twotape-a2-log}
+Unlike an arbitrary-address Bit-RAM, Work Tape~$2$ moves by at most $\pm 1$ per step. Tiling Tape~$2$ into width-$a_2 = \Theta(\log T)$ tiles under a second Paterson shift $r_2^* \in \{0, \dots, a_2 - 1\}$ keeps crossing width $w = 2a_2 + O(\log T) = O(\log T)$ while shrinking Tape-$2$ seam crossings from $M_2$ to $\lfloor M_2 / a_2 \rfloor = O(M_2 / \log T)$, sharpening the asymmetric two-work-tape bound in Theorem~\ref{thm:hybrid-sparse-ram-twotape}(2) further to $O(T^{2/5}\log^{3/5} T + M_2^{2/3}\log^{1/3} T)$ whenever $M_2 \ge \log T$.
+\end{remark}
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.55cm}>{\raggedright\arraybackslash}p{4.35cm}>{\raggedright\arraybackslash}p{2.35cm}>{\raggedright\arraybackslash}p{3.75cm}@{}}
+\toprule
+Non-Oblivious Hybrid Model ($T$ Tape-$1$ Steps) & Deterministic Space ($L := \log T$) & Exact $T^{2/5}$ Free Zone & Exact Sub-$\sqrt{T}$ Threshold \\
+\midrule
+$1$-Tape + $s$-Bit Cache ($s = T^\beta$) & $(T(s+L))^{2/5} L^{1/5}$ ($\beta \le \frac{1}{4}$); $T^{1/3}(s+L)^{2/3}$ ($\frac{1}{4} \le \beta \le \frac{1}{2}$) & $s = O(\log T)$ & $s = o(T^{1/4}/\log^{1/2} T)$ (vs.\ $\sqrt{T\log T}$: $T^{1/4}\log^{3/4} T$) \\
+$1$-Tape + $W_2$-Write RAM (unlimited $T$ reads) & $O(T^{2/5} L^{3/5} + W_2 L)$ & $\alpha_2 \le 2/5$ & $\alpha_2 < 1/2$ ($W_2 = o(\sqrt{T}/\log T)$) \\
+$1$-Tape + Sparse-Access RAM ($W_2, R_2$) & $O(T^{2/5} L^{3/5} + W_2^{2/3} L + R_2^{2/3} L^{2/3})$ & $\max(\alpha_2, \rho_2) \le 3/5$ & $\max(\alpha_2, \rho_2) < 3/4$ \\
+Asymmetric $2$-Work-Tape ($M_2$ Tape-$2$ moves) & $O(T^{2/5} L^{3/5} + M_2^{2/3} L)$ (Rem.~\ref{rem:twotape-a2-log}: $M_2^{2/3} L^{1/3}$) & $\mu_2 \le 3/5$ & $\mu_2 < 3/4$ ($M_2 = o(T^{3/4}/\log^{3/2} T)$) \\
+\bottomrule
+\end{tabular}
+\caption{Complete non-oblivious hybrid-memory phase diagram around single-work-tape $O(T^{2/5}\log^{3/5} T)$ space (Theorems~\ref{thm:hybrid-cache} and~\ref{thm:hybrid-sparse-ram-twotape}).}
+\label{tab:hybrid-phase}
+\end{table}
+
+\section{Joint Write-and-Reread Bit-RAM Compression and the Dynamic Planar \texorpdfstring{$1/3$}{1/3} Threshold}\label{sec:joint-ram}
+
+We now turn from tape-centered hybrid machines to general deterministic non-oblivious $k$-cell-per-step Bit-RAMs, showing how joint accounting over writes $W$ and same-epoch short rereads $M$ compresses both bank width and guess-list stack simultaneously while keeping the clock $T$ strictly inside logarithms, and isolating the exact dynamic planar access-graph threshold at exponent $1/3$.
+
+\subsection{Joint Write-and-Reread Bit-RAM Evaluator and Read-Symbol Compression}\label{sec:joint-ram-eval}
+
+Consider a deterministic non-oblivious $k$-cell-per-step Bit-RAM ($k = O(1)$ fixed) over $N = \poly(T)$ addressable $1$-bit cells running for $T$ steps, making $W = T^\alpha$ total cell writes across the run, and making at most $M = T^\mu$ \emph{same-epoch short rereads} (reads touching a cell written earlier inside the active epoch of at most $b_w$ writes and $n_{\max} = \lceil T b_w / W \rceil$ steps; parameter-free, this holds whenever the run makes at most $M$ total rereads of previously written cells, while arbitrarily many cross-epoch long rereads remain completely free in $M$).
+
+\begin{theorem}[Joint Write-and-Reread Bit-RAM Evaluator and Read-Symbol Compression]\label{thm:joint-ram-evaluator}
+Write $L := \log_2 T$ and $\ell := 1 + \log_2(k T / M)$ (for $1 \le M \le k T$; when $W = 0$, the space floor is $O(\log T)$).
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{(Joint write-and-reread space law with $T$ strictly inside logarithms):} Using three global dirty banks over $\F_{2^{2w}}$ ($w = \lceil\log_2(k u B)\rceil + 1 = O(\log T)$), epoch write logs $H_{e, i} = (\mathrm{cfg}, s, n, \mathrm{log})$ of capacity $b_w$ writes ($B = O(b_w\log T)$ bits), clean round-opening extraction, $O(\log T)$-space intra-round write replay, on-demand backward cross-epoch lookups $\mathrm{Old}(e - 1, x)$, and slot-indexed short-read guess lists $Y$ of size at most $y + k - 1$, every non-oblivious $T$-time $k$-cell Bit-RAM is simulated deterministically in space
+  \begin{equation}\label{eq:joint-ram-space}
+    S_{\mathrm{joint}}(W, M, T) \;=\; O_k\left(\min\left\{W\log T,\;\; \sqrt{W}\log T \;+\; (W M \ell)^{1/3}\log^{2/3} T\right\}\right),
+  \end{equation}
+  yielding the exact three-regime exponent surface
+  \[
+    \sigma(\alpha, \mu) \;=\; \min\left(\alpha,\;\; \max\left(\frac{\alpha}{2},\; \frac{\alpha + \mu}{3}\right)\right)
+  \]
+  (e.g., $\sigma(1/2, 0) = 1/4$, $\sigma(1/2, 1/2) = 1/3$, $\sigma(3/4, 1/2) = 5/12$, $\sigma(3/4, 3/4) = 1/2$). In particular, $T$ cancels completely out of epoch count $E$, round-frame count $T/u$, and suspended guess-list total $E \cdot G$, appearing strictly inside $L$ and $\ell$.
+  \item \emph{(Read-symbol slot-indexed compression):} Replacing the write-log bank by a fixed $b$-step read-symbol transcript $(\mathrm{cfg}_{\mathrm{open}}, s, \mathrm{read\_syms})$ ($B = O(k b + \log T)$ bits) while keeping slot-indexed $u$-step rounds and the unconditional entropy inequality $\ell M = M(1 + \log_2(k T / M)) \le \frac{2}{\ln 2} k T$ yields deterministic space
+  \[
+    S_{\mathrm{read}}(T, M) \;=\; O_k\left(\sqrt{T\log T} \;+\; (T M \ell \log T)^{1/3}\right),
+  \]
+  recovering $O_k(T^{2/3}\log^{1/3} T)$ at $M = k T$ ($\ell = 1$).
+  \item \emph{(Accounting optimality and characteristic-$2$ unused-entry parity):} Inside the three-bank epoch-and-guess-list accounting model (per-write bank cost $\kappa$, per-frame cost $a$, per-epoch opening cost $f$, guess-list bit cost $G \ge \log_2 N_{\mathrm{lists}}$ with $N_{\mathrm{lists}}\cdot y^y \ge (y + k u)^y$, and additive total $C := \kappa b_w + a(M/y + T/u) + (W/b_w)(G + a + f)$), setting $\hat{g} := \log_2(1 + k T / M)$ gives $C \ge \max\{3(\kappa a \hat{g} M W)^{1/3},\; 2\sqrt{\kappa(a + f)W}\}$ for all positive $(b_w, u, y)$. In characteristic~$2$, permitting all unused trailing binary slots in a guess list $Y$ leaves the bank sum unchanged modulo~$2$ because $1 + \sum_{r \ge 1}\binom{m}{r} 2^r \equiv 1 \pmod 2$, whereas an unpaired single unused entry or odd characteristic corrupts the destination bank immediately; rejecting unused entries keeps the contract characteristic-independent.
+\end{enumerate}
+\end{theorem}
+
+\emph{Conceptual insight.} Recording a write log of capacity $b_w$ instead of every step's read bits compresses the number of epochs from $T / b$ down to $W / b_w$ whenever writes are sparse ($W \ll T$). Meanwhile, extracting each round's clean opening configuration $(\mathrm{cfg}_0, s_0, n_0)$ lets every cross-epoch long reread bypass the guess list via $\mathrm{Old}(e - 1, x)$, so the guess list $Y$ names only the at most $y + k - 1$ same-epoch short rereads inside a $u$-step round. Balancing write-log width ($b_w\log T$), round frames ($(M/y + T/u)\log T$), and suspended guess lists ($(W/b_w) y\ell$) locks into three exact regimes: $\sqrt{W}\log T$ when $M \le \sqrt{W}$, $(W M \ell)^{1/3}\log^{2/3} T$ for $\sqrt{W} \le M \le W^2$, and plain write-log storage $W\log T$ above $M = W^2$.
+
+\begin{proof}
+(1) \emph{Epoch transcript and zero-copy round contract:} Partition the run dynamically into epochs closing as soon as either the write count $n$ exceeds $b_w - k$ or the epoch step count $s$ reaches $n_{\max} := \lceil T b_w / W \rceil$ (or the machine halts), guaranteeing total epoch count $E \le \frac{W}{b_w - k + 1} + \frac{T}{n_{\max}} + 1 = O(W / b_w + 1)$ (independent of $T$). Within epoch $e$, close each round $i$ after at most $u$ steps or as soon as at least $y$ short reads have occurred (checked after completing each step, so a $k$-cell step finishing at $y - 1$ prior short reads can contribute up to $y + k - 1$ short reads in the round). Thus the total number of rounds across all epochs satisfies $\sum_e n_e \le M/y + T/u + E$.
+
+Store epoch $e$'s state after round $i$ as $H_{e, i} = (\mathrm{cfg}, s, n, \mathrm{log})$ of fixed bit width $B = O(\log T + b_w\log T)$ (zero-padding log slots $n, \dots, b_w - 1$; every log scan strictly inspects entries $0, \dots, n - 1$ so writing $(0, 0)$ is unambiguous). Pack $H_{e, i}$ into $m := \lceil B / w \rceil$ cells of $\F_{2^w} \subset \F_{2^{2w}}$ with $w := \lceil\log_2(k u B)\rceil + 1 = O(\log T)$ (note $b_w \le O_k(W) \le O_k(T)$, so $w = O(\log T)$ has no hidden $\log b_w$ overhead), giving polynomial degree at most $k u m(2^w - 1) + 1 \le 2^{2w} - 2 = |\F_{2^{2w}}^\times| - 1$ for all $k, u, m, w \ge 1$. Maintain three global dirty banks over $\F_{2^{2w}}$ ($6 m w \le 6(B + w)$ bits plus a transient $B$-bit counter for clean leaf enumeration, never held across recursive calls).
+
+To implement $\mathrm{EvalRound}(e, i, \mathrm{dst})$:
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+  \item \emph{Step~0 (clean opening):} Extract the $O(\log T)$-bit round opening $(\mathrm{cfg}_0, s_0, n_0)$ of $H_{e, i-1}$ cleanly via $\mathrm{CleanScalar}$ (finishing before Step~1 begins, so its $\lambda$-frame never overlaps Step~1).
+  \item \emph{Steps~1--3 (round interpolation):} Loop $\lambda \in \F_{2^{2w}}^\times$, scale the source bank by $\lambda$, load $H_{e, i-1}$, and iterate over every guess list $Y$ specifying at most $y + k - 1$ pairs $(\mathrm{slot}, \mathrm{bit})$ among the $k u$ read slots of the round ($G = O_k(y\log(1 + k u / y))$ bits). Replaying steps $0, \dots, u - 1$ cleanly in $O(\log T)$ space from $(\mathrm{cfg}_0, s_0, n_0)$: for each step $t$ and each read cell $x$, \emph{Rule~1} checks first whether $x$ was written in earlier round steps $0, \dots, t - 1$ via $O(\log T)$-space replay (requiring that the slot be listed in $Y$ with that exact value, emitting no bank factor so Rule~1 cleanly overrides any older epoch write in $H_{e, i-1}$); otherwise, \emph{Rule~2} handles listed slots by emitting the multilinear predicate $\mathrm{in\_log}(x, v; H_{e, i-1})$ and handles unlisted slots by invoking $\mathrm{Old}(e - 1, x)$ cleanly (obtaining the pre-epoch value $v_{\mathrm{old}}$) and emitting $\mathrm{not\_in\_log}(x; H_{e, i-1})$ (using $v_{\mathrm{old}}$ to continue replay). Reject any guess list $Y$ leaving unused entries beyond the round's stop step. Because the linear update $\delta_Y$ XORs header differences and writes new log entries into zero-padded slots $n_0, \dots, n_{\mathrm{end}} - 1$, $H_{e, i-1} \oplus \delta_{Y^*} = H_{e, i}$ holds with degree $k u m(2^w - 1) + 1 \le 2^{2w} - 2$. Unload $H_{e, i-1}$ and unscale.
+\end{itemize}
+Along any recursion path, keys $(e, i)$ decrease lexicographically; epoch $e$ holds at most $n_e + 1$ live $\lambda$-frames and at most one suspended guess list $Y$ when invoking $\mathrm{Old}(e - 1, x)$, giving total live $\lambda$-frames $\le M/y + T/u + 2E + 1$ and at most $E$ guess lists. Total space is
+\[
+  S \;=\; O_k\left(b_w L \;+\; \left(\frac{M}{y} + \frac{T}{u} + \frac{W}{b_w}\right) L \;+\; \left(\frac{W}{b_w} + 1\right) y \log\left(1 + \frac{k u}{y}\right)\right).
+\]
+Set $X := \max\{\sqrt{W},\; (\ell M W / L)^{1/3}\}$. If $X \ge W$, simply store the entire $W$-write log directly in $O(W L)$ space (since $W \le \sqrt{W} + (\ell M W / L)^{1/3}$ matches~\eqref{eq:joint-ram-space}). If $X < W$, set $b_w := 2k + \lceil X \rceil$, $y_0 := \sqrt{L M b_w / (\ell W)}$, $y := \max(1, \lceil y_0 \rceil)$, and $u := \min(T, \lceil y T / M \rceil)$. Then $u \le y T / M + 1 \implies 1 + k u / y \le (k + 2)(k T / M) \implies \log_2(1 + k u / y) = O_k(\ell)$, $T/u \le M/y + 1$, and $T$ cancels out of every non-logarithmic term. In addition, $X < W$ implies $(\ell M W / L)^{1/3} < W \iff \ell M < L W^2 \iff \sqrt{L \ell M} < L^{2/3}(\ell M W)^{1/3}$, bounding the $+1 \cdot y_0 \ell$ term cleanly and yielding~\eqref{eq:joint-ram-space}.
+
+(2) \emph{Read-symbol slot-indexed compression:} Replacing the write-log bank by a $b$-step read-symbol transcript ($B = O(k b + L)$ bits) with $E = \lceil T/b \rceil$ fixed epochs gives linear update $Z \oplus \operatorname{pack}(\delta_Y)$ of identical degree $k u m(2^w - 1) + 1$ and space $O_k(b + L(M/y + T/u + T/b) + (T/b + 1) y\ell)$. Choosing $b := \min(T, \lceil\max\{\sqrt{T L},\; (L \ell M T)^{1/3}\}\rceil)$, $y := \max(1, \lceil\sqrt{L M b / (\ell T)}\rceil)$, and $u := \min(T, \lceil y T / M \rceil)$ leaves $+1 \cdot y_0 \ell \le \sqrt{L \ell M}$; since $\ln x \le x / e$ implies $\ell M = M(1 + \log_2(k T / M)) \le \frac{2}{\ln 2} k T = O_k(T)$ uniformly for all $1 \le M \le k T$, we obtain $\sqrt{L \ell M} = O_k(\sqrt{T L})$ and total space $O_k(\sqrt{T\log T} + (T M \ell\log T)^{1/3})$.
+
+(3) \emph{Accounting optimality and char-$2$ parity:} Set $m := k u$. If $y \le m$, then $\frac{m - i}{y - i} \ge \frac{m}{y}$ for every $0 \le i < y$ gives $\binom{m}{y} \ge (m/y)^y$, while $1 + y/m \le 2$ gives $N_{\mathrm{lists}} = \sum_{j=0}^{y} \binom{m}{j} 2^j \ge \binom{m}{y} 2^y \ge (m/y)^y(1 + y/m)^y = ((y + m)/y)^y$; if $y > m$, then $N_{\mathrm{lists}} = \sum_{j=0}^m \binom{m}{j} 2^j = 3^m > e^m > (1 + m/y)^y = ((y + m)/y)^y$. Thus $N_{\mathrm{lists}}\cdot y^y \ge (y + k u)^y$ holds for all $k, u, y \ge 1$, giving $G \ge \log_2 N_{\mathrm{lists}} \ge y\log_2(1 + k u / y)$. Write $\hat{g} := \log_2(1 + k T / M)$. In the additive total $C = \kappa b_w + a(M/y + T/u) + (W/b_w)(G + a + f)$: two-way AM--GM on $\kappa b_w + (a + f)W/b_w \le C$ immediately yields $C \ge 2\sqrt{\kappa(a + f)W}$. For the cube-root bound, if $u/y \ge T/M$, then $G \ge \hat{g} y$ and three-way AM--GM on $\kappa b_w + a(M/y) + (W/b_w)\hat{g} y \le C$ yields $C \ge 3(\kappa a \hat{g} M W)^{1/3}$; if instead $u/y < T/M$, write $\theta := (u/y)/(T/M) \in (0, 1)$, so $T/u = (1/\theta)(M/y)$ while concavity of $\log_2(1 + x)$ on $[0, \infty)$ gives $\log_2(1 + k u / y) = \log_2(1 + \theta k T / M) \ge \theta\hat{g}$, whence three-way AM--GM on $\kappa b_w + a(T/u) + (W/b_w)\theta\hat{g} y \le C$ cancels $\theta$ and yields $C \ge 3(\kappa a \hat{g} M W)^{1/3}$. Finally, if $m'$ trailing slots remain unused beyond a round's true stop step and $R_{\mathrm{rem}}$ unused list slots remain, accepting all subsets of $r \in \{1, \dots, \min(R_{\mathrm{rem}}, m')\}$ trailing slots with arbitrary binary bits in $\{0, 1\}^r$ multiplies the true transcript term by $1 + \sum_{r=1}^{\min(R_{\mathrm{rem}}, m')} \binom{m'}{r} 2^r \equiv 1 \pmod 2$ in characteristic~$2$, whereas accepting a single unpaired $(\mathrm{slot}, 0)$ multiplies by $1 + 1 = 2 \equiv 0 \pmod 2$ and cancels the transcript.
+\end{proof}
+
+\subsection{One-Tape Planarity, Read-Only Non-Planarity, and the Sparse-RAM \texorpdfstring{$1/3$}{1/3} Threshold}\label{sec:planar-threshold}
+
+The dynamic access graph of a Bit-RAM run has vertices $0, \dots, T - 1$ (one per step), chronological spine edges $(t, t + 1)$, and memory dependency edges $(t_w, t)$ connecting each read at step $t$ to the most recent prior write $t_w < t$ to that same cell. Understanding how planarity of this dynamic access graph relates to general Bit-RAM and multitape space clarifies the exact placement of our $T^{2/5}$ single-work-tape bound.
+
+\begin{proposition}[Write-Every-Step Planarity, $K_{3,3}$ Read-Only Witness, and the Sparse-RAM $1/3$ Threshold]\label{prop:planar-ram-threshold}
+Consider deterministic non-oblivious Bit-RAM executions over $N = \poly(T)$ cells.
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{(Write-every-step planarity versus read-without-write $K_{3,3}$ non-planarity):} Every run of a standard one-tape machine in which each step writes the scanned cell $p_t$ ($|p_t - p_{t-1}| \le 1$, possibly rewriting the same symbol) has a strictly crossing-free straight-line planar dynamic access graph via the embedding $t \mapsto (p_t, t) \in \R^2$. By contrast, under read-without-write one-tape semantics, planarity fails: the $12$-step trace $\mathrm{pos} = (0, 1, 2, 2, 1, 0, 0, 1, 2, 2, 1, 0)$ writing only at steps $t \in \{0, 1, 2\}$ and reading without writing at steps $t \in \{3, \dots, 11\}$ produces a dynamic access graph containing a $K_{3,3}$ minor.
+  \item \emph{(Dynamic planar access-graph threshold at exponent $1/3$ for sparse RAMs and $1/4$ for multitape TMs):} Suppose every $T'$-step non-oblivious Bit-RAM whose dynamic access graph is planar can be simulated deterministically in space $O((T')^\beta\polylog T')$. Then:
+  \begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+    \item Every $T$-step $S$-cell $k$-RAM is simulated in deterministic space $O((k T S)^\beta\polylog(T S))$;
+    \item Every $T$-step sparse $N = \poly(T)$-address $k$-RAM (with input length $n \le T$) is simulated via a dynamic $(\mathrm{addr}, \mathrm{val})$ dictionary on one write-every-step tape in space $O(T^{2\beta}\polylog T)$;
+    \item Every $T$-step multitape Turing machine is simulated in space $O(T^{2\beta}\polylog T)$.
+  \end{itemize}
+  Consequently, any planar-access Bit-RAM simulation with $\beta < 1/3$ improves general RAM space strictly below $T^{2/3}\log^{1/3} T$, and any bound with $\beta < 1/4$ improves general multitape space strictly below $\sqrt{T\log T}$; the open window $\beta \in (1/3, 2/3)$ remains completely consistent with Theorem~\ref{thm:nonoblivious-one-tape}'s exponent $\beta = 2/5$.
+\end{enumerate}
+\end{proposition}
+
+\emph{Conceptual insight.} On a standard one-tape machine that rewrites its scanned cell at every visit, every vertical memory edge connects consecutive visits to the same coordinate $p$ with no intervening vertex at $p$, so placing step $t$ at $(p_t, t)$ creates zero crossings. Dropping the write-every-step rule allows a single early write at each of three cells $\{0, 1, 2\}$ to wire directly to three later read-only passes, forming a $K_{3,3}$ minor. Because a single write-every-step tape simulates any $T$-step sparse $\poly(T)$-address RAM or multitape Turing machine with quadratic blowup $T' = \widetilde{O}(T^2)$, dynamic planar-access space exponent $\beta$ transfers directly to general space exponent $2\beta$, placing the RAM and multitape thresholds at $\beta = 1/3$ and $\beta = 1/4$.
+
+\begin{proof}
+(1) Embed step $t \in \{0, \dots, T - 1\}$ at $(p_t, t) \in \R^2$. Every chronological spine edge connects $(p_t, t)$ to $(p_{t+1}, t + 1)$ strictly inside the horizontal strip $y \in [t, t + 1]$ with horizontal span $|p_{t+1} - p_t| \le 1$, so no two spine edges intersect except at shared endpoints. Under write-every-step semantics, the most recent prior write to cell $p_t$ is the most recent prior \emph{visit} $t' < t$ to cell $p_t$, so the open vertical segment from $(p_t, t')$ to $(p_t, t)$ contains no vertex at $x$-coordinate $p_t$ and cannot be crossed by any spine edge $(p_s, s) \to (p_{s+1}, s + 1)$ for $t' < s < t - 1$ (crossing $x = p_t$ between integers requires passing through $(p_t, s)$ or $(p_t, s + 1)$, impossible since $t'$ was the last visit to $p_t$). Hence the straight-line drawing is strictly planar.
+
+For the $12$-step read-without-write witness $\mathrm{pos} = (0, 1, 2, 2, 1, 0, 0, 1, 2, 2, 1, 0)$ writing only at $W_{\mathrm{set}} = \{0, 1, 2\}$, contract the three read-only sweeps into three branch vertices $B_1 := \{3, 4, 5\}$, $B_2 := \{6, 7, 8\}$, and $B_3 := \{9, 10, 11\}$ (each connected by spine edges). Every write vertex $w \in \{0, 1, 2\}$ connects via a memory edge to its corresponding cell visit inside each of $B_1$, $B_2$, and $B_3$, producing a complete bipartite $K_{3,3}$ minor between $\{0, 1, 2\}$ and $\{B_1, B_2, B_3\}$.
+
+(2) A standard write-every-step one-tape machine simulates any $T$-step $S$-cell $k$-RAM in $T' = O(k T S)$ steps by sweeping across the $S$-cell array for each of the $k$ accesses per step, rewriting every visited cell with its own bit. For a sparse $N = \poly(T)$-address $k$-RAM ($n \le T$), maintain on one write-every-step tape a dynamic list of at most $k T + n = O(T)$ pairs $(\mathrm{addr}, \mathrm{val})$ ($O(\log T)$ bits each, total tape span $O(T\log T)$); each RAM step sweeps this list once to look up or update its $k$ addresses, completing in $T' = O(k T^2\log T) = \widetilde{O}(T^2)$ write-every-step one-tape steps. By Hennie--Stearns~\cite{HennieStearns1966} and standard one-tape simulation, every $T$-step multitape machine likewise runs in $T' = O(T^2)$ write-every-step one-tape steps. By part~(1), all three simulations have planar dynamic access graphs; applying an $O((T')^\beta\polylog T')$-space evaluator yields $O((k T S)^\beta\polylog(T S))$ and $O(T^{2\beta}\polylog T)$, with $2\beta < 2/3 \iff \beta < 1/3$ and $2\beta < 1/2 \iff \beta < 1/4$.
+\end{proof}
+
+\section{The Reread-Surprise Topology-to-Exponent Spectrum and Schedule Boundaries}\label{sec:reread-spectrum}
+
+We now broaden our perspective from spatial tape tiling to general \emph{reread-surprise} executions, where a deterministic $p$-work-tape Turing machine (or $p$-stack controller) $M$ running in time $T$ is monitored by a causal $s$-space observer $O$ (charging peak space while allowing all first visits to blank cells free) that incurs $E_o(x)$ old-arrival surprises (realized old-letter loss $\mathcal{L}_o(x) = O((E_o(x) + 1)\log(2 T))$). Compiling the run by cutting one autonomous batch at each surprise and at halt yields a $2p$-stack record schedule of $m = O(E_o + 1)$ push/pop instructions carrying $b = O(s + \log(n + T))$-bit batch descriptions (starting solver and observer states, cached symbols, clocks, head coordinates and extremes, length, and surprise symbol, with no tape contents beyond caches). We characterize the complete topology-to-exponent spectrum across both public ($O(b)$-space computable) and fully non-oblivious surprise schedules.
+
+\subsection{Sub-\texorpdfstring{$\sqrt{E_o}$}{sqrt(Eo)} Compression Across Public Surprise-Graph Topologies}\label{sec:public-reread}
+
+\begin{theorem}[Sub-$\sqrt{E_o}$ Space Compression Across Public / $O(b)$-Space Surprise Topologies]\label{thm:public-reread-spectrum}
+Let $G_{\mathrm{surp}}(x)$ be a bounded-degree $m$-vertex ($m = O(E_o + 1)$) $b$-bit-word surprise-event dependency DAG computable in $O(b)$ space ($b = O(s + \log(n + T))$), and write $\Lambda := \log_2(2 + b E_o)$.
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{(Outerplanar, $1$-stack, and bounded treewidth $\mathrm{tw} = O(1)$):} For every fixed integer $k \ge 1$, $G_{\mathrm{surp}}(x)$ evaluates deterministically in space
+  \[
+    O_k\left(\mathrm{tw}\cdot b \;+\; \mathrm{tw}\cdot E_o^{1/k}\log(\mathrm{tw}\cdot b E_o)\right),
+  \]
+  placing all $E_o = \poly(\log n)$ (at $s = O(\log n)$) inside exact logarithmic space $\mathrm{L}$.
+  \item \emph{(Bounded-pass $\kappa$-pass $\gamma$-separator, planar, and $K_h$-minor-free DAGs):} If $G_{\mathrm{surp}}(x)$ admits a $\kappa$-pass $s_{\mathrm{reg}}$-division with hereditary separator exponent $\gamma \in (0, 1)$, it evaluates via three global dirty banks over $\F_{2^{2w}}$ ($w = O(\Lambda)$, zero guess-list loop) in space
+  \begin{align*}
+    &O\left(b^{\frac{1}{1 + \gamma}}\, (\kappa E_o \Lambda)^{\frac{\gamma}{1 + \gamma}} \;+\; b \;+\; \log^3 E_o\right) \\
+    &\qquad\xrightarrow{\;\gamma = 1/2\;}\;
+    O_h\left(b^{2/3}\, (\kappa E_o)^{1/3}\, \Lambda^{1/3} \;+\; b \;+\; \log^3 E_o\right)
+    \quad (K_h\text{-minor-free}).
+  \end{align*}
+  \item \emph{(Oracle-free single-bank vertex-level evaluation):} For every $O(b)$-space-computable planar or $K_h$-minor-free DAG of arbitrary depth (without a $\kappa$-pass oracle), let $D_\partial(s_{\mathrm{reg}})$ denote the longest directed path length in the boundary DAG $G_\partial(s_{\mathrm{reg}})$ of a canonical $O_h(\log^3 E_o)$-space $s_{\mathrm{reg}}$-division. Single-bank evaluation \texttt{EvalVertexBit} computes $G_{\mathrm{surp}}(x)$ deterministically in space
+  \[
+    \min_{s_{\mathrm{reg}} \in [1, E_o]} O_h\left(b\, s_{\mathrm{reg}}^{1/2} \;+\; D_\partial(s_{\mathrm{reg}})\,\Lambda \;+\; \log^3 E_o\right),
+  \]
+  attaining $O_h(b^{1/2} E_o^{1/4}\Lambda^{1/2} + b + \log^3 E_o)$ whenever $D_\partial(s_{\mathrm{reg}}) = O(\sqrt{E_o / s_{\mathrm{reg}}})$ (as in causal planar grids).
+  \item \emph{(General $2$-stack, planar, bounded-genus, and $K_h$-minor-free DAGs):} For hereditary separator exponent $\gamma \in (0, 1)$, four-bank catalytic epoch-batching achieves $O(b^{\frac{2}{2+\gamma}} E_o^{\frac{2\gamma}{2+\gamma}} \Lambda^{\frac{\gamma}{2+\gamma}} + \log^3 E_o)$ when $b$ is small; at $\gamma = 1/2$ (covering all $2$-stack, planar, bounded-genus, and $K_h$-minor-free surprise graphs via Lipton--Tarjan~\cite{LiptonTarjan1979} and Alon--Seymour--Thomas~\cite{AlonSeymourThomas1990}), pairing with $1$-vertex-per-node evaluation yields the exact continuous three-regime law
+  \[
+    S_{K_h}(E_o, b) \;=\; \begin{cases}
+      O_h\left(b^{4/5}\, E_o^{2/5}\, \Lambda^{1/5} \;+\; \log^3 E_o\right) & b \le E_o^{1/3}\Lambda, \\
+      O_h\left(\sqrt{b E_o \Lambda} \;+\; \log^3 E_o\right) & E_o^{1/3}\Lambda < b < E_o\Lambda, \\
+      O_h\left(b \;+\; \log^3 E_o\right) & b \ge E_o\Lambda.
+    \end{cases}
+  \]
+\end{enumerate}
+\end{theorem}
+
+\emph{Conceptual insight.} When each vertex of a separator-decomposable DAG carries a $b$-bit batch summary rather than a single bit, bank widths scale linearly with $b$ while the recursion depth of pass-level, single-bank, or epoch-batching interpolation depends only on the graph topology and $\Lambda = \log(2 + b E_o)$. Consequently, the $b$-bit scaling shifts the trade-off strictly in favor of unbatched single-surprise records ($B = b$) whenever the contact schedule is public: batching to larger width $B > b$ with $m_B = (E_o\log T)/B$ increases $B^{4/5} m_B^{2/5} = B^{2/5}(E_o\log T)^{2/5}$ strictly in $B$.
+
+\begin{proof}
+(1) Recursively decompose the treewidth-$\mathrm{tw}$ DAG at $k$ nested scales with branching factor $m^{1/k}$ per level; each bag stores $O(\mathrm{tw}\cdot b)$ bits and catalytic tree evaluation~\cite{CookMertz2024} across $k$ levels uses $O_k(\mathrm{tw}\cdot b + \mathrm{tw}\cdot m^{1/k}\log(\mathrm{tw}\cdot b m))$ space, specializing at $s = O(\log n)$ and $E_o = \poly(\log n)$ by choosing $k$ larger than the polylog degree to $O(\log n)$.
+
+(2) In a $\kappa$-pass $s_{\mathrm{reg}}$-division ($1 \le s_{\mathrm{reg}} \le m$), each pass $p$ has incoming and outgoing boundary of $O(s_{\mathrm{reg}}^\gamma)$ vertices, hence bank width $B = O(b s_{\mathrm{reg}}^\gamma)$ bits. With three global dirty banks over $\F_{2^{2w}}$ ($w = \lceil\log_2 B\rceil + 2 = O(\Lambda)$), pass evaluation $\mathrm{EvalPass}(p, \mathrm{dst})$ uses no guess-list loop and pushes $O(\Lambda)$ clean bits per recursion level across pass-DAG depth $D_{\mathrm{pass}} \le O(\kappa m / s_{\mathrm{reg}})$, giving $S_{\mathrm{acyc}}(m, b; s_{\mathrm{reg}}) = O(b s_{\mathrm{reg}}^\gamma + \log^3 m + \frac{\kappa m}{s_{\mathrm{reg}}}\Lambda)$. Balancing at $s_{\mathrm{reg}} = \max(1, (\kappa m \Lambda / b)^{1/(1 + \gamma)})$ yields $O(b^{\frac{1}{1+\gamma}}(\kappa m \Lambda)^{\frac{\gamma}{1+\gamma}} + b + \log^3 m)$, which at $\gamma = 1/2$ becomes $O_h(b^{2/3}(\kappa E_o)^{1/3}\Lambda^{1/3} + b + \log^3 E_o)$.
+
+(3) Fix any $s_{\mathrm{reg}} \in [1, m]$ and allocate a single global dirty bank $R$ of width $B = O_h(b s_{\mathrm{reg}}^{1/2})$ over $\F_{2^{2w}}$ ($w = O(\Lambda)$). Define $\mathrm{EvalVertexBit}(v, j)$ ($j \in [b]$) to return the clean bit $\mathrm{val}(v)[j]$ while restoring $R$ bit-for-bit: loop $\lambda \in \F_{2^{2w}}^\times$, scale $R$ by $\lambda$; for every directed incoming boundary neighbor $u \in D(v)$ and bit $t \in [b]$ ($O(\Lambda)$ stack bits), call $\mathrm{bit} = \mathrm{EvalVertexBit}(u, t)$ (restoring $R$ by induction) and XOR $\mathrm{bit}$ linearly into slot $(u, t)$ of $R$; evaluate the multilinear leaf extension $\widetilde{f}_{v, j}(R)$ in $O_h(b s_{\mathrm{reg}}^{1/2} + \log^3 m)$ reusable clean single-region scratch and XOR into a clean accumulator; repeat the $(u, t)$-loop to cancel from $R$; scale $R$ by $\lambda^{-1}$. Recursion depth is bounded strictly by $D_\partial(s_{\mathrm{reg}})$, yielding total space $O_h(b s_{\mathrm{reg}}^{1/2} + D_\partial(s_{\mathrm{reg}})\Lambda + \log^3 m)$. When $D_\partial(s_{\mathrm{reg}}) = O(\sqrt{E_o / s_{\mathrm{reg}}})$, setting $s_{\mathrm{reg}} = \max(1,\; \sqrt{E_o}\Lambda / b)$ balances at $O_h(b^{1/2} E_o^{1/4}\Lambda^{1/2} + b + \log^3 E_o)$.
+
+(4) Grouping $s_{\mathrm{reg}}^\gamma$ consecutive boundary vertices into $E = O(m / s_{\mathrm{reg}})$ epochs of bank width $B = \Theta(b s_{\mathrm{reg}}^\gamma)$ bits with round size $u = \lceil\sqrt{s_{\mathrm{reg}}^\gamma \Lambda / b}\rceil \ge 1$ vertices ($b u$ guess bits) yields space $O(b s_{\mathrm{reg}}^\gamma + \frac{m}{s_{\mathrm{reg}}}\sqrt{b s_{\mathrm{reg}}^\gamma \Lambda} + \log^3 m)$, balancing at $s_{\mathrm{reg}} = (m^2\Lambda / b)^{1/(2 + \gamma)}$ to $O(b^{\frac{2}{2+\gamma}} m^{\frac{2\gamma}{2+\gamma}}\Lambda^{\frac{\gamma}{2+\gamma}} + \log^3 m)$. At $\gamma = 1/2$, $u \ge 1 \iff b \le m^{1/3}\Lambda$; for $m^{1/3}\Lambda < b < m\Lambda$, $1$-vertex-per-node evaluation ($O(b\sqrt{s_{\mathrm{reg}}} + (m/\sqrt{s_{\mathrm{reg}}})\Lambda)$) balances at $O_h(\sqrt{b m \Lambda} + \log^3 m)$; for $b \ge m\Lambda$, setting $s_{\mathrm{reg}} = 1$ gives $O_h(b + \log^3 m)$.
+\end{proof}
+
+\subsection{Oblivious versus Non-Oblivious Surprise Schedules, One-Stack Compression, and Bounded-Pass Refinement}\label{sec:nonoblivious-schedule}
+
+Moving from public surprise schedules (Theorem~\ref{thm:public-reread-spectrum}) to fully non-oblivious controllers whose stack-operation schedule $\sigma(x)$ depends on the input reveals a sharp structural dichotomy between one-stack and two-stack runs, together with a new logarithmic refinement for non-oblivious bounded-pass two-stack machines.
+
+\begin{theorem}[Oblivious versus Non-Oblivious Surprise-Schedule Dichotomy]\label{thm:nonoblivious-schedule-dichotomy}
+Let $(M, O)$ be a deterministic $p$-work-tape Turing machine or $p$-stack controller coupled with a causal $s$-space observer incurring $E_o(x)$ old-arrival surprises and realized loss $\mathcal{L}_o(x) = O((E_o(x) + 1)\log(2 T))$. Write $b_0 := s + \log(n + T)$ and $L := \log(\mathcal{L}_o + 2)$.
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{(One-work-tape planarity survives arbitrary $s$-bit observer state):} For every one-work-tape Turing machine ($p = 1$, two stacks $L, R$) and arbitrary causal $s$-space observer $O$, the compiled batch-stack dependency graph $G_{\mathrm{batch}}(x)$ has maximum degree at most $4$ and is $2$-page planar (Euler genus~$0$) on every input $x$, regardless of $s$.
+  \item \emph{(Oblivious-TM non-oblivious-schedule separation):} There exists an oblivious one-work-tape Turing machine $M$ (whose head trajectory $p(t)$ depends solely on $(n, t)$) and two inputs $x_1, x_2$ sharing the identical head trajectory $p(t)$ on which Left/Right batch-stack compilation emits strictly distinct operation schedules $\sigma(x_1) \neq \sigma(x_2)$. Thus Theorem~\ref{thm:public-reread-spectrum} requires $O(b)$-space predictability of the contact schedule $\sigma(x)$ itself, rather than only of $p(t)$.
+  \item \emph{(Exact $\Omega(\sqrt{\mathcal{L}_o})$ architectural floor for general non-oblivious $2$-stack schedules):}
+  \begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+    \item \emph{(Schedule guessing):} Batching at width $B$ yields $m_B = O(\mathcal{L}_o / B)$ instructions; storing a guessed non-oblivious operation word $\sigma \in \Sigma_{\mathrm{op}}^{m_B}$ alongside a $B$-bit batch record obeys $S_{\mathrm{guess}}(B) \ge \Omega(B + \mathcal{L}_o / B) \ge \Omega(\sqrt{\mathcal{L}_o}) = \Omega(\sqrt{E_o\log T})$ for all $B \ge 1$.
+    \item \emph{(Spatial tiling versus zero-surprise stretches):} A one-work-tape machine can cross spatial tile seams $\Theta(T/a) \gg E_o / a$ times during a zero-surprise stretch while a single autonomous batch spans up to $T$ cells.
+    \item \emph{(Height-slab tiling on two stacks):} Partitioning the heights of two stacks $S_1, S_2$ into width-$L$ shifted slabs yields $J \le \lfloor m/L \rfloor + 1$ slab crossings. Grouping $V > 1$ visits into one epoch fails via cross-slab coupling: an explicit $3$-visit epoch $((0, 1) \to (0, 0) \to (0, 1))$ makes Visit~$3$'s pop from $S_1[0]$ equal $a_0 \oplus b_0$, depending sensitively on both $S_2[0]$ and $S_2[1]$ and refuting single-slab intra-epoch replay. Restricting to $V = 1$ visit per node yields a $2$-page planar slab graph $G_{\mathrm{slab}}(\Delta)$, yet storing the non-oblivious crossing word $\Delta$ ($J = m/L$ bits) alongside an $L$-word slab ($L b$ bits) obeys $L b + m / L \ge 2\sqrt{b m}$.
+  \end{itemize}
+  \item \emph{(Non-oblivious one-stack Dyck-centroid simulation with zero schedule storage):} Every fully non-oblivious deterministic $1$-stack controller (private space $s$, word width $b$, $m$ stack contacts, including any one-work-tape surprise machine whose compilation pops exterior records from a single active stack) is simulated deterministically with zero schedule storage in space
+  \[
+    S_{\text{non-obliv } 1\text{-stack}}(m, s, b) \;=\; O\bigl((s + b + \log T)\cdot \log(m + 2)\bigr).
+  \]
+  \item \emph{(Non-oblivious bounded-pass two-stack refinement):} If a fully non-oblivious one-work-tape or $2$-stack machine has batch-instruction graph $G_{\mathrm{batch}}(\sigma)$ admitting an acyclic ($\kappa = 1$, verifiable oracle-free in $O(\log^3 m_B)$ space via Savitch cycle detection on a canonical $s_{\mathrm{reg}}$-division) or $O(B)$-space $\kappa$-pass $s_{\mathrm{reg}}$-division, then it is simulated deterministically in space
+  \[
+    S_{\text{2-stack, }\kappa} \;=\; O\left(b_0 \;+\; b_0^{1/3}(\kappa \mathcal{L}_o)^{1/3} L^{1/3} \;+\; \sqrt{\mathcal{L}_o}\, (\kappa L)^{1/4} \;+\; L^3\right),
+  \]
+  shaving $(\log \mathcal{L}_o)^{1/4}$ off the general $O(\sqrt{\mathcal{L}_o\log\mathcal{L}_o})$ simulation whenever $\sqrt{\mathcal{L}_o} \ge b_0 (\kappa L)^{1/4}$ (while the floor $B \ge b_0$ keeps the exact-$\mathrm{L}$ threshold at $E_o = O(\log n/\log\log n)$ and improves the $E_o = \log n$ ceiling from $O(\log n\log\log n)$ to $O(\log n(\log\log n)^{1/3})$).
+\end{enumerate}
+\end{theorem}
+
+\emph{Conceptual insight.} A single stack produces a balanced Dyck parenthesis structure whose recursive centroids split any valid trace into half-weight fragments across $O(1)$ surface configurations, allowing deterministic simulation in $O((s + b + \log T)\log m)$ space without ever writing down the non-oblivious schedule. With two independent stacks, interleaving pops across both stacks breaks the tree structure of matched pairs: guessing the contact word directly hits the AM--GM balance $B + \mathcal{L}_o/B \ge 2\sqrt{\mathcal{L}_o}$, and grouping multi-visit height slabs creates direct cross-stack coupling. When the guessed $2$-stack schedule admits $\kappa = O(1)$ passes, replacing epoch-batching with zero-guess-list pass evaluation optimizes the batch width to $B^* = \mathcal{L}_o^{1/2}(\kappa L)^{-1/4}$ and saves $(\log \mathcal{L}_o)^{1/4}$.
+
+\begin{proof}
+(1) A one-work-tape machine compiles into exactly two stacks ($L$ for cells left of the head, $R$ for cells right of the head). Each stack's push--pop matching edges are pairwise non-crossing on its own half-plane of the chronological spine $0 < 1 < \dots < m - 1$, yielding a $2$-page book embedding (planar, Euler genus~$0$). Because the observer's $s$-bit state passes strictly from instruction $t - 1$ to instruction $t$, it rides exclusively along the existing spine edge $(t - 1, t)$, adding zero new edges and keeping maximum degree at most $4$ (two spine incident edges plus at most one push/pop match per stack).
+
+(2) Fix a deterministic oblivious one-work-tape machine $M$ that sweeps cells $0 \to 1 \to 2 \to 1 \to 0$ on every input of length $2$, writing $x_0$ at cell $0$ and $x_1$ at cell $1$ on the forward pass and rereading cells $1$ and $0$ on the return pass, monitored by a $0$-space observer predicting symbol $0$ on every old arrival. On $x_1 = 00$, every reread matches the prediction ($E_o(x_1) = 0$, emitting a single trivial batch); on $x_2 = 10$, rereading cell $0$ triggers an old-arrival surprise ($E_o(x_2) = 1$, cutting the run into two batches and emitting extra Left/Right stack operations), so $\sigma(x_1) \neq \sigma(x_2)$ despite identical $p(t)$.
+
+(3) The schedule-guessing floor $B + \mathcal{L}_o/B \ge 2\sqrt{\mathcal{L}_o}$ and the $1$-visit height-slab floor $L b + m / L \ge 2\sqrt{b m}$ follow directly from AM--GM. For the $3$-visit cross-slab coupling witness on two stacks with slab height $2$, start with $S_1[0] = 0$, $S_2[0] = a_0$, $S_2[1] = b_0$ (initially in slab pair $(0, 1)$, top of $S_2$ at index $1$): Visit~$1$ pops $b_0$ from $S_2[1]$ into a $1$-bit register and crosses down into slab $(0, 0)$; Visit~$2$ pops $a_0$ from $S_2[0]$, pushes $a_0 \oplus b_0$ onto $S_1[0]$, and crosses back up to slab $(0, 1)$; Visit~$3$ pops $S_1[0] = a_0 \oplus b_0$. Thus Visit~$3$'s output depends sensitively on both $S_2[0]$ and $S_2[1]$, precluding independent per-slab replay across a multi-visit epoch.
+
+(4) Define mutually recursive Boolean predicates on surface configurations $C = (q,\allowbreak \mathrm{obs},\allowbreak \mathrm{top},\allowbreak h,\allowbreak t)$ of bit-width $O(s + b + \log T)$ (recording current stack height $h$ and timestamp $t$): $\ReachZ(C_a, C_b, W)$ holds if and only if the $1$-stack machine transitions from $C_a$ to $C_b$ in at most $W$ contacts without ever dipping below height $h_a$ (ending at $h_b = h_a$); $\ReachO(C_a, C_u, C_v, C_b, W)$ holds if and only if a valid $1$-hole balanced trajectory of total active weight at most $W$ runs on $[a, u] \cup [v, b]$ without dipping below $h_a$, jumping across a balanced hole $(C_u, h_u) \mapsto (C_v, h_u)$ with $h_u \ge h_a$ (degenerate flush holes $a = u$ or $v = b$ reduce immediately to $\ReachZ$).
+
+For $W \le 2$, evaluate directly in $O(s + b + \log T)$ space. For $W \ge 3$, view the balanced Dyck execution as a rooted binary tree whose nodes represent matched push--pop pairs and concatenation splits, weighted by contact count. By the standard binary-tree centroid lemma, every weight-$W$ tree contains a balanced subfragment $[u', v']$ of weight in $[\lceil W/3 \rceil, \lfloor 2 W / 3 \rfloor]$ (or, in $\ReachO$, splits along the spine from root to hole $(u, v)$ into at most three subfragments of weight $\le \lfloor W/2 \rfloor$, or an off-spine $0$-hole sibling whose immediate $\ReachZ$ call drops its weight to $\le \lfloor W/2 \rfloor$ in one frame). Deterministically enumerating the $O(1)$ portal surface configurations ($O(s + b + \log T)$ bits per frame) and verifying each subfragment sequentially reuses child workspace across recursion depth at most $2\lceil\log_2(m + 2)\rceil$, using total deterministic space $O((s + b + \log T)\log(m + 2))$ with zero schedule storage.
+
+(5) Batch at width $B \ge b_0$, guess the non-oblivious operation word $\sigma$ of length $m_B = O(\mathcal{L}_o / B)$ in $O(\mathcal{L}_o / B)$ bits, verify acyclicity (for $\kappa = 1$) in $O(\log^3 m_B)$ space via Savitch reachability on the canonical $s_{\mathrm{reg}}$-division, and evaluate $G_{\mathrm{batch}}(\sigma)$ via Theorem~\ref{thm:public-reread-spectrum}(2) at $\gamma = 1/2$ and word width $B$:
+\[
+  S(B, s_{\mathrm{reg}}) \;=\; O\left(b_0 \;+\; \frac{\mathcal{L}_o}{B} \;+\; B\sqrt{s_{\mathrm{reg}}} \;+\; \frac{\kappa \mathcal{L}_o}{B s_{\mathrm{reg}}} L \;+\; L^3\right).
+\]
+Optimizing $s_{\mathrm{reg}} := \max(1, (\kappa \mathcal{L}_o L / B^2)^{2/3})$ gives $B\sqrt{s_{\mathrm{reg}}} = B^{1/3}(\kappa \mathcal{L}_o L)^{1/3}$; then setting $B := \max(b_0,\; \mathcal{L}_o^{1/2}(\kappa L)^{-1/4})$ (which achieves $s_{\mathrm{reg}} = \kappa L$ whenever $B^* := \mathcal{L}_o^{1/2}(\kappa L)^{-1/4} \ge b_0$) balances $\mathcal{L}_o / B = B^{1/3}(\kappa \mathcal{L}_o L)^{1/3} = \sqrt{\mathcal{L}_o}(\kappa L)^{1/4}$ when $B^* \ge b_0$, and yields $b_0 + b_0^{1/3}(\kappa \mathcal{L}_o)^{1/3} L^{1/3}$ when $B^* < b_0$. Combining both regimes gives the stated closed form; at $E_o = \log n$ and $b_0 = \Theta(\log n)$, $B = b_0$ yields $O(\log n(\log\log n)^{1/3})$, while $\mathcal{L}_o \le O(b_0^2 / L)$ yields exact $\mathrm{L}$ up to $E_o = O(\log n/\log\log n)$.
+\end{proof}
+
+\section{Unconditional All-Polynomial-Clock Lower Bounds Against \texorpdfstring{$\DSPACE(n)$}{DSPACE(n)}}\label{sec:all-poly-lb}
+
+A unifying theme across Sections~\ref{sec:serret}, \ref{sec:joint-ram}, and~\ref{sec:reread-spectrum} is that the clock bound $T$ enters our Serret-tower reversal evaluator (Theorem~\ref{thm:nonoblivious-serret}), our joint write-and-reread Bit-RAM evaluator (Theorem~\ref{thm:joint-ram-evaluator}), and our reread-surprise evaluators (Theorems~\ref{thm:public-reread-spectrum} and~\ref{thm:nonoblivious-schedule-dichotomy}) \emph{strictly inside logarithmic factors}. Diagonalizing against a single Space-Hierarchy witness $L_{\mathrm{diag}} \in \DSPACE(n) \setminus \DSPACE(o(n))$~\cite{SHL1965} therefore yields unconditional lower bounds that hold simultaneously for \emph{every} fixed polynomial clock $T(n) = n^K$ ($K = 1, 2, 1000, \dots$, indeed any $T(n) = 2^{o(n)}$) on arbitrary non-oblivious machines.
+
+\subsection{All-Polynomial-Clock Reversal, Cache, Sparse-RAM, and Two-Tape Lower Bounds}\label{sec:all-poly-rev-hybrid}
+
+\begin{theorem}[All-Polynomial-Clock Non-Oblivious Reversal, Cache, and Hybrid Lower Bounds]\label{thm:all-poly-reversals-hybrid}
+Let $L_{\mathrm{diag}} \in \DSPACE(n) \setminus \DSPACE(o(n))$ be a Space-Hierarchy witness. Every halting deterministic non-oblivious machine $M$ deciding $L_{\mathrm{diag}}$ within any fixed polynomial clock $T(n) \le n^K$ ($K \ge 1$, so $\log T = \Theta(\log n)$) satisfies infinitely often (i.o.):
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{(Pure offline $h$-input-head one-work-tape TM, arbitrary-$k$ reversal $\times$ space law):} Time satisfies $T = \Omega(n^{5/2}/\log^{3/2} n)$, and for every fixed $k \ge 1$ with work space $W = o(n^{k + 1}/\allowbreak((\log n)^k\allowbreak(\log W)^{2k^2 - k}))$,
+  \[
+    \Drev^{2k^2}\cdot W \;=\; \Omega_k\left(\frac{n^{2k^2 + k + 1}}{(\log n)^{2k^2 + k}(\log W)^{2k^2 - k}}\right)
+    \;=\; \Omega_k\left(\frac{n^{2k^2 + k + 1}}{(\log n)^{4k^2}}\right)
+  \]
+  (for larger $W$, reversal-layered Savitch unconditionally gives $\Drev = \allowbreak\Omega(n/\allowbreak(\log n\log W))$). In particular, with zero obliviousness assumption and for \emph{every} polynomial clock $T = n^K$:
+  \begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+    \item Linear work space $W = O(n)$ ($k = 1$): $\Drev = \Omega(n^{3/2}/\log^2 n)$ i.o.;
+    \item Quadratic work space $W = O(n^2)$ ($k = 2$): $\Drev = \Omega(n^{9/8}/\log^2 n)$ i.o.;
+    \item Cubic work space $W = O(n^3)$ ($k = 4$): $\Drev = \Omega(n^{17/16}/\log^2 n)$ i.o.\ (improving $k = 3$'s $n^{19/18}$);
+    \item Arbitrary polynomial work space $W = O(n^c)$ ($c \ge 2$, choosing $k^* = 2(c - 1)$):
+    \[
+      \Drev \;=\; \Omega_c\left(\frac{n^{1 + \frac{1}{8(c - 1)}}}{\log^2 n}\right) \;=\; \omega(n) \qquad\text{i.o.\ for every polynomial clock } T = n^K.
+    \]
+  \end{itemize}
+  \item \emph{(Non-oblivious one-work-tape plus $s$-bit free random-access cache):}
+  \begin{align*}
+    T\cdot (s + \log T) &\;=\; \Omega\left(\frac{n^{5/2}}{\log^{1/2} n}\right) && \left(T \ge \frac{n^2}{\log n}\right), \\
+    T\cdot (s + \log T)^2 &\;=\; \Omega(n^3) && \left(n \le T \le \frac{n^2}{\log n}\right).
+  \end{align*}
+  Concretely, $T = n^{3/2}$ forces $s = \Omega(n^{3/4})$ (improving Paterson's $n^{1/2}$ by $n^{1/4}$), $T = n^2$ forces $s = \Omega(n^{1/2}/\log^{1/2} n)$, and $T = n^{5/2 - \varepsilon}$ ($\varepsilon \in (0, 1/2]$) forces $s = \Omega(n^\varepsilon/\log^{1/2} n)$ i.o.
+  \item \emph{(Hybrid sparse-RAM and symmetric two-work-tape TMs at any $T = o(n^{5/2}/\log^{3/2} n)$):} Every non-oblivious machine deciding $L_{\mathrm{diag}}$ in time $T = o(n^{5/2}/\log^{3/2} n)$ satisfies infinitely often:
+  \begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+    \item Auxiliary Bit-RAM with unlimited $T$ reads: $W_2 = \Omega(n/\log n)$ i.o.;
+    \item Auxiliary sparse-access Bit-RAM: $W_2 + R_2 = \Omega(n^{3/2}/\log^{3/2} n)$ i.o., and whenever $W_2 = o(n^{3/2}/\log^{3/2} n)$ we have $R_2 = \Omega(n^{3/2}/\log n)$ i.o.;
+    \item Symmetric two-work-tape TM: \emph{both} work tapes simultaneously make at least $M_1, M_2 = \Omega(n^{3/2}/\log^{3/2} n)$ head moves i.o.\ (and $\Omega(n^{3/2}/\log^{1/2} n)$ via Remark~\ref{rem:twotape-a2-log}).
+  \end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\emph{Conceptual insight.} Because Theorem~\ref{thm:nonoblivious-serret}'s $k$-level Serret tower achieves space exponent $2k^2/(2k^2 + k + 1)$ on $\Drev$ and only $1/(2k^2 + k + 1)$ on $W$, any fixed polynomial space bound $W = O(n^c)$ is absorbed completely by choosing nesting depth $k^* = 2(c - 1)$: the remaining headroom $k^* + 1 - c = c - 1 > 0$ forces strictly superlinear head reversals $\Drev = \Omega_c(n^{1 + 1/(8(c-1))}/\log^2 n)$ even if the machine runs for $n^{1000}$ steps. Likewise, once $T = o(n^{5/2}/\log^{3/2} n)$, Tape~$1$'s $T^{2/5}\log^{3/5} T = o(n)$ term vanishes, transferring the entire $\DSPACE(n)$ burden onto the auxiliary RAM or onto each tape of a two-work-tape machine by symmetry.
+
+\begin{proof}
+Suppose for contradiction that a halting machine $M$ deciding $L_{\mathrm{diag}}$ violates one of the stated bounds for all sufficiently large $n$.
+
+(1) Time $T = o(n^{5/2}/\log^{3/2} n)$ directly contradicts Theorem~\ref{thm:n52-separation-and-honest-dtisp}(1). For the reversal bound, observe first that $W = \Omega(n)$ (otherwise direct $O(W)$ simulation puts $L_{\mathrm{diag}} \in \DSPACE(o(n))$) and $\Drev = \Omega(n/(\log n\log W))$ (otherwise $a = 1, E = R = 1$ reversal-layered Savitch middle-seam divide-and-conquer uses $O(\Drev\log W\log T) = o(n)$ space). Now fix $k \ge 1$ and suppose $W = o(n^{k+1}/((\log n)^k(\log W)^{2k^2 - k}))$ and $\Drev^{2k^2} W = o(n^{2k^2 + k + 1}/((\log n)^{2k^2 + k}(\log W)^{2k^2 - k}))$. Then both $\tau_k^{\mathrm{pack}} = o(n)$ and $\sigma_k^{\mathrm{pack}} = o(n)$, so Theorem~\ref{thm:nonoblivious-serret}(1) gives $S_k^{\mathrm{pack}}(W, \Drev) = O_k(\sigma_k^{\mathrm{pack}} + \tau_k^{\mathrm{pack}}) = o(n)$ unconditionally, placing $L_{\mathrm{diag}} \in \DSPACE(o(n))$, a contradiction. Substituting $W = O(n^c)$ ($c \ge 2$) with $k^* := 2(c - 1)$ satisfies $c < 2c - 1 = k^* + 1$ strictly (so the $W$-condition holds automatically) and yields reversal exponent
+\[
+  \frac{2(k^*)^2 + k^* + 1 - c}{2(k^*)^2} \;=\; 1 + \frac{2(c - 1) + 1 - c}{8(c - 1)^2} \;=\; 1 + \frac{1}{8(c - 1)} \;>\; 1
+\]
+and logarithmic exponent $\frac{4(k^*)^2}{2(k^*)^2} = 2$. At $c = 1, 2, 3$ with $k = 1, 2, 4$ (each satisfying $c < k + 1$), we obtain $3/2, 9/8, 17/16$.
+
+(2) Write $L := \log T = \Theta(\log n)$. For $T \ge n^2/\log n$, if $T(s + L) = o(n^{5/2}/\log^{1/2} n)$, then $s + L = o(n^{5/2}/(T\log^{1/2} n)) = o(T^{1/4} L^{3/4})$ (since $T \ge n^2/\log n \implies n^{5/2}/(T\log^{1/2} n) \le T^{1/4}(\log n)^{3/4}$), placing $(T, s)$ in Regime~1 of Theorem~\ref{thm:hybrid-cache} and giving $S_{\mathrm{cache}}^{\mathrm{pack}}(T, s) = O((T(s + L))^{2/5} L^{1/5}) = o(n)$, contradiction. For $n \le T \le n^2/\log n$, suppose $T(s + L)^2 = \varepsilon n^3$ with $\varepsilon = o(1)$:
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+  \item If $s + L < T^{1/4} L^{3/4}$ (Regime~1), then $(T(s + L))^2 = T\cdot T(s + L)^2 \le (n^2/\log n)\cdot\varepsilon n^3 = \varepsilon n^5/\log n$, so Theorem~\ref{thm:hybrid-cache} gives $(T(s + L))^{2/5} L^{1/5} = O(\varepsilon^{1/5} n) = o(n)$;
+  \item If $T^{1/4} L^{3/4} \le s + L \le T^{1/2} L^{1/2}$ (Regime~2), Theorem~\ref{thm:hybrid-cache} gives $O(T^{1/3}(s + L)^{2/3}) = O(\varepsilon^{1/3} n) = o(n)$;
+  \item If $s + L > T^{1/2} L^{1/2}$ (Regime~3), then $T^2 L < T(s + L)^2 = \varepsilon n^3$, so Theorem~\ref{thm:hybrid-cache} gives $O(T^{2/3} L^{1/3}) = O(\varepsilon^{1/3} n) = o(n)$.
+\end{itemize}
+All three regimes contradict $L_{\mathrm{diag}} \notin \DSPACE(o(n))$.
+
+(3) When $T = o(n^{5/2}/\log^{3/2} n)$, $T^{2/5}\log^{3/5} T = o(n)$. Applying Theorem~\ref{thm:hybrid-sparse-ram-twotape}(1) forces $W_2\log T = \Omega(n) \implies W_2 = \Omega(n/\log n)$ i.o. Applying Theorem~\ref{thm:hybrid-sparse-ram-twotape}(2) forces $W_2^{2/3}\log n + R_2^{2/3}\log^{2/3} n = \Omega(n)$, whence $W_2 + R_2 = \Omega(n^{3/2}/\log^{3/2} n)$ (and $R_2 = \Omega(n^{3/2}/\log n)$ when $W_2 = o(n^{3/2}/\log^{3/2} n)$). For any two-work-tape machine, swapping the roles of Tape~$1$ and Tape~$2$ in Theorem~\ref{thm:hybrid-sparse-ram-twotape}(2) (and Remark~\ref{rem:twotape-a2-log}) forces both $M_1$ and $M_2$ to satisfy $\Omega(n^{3/2}/\log^{3/2} n)$ (respectively $\Omega(n^{3/2}/\log^{1/2} n)$) infinitely often.
+\end{proof}
+
+\subsection{All-Polynomial-Clock Bit-RAM and Reread-Surprise Lower Bounds}\label{sec:all-poly-ram-reread}
+
+\begin{theorem}[All-Polynomial-Clock Non-Oblivious Bit-RAM and Reread-Surprise Lower Bounds]\label{thm:all-poly-bitram-reread}
+Let $L_{\mathrm{diag}} \in \DSPACE(n) \setminus \DSPACE(o(n))$ be a Space-Hierarchy witness. Every halting deterministic machine deciding $L_{\mathrm{diag}}$ within any fixed polynomial clock $T(n) \le n^K$ ($K \ge 1$, or indeed any $T(n) = 2^{o(n)}$) satisfies infinitely often:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{(Non-oblivious $k$-cell Bit-RAM with $W$ writes, $M$ same-epoch short rereads, and unlimited free long rereads):}
+  \[
+    \min\left\{W\log T,\;\; \sqrt{W}\log T \;+\; (W M \ell)^{1/3}\log^{2/3} T\right\} \;=\; \Omega(n) \qquad\text{i.o.}
+  \]
+  Consequently, independently of the polynomial clock exponent $K$:
+  \begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+    \item Few short rereads ($M \le \sqrt{W}$, unlimited free long rereads): $W = \Omega(n^2/\log^2 n)$ i.o.;
+    \item Joint write $\times$ short-reread product (every $M \ge \sqrt{W}$): $W\cdot M = \Omega(n^3/\log^3 n)$ i.o.;
+    \item Bounded short rereads per write ($M = O(W)$, including $M = W$): $W = \Omega(n^{3/2}/\log^{3/2} n)$ i.o.\ (upgrading step-count $T = \Omega(n^{3/2}/\sqrt{\log n})$ to actual cell writes $W$ even when $T = n^{1000}$);
+    \item Universal write lower bound (all $M \le k T$, even $M = k T$): $W = \Omega(n/\log n)$ i.o.
+  \end{itemize}
+  \item \emph{(Reread-surprise lower bounds across the full topological hierarchy, $s = O(\log n)$):}
+  \begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+    \item \emph{Non-oblivious $1$-stack controller:} $E_o = 2^{\Omega(n/(s + \log T))} = 2^{\Omega(n/\log n)}$ i.o., unconditionally precluding every polynomial-time non-oblivious $1$-stack controller with $s = o(n/\log n)$;
+    \item \emph{Public bounded-treewidth / outerplanar / $1$-stack ($\mathrm{tw} = O(1)$):} $E_o = \Omega_k((n/\log n)^k)$ for every fixed $k \ge 1$, i.e., $E_o = n^{\omega(1)}$, precluding every polynomial-time controller with $s = o(n)$;
+    \item \emph{Public bounded-pass ($\kappa = O(1)$) planar and $K_h$-minor-free:} $E_o = \Omega(n^3 / ((s + \log n)^2\log n)) = \Omega(n^3/\log^3 n)$ i.o.;
+    \item \emph{Public shallow-boundary planar grids ($D_\partial(s_{\mathrm{reg}}) = O(\sqrt{E_o/s_{\mathrm{reg}}})$):} $E_o = \Omega(n^4/\log^4 n)$ i.o.;
+    \item \emph{Public general $2$-stack, planar, bounded-genus, and $K_h$-minor-free:} $E_o = \Omega(n^{5/2}/((s + \log n)^2\sqrt{\log n})) = \Omega(n^{5/2}/\log^{5/2} n)$ i.o.;
+    \item \emph{Non-oblivious bounded-pass ($\kappa = O(1)$) $2$-stack / one-work-tape:} $E_o = \Omega(n^2/\log^{3/2} n)$ i.o., improving the general non-oblivious $\Omega(n^2/\log^2 n)$ threshold by $\sqrt{\log n}$.
+  \end{itemize}
+  \item \emph{(Alternation-trading scope note):} Because catalytic interpolation (Theorems~\ref{thm:joint-ram-evaluator}, \ref{thm:public-reread-spectrum}, \ref{thm:nonoblivious-schedule-dichotomy}(5)) and deterministic Dyck-centroid recursion (Theorem~\ref{thm:nonoblivious-schedule-dichotomy}(4)) run in super-polynomial time, none of these space simulations feeds polynomial-time alternation trading directly.
+\end{enumerate}
+\end{theorem}
+
+\emph{Conceptual insight.} In all three simulation families, the running time $T$ affects only the bit width $\log T$ of addresses, timestamps, and field sizes, never the polynomial dependence of banks or recursion depth. Raising the clock from $n^2$ to $n^{1000}$ therefore leaves the $\DSPACE(n)$ contradiction untouched, forcing high write counts, high short-reread products, and super-quadratic or exponential reread surprises purely from memory-topology constraints.
+
+\begin{proof}
+(1) Fix $T(n) \le n^K$, so $L = \log_2 T = \Theta(\log n)$ and $\ell = 1 + \log_2(k T / M) \le O(\log n)$. By Theorem~\ref{thm:joint-ram-evaluator}(1), violating $\min\{W\log T,\; \sqrt{W}\log T + (W M \ell)^{1/3}\log^{2/3} T\} = \Omega(n)$ places $L_{\mathrm{diag}} \in \DSPACE(o(n))$, contradicting the Space Hierarchy Theorem~\cite{SHL1965}. The first branch $W\log T = \Omega(n)$ immediately forces $W = \Omega(n/\log n)$ i.o.\ for every $M \le k T$. For the remaining three regimes, evaluate the second branch:
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+  \item If $M \le \sqrt{W}$ and $W = o(n^2/\log^2 n)$, then $\sqrt{W}\log n = o(n)$ and $W M \le W^{3/2} = o(n^3/\log^3 n)$, so $(W M \ell)^{1/3}\log^{2/3} n = o(n)$, giving $S_{\mathrm{joint}} = o(n)$, contradiction.
+  \item If $M \ge \sqrt{W}$ and $W M = o(n^3/\log^3 n)$, then $W^{3/2} \le W M = o(n^3/\log^3 n)$ gives $\sqrt{W}\log n = o(n)$ and $(W M \ell)^{1/3}\log^{2/3} n = o(n)$, giving $S_{\mathrm{joint}} = o(n)$, contradiction.
+  \item If $M = O(W)$ and $W = o(n^{3/2}/\log^{3/2} n)$, then $W M = O(W^2) = o(n^3/\log^3 n)$ and $\sqrt{W}\log n = o(n^{3/4}\log^{1/4} n) = o(n)$, giving $S_{\mathrm{joint}} = o(n)$, contradiction.
+\end{itemize}
+
+(2) Substitute $b = O(s + \log T) = O(\log n)$ (for $s = O(\log n)$), $\Lambda = O(\log n)$, and $L = O(\log n)$ (since $E_o \le T = n^K$) into Theorems~\ref{thm:public-reread-spectrum} and~\ref{thm:nonoblivious-schedule-dichotomy}(4)--(5):
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+  \item Non-oblivious $1$-stack: $(s + b + \log T)\log(E_o + 2) = \Omega(n)$ forces $E_o = 2^{\Omega(n/(s + \log n))}$ i.o.
+  \item Public bounded-treewidth: $\mathrm{tw}\cdot E_o^{1/k}\log n = \Omega(n)$ for every fixed $k \ge 1$ forces $E_o = \Omega_k((n/\log n)^k)$ i.o., i.e., $E_o = n^{\omega(1)}$.
+  \item Public bounded-pass planar / $K_h$-minor-free: $b^{2/3}(\kappa E_o)^{1/3}\Lambda^{1/3} = \Omega(n)$ forces $E_o = \Omega(n^3/((s + \log n)^2\log n))$ i.o.
+  \item Public shallow-boundary planar grids: $b^{1/2} E_o^{1/4}\Lambda^{1/2} = \Omega(n)$ forces $E_o = \Omega(n^4/((s + \log n)^2\log^2 n))$ i.o.
+  \item Public general $2$-stack / planar / $K_h$-minor-free: if $E_o = o(n^{5/2}/((s + \log n)^2\sqrt{\log n}))$ at $s = O(\log n)$, then either $b \le E_o^{1/3}\Lambda$ (Regime~1 gives $o(n)$) or $E_o < b^3/\Lambda^3 = O(\log^3 n)$ (Regime~2 gives $O(\sqrt{b E_o\Lambda} + \log^3 E_o) = O(b^2/\Lambda + (\log\log n)^3) = o(n)$, and Regime~3 gives $O(b + \log^3 E_o) = o(n)$), contradicting $L_{\mathrm{diag}} \notin \DSPACE(o(n))$.
+  \item Non-oblivious bounded-pass $2$-stack / one-work-tape: for $s = O(\log n)$ and $\kappa = O(1)$, Theorem~\ref{thm:nonoblivious-schedule-dichotomy}(5) gives $S_{\text{2-stack, }\kappa} = O(\sqrt{\mathcal{L}_o} L^{1/4} + \log^3 n) = O(\sqrt{E_o\log n}\, (\log n)^{1/4} + \log^3 n) = O(\sqrt{E_o}\,(\log n)^{3/4} + \log^3 n)$, forcing $E_o = \Omega(n^2/\log^{3/2} n)$ i.o.
+\end{itemize}
+
+(3) Every catalytic polynomial-interpolation evaluator and Dyck-centroid procedure enumerates exponentially many leaf configurations or portal tuples, running in super-polynomial deterministic time and therefore providing no polynomial-time alternation-trading speedup rule.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.10cm}>{\raggedright\arraybackslash}p{2.10cm}>{\raggedright\arraybackslash}p{4.35cm}>{\raggedright\arraybackslash}p{4.45cm}@{}}
+\toprule
+Machine / Surprise-Graph Model & Schedule & Clock Condition & Unconditional $\DSPACE(n)$ Lower Bound (i.o.) \\
+\midrule
+Offline $h$-head $1$-work-tape TM & Non-oblivious & All $T$ & $T = \Omega(n^{5/2}/\log^{3/2} n)$ (Model~A: $n^{5/2}/\log^{1/2} n$) \\
+Offline $1$-work-tape TM ($W = O(n^c)$) & Non-oblivious & All poly $T = n^K$ & $\Drev = \Omega_c(n^{1 + 1/(8(c-1))}/\log^2 n)$ ($c=1$: $n^{3/2}/\log^2 n$) \\
+$1$-work-tape + $s$-bit free cache & Non-oblivious & $T \ge n^2/\log n$ / $T \le n^2/\log n$ & $T(s+\log T) = \Omega(n^{5/2}/\log^{1/2} n)$ / $T(s+\log T)^2 = \Omega(n^3)$ \\
+$1$-work-tape + sparse RAM / $2$-tape & Non-oblivious & $T = o(n^{5/2}/\log^{3/2} n)$ & $W_2 = \Omega(n/\log n)$; $W_2 + R_2, M_1, M_2 = \Omega(n^{3/2}/\log^{3/2} n)$ \\
+$k$-cell Bit-RAM (free long rereads) & Non-oblivious & All poly $T = n^K$ & $W = \Omega(n^2/\log^2 n)$ ($M\le\sqrt{W}$); $WM = \Omega(n^3/\log^3 n)$; $W = \Omega(n^{3/2}/\log^{3/2} n)$ ($M=O(W)$) \\
+$1$-stack controller ($s = O(\log n)$) & Non-oblivious & All poly $T = n^K$ & $E_o = 2^{\Omega(n/\log n)}$ (precludes all $T = n^K$) \\
+Bounded-treewidth / outerplanar & Public ($O(b)$) & All poly $T = n^K$ & $E_o = n^{\omega(1)}$ (exact $\mathrm{L}$ for all $E_o = \poly(\log n)$) \\
+Bounded-pass planar / $K_h$-minor-free & Public ($O(b)$) & All poly $T = n^K$ & $E_o = \Omega(n^3/\log^3 n)$ (shallow grids: $\Omega(n^4/\log^4 n)$) \\
+General $2$-stack / planar / $K_h$-minor-free & Public ($O(b)$) & All poly $T = n^K$ & $E_o = \Omega(n^{5/2}/\log^{5/2} n)$ \\
+Bounded-pass $2$-stack / $1$-work-tape & Non-oblivious & All poly $T = n^K$ & $E_o = \Omega(n^2/\log^{3/2} n)$ (improves $n^2/\log^2 n$ by $\sqrt{\log n}$) \\
+\bottomrule
+\end{tabular}
+\caption{Unconditional $\DSPACE(n)$ lower bounds established across Sections~\ref{sec:one-tape}--\ref{sec:all-poly-lb}, holding across arbitrary polynomial clocks $T = n^K$ whenever $T$ appears strictly inside logarithms (Theorems~\ref{thm:n52-separation-and-honest-dtisp}, \ref{thm:all-poly-reversals-hybrid}, and~\ref{thm:all-poly-bitram-reread}).}
+\label{tab:all-poly-atlas}
+\end{table}
+
+\section{Lean~4.37.1 Mechanization, Executable Zero-Copy Verification, Scope Limits, and Open Frontiers}\label{sec:verification}
+
+\subsection{Pure Zero-Mathlib Lean~4.37.1 Mechanization}\label{sec:lean}
+
+\begingroup\raggedright
+Three core parametric discrete, algebraic, and linear-programming theorems established in Section~\ref{sec:one-tape} are formally mechanized in pure zero-Mathlib Lean~4.37.1 inside the standalone module \texttt{NonOblivious\allowbreak{}OneTape\allowbreak{}AndBayesian\allowbreak{}Laws.lean} ($2{,}159$ lines total; zero external imports, zero Mathlib, zero \texttt{sorry}, zero \texttt{admit}, zero \texttt{axiom}, zero \texttt{unsafe}, zero \texttt{partial}, zero \texttt{opaque}, zero \texttt{native\_decide}, compiling with $0$ errors and $0$ warnings under standard Lean core axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound} only):
+\begin{enumerate}[leftmargin=1.8em,itemsep=3pt]
+  \item \texttt{paterson\_\allowbreak{}shifted\_\allowbreak{}tiling\_\allowbreak{}pigeonhole} (Lemma~\ref{lem:paterson-tiling}): Proves universally for every integer tile width $a \ge 1$, every horizon $T \ge 0$, every unit-step trajectory $\mathrm{pos}: \N \to \Z$, and every dimension $d \ge 1$: (a) one-dimensional shifted-tiling averaging $\exists r < a,\; a \cdot K(r) \le T$, (b) exact crossing-visit budget $a \cdot K \le T \land \lfloor T/a \rfloor + 1 \le E\cdot b \implies K + 1 \le E\cdot b$, (c) exact initial cell-$0$ tile index ($0$ when $r = 0$, and $-1$ when $1 \le r < a$), and (d) $d$-dimensional independent-shift face-crossing bound $a \sum_{i < d} K_i(r_i) \le d T$.
+  \item \texttt{ddim\_\allowbreak{}single\_\allowbreak{}tape\_\allowbreak{}exponent\_\allowbreak{}and\_\allowbreak{}multitape\_\allowbreak{}dual} (Theorem~\ref{thm:nonoblivious-one-tape} and Proposition~\ref{prop:ddim-and-multitape}): Proves universally over $\N$ for all $d \ge 1$: (a) volume and side-length space conservation $T^{2d} \le S^{3d + 2}$, (b) exact packed ($T^{2d} L^{3d} \le S^{3d + 2}$), unpacked ($T^{2d} L^{4d + 2} \le S^{3d + 2}$), and Model~A ($T^2 L \le S^5$) logarithmic-exponent certificates, (c) the exact dimensional trichotomy proving $d = 1$ is the unique sub-$\sqrt{T}$ dimension ($4d < 3d + 2 \iff d = 1$, $4d = 3d + 2 \iff d = 2$, $4d > 3d + 2 \iff d \ge 3$), and (d) both $k \ge 2$ coupled work-tape duals ($T L \le S^2$ for unfactored coupled components and $T^2 L \le S^3$ for snapshot-in-crossing factorization).
+  \item \texttt{char2\_\allowbreak{}packed\_\allowbreak{}indicator\_\allowbreak{}and\_\allowbreak{}S3\_\allowbreak{}linear\_\allowbreak{}extraction} (Lemma~\ref{lem:char2-packing-s3}): Parameterized over an arbitrary characteristic-$2$ commutative unital ring \texttt{Char2CommRing F} (covering every finite field $\F_{2^k}$ and polynomial ring $\F_{2^k}[x]$), proves (a) the exact closed-form packed equality indicator $L_y(z) = 1 + (z + y)^{q - 1}$ characterization ($L_y(z) = 1 \iff z = y$ and $L_y(z) = 0 \iff z \neq y$), (b) exact \texttt{Fin m} packed Lagrange interpolation over any $q$-order table, and (c) $3$-element $S_3 = \{1, a, a + 1\}$ linear extraction of both $c_0$ and $c_1$ together with pairwise distinctness and non-zeroness whenever $a \neq 0, 1$.
+\end{enumerate}
+\par\endgroup
+
+\subsection{Executable Zero-Copy Python~3 Verification Suites}\label{sec:suites}
+
+Every finite catalytic bank invariant, exact rational linear-programming dual certificate, Serret trinomial sparse-trace identity, zero-copy multi-bank restoration invariant, and negative control across Sections~\ref{sec:one-tape}--\ref{sec:all-poly-lb} is verified by four standalone zero-dependency Python~3 suites (all executed with \texttt{python3 -B} and exiting with status $0$, with randomized dirty initial bank contents, zero bank copies inside recursive evaluators verified by abstract-syntax-tree inspection, and $55{,}063{,}801$ live zero-copy recursive catalytic calls in total), summarized in Table~\ref{tab:suites}.
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.45cm}>{\raggedright\arraybackslash}p{7.15cm}rrr@{}}
+\toprule
+Verification Suite & Live Zero-Copy Evaluators, Exact Certificates, and Negative Controls & Checks & Live Calls & Time \\
+\midrule
+Non-Oblivious $1$-Work-Tape \& Reversal D\&C Suite &
+Sections~\ref{sec:one-tape} \&~\ref{sec:reversal-path-seam}: $\F_{2^k}$ axioms, packed $L_y(z)$ on $\F_{2^p}\subset\F_{2^{2p}}$, $S_3$ extraction; live $4$-bank zero-copy simulator for Theorem~\ref{thm:nonoblivious-one-tape} across non-oblivious $h = 1, 2$ TMs, Paterson bad-shift rejection, multi-epoch/multi-round and unequal $u = 2$ rounds, timestamped runs, and $4$ strict negative controls (dropped tile check, undersized $\F_4$, omitted $\Eq$, skipped unload); exact rational $d$-D, $2^{-1/5}$, $k \ge 2$, and alternation-trading cubic enclosures; live zero-copy $4$-tile middle-seam D\&C (Theorem~\ref{thm:reversal-path-seam}) across data-dependent reversal tiles $\{1, 2, 3\}$ + phantom-head control ($7$ spurious runs when exit equality dropped). & $1{,}169$ & $29{,}758{,}186$ & $14.88\text{s}$ \\
+\midrule
+Serret Towers \& Hybrid Phase-Diagram Suite &
+Sections~\ref{sec:serret}--\ref{sec:hybrid} \&~\ref{sec:all-poly-lb}: $\Phi_{3^{c+1}}$ irreducibility (deg $2, 6, 18, 54$), sparse $\Tr$, packed $L_y(z)$ in $\F_4 \subset \F_{64} \subset \F_{2^{18}}$; live $7$-bank zero-copy $2$-level Serret evaluator ($\F_4\subset\F_{64}$ and $\F_8\subset\F_{512}$, $w = 2$-bit crossings, \texttt{pending\_entry} in $C_2$, $5$ negative controls); live $4$-bank $s = 2$-bit cache TM, $4$-bank outer write-log TM with $\MISMATCH$, and $6$-bank factored asymmetric $2$-tape TM ($M_{J_1}^{(1)}\cdot M_{J_2}^{(2)}$) + exact rational two-phase simplex LP across all grid points; AST zero-copy audit. & $299$ & $21{,}830{,}988$ & $18.97\text{s}$ \\
+\midrule
+Joint Bit-RAM \& Planar Access-Graph Suite &
+Section~\ref{sec:joint-ram}: AST zero-copy audit; $33$ induction rounds + $11$ full end-to-end zero-copy recursive runs ($k \in \{1, 2\}$, $w \in \{1, 2\}$, $u = 2$ with $34{,}689$ $O(\log T)$ intra-round replays, $y + k - 1 = 2$ short reads, live path-witness depth $\lambda_{\max} = 4, y_{\max} = 2$, live read-symbol compression); $8$ negative controls confirming char-$2$ unused-entry parity ($5/5$ intact vs.\ $5/5$ unpaired corruption); $169$-point $\sigma(\alpha, \mu)$ rational check; $12$-step read-without-write $K_{3,3}$ minor + constructive sparse-$N$ dictionary $1$-tape simulator. & $8{,}121$ & $1{,}871{,}235$ & $14.16\text{s}$ \\
+\midrule
+Reread-Surprise Spectrum Suite &
+Sections~\ref{sec:reread-spectrum}--\ref{sec:all-poly-lb}: live zero-copy $3$-bank, $4$-bank, and $1$-bank $\F_{16}$ $b = 2$-bit surprise-DAG evaluators; live non-oblivious $1$-stack Dyck-centroid $\ReachZ/\ReachO$ across $5$ data-dependent inputs (zero schedule storage); $20$ compiled $1$-tape runs verified Euler genus-$0$; explicit $2$-input oblivious-TM non-oblivious-schedule witness; explicit $3$-visit cross-slab coupling witness; exact rational bounded-pass and all-polynomial-clock exponent certificates. & $74$ & $1{,}603{,}392$ & $9.88\text{s}$ \\
+\midrule
+\textbf{Total} & \textbf{All four suites combined (AST zero-copy audited, randomized dirty banks)} & $\mathbf{9{,}663}$ & $\mathbf{55{,}063{,}801}$ & $\mathbf{57.89\text{s}}$ \\
+\bottomrule
+\end{tabular}
+\caption{Standalone zero-dependency Python~3 verification suites exercising live zero-copy catalytic simulators, exact rational LP duals, and negative controls across Sections~\ref{sec:one-tape}--\ref{sec:all-poly-lb}.}
+\label{tab:suites}
+\end{table}
+
+\subsection{Scope Limits}\label{sec:scope}
+
+All simulation upper bounds in Sections~\ref{sec:one-tape}--\ref{sec:reread-spectrum} measure deterministic workspace with unrestricted simulation time: clean leaf enumerations, recursive $\lambda$-interpolation sweeps, and Dyck-centroid portal searches run in super-polynomial deterministic time. As documented explicitly in Theorem~\ref{thm:n52-separation-and-honest-dtisp}(3) and Theorem~\ref{thm:all-poly-bitram-reread}(3), these exponential-time $\DSPACE$ simulations do not supply simultaneous $\DTISP$ or polynomial-time $\Sigma_2$ speedup rules for alternation trading on $\SAT$ or $\Sigma_k\SAT$. Throughout the paper, machine parameters ($h, d, k, p$) and Serret-tower nesting depth $k$ are fixed constants; hidden multiplicative factors in Theorem~\ref{thm:nonoblivious-serret} depend on $k$. None of our theorems improves Williams's $O(\sqrt{T\log T})$ bound for unrestricted general two-work-tape or multitape Turing machines (Proposition~\ref{prop:ddim-and-multitape}(2) isolates the exact coupling obstruction at $k \ge 2$, while Theorem~\ref{thm:hybrid-sparse-ram-twotape}(2) requires Tape~$2$ to make $M_2 = o(T^{3/4}/\log^{3/2} T)$ moves). The Python~3 suites verify finite bank invariants, zero-copy bit-level restoration, exact rational duals, and negative controls on concrete instances, whereas asymptotic Turing-machine workspace bounds are established by the mathematical proofs in Sections~\ref{sec:one-tape}--\ref{sec:all-poly-lb}. Likewise, \texttt{NonObliviousOneTapeAndBayesianLaws.lean} mechanizes the three parametric combinatorial, linear-programming, and characteristic-$2$ algebraic theorems listed in Section~\ref{sec:lean} rather than full asymptotic Turing-machine semantics. No claim is made regarding $\mathrm{L}$ versus $\mathrm{P}$ or $\mathrm{P}$ versus $\PSPACE$.
+
+\subsection{Open Frontiers}\label{sec:open-problems}
+
+Four concrete mathematical questions arise directly from our results:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Time-preserving $\DTISP(T, T^{2/5})$ or $\mathrm{SEP\text{-}TIME}_{2/5}(T)$ for non-oblivious one-work-tape machines.} Theorem~\ref{thm:nonoblivious-one-tape} simulates non-oblivious offline single-work-tape machines in deterministic space $O(T^{2/5}\log^{3/5} T)$ in exponential time, while Theorem~\ref{thm:n52-separation-and-honest-dtisp}(3) shows that lifting this bound to polynomial-time $\Sigma_2$ witness decompositions at $\gamma = 2/5$ would immediately raise unconditional $\SAT$, $\Sigma_2\SAT$, and $\Sigma_3\SAT$ lower bounds on non-oblivious offline single-work-tape machines from $(1.3407, 1.6881, 1.8473)$ to $(1.4267, 1.8856, 2.1384)$. Does every non-oblivious offline single-work-tape computation admit a time-preserving witness decomposition at $\gamma < 1/2$?
+  \item \textbf{Surpassing $T^{2/5}$ uniformly for unrestricted non-oblivious one-work-tape machines.} Theorems~\ref{thm:reversal-path-seam} and~\ref{thm:nonoblivious-serret} drop strictly below $T^{2/5}$ whenever $\Drev \ll W^{3/2}$ (reaching $O(T^{3/8}\log T)$ at $\Drev = W = \sqrt{T}$ and $o(\Drev)$ across all $\alpha \in (0, 1/2]$), yet the worst-case aspect ratio $W = T^{2/5}$, $\Drev = T^{3/5}$ meets Theorem~\ref{thm:nonoblivious-one-tape}'s $T^{2/5}$ ceiling. Can every deterministic non-oblivious one-work-tape Turing machine be simulated in $O(T^{2/5 - \varepsilon})$ space uniformly over all $(W, \Drev)$?
+  \item \textbf{Tightening the hybrid-memory thresholds.} Theorem~\ref{thm:hybrid-cache} stays strictly below $\sqrt{T}$ for $s = o(T^{1/4}/\log^{1/2} T)$ and below $T^{2/3}$ up to $s = o(T^{1/2})$, while Theorem~\ref{thm:hybrid-sparse-ram-twotape} stays below $\sqrt{T\log T}$ for $M_2 = o(T^{3/4}/\log^{3/2} T)$ Tape-$2$ moves. Can non-oblivious one-work-tape plus $s$-bit cache machines stay strictly below $\sqrt{T}$ past $s = T^{1/4}$, or can asymmetric two-work-tape machines improve upon the $M_2^{2/3}$ scaling?
+  \item \textbf{Sub-$\sqrt{E_o}$ space for general non-oblivious two-stack reread-surprise machines.} Theorem~\ref{thm:nonoblivious-schedule-dichotomy}(4) simulates non-oblivious one-stack controllers in $O((s + b + \log T)\log(E_o + 2))$ space with zero schedule storage, and part~(5) shaves $(\log\mathcal{L}_o)^{1/4}$ for bounded-pass two-stack runs, while part~(3) isolates schedule guessing ($B + \mathcal{L}_o/B \ge 2\sqrt{\mathcal{L}_o}$) and multi-visit cross-slab coupling as the exact obstructions for general non-oblivious two-stack schedules. Can general non-oblivious two-stack or one-work-tape reread-surprise runs be simulated in $O(s + \log T + E_o^{1/2 - \varepsilon}\polylog T)$ space without guessing the contact schedule?
+\end{enumerate}
+
+\section*{Code and Reproducibility}
+\begingroup\raggedright All finite algebraic identities, exact rational linear-programming dual certificates, Serret-tower trace verifications, live zero-copy catalytic simulators, and negative controls summarized in Table~\ref{tab:suites} are implemented in four standalone zero-dependency Python~3 verification suites, together with the companion pure zero-Mathlib Lean~4.37.1 module \texttt{NonOblivious\allowbreak{}OneTape\allowbreak{}AndBayesian\allowbreak{}Laws.lean} ($2{,}159$ lines, compiling with $0$ errors and $0$ warnings under standard Lean core axioms only). A versioned archive of the reviewed sources is pending final public staging.\par\endgroup
+
+\section*{Acknowledgments and AI-Assistance Disclosure}
+This work was conducted in collaboration with multiple large language model systems. The models assisted with proof exploration, independent proof verification, counterexample and edge-case discovery (including epoch-initial slot~$0$, direct equality guarding for empty active-tile sets, shifted initial cell-$0$ tile indexing, $3$-element $S_3$ linear extraction, $k \ge 2$ multi-tape coupling duals, honest separation of exponential-time $\DSPACE$ bounds from $\DTISP$ alternation trading, exact per-tile outgoing exit-set equality precluding phantom heads, \texttt{pending\_entry} decoupling over explicit odd-degree Serret trinomial towers, the three-regime $s$-bit cache and sparse-RAM/asymmetric two-tape phase diagram, the leaf-enumeration stacking obstruction for backward RAM lookup, characteristic-$2$ parity cancellation on unused binary guess entries, the $12$-step read-without-write $K_{3,3}$-minor witness, the oblivious-TM non-oblivious-schedule separation, the $3$-visit cross-slab coupling witness, non-oblivious one-stack Dyck-centroid simulation, and the bounded-pass two-stack logarithmic refinement), drafting, and preparation of the four standalone Python~3 verification suites and pure Lean~4.37.1 mechanizations summarized in Section~\ref{sec:verification}. Final independent human author review, attestation, and public archive staging remain pending in this technical review copy.
+
+\begin{thebibliography}{22}\raggedright
+\bibitem{AlonSeymourThomas1990}
+N.~Alon, P.~Seymour, and R.~Thomas, \emph{A separator theorem for nonplanar graphs}, J.\ Amer.\ Math.\ Soc.\ \textbf{3}(4) (1990), 801--808.
+\bibitem{BCKLS2014}
+H.~Buhrman, R.~Cleve, M.~Kouck\'y, B.~Loff, and F.~Speelman, \emph{Computing with a full memory: Catalytic space}, Proc.\ 46th Annual ACM Symposium on Theory of Computing (STOC 2014), 857--866.
+\bibitem{BussWilliams2015}
+S.~Buss and R.~Williams, \emph{Limits on alternation-trading proofs for time--space lower bounds}, Comput.\ Complex.\ \textbf{24}(3) (2015), 533--600.
+\bibitem{CookMertz2024}
+J.~Cook and I.~Mertz, \emph{Tree evaluation is in space $O(\log n \cdot \log\log n)$}, Proc.\ 56th Annual ACM Symposium on Theory of Computing (STOC 2024), 1268--1278.
+\bibitem{FLMV2005}
+L.~Fortnow, R.~Lipton, D.~van Melkebeek, and A.~Viglas, \emph{Time--space lower bounds for satisfiability}, J.\ ACM \textbf{52}(6) (2005), 835--865.
+\bibitem{FvM2000}
+L.~Fortnow and D.~van Melkebeek, \emph{Time--space tradeoffs for nondeterministic computation}, Proc.\ 15th Annual IEEE Conference on Computational Complexity (CCC 2000), 2--13.
+\bibitem{Hennie1965}
+F.~C.~Hennie, \emph{One-tape, off-line Turing machine computations}, Inf.\ Control \textbf{8}(6) (1965), 553--578.
+\bibitem{HennieStearns1966}
+F.~C.~Hennie and R.~E.~Stearns, \emph{Two-tape simulation of multitape Turing machines}, J.\ ACM \textbf{13}(4) (1966), 533--546.
+\bibitem{HPV1977}
+J.~E.~Hopcroft, W.~J.~Paul, and L.~G.~Valiant, \emph{On time versus space}, J.\ ACM \textbf{24}(2) (1977), 332--337.
+\bibitem{HopcroftUllman1968}
+J.~E.~Hopcroft and J.~D.~Ullman, \emph{Relations between time and tape complexities}, J.\ ACM \textbf{15}(3) (1968), 414--427.
+\bibitem{LiptonTarjan1979}
+R.~J.~Lipton and R.~E.~Tarjan, \emph{A separator theorem for planar graphs}, SIAM J.\ Appl.\ Math.\ \textbf{36}(2) (1979), 177--189.
+\bibitem{Maass1985}
+W.~Maass, \emph{Combinatorial lower bound arguments for deterministic and nondeterministic Turing machines}, Trans.\ Amer.\ Math.\ Soc.\ \textbf{292}(2) (1985), 675--693.
+\bibitem{MaassSchorr1987}
+W.~Maass and A.~Schorr, \emph{Speed-up of Turing machines with one work tape and a two-way input tape}, SIAM J.\ Comput.\ \textbf{16}(1) (1987), 195--202.
+\bibitem{Nye2025}
+L.~Nye, \emph{$\mathrm{TIME}[t] \subseteq \mathrm{SPACE}[O(\sqrt{t})]$ via tree height compression}, preprint, arXiv:2508.14831, August 2025.
+\bibitem{Paterson1972}
+M.~S.~Paterson, \emph{Tape bounds for time-bounded Turing machines}, J.\ Comput.\ Syst.\ Sci.\ \textbf{6}(2) (1972), 116--124.
+\bibitem{Savitch1970}
+W.~J.~Savitch, \emph{Relationships between nondeterministic and deterministic tape complexities}, J.\ Comput.\ Syst.\ Sci.\ \textbf{4}(2) (1970), 177--192.
+\bibitem{Serret1866}
+J.-A.~Serret, \emph{Cours d'alg\`ebre sup\'erieure}, 3rd ed., Vol.\ II, Gauthier-Villars, Paris, 1866.
+\bibitem{Shalunov2026}
+Y.~Shalunov, \emph{Improved bounds on the space complexity of circuit evaluation}, Proc.\ 41st Computational Complexity Conference (CCC 2026), LIPIcs vol.~383, 3:1--3:13.
+\bibitem{SHL1965}
+R.~E.~Stearns, J.~Hartmanis, and P.~M.~Lewis~II, \emph{Hierarchies of memory limited computations}, Proc.\ 6th Annual Symposium on Switching Circuit Theory and Logical Design (FOCS 1965), 179--190.
+\bibitem{vMR2005}
+D.~van Melkebeek and R.~Raz, \emph{A time lower bound for satisfiability}, Theor.\ Comput.\ Sci.\ \textbf{348}(2--3) (2005), 311--320.
+\bibitem{Williams2008}
+R.~Williams, \emph{Time--space tradeoffs for counting NP solutions modulo integers}, Comput.\ Complex.\ \textbf{17}(2) (2008), 179--219.
+\bibitem{Williams2025}
+R.~Williams, \emph{Simulating time with square-root space}, Proc.\ 57th Annual ACM Symposium on Theory of Computing (STOC 2025), 13--23, arXiv:2502.17779.
+\end{thebibliography}
+
+\end{document}
