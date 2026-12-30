@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Paper 17 (Rev. 2) Verification Suite: Complete Closure of k = 4 in S4+,
-Exact Full-Tax (theta = 1) Onset k_min(1) = 13 & theta_crit(k) Curve,
-Exact Universal Inner-Reentry Law, and Asymptotic Large-k Frontier.
+Full-Tax (theta = 1) Bracket 5 <= k_min(1) <= 13 & theta_acc^cert(k) Curve,
+Exact Universal Inner-Reentry Law, and Chained Depth-0/Depth-1 Ridge Frontier.
 
 Run: python3 -B verify_paper17_rev2_s4plus_k4_and_inner_reentry.py
 Requirements: Python 3 stdlib only, exact Fraction arithmetic, ZERO __pycache__,
@@ -805,14 +805,14 @@ def suite_1_k4_complete():
 
 
 # ---------------------------------------------------------------------------
-# Suite 2: Target 2 -- Exact Full-Tax Onset k_min(theta=1) = 13 & theta_crit(k)
+# Suite 2: Target 2 -- Full-Tax Bracket 5 <= k_min(theta=1) <= 13 & theta_acc^cert(k)
 # ---------------------------------------------------------------------------
 def replay_1innerX_proof(k, c, e, th, mode, j, tau=None):
     if tau is None:
         tau = find_min_tau(k, c, e, th)
     H_ok, F_ok, C, gam, muF, zeta = indep_H_and_F(k, c, tau, e, th)
     chk(H_ok and not F_ok, f"Independent H check failed at k={k}, c={c}, tau={tau}, e={e}, th={th}")
-    chk(S.ceiling_holds(k, c, tau, e, th) and S.floor_branch(k, c, tau, e, th) is None, "Wave-5 H check")
+    chk(S.ceiling_holds(k, c, tau, e, th) and S.floor_branch(k, c, tau, e, th) is None, "Reference H check")
     u = 1 / c
     G1 = F(k + 1) / c
     Aj1 = (k - j - 1) + G1
@@ -849,6 +849,16 @@ def replay_1innerX_proof(k, c, e, th, mode, j, tau=None):
             v2 = S.cap(2, X_fin, s_cur, y_cur, c, k)
             if v2 is not None and v2 >= t_cur:
                 chk(S.process(M, 2, X_fin), f"F3 finish k={k}")
+                break
+            # Also allow position-2 inner-X finish whenever the shrinking watch block fits in one step!
+            if y_cur <= X_fin * u and t_cur <= X_fin * ((j - 2) + u + k * nu_norm) - (j + k - 2) * s_cur:
+                for _ in range(j - 2):
+                    M.apply(("S", min(X_fin - s_cur, M.kern[1] - X_fin)))
+                M.apply(("S", X_fin * u - s_cur))
+                n0 = len(M.stack)
+                chk(S.process(M, 1, X_fin * nu_norm), f"F3 inner-X finish child k={k}")
+                M.apply(("X", len(M.stack) - n0 + 1))
+                chk(S.process(M, j + 1, X_fin), f"F3 inner-X finish watch k={k}")
                 break
             m_req = (t_cur + (j + k - 1) * s_cur) / ((j - 1) + u + k * nu_norm)
             m = F((m_req.numerator * den + m_req.denominator - 1) // m_req.denominator + 1, den)
@@ -921,24 +931,27 @@ def suite_2_full_tax_and_theta_crit():
     n0 = CHECKS[0]
     t0 = time.time()
 
-    # 2A: Literal ACCEPTED proofs on fresh unmodified Machine for ALL 11 values k = 5..15 near theta_acc(k),
-    #     including FULL TAX theta = 1 at k = 13 (65 rules), k = 14 (41 rules), and k = 15 (44 rules)!
+    # 2A: Literal ACCEPTED proofs on fresh unmodified Machine for ALL 11 values k = 5..15
+    #     certifying achievable lower bounds theta_acc^cert(k) <= theta_acc(k),
+    #     including upgraded k=12 (0.8977) & k=13 (1.0553) and FULL TAX theta = 1 at k = 13, 14, 15!
     witnesses = [
-        (5,  F(51, 50),    F(97647, 100000), F(13, 1000), "F3", 3),
-        (6,  F(28, 25),    F(4371, 5000),    F(17, 200),  "F3", 3),
-        (7,  F(33, 25),    F(1807, 2500),    F(11, 50),   "F3", 4),
-        (8,  F(7, 5),      F(423, 625),      F(31, 100),  "F3", 4),
-        (9,  F(39, 25),    F(5993, 10000),   F(11, 25),   "F3", 5),
-        (10, F(43, 25),    F(1077, 2000),    F(57, 100),  "F3", 5),
-        (11, F(469, 250),  F(49, 100),       F(7, 10),    "F3", 6),
-        (12, F(171, 100),  F(5387, 10000),   F(17, 20),   "F2", 6),
-        (13, F(37, 20),    F(4919, 10000),   F(1),        "F2", 6),
-        (14, F(8, 5),      F(597, 1000),     F(1),        "F1", 7),
-        (15, F(8, 5),      F(3, 5),          F(1),        "F1", 8),
+        (5,  F(51, 50),    F(97647, 100000), F(13, 1000),    "F3", 3, None),
+        (6,  F(28, 25),    F(4371, 5000),    F(17, 200),     "F3", 3, None),
+        (7,  F(33, 25),    F(1807, 2500),    F(11, 50),      "F3", 4, None),
+        (8,  F(7, 5),      F(423, 625),      F(31, 100),     "F3", 4, None),
+        (9,  F(39, 25),    F(5993, 10000),   F(11, 25),      "F3", 5, None),
+        (10, F(43, 25),    F(1077, 2000),    F(57, 100),     "F3", 5, None),
+        (11, F(469, 250),  F(49, 100),       F(7, 10),       "F3", 6, None),
+        (12, F(171, 100),  F(5387, 10000),   F(17, 20),      "F2", 6, None),
+        (12, F(351, 200),  F(651, 1250),     F(8977, 10000), "F2", 6, F(524351, 125000)),
+        (13, F(37, 20),    F(4919, 10000),   F(1),           "F2", 6, F(4914707, 1000000)),
+        (13, F(189, 100),  F(24021, 50000),  F(10553, 10000),"F2", 6, F(77927, 15625)),
+        (14, F(8, 5),      F(597, 1000),     F(1),           "F1", 7, F(4253, 1000)),
+        (15, F(8, 5),      F(3, 5),          F(1),           "F1", 8, F(4605319, 1000000)),
     ]
-    for k, c, e, th, mode, j in witnesses:
-        tau, nrules, meas = replay_1innerX_proof(k, c, e, th, mode, j)
-        print(f"  [2A-PASS] k={k:2d} th={str(th):7s} c={str(c):8s} e={str(e):12s} tau={float(tau):.6f} "
+    for k, c, e, th, mode, j, tau_opt in witnesses:
+        tau, nrules, meas = replay_1innerX_proof(k, c, e, th, mode, j, tau=tau_opt)
+        print(f"  [2A-PASS] k={k:2d} th={str(th):11s} c={str(c):8s} e={str(e):12s} tau={float(tau):.6f} "
               f"{mode} j={j}: ACCEPTED ({nrules:4d} rules, meas={meas}, kern=D)")
 
     # 2B: Exact-Fraction Case (c) stress verification at FULL TAX theta = 1 for k = 5..12 (0 violations!)
@@ -978,7 +991,7 @@ def suite_2_full_tax_and_theta_crit():
     chk(w13 is not None and w13 < 0, f"Control k=13 theta=1 must violate Case (c): {w13}")
     print(f"  [2B-PASS] Full-tax theta=1 Case (c) exact-Fraction grid k=5..12: {case_c_checked} cases, 0 violations "
           f"(least slack at k=12: +{float(min_slack_by_k[12]):.6f}); control k=13: {float(w13):+.6f} < 0")
-    print(f"Suite 2 PASS: {CHECKS[0] - n0} checks (k_min(theta=1) = 13 + all 11 literal proofs k=5..15) "
+    print(f"Suite 2 PASS: {CHECKS[0] - n0} checks (5 <= k_min(theta=1) <= 13 + all 13 literal proofs k=5..15) "
           f"[{time.time() - t0:.2f}s]")
 
 
@@ -1007,7 +1020,7 @@ def suite_3_universal_law_and_closures():
                         if nu >= beta:
                             chk(beta + nu * A_inf[1] <= A_inf[j], "Rule (c) fixed point at A_inf")
 
-    # 3B: Theorem S4+-W7-UPGRADE (c >= k - 2 for all k >= 5) & Theorem S4+-TAU0-UNIVERSAL (tau = 0, any th >= 0)
+    # 3B: Theorem 3.7 (c >= k - 2 for all k >= 5) & Theorem 3.8 (tau = 0, any th >= 0)
     for k in range(5, 45):
         chk((k - 2) ** 2 - (k - 1) == k * k - 5 * k + 5 >= 5 > 0, "c >= k-2 => c^2 > k-1 (closes all h>=2)")
         # j = 2, h = 1: (2k-2)*c - k^2 + 2 >= k^2 - 6k + 6 >= 1 > 0 for all k >= 5!
@@ -1015,7 +1028,7 @@ def suite_3_universal_law_and_closures():
         nu_req = ((k - 2) * (k + 1) * c + k + 2) / (k * k * c)
         nu_heart_0 = ((k - 3) * c + k + 1) / (k * c)
         chk(nu_req - nu_heart_0 == ((2 * k - 2) * c - k * k + 2) / (k * k * c) == F(k * k - 6 * k + 6, k * k * (k - 2)) > 0,
-            f"W7-1+ upgrade at k={k}, c=k-2")
+            f"Thm. 3.7 upgrade at k={k}, c=k-2")
         # tau = 0, any theta >= 0: if e < 1/c and (H1) holds, then c > k - 2!
         for _ in range(10):
             c_t = F(rng.randint(101, 100 * (k - 2)), 100)
@@ -1065,7 +1078,7 @@ def suite_3_universal_law_and_closures():
         if c * ((k - 2) + (1 + A) / c - th * e) < C + (k - 1 + N) * e:
             chk((A - N * e - C) / c < th * e, "Generalized no-gap identity")
 
-    print(f"Suite 3 PASS: {CHECKS[0] - n0} checks (Zero-e Ceiling, W7-1+ c>=k-2, tau=0 All-theta, Exact Homogeneity & Universal Law) "
+    print(f"Suite 3 PASS: {CHECKS[0] - n0} checks (Zero-e Ceiling, Thm. 3.7 c>=k-2, tau=0 All-theta, Exact Homogeneity & Universal Law) "
           f"[{time.time() - t0:.2f}s]")
 
 
@@ -1088,6 +1101,8 @@ def suite_4_exponent_gains_and_asymptotics():
         (14, F(4253, 1000),   F(597, 1000),   F(1), F(1602, 1000),   7,  "F1"),
         (15, F(6145, 1000),   F(462, 1000),   F(1), F(2010, 1000),   7,  "F3"),
         (20, F(9841, 1000),   F(3875, 10000), F(1), F(2460, 1000),   9,  "F3"),
+        (50, F(9067, 250),    F(21, 125),     F(0), F(5700, 1000),   26, "F3"),
+        (50, F(347471, 10000),F(23, 100),     F(1), F(4220, 1000),   26, "F3"),
     ]
     for k, tau, e, th, c_beat, j, mode in gain_specs:
         c_t = find_c_top(k, tau, e, th)
@@ -1171,9 +1186,57 @@ def suite_4_exponent_gains_and_asymptotics():
     chk(nu1 > ylim2, "2-inner-X nu1 > ylim2")
     Tin2 = (j1 - 1) + ylim2 + k2 * nu1 - (j1 + k2 - 1) * e2
     chk(Tin2 > C_sep, "2-inner-X strictly beats C_sep")
+
+    # LITERAL FRESH-MACHINE REPLAY of the 9,999-rule 2-inner-X accepted proof at k = 2500!
+    X_fin2 = F(999999, 1000000)
+    M2 = S.Machine(c2, tau_sep, e2, k2, F(0))
+    pos = 2
+    for j_pos, beta_s, nu_s in ((j1, ylim2, nu1), (j2, u2, nu2)):
+        while pos < j_pos:
+            t_cur, s_cur = M2.kern[1], M2.kern[2]
+            M2.apply(("S", min(X_fin2 - s_cur, t_cur - X_fin2)))
+            pos += 1
+        s_cur = M2.kern[2]
+        M2.apply(("S", beta_s * X_fin2 - s_cur))
+        n0_s = len(M2.stack)
+        chk(S.process(M2, 1, nu_s * X_fin2), f"k=2500 inner-X child process at j={j_pos}")
+        M2.apply(("X", len(M2.stack) - n0_s + 1))
+        pos = j_pos + 1
+    chk(S.process(M2, pos, X_fin2), "k=2500 final depth-1 watch process")
+    M2f = S.run(M2.rules, c2, tau_sep, e2, k2, F(0))
+    acc2, meas2, nblk2 = M2f.result()
+    nx2 = sum(1 for rl in M2f.rules if rl[0] == "X")
+    ne2 = sum(1 for rl in M2f.rules if rl[0] == "E")
+    chk(acc2 and meas2 < 1 and nblk2 == k2 and M2f.kern[0] == "D" and nx2 == 2 and ne2 == 1,
+        f"k=2500 literal 2-inner-X replay failed: acc={acc2}, nblk={nblk2}, nx={nx2}")
+    c_top_2500 = find_c_top(k2, tau_sep, e2, F(0), den=10 ** 4)
+    chk(c_top_2500 == F(87998, 10000), f"k=2500 c_top expected 8.7998, got {c_top_2500}")
+    ratio_2500 = c2 / c_top_2500
+    chk(F(1136, 1000) < ratio_2500 < F(1137, 1000), f"k=2500 certified ratio: {float(ratio_2500):.6f}")
+    # Control: literal 1-inner-X finish at j in {1443, 1292, 2125} is NOT accepted
+    for j_bad in (1443, 1292, 2125):
+        Aj_b = (k2 - j_bad - 1) + G1_2
+        Nj_b = (k2 - j_bad - 1) + k2
+        nu_b = min(F(1), u2 / e2, Aj_b / (C_sep + Nj_b * e2))
+        Mb = S.Machine(c2, tau_sep, e2, k2, F(0))
+        ok_b = True
+        try:
+            for _ in range(j_bad - 2):
+                Mb.apply(("S", min(X_fin2 - Mb.kern[2], Mb.kern[1] - X_fin2)))
+            Mb.apply(("S", u2 * X_fin2 - Mb.kern[2]))
+            n0_b = len(Mb.stack)
+            if not S.process(Mb, 1, nu_b * X_fin2):
+                ok_b = False
+            else:
+                Mb.apply(("X", len(Mb.stack) - n0_b + 1))
+                ok_b = S.process(Mb, j_bad + 1, X_fin2) and Mb.result()[0]
+        except ValueError:
+            ok_b = False
+        chk(not ok_b, f"Control failed: 1-inner-X finish unexpectedly accepted at j={j_bad}")
     print(f"  [4C-PASS] Exact Fraction k=2500 2-inner-X separation: H=True, ALL 2,498 1-inner-X strictly FAIL, "
-          f"2-inner-X (j1=1292, j2=2125) succeeds by +{float(Tin2 - C_sep):.6f}!")
-    print(f"Suite 4 PASS: {CHECKS[0] - n0} checks (10 literal c_beat>c_top proofs, exact 2-sqrt(2/3) theorem, k=2500 separation) "
+          f"2-inner-X (1292, 2125) LITERALLY REPLAYED ({len(M2f.rules)} rules, 2 X, 1 E, kern=D, "
+          f"c/c_top={float(ratio_2500):.6f})!")
+    print(f"Suite 4 PASS: {CHECKS[0] - n0} checks (12 literal c_beat>c_top proofs, exact 2-sqrt(2/3) ridge theorem, k=2500 literal replay) "
           f"[{time.time() - t0:.2f}s]")
 
 

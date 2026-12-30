@@ -1,23 +1,25 @@
 #!/usr/bin/env python3
 """
 Paper 18 Standalone Zero-Copy Live Verification Suite:
-  Theorem Thm. 2.3: Non-Oblivious Multi-Tape TMs (1 Unrestricted 1D Work Tape +
+  Theorem 2.3: Non-Oblivious Multi-Tape TMs (1 Unrestricted 1D Work Tape +
                  q >= 1 Auxiliary 1D Work Tapes with <= k Combined Head Reversals,
                  or q Unbounded k-Turn Pushdown Stacks) in
                  DSPACE(O((k + 1)^{3/5} T^{2/5} log^{3/5} T + (k + 1) log T))
                  (Unpacked: O((k + 1)^{3/5} T^{2/5} log^{6/5} T + (k + 1) log T))
-  Theorem Thm3.1: Unconditional Space-Time Separation & Symmetric Two-Work-Tape
+  Theorem 3.1: Unconditional Space-Time Separation & Symmetric Two-Work-Tape
                  Reversal Lower Bounds Against DSPACE(n)
 
-Run strictly with: python3 -B verify_non_oblivious_multitape_reversals.py
+Run strictly with: python3 -B verify_paper18_non_oblivious_multitape_reversals.py
 Pure Python 3 stdlib; zero external dependencies; AST-verified zero bank copies; zero __pycache__.
 """
 
 from __future__ import annotations
 
 import ast
+import copy
 from dataclasses import dataclass
 from fractions import Fraction
+import hashlib
 import math
 import os
 import random
@@ -131,6 +133,92 @@ class GF2k:
         assert self.k % p == 0
         step = self.order // ((1 << p) - 1)
         return [0] + [self.exp_tbl[i * step] for i in range((1 << p) - 1)]
+
+
+class SealedBank:
+    """
+    Zero-copy catalytic bank container enforcing algebraic in-place updates only.
+    Forbids __getitem__, __setitem__, __iter__, slicing, .copy(), copy/deepcopy,
+    and pickling; exposes only single-cell read_at, in-place xor_at, in-place
+    scale_range, and a one-way SHA-256 digest() for test-harness verification.
+    """
+
+    __slots__ = ("_data", "xor_ops", "scale_ops")
+
+    def __init__(self, initial: Sequence[int]) -> None:
+        self._data: List[int] = [int(v) for v in initial]
+        self.xor_ops: int = 0
+        self.scale_ops: int = 0
+
+    def __len__(self) -> int:
+        return len(self._data)
+
+    def read_at(self, idx: int) -> int:
+        return self._data[idx]
+
+    def xor_at(self, idx: int, val: int) -> None:
+        self.xor_ops += 1
+        self._data[idx] ^= val
+
+    def xor_indices(self, base: int, indices: Tuple[int, ...], val: int) -> None:
+        """Pure algebraic in-place XOR of `val` into `base + j` for each j in `indices`."""
+        data = self._data
+        for j in indices:
+            data[base + j] ^= val
+        self.xor_ops += len(indices)
+
+    def scale_range(
+        self,
+        lam: int,
+        start: int,
+        stop: int,
+        mul_tbl: Optional[List[List[int]]],
+        mul_fn: Callable[[int, int], int],
+    ) -> None:
+        self.scale_ops += 1
+        data = self._data
+        if mul_tbl is not None:
+            row = mul_tbl[lam]
+            for i in range(start, stop):
+                data[i] = row[data[i]]
+        else:
+            for i in range(start, stop):
+                data[i] = mul_fn(data[i], lam)
+
+    def digest(self) -> str:
+        """One-way SHA-256 digest for restoration assertions (irreversible)."""
+        h = hashlib.sha256()
+        h.update(len(self._data).to_bytes(4, "little"))
+        for v in self._data:
+            h.update(v.to_bytes(4, "little"))
+        return h.hexdigest()
+
+    def __getitem__(self, _idx: object) -> int:
+        raise TypeError("SealedBank forbids subscript/slice access; use read_at(idx)")
+
+    def __setitem__(self, _idx: object, _val: object) -> None:
+        raise TypeError("SealedBank forbids direct cell overwrite; use xor_at/scale_range")
+
+    def __delitem__(self, _idx: object) -> None:
+        raise TypeError("SealedBank forbids item deletion")
+
+    def __iter__(self) -> object:
+        raise TypeError("SealedBank forbids iteration (blocks list/tuple/comprehensions)")
+
+    def copy(self) -> object:
+        raise TypeError("SealedBank forbids .copy()")
+
+    def __copy__(self) -> object:
+        raise TypeError("SealedBank forbids copy.copy()")
+
+    def __deepcopy__(self, _memo: object) -> object:
+        raise TypeError("SealedBank forbids copy.deepcopy()")
+
+    def __getstate__(self) -> object:
+        raise TypeError("SealedBank forbids serialization")
+
+    def __reduce__(self) -> object:
+        raise TypeError("SealedBank forbids pickling/reduction")
 
 
 # ============================================================================
@@ -283,7 +371,7 @@ class SweepRecordCodec:
         self.b_aux_pos = max(1, (aux_max - aux_min).bit_length()) if aux_max > aux_min else 0
         self.b_aux_cur = 1
         self.b_moved = self.q
-        self.b_rev = self.q
+        self.b_rev = 0 if self.q == 1 else self.q
         self.b_local = max(0, (a - 1).bit_length())
         self.b_time = max(1, step_budget.bit_length()) if include_time else 0
 
@@ -355,7 +443,8 @@ class SweepRecordCodec:
                 push(0, self.b_aux_pos)
                 push(0, self.b_aux_cur)
             push(0, self.b_moved)
-            push(rev_mask, self.b_rev)
+            if self.b_rev:
+                push(rev_mask, self.b_rev)
             push(0, self.b_local)
             if self.include_time:
                 push(0, self.b_time)
@@ -368,7 +457,8 @@ class SweepRecordCodec:
                 push(aux_pos[ell] - self.aux_min, self.b_aux_pos)
                 push(aux_cur[ell], self.b_aux_cur)
             push(moved_mask, self.b_moved)
-            push(rev_mask if side == SIDE_SWEEP_END else 0, self.b_rev)
+            if self.b_rev:
+                push(rev_mask if side == SIDE_SWEEP_END else 0, self.b_rev)
             push(local_pos if side in (SIDE_START, SIDE_SWEEP_END) else 0, self.b_local)
             if self.include_time:
                 push(t_el, self.b_time)
@@ -397,7 +487,7 @@ class SweepRecordCodec:
             ap_list.append(pull(self.b_aux_pos) + self.aux_min)
             ac_list.append(pull(self.b_aux_cur))
         moved = pull(self.b_moved)
-        revm = pull(self.b_rev)
+        revm = pull(self.b_rev) if self.b_rev else (1 if side in (SIDE_SWEEP_END, SIDE_INIT_FLIP) else 0)
         loc = pull(self.b_local)
         t_el = pull(self.b_time) if self.include_time else 0
         assert idx == self.w
@@ -597,14 +687,16 @@ class SweepCatalyticEvaluator:
         for tile_J, trecs in self.recs_by_tile.items():
             self._tile_tries[tile_J] = (self._build_bit_trie(trecs), trecs)
 
-        # Initialize 4 global dirty catalytic banks with random GF(2^k) contents
+        # Initialize 4 global dirty catalytic banks as immutable tuples of SealedBank
         a_len = (self.b_max + 1) * self.w
-        self.X: List[List[int]] = [
-            [rng.randrange(field.size) for _ in range(self.a)] for _ in range(2)
-        ]
-        self.A: List[List[int]] = [
-            [rng.randrange(field.size) for _ in range(a_len)] for _ in range(2)
-        ]
+        self.X: Tuple[SealedBank, SealedBank] = (
+            SealedBank([rng.randrange(field.size) for _ in range(self.a)]),
+            SealedBank([rng.randrange(field.size) for _ in range(self.a)]),
+        )
+        self.A: Tuple[SealedBank, SealedBank] = (
+            SealedBank([rng.randrange(field.size) for _ in range(a_len)]),
+            SealedBank([rng.randrange(field.size) for _ in range(a_len)]),
+        )
         self.eval_calls = 0
         self.leaf_sim_calls = 0
 
@@ -656,17 +748,9 @@ class SweepCatalyticEvaluator:
                                 recs.append((tile_id, side, st, ht, ap, ac, mm, 0, loc, tv))
         return recs
 
-    def _scale_bank(self, bank: List[int], lam: int, start: int = 0, end: Optional[int] = None) -> None:
+    def _scale_bank(self, bank: SealedBank, lam: int, start: int = 0, end: Optional[int] = None) -> None:
         stop = len(bank) if end is None else end
-        mt = self._mul
-        if mt is not None:
-            row = mt[lam]
-            for i in range(start, stop):
-                bank[i] = row[bank[i]]
-        else:
-            mul = self.gf.mul
-            for i in range(start, stop):
-                bank[i] = mul(bank[i], lam)
+        bank.scale_range(lam, start, stop, self._mul, self.gf.mul)
 
     def _build_bit_trie(self, recs: Sequence[SweepRec]) -> object:
         """Build path-compressed binary trie over bit positions 0..w-1 (collapses single-child chains)."""
@@ -686,18 +770,19 @@ class SweepCatalyticEvaluator:
         indexed = [(i, self.rec_bits[r]) for i, r in enumerate(recs)]
         return rec_build(indexed, 0)
 
-    def _eval_trie(self, bank: List[int], slot: int, trie: object) -> List[Tuple[int, int]]:
+    def _eval_trie(self, bank: SealedBank, slot: int, trie: object) -> List[Tuple[int, int]]:
         """Evaluate exact degree-w Lagrange indicators using path-compressed trie."""
         base = slot * self.w
         out: List[Tuple[int, int]] = []
         mt = self._mul
+        read_at = bank.read_at
         stack: List[Tuple[object, int]] = [(trie, 1)]
         if mt is not None:
             while stack:
                 node, wt = stack.pop()
                 chain, split_bit, c0, c1 = node  # type: ignore[misc]
                 for d_idx, b_val in chain:
-                    z = bank[base + d_idx]
+                    z = read_at(base + d_idx)
                     wt = mt[wt][z if b_val else (1 ^ z)]
                     if wt == 0:
                         break
@@ -706,7 +791,7 @@ class SweepCatalyticEvaluator:
                 if split_bit == -1:
                     out.append((c0, wt))
                 else:
-                    z = bank[base + split_bit]
+                    z = read_at(base + split_bit)
                     row = mt[wt]
                     w1 = row[z]
                     if w1:
@@ -720,7 +805,7 @@ class SweepCatalyticEvaluator:
                 node, wt = stack.pop()
                 chain, split_bit, c0, c1 = node  # type: ignore[misc]
                 for d_idx, b_val in chain:
-                    z = bank[base + d_idx]
+                    z = read_at(base + d_idx)
                     wt = mul(wt, z if b_val else (1 ^ z))
                     if wt == 0:
                         break
@@ -729,7 +814,7 @@ class SweepCatalyticEvaluator:
                 if split_bit == -1:
                     out.append((c0, wt))
                 else:
-                    z = bank[base + split_bit]
+                    z = read_at(base + split_bit)
                     w1 = mul(wt, z)
                     if w1:
                         stack.append((c1, w1))
@@ -738,13 +823,14 @@ class SweepCatalyticEvaluator:
                         stack.append((c0, w0))
         return out
 
-    def _slot_indicator(self, bank: List[int], slot: int, bits: Tuple[int, ...]) -> int:
+    def _slot_indicator(self, bank: SealedBank, slot: int, bits: Tuple[int, ...]) -> int:
         base = slot * self.w
         mt = self._mul
+        read_at = bank.read_at
         prod = 1
         if mt is not None:
             for i in range(self.w):
-                z = bank[base + i]
+                z = read_at(base + i)
                 f = z if bits[i] else (1 ^ z)
                 if f == 0:
                     return 0
@@ -752,35 +838,37 @@ class SweepCatalyticEvaluator:
         else:
             mul = self.gf.mul
             for i in range(self.w):
-                z = bank[base + i]
+                z = read_at(base + i)
                 f = z if bits[i] else (1 ^ z)
                 if f == 0:
                     return 0
                 prod = mul(prod, f)
         return prod
-    def _all_tape_indicators(self, bank: List[int]) -> List[int]:
+
+    def _all_tape_indicators(self, bank: SealedBank) -> List[int]:
         """Exact multilinear Lagrange indicators L_m(X_bank) for all m in 0 .. 2^a - 1."""
         mt = self._mul
+        read_at = bank.read_at
         vals = [1]
         if mt is not None:
             for i in range(self.a):
-                z = bank[i]
+                z = read_at(i)
                 r0, r1 = mt[1 ^ z], mt[z]
                 vals = [r0[v] for v in vals] + [r1[v] for v in vals]
         else:
             mul = self.gf.mul
             for i in range(self.a):
-                z = bank[i]
+                z = read_at(i)
                 z0 = 1 ^ z
                 vals = [mul(v, z0) for v in vals] + [mul(v, z) for v in vals]
         return vals
 
-    def _is_term_indicator(self, bank: List[int], slot: int) -> int:
+    def _is_term_indicator(self, bank: SealedBank, slot: int) -> int:
         """Degree-3 indicator IsTerm(z) = 1 ^ (1 ^ z2)*(1 ^ z0*z1) for side in {3..7}."""
         base = slot * self.w
-        z0 = bank[base]
-        z1 = bank[base + 1]
-        z2 = bank[base + 2]
+        z0 = bank.read_at(base)
+        z1 = bank.read_at(base + 1)
+        z2 = bank.read_at(base + 2)
         mt = self._mul
         if mt is not None:
             return 1 ^ mt[1 ^ z2][1 ^ mt[z0][z1]]
@@ -818,7 +906,7 @@ class SweepCatalyticEvaluator:
         return res
 
     def _compute_tile_dist(
-        self, tile_J: int, num_slots: int, X_src: List[int], A_src: List[int]
+        self, tile_J: int, num_slots: int, X_src: SealedBank, A_src: SealedBank
     ) -> List[int]:
         dist = self._all_tape_indicators(X_src)
         if num_slots == 0:
@@ -867,7 +955,7 @@ class SweepCatalyticEvaluator:
                         if self.cache_leaf:
                             self._t1_base_cache[cx] = bval
                     if bval:
-                        self.X[x_tgt][i] ^= 1
+                        self.X[x_tgt].xor_at(i, 1)
             return
         x_oth = 1 - x_tgt
         R_prev = len(self.epochs[e - 2])
@@ -887,7 +975,7 @@ class SweepCatalyticEvaluator:
                 if wt:
                     for bi in range(self.a):
                         if (final_mask >> bi) & 1:
-                            self.X[x_tgt][bi] ^= wt
+                            self.X[x_tgt].xor_at(bi, wt)
             if not self.bug_skip_unload:
                 self.eval_H(e - 1, R_prev, 0)
                 self.eval_C(e - 1, tile_J, x_oth)
@@ -900,7 +988,7 @@ class SweepCatalyticEvaluator:
         if e == 1:
             for i in range(self.w):
                 if self.start_bits[i]:
-                    self.A[a_tgt][i] ^= 1
+                    self.A[a_tgt].xor_at(i, 1)
             return
         a_oth = 1 - a_tgt
         R_prev = len(self.epochs[e - 2])
@@ -913,7 +1001,7 @@ class SweepCatalyticEvaluator:
             self._scale_bank(self.A[a_oth], lam, slot_start, slot_end)
             self.eval_H(e - 1, R_prev, a_oth)
             for i in range(self.w):
-                self.A[a_tgt][i] ^= self.A[a_oth][slot_start + i]
+                self.A[a_tgt].xor_at(i, self.A[a_oth].read_at(slot_start + i))
             if not self.bug_skip_unload:
                 self.eval_H(e - 1, R_prev, a_oth)
             self._scale_bank(self.A[a_oth], inv_lam, slot_start, slot_end)
@@ -954,9 +1042,9 @@ class SweepCatalyticEvaluator:
             if is_term:
                 trow = mt[is_term] if mt is not None else None
                 for j in range(self.w):
-                    zv = oth_bank[base_prev + j]
+                    zv = oth_bank.read_at(base_prev + j)
                     if zv:
-                        tgt_bank[base_out + j] ^= trow[zv] if trow is not None else mul(is_term, zv)
+                        tgt_bank.xor_at(base_out + j, trow[zv] if trow is not None else mul(is_term, zv))
 
             # 2b. Live tile transitions: load C_p(e, tile_J) into X[0], evaluate multilinear leaf, unload
             for tile_J, (trie, tile_recs) in self._tile_tries.items():
@@ -964,15 +1052,14 @@ class SweepCatalyticEvaluator:
                 dist = self._compute_tile_dist(tile_J, s_prev, self.X[0], oth_bank)
                 for r_idx, eq in self._eval_trie(oth_bank, s_prev, trie):
                     rec = tile_recs[r_idx]
-                    eq_row = mt[eq] if mt is not None else None
+                    eq_row = mt[eq] if eq is not None and mt is not None else None
                     for m in range(num_masks):
                         wt = dist[m]
                         if wt == 0:
                             continue
                         _, ex_on_bits = self._sim_visit_live(m, rec)
                         coeff = eq_row[wt] if eq_row is not None else mul(eq, wt)
-                        for j in ex_on_bits:
-                            tgt_bank[base_out + j] ^= coeff
+                        tgt_bank.xor_indices(base_out, ex_on_bits, coeff)
                 if not self.bug_skip_unload:
                     self.eval_C(e, tile_J, 0)
 
@@ -992,15 +1079,37 @@ class SweepCatalyticEvaluator:
                 return r_idx
         return len(self.epochs[e - 1])
 
+    def _bank_scale_totals(self) -> Tuple[int, int, int, int]:
+        return (self.X[0].scale_ops, self.X[1].scale_ops, self.A[0].scale_ops, self.A[1].scale_ops)
+
+    def _bank_xor_totals(self) -> Tuple[int, int, int, int]:
+        return (self.X[0].xor_ops, self.X[1].xor_ops, self.A[0].xor_ops, self.A[1].xor_ops)
+
     def extract_H_slot(self, e: int, r: int, slot: int) -> Tuple[int, ...]:
-        """Extract single w-bit slot in 2 calls via before^after (zero bank copy; S_3 live in eval_H0 & extract_C_tile!)."""
+        """Extract single w-bit slot in 2 symmetric eval_H calls (zero bank copy; read-only on banks)."""
         base = slot * self.w
-        out = [self.A[0][base + i] for i in range(self.w)]
-        self.eval_H(e, r, 0)
+        out = [0] * self.w
         for i in range(self.w):
-            out[i] ^= self.A[0][base + i]
+            out[i] = self.A[0].read_at(base + i)
+        c0, s0, x0 = self.eval_calls, self._bank_scale_totals(), self._bank_xor_totals()
+        self.eval_H(e, r, 0)
+        c1, s1, x1 = self.eval_calls, self._bank_scale_totals(), self._bank_xor_totals()
+        for i in range(self.w):
+            out[i] ^= self.A[0].read_at(base + i)
+        assert self._bank_xor_totals() == x1 and self._bank_scale_totals() == s1, (
+            "extract_H_slot must not mutate banks outside eval_H"
+        )
         if not self.bug_skip_unload:
             self.eval_H(e, r, 0)
+            c2, s2, x2 = self.eval_calls, self._bank_scale_totals(), self._bank_xor_totals()
+            assert c2 - c1 == c1 - c0 and c1 > c0, (
+                f"Asymmetric unload in extract_H_slot: load={c1 - c0}, unload={c2 - c1}"
+            )
+            assert tuple(s2[k] - s1[k] for k in range(4)) == tuple(s1[k] - s0[k] for k in range(4)), (
+                "Asymmetric bank scale provenance between load and unload in extract_H_slot"
+            )
+            if sum(x1) > sum(x0):
+                assert sum(x2) > sum(x1), "Unload in extract_H_slot performed zero algebraic XORs"
         return tuple(out)
 
     def extract_C_tile(self, e: int, tile_J: int) -> List[int]:
@@ -1009,11 +1118,18 @@ class SweepCatalyticEvaluator:
         for lam in (1, 2, 3):
             inv_lam = self._inv[lam]
             self._scale_bank(self.X[0], lam)
+            c0, s0 = self.eval_calls, self._bank_scale_totals()
             self.eval_C(e, tile_J, 0)
+            c1, s1 = self.eval_calls, self._bank_scale_totals()
             for i in range(self.a):
-                out[i] ^= self.X[0][i]
+                out[i] ^= self.X[0].read_at(i)
             if not self.bug_skip_unload:
                 self.eval_C(e, tile_J, 0)
+                c2, s2 = self.eval_calls, self._bank_scale_totals()
+                assert c2 - c1 == c1 - c0 and c1 > c0, "Asymmetric unload in extract_C_tile"
+                assert tuple(s2[k] - s1[k] for k in range(4)) == tuple(s1[k] - s0[k] for k in range(4)), (
+                    "Asymmetric bank scale provenance in extract_C_tile"
+                )
             self._scale_bank(self.X[0], inv_lam)
         return out
 
@@ -1023,20 +1139,27 @@ class SweepCatalyticEvaluator:
         for lam in (1, 2, 3):
             inv_lam = self._inv[lam]
             self._scale_bank(self.X[0], lam, local_off, local_off + 1)
+            c0, s0 = self.eval_calls, self._bank_scale_totals()
             self.eval_C(e, tile_J, 0)
-            acc ^= self.X[0][local_off]
+            c1, s1 = self.eval_calls, self._bank_scale_totals()
+            acc ^= self.X[0].read_at(local_off)
             if not self.bug_skip_unload:
                 self.eval_C(e, tile_J, 0)
+                c2, s2 = self.eval_calls, self._bank_scale_totals()
+                assert c2 - c1 == c1 - c0 and c1 > c0, "Asymmetric unload in extract_C_bit"
+                assert tuple(s2[k] - s1[k] for k in range(4)) == tuple(s1[k] - s0[k] for k in range(4)), (
+                    "Asymmetric bank scale provenance in extract_C_bit"
+                )
             self._scale_bank(self.X[0], inv_lam, local_off, local_off + 1)
         return acc
 
-    def bank_fingerprint(self) -> Tuple[Tuple[int, ...], ...]:
-        """Read-only immutable tuple digest used ONLY by test harness to assert exact restoration."""
+    def bank_fingerprint(self) -> Tuple[str, str, str, str]:
+        """One-way SHA-256 digests of the four SealedBanks (irreversible; test harness only)."""
         return (
-            tuple(self.X[0]),
-            tuple(self.X[1]),
-            tuple(self.A[0]),
-            tuple(self.A[1]),
+            self.X[0].digest(),
+            self.X[1].digest(),
+            self.A[0].digest(),
+            self.A[1].digest(),
         )
 # ============================================================================
 # 4. Complete Multi-Sweep Catalytic Controller (ReadTapeAux, ReadTape1, Doubling)
@@ -1044,7 +1167,7 @@ class SweepCatalyticEvaluator:
 
 class MultiSweepCatalyticSim:
     """
-    Complete multi-sweep catalytic simulator for Theorem Thm. 2.3:
+    Complete multi-sweep catalytic simulator for Theorem 2.3:
       - Maintains completed sweeps 1 .. p-1 with their dirty banks & handoff records
       - Provides live zero-copy ReadTapeAux(p, ell, y) and ReadTape1(p, x)
       - Supports both fixed-parameter multi-sweep runs AND full online B_p geometric
@@ -1063,6 +1186,7 @@ class MultiSweepCatalyticSim:
         bug_skip_aux_recursion: bool = False,
         bug_skip_tape1_carry: bool = False,
         bug_skip_unload: bool = False,
+        bug_drop_earlier_tile_replay: bool = False,
     ) -> None:
         self.tm = tm
         self.x = list(x_input)
@@ -1075,10 +1199,11 @@ class MultiSweepCatalyticSim:
         self.bug_skip_aux_recursion = bug_skip_aux_recursion
         self.bug_skip_tape1_carry = bug_skip_tape1_carry
         self.bug_skip_unload = bug_skip_unload
+        self.bug_drop_earlier_tile_replay = bug_drop_earlier_tile_replay
 
         self.sweeps: List[SweepCatalyticEvaluator] = []
         self.sweep_ends: List[SweepRec] = []
-        self.bank_digests_init: List[Tuple[Tuple[int, ...], ...]] = []
+        self.bank_digests_init: List[Tuple[str, str, str, str]] = []
 
         # Live telemetry counters
         self.read_aux_calls = 0
@@ -1086,6 +1211,7 @@ class MultiSweepCatalyticSim:
         self.tail_recurse_hops = 0
         self.end_pos_hits = 0
         self.replay_hits = 0
+        self.earlier_visit_replays = 0
         self.bad_shifts_rejected = 0
         self.timeouts_doubled = 0
         self.init_flips_handled = 0
@@ -1184,15 +1310,17 @@ class MultiSweepCatalyticSim:
         J_star = best_rec[0]
         tile_buf = ev.extract_C_tile(best_e, J_star)
         prev_aux_fn = lambda l2, y2: self.read_tape_aux(p - 1, l2, y2)
-        for m in range(best_s):
-            r_m = ev.min_round_for_slot(best_e, m)
-            m_bits = ev.extract_H_slot(best_e, r_m, m)
-            m_rec = ev.codec.decode_bits(m_bits)
-            if m_rec[1] in LIVE_SIDES and m_rec[0] == J_star:
-                ev.codec.simulate_visit(
-                    ev.x, tile_buf, m_rec, ev.sweep_dirs, prev_aux_fn,
-                    bug_drop_cur_cell=ev.bug_drop_cur_cell,
-                )
+        if not self.bug_drop_earlier_tile_replay:
+            for m in range(best_s):
+                r_m = ev.min_round_for_slot(best_e, m)
+                m_bits = ev.extract_H_slot(best_e, r_m, m)
+                m_rec = ev.codec.decode_bits(m_bits)
+                if m_rec[1] in LIVE_SIDES and m_rec[0] == J_star:
+                    self.earlier_visit_replays += 1
+                    ev.codec.simulate_visit(
+                        ev.x, tile_buf, m_rec, ev.sweep_dirs, prev_aux_fn,
+                        bug_drop_cur_cell=ev.bug_drop_cur_cell,
+                    )
         _, written_bit = ev.codec.simulate_visit(
             ev.x, tile_buf, best_rec, ev.sweep_dirs, prev_aux_fn,
             bug_drop_cur_cell=ev.bug_drop_cur_cell,
@@ -1332,7 +1460,7 @@ class MultiSweepCatalyticSim:
         head_max: Optional[int] = None,
     ) -> Tuple[bool, List[Tuple[int, int, int, Tuple[int, ...]]]]:
         """
-        Full online controller for Theorem Thm. 2.3:
+        Full online controller for Theorem 2.3:
           - Discovers B_p = 1, 2, 4, 8, ... via geometric doubling (TIMEOUT -> double!)
           - Sweeps Paterson shifts r_p = 0 .. a_p - 1 (live final slot -> bad shift, continue!)
           - Discovers initial aux directions automatically via INIT_FLIP (<= q flips total!)
@@ -1603,26 +1731,96 @@ def build_tm_skip_4sweep() -> MultiTapeTM:
     return MultiTapeTM("TM_SKIP_4SWEEP", 9, 0, q_acc, q_rej, 1, 1, delta)
 
 
+def build_tm_revisit_replay() -> MultiTapeTM:
+    """
+    TM_REVISIT_REPLAY (q=1, k=1, 2 sweeps, h=1, x in {0,1}^1, decides x[0] == 1):
+      Specifically exercises same-epoch earlier-visit tile replay in ReadTapeAux (Step C)!
+      Uses 4 non-halt states (w=9, a=1, degree 28 <= 30 -> exact over GF(32)!):
+      - Visit s=0 (Tile 0, st=0): writes t1[0]=x[0] (mutates Tile 0!), moves Tape 1 0->1.
+      - Visit s=1 (Tile 1, st=1): writes t1[1]=0, moves Tape 1 1->0 (re-enters Tile 0 at s=2!).
+      - Visit s=2 (Tile 0, st=2): reads t1[0] (=x[0] from visit s=0!), clears t1[0]=0,
+        writes t2[0]=w1 (=x[0]) as Tape 2 moves 0->1 (d=+1!), transitions to st=3;
+        next step peeks st=3, w1=0 -> requests Tape 2 -1 -> SWEEP_END at slot 3!
+      - Sweep 2 (st=3, w1=0): writes t1[0]=1, reverses Tape 2 1->0 calling ReadTapeAux(1, 0, 0),
+        which finds best_s=2 on Tile 0 and MUST replay visit m=0 onto tile_buf before visit 2!
+      - Sweep 2 (st=3, w1=1): non-obliviously moves Tape 1 0->(1 if b2 else 0), accepts iff b2==1.
+    """
+    q_acc, q_rej = 4, 5
+
+    def delta(st: int, ins: Tuple[int, ...], w1: int, ab: Tuple[int, ...]):
+        xbit = ins[0] if ins[0] in (0, 1) else 0
+        b2 = ab[0]
+        if st == 0:  # Visit s=0 in Tile 0: write t1[0]=x[0], p1: 0->1, p2: 0 (stat)
+            return 1, xbit, +1, (0,), (0,), (0,)
+        if st == 1:  # Visit s=1 in Tile 1: write t1[1]=0, p1: 1->0 (re-enter Tile 0!), p2: 0
+            return 2, 0, -1, (0,), (0,), (0,)
+        if st == 2:  # Visit s=2 in Tile 0: read t1[0] (=x[0]), clear t1[0]=0, write t2[0]=w1, p2: 0->1
+            return 3, 0, 0, (w1,), (+1,), (0,)
+        if st == 3:
+            if w1 == 0:  # Sweep 2 step 1 (Rev #1!): mark t1[0]=1, p2: 1->0 -> ReadTapeAux(1, 0, 0)!
+                return 3, 1, 0, (1,), (-1,), (0,)
+            # Sweep 2 step 2: non-obliviously branch Tape 1 on b2 (=x[0]), accept iff b2 == 1
+            return (q_acc if b2 == 1 else q_rej), 1, (+1 if b2 == 1 else 0), (b2,), (0,), (0,)
+        return q_rej, w1, 0, (b2,), (0,), (0,)
+
+    return MultiTapeTM("TM_REVISIT_REPLAY", 6, 0, q_acc, q_rej, 1, 1, delta)
+
+
 def audit_zero_copy_ast(filepath: str, class_names: Sequence[str]) -> int:
-    """AST-verify ZERO bank copies (.copy(), list(bank), [:], deepcopy) in evaluator classes."""
+    """
+    Hardened AST zero-copy audit across evaluator classes:
+      - Rejects .copy() / .deepcopy()
+      - Rejects list()/tuple()/set()/dict()/bytes()/bytearray() touching any bank token
+      - Rejects ALL comprehensions (ListComp/SetComp/DictComp/GeneratorExp) touching any bank token
+      - Rejects ANY slice (full or partial) touching any bank token
+      - Rejects ANY access to SealedBank._data outside SealedBank
+      - Rejects ANY direct xor_at() call inside extract_H_slot / extract_C_tile / extract_C_bit
+    """
+    bank_tokens = ("self.X", "self.A", "bank", "tgt_bank", "oth_bank", "X_src", "A_src")
+    forbidden_ctors = ("list", "tuple", "set", "dict", "bytes", "bytearray")
+    readonly_extractors = ("extract_H_slot", "extract_C_tile", "extract_C_bit")
+
     with open(filepath, "r", encoding="utf-8") as fh:
         tree = ast.parse(fh.read(), filename=filepath)
     found = set()
     for node in ast.walk(tree):
         if isinstance(node, ast.ClassDef) and node.name in class_names:
             found.add(node.name)
+            for item in node.body:
+                if isinstance(item, ast.FunctionDef) and item.name in readonly_extractors:
+                    for sub in ast.walk(item):
+                        if isinstance(sub, ast.Call) and isinstance(sub.func, ast.Attribute):
+                            if sub.func.attr in ("xor_at", "xor_indices"):
+                                raise AssertionError(
+                                    f"Forbidden direct bank {sub.func.attr}() inside {node.name}.{item.name} L{sub.lineno}"
+                                )
             for sub in ast.walk(node):
+                if isinstance(sub, ast.Attribute) and sub.attr == "_data":
+                    raise AssertionError(f"Forbidden SealedBank._data access in {node.name} L{sub.lineno}")
+                if isinstance(sub, (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)):
+                    src = ast.unparse(sub)
+                    for btok in bank_tokens:
+                        if btok in src:
+                            raise AssertionError(
+                                f"Forbidden bank comprehension '{src}' in {node.name} L{sub.lineno}"
+                            )
                 if isinstance(sub, ast.Call):
                     if isinstance(sub.func, ast.Attribute) and sub.func.attr in ("copy", "deepcopy"):
                         raise AssertionError(f"Forbidden .{sub.func.attr}() in {node.name} L{sub.lineno}")
-                    if isinstance(sub.func, ast.Name) and sub.func.id == "list":
+                    if isinstance(sub.func, ast.Name) and sub.func.id in forbidden_ctors:
                         src = ast.unparse(sub)
-                        for btok in ("self.X", "self.A", "bank", "tgt_bank", "oth_bank", "X_src", "A_src"):
+                        for btok in bank_tokens:
                             if btok in src:
-                                raise AssertionError(f"Forbidden bank copy '{src}' in {node.name}")
+                                raise AssertionError(
+                                    f"Forbidden bank constructor '{src}' in {node.name} L{sub.lineno}"
+                                )
                 if isinstance(sub, ast.Subscript) and isinstance(sub.slice, ast.Slice):
-                    if sub.slice.lower is None and sub.slice.upper is None:
-                        raise AssertionError(f"Forbidden full slice copy in {node.name} L{sub.lineno}")
+                    src = ast.unparse(sub)
+                    for btok in bank_tokens:
+                        if btok in src:
+                            raise AssertionError(
+                                f"Forbidden bank slice '{src}' in {node.name} L{sub.lineno}"
+                            )
     assert found == set(class_names), f"Missing classes in AST audit: {set(class_names) - found}"
     return len(found)
 
@@ -1663,7 +1861,7 @@ def run_suite_1() -> int:
                 assert val == (1 if z == y else 0)
         checks += 1
 
-    # 1C. Exact Fraction verification of Theorem Thm. 2.3 per-sweep LP duals & Holder aggregation
+    # 1C. Exact Fraction verification of Theorem 2.3 per-sweep LP duals & Holder aggregation
     # Packed per-sweep: a = B^{2/5} L^{3/5}, b = B^{2/5} L^{-2/5}, u = sqrt(b) = B^{1/5} L^{-1/5}
     # Constraints: (1) a, (2) b*L, (3) B/(a*u)*L, (4) B/(a*b)*u*L with dual weights (2/5, 1/5, 1/5, 1/5)
     w_dual = (Fraction(2, 5), Fraction(1, 5), Fraction(1, 5), Fraction(1, 5))
@@ -1710,7 +1908,7 @@ def run_suite_1() -> int:
     assert Fraction(3, 5) + Fraction(2, 5) == 1
     checks += 8
 
-    # 1E. Combined Thm. 2.3 x P15-Serret / P15-Hybrid (ell-level Serret tower inside each sweep when Tape 1 has D_1, W_1):
+    # 1E. Combined Theorem 2.3 x Paper 15 Serret tower (ell-level Serret tower inside each sweep when Tape 1 has D_1, W_1):
     #   S^{(ell)} = O_ell( (k+1)^{(ell+1)/D} (D_1+k+1)^{2 ell^2 / D} W_1^{1/D} L^{4 ell^2 / D} )
     #   where D = 2 ell^2 + ell + 1
     for ell in range(1, 9):
@@ -1722,7 +1920,7 @@ def run_suite_1() -> int:
         assert k_exp == Fraction(ell + 1, D)
         assert k_exp + eta == 1
         if ell == 1:
-            # Recovers Thm. 2.3 x P15-Serret: (k+1)^{1/2} (D_1+k+1)^{1/2} W_1^{1/4} L
+            # Recovers Theorem 2.3 x 1-level Serret: (k+1)^{1/2} (D_1+k+1)^{1/2} W_1^{1/4} L
             assert k_exp == Fraction(1, 2) and eta == Fraction(1, 2)
             assert w_exp == Fraction(1, 4) and l_exp == Fraction(1, 1)
             # At k = O(1), D_1 = W_1 = sqrt(T): T^{1/4 + 1/8} = T^{3/8}!
@@ -1970,6 +2168,38 @@ def run_suite_3() -> Tuple[int, int]:
             total_calls += sim.total_eval_calls()
             checks += 3
 
+    # 3D. TM_REVISIT_REPLAY: Same-epoch earlier-visit tile replay inside ReadTapeAux (kills Mutant C!)
+    tm_rev = build_tm_revisit_replay()
+    seen_trajs_rev = set()
+    for x0 in (1, 0):
+        x = [x0]
+        ref_acc, _, ref_revs, t1_traj, _, _, _ = tm_rev.run_direct(x, 20)
+        assert ref_acc == (x0 == 1) and ref_revs == 1
+        seen_trajs_rev.add(tuple(t1_traj))
+        sim = MultiSweepCatalyticSim(tm_rev, x, rng)
+        specs = [
+            {
+                "a": 1, "shift": 0, "epochs": [[1, 1, 1]], "field": gf32,
+                "tile_min": 0, "tile_max": 1, "aux_min": 0, "aux_max": 1,
+                "dirs": (1,), "step_budget": 6,
+            },
+            {
+                "a": 1, "shift": 0, "epochs": [[1]], "field": gf16,
+                "tile_min": 0, "tile_max": 1, "aux_min": 0, "aux_max": 1,
+                "step_budget": 6,
+            },
+        ]
+        got_acc, terms = sim.run_fixed_sweeps(specs)
+        assert got_acc == ref_acc, f"TM_REVISIT_REPLAY mismatch on x={x}: {got_acc} != {ref_acc}"
+        assert len(terms) == 2 and sim.earlier_visit_replays > 0, (
+            f"Expected earlier_visit_replays > 0 on TM_REVISIT_REPLAY, got {sim.earlier_visit_replays}"
+        )
+        sim.assert_all_banks_restored()
+        total_calls += sim.total_eval_calls()
+        checks += 3
+    assert len(seen_trajs_rev) == 2
+    checks += 1
+
     return checks, total_calls
 # ============================================================================
 # 9. Suite 4: Five Strict Non-Tautological Negative Controls
@@ -2101,9 +2331,32 @@ def run_suite_4() -> Tuple[int, int]:
     assert corrupted, "NC5 failed: bug_skip_unload did not corrupt dirty banks!"
     checks += 2
 
+    # NC6 (NC_DROP_REPLAY): Dropping earlier-visit tile replay in ReadTapeAux FAILS on TM_REVISIT_REPLAY([1])!
+    tm_rev = build_tm_revisit_replay()
+    specs_rev = [
+        {
+            "a": 1, "shift": 0, "epochs": [[1, 1, 1]], "field": gf32,
+            "tile_min": 0, "tile_max": 1, "aux_min": 0, "aux_max": 1,
+            "dirs": (1,), "step_budget": 6,
+        },
+        {
+            "a": 1, "shift": 0, "epochs": [[1]], "field": gf16,
+            "tile_min": 0, "tile_max": 1, "aux_min": 0, "aux_max": 1,
+            "step_budget": 6,
+        },
+    ]
+    assert tm_rev.run_direct([1], 20)[0] is True
+    sim_nc6 = MultiSweepCatalyticSim(tm_rev, [1], rng, bug_drop_earlier_tile_replay=True)
+    got_nc6, _ = sim_nc6.run_fixed_sweeps(specs_rev)
+    assert got_nc6 is False and sim_nc6.earlier_visit_replays == 0, (
+        "NC6 failed: dropping earlier-visit tile replay did not flip TM_REVISIT_REPLAY([1])!"
+    )
+    total_calls += sim_nc6.total_eval_calls()
+    checks += 2
+
     return checks, total_calls
 # ============================================================================
-# 10. Suite 5: Theorem Thm3.1 Exact Complexity Consequences, AST Audit & Hygiene
+# 10. Suite 5: Theorem 3.1 Exact Complexity Consequences, AST Audit & Hygiene
 # ============================================================================
 
 def run_suite_5() -> int:
@@ -2141,7 +2394,7 @@ def run_suite_5() -> int:
         assert got_k_exp <= 1
         checks += 1
 
-    # 5C. Combined Thm. 2.3 x P15-Hybrid All-Polynomial-Clock Two-Tape Tradeoff (ell = 1..6):
+    # 5C. Combined Theorem 2.3 x Paper 15 Serret All-Polynomial-Clock Two-Tape Tradeoff (ell = 1..6):
     #   (k_2 + 1)^{ell + 1} * (D_1 + k_2 + 1)^{2 ell^2} * W_1 = Omega_ell(n^{2 ell^2 + ell + 1} / (log n)^{4 ell^2})
     for ell in range(1, 7):
         D = 2 * ell * ell + ell + 1
@@ -2154,11 +2407,11 @@ def run_suite_5() -> int:
             assert Fraction(D - 1, 2) == Fraction(3, 2)
         checks += 1
 
-    # 5D. Exact Orthogonal Comparison: Thm. 2.3 vs Paper 15's move-bounded (M_2^{2/3} bound)
+    # 5D. Exact Orthogonal Comparison: Theorem 2.3 vs Paper 15's M_2^{2/3} bound (Prop. 3.2)
     #   Let M_2 = T^{mu_2} (head moves on Tape 2) and k = T^{kappa} (reversals on Tape 2).
-    #   P15-MoveBound exponent: max(2/5, 2*mu_2 / 3)  (beats 1/2 iff mu_2 < 3/4; FAILS at mu_2 = 1!)
+    #   Paper 15 exponent: max(2/5, 2*mu_2 / 3)  (beats 1/2 iff mu_2 < 3/4; FAILS at mu_2 = 1!)
     #   Thm. 2.3 exponent:    2/5 + 3*kappa / 5     (beats 1/2 iff kappa < 1/6; WORKS at FULL mu_2 = 1!)
-    #   Thm. 2.3 strictly beats P15-MoveBound whenever 2/5 + 3*kappa/5 < 2*mu_2/3  <=>  9*kappa < 10*mu_2 - 6!
+    #   Thm. 2.3 strictly beats Paper 15 M_2^{2/3} whenever 2/5 + 3*kappa/5 < 2*mu_2/3  <=>  9*kappa < 10*mu_2 - 6!
     for mu_num in range(0, 13):
         mu2 = Fraction(mu_num, 12)
         h68 = max(Fraction(2, 5), Fraction(2, 3) * mu2)
@@ -2166,21 +2419,40 @@ def run_suite_5() -> int:
         assert j68_const_k <= h68
         if mu2 > Fraction(3, 5):
             assert j68_const_k < h68
-        # At FULL Tape-2 speed mu2 = 1 (M_2 = T), P15-MoveBound gives 2/3 > 1/2 while Thm. 2.3 gives < 1/2 for kappa < 1/6!
+        # At FULL Tape-2 speed mu2 = 1 (M_2 = T), Paper 15 gives 2/3 > 1/2 while Thm. 2.3 gives < 1/2 for kappa < 1/6!
         if mu2 == 1:
             assert h68 == Fraction(2, 3) > Fraction(1, 2)
             assert Fraction(2, 5) + Fraction(3, 5) * Fraction(1, 7) < Fraction(1, 2)
         checks += 1
 
-    # 5E. Strict AST Zero-Copy Audit across SweepCatalyticEvaluator & MultiSweepCatalyticSim!
+    # 5E. Hardened AST Zero-Copy Audit & SealedBank Runtime Enforcement!
     n_audited = audit_zero_copy_ast(
         __file__,
         ["SweepCatalyticEvaluator", "MultiSweepCatalyticSim"],
     )
     assert n_audited == 2
-    checks += 1
+    sb = SealedBank([3, 7, 11])
+    for bad_op in (
+        lambda: list(sb),             # type: ignore[arg-type]
+        lambda: tuple(sb),            # type: ignore[arg-type]
+        lambda: [v for v in sb],      # type: ignore[attr-defined]
+        lambda: sb[:],                # type: ignore[index]
+        lambda: sb[0:2],              # type: ignore[index]
+        lambda: sb[0],                # type: ignore[index]
+        lambda: sb.__setitem__(0, 1),
+        lambda: sb.copy(),
+        lambda: copy.copy(sb),
+        lambda: copy.deepcopy(sb),
+    ):
+        raised = False
+        try:
+            bad_op()
+        except TypeError:
+            raised = True
+        assert raised, "SealedBank failed to reject forbidden copy/slice/overwrite operation!"
+    checks += 11
 
-    # 5F. Workspace Hygiene Check: ZERO __pycache__ or .pyc anywhere in verification/python/!
+    # 5F. Local Bytecode Hygiene Check: ZERO __pycache__ or .pyc in verification/python/!
     here = os.path.dirname(os.path.abspath(__file__))
     for root, dirs, files in os.walk(here):
         assert "__pycache__" not in dirs, f"Found __pycache__ in {root}"
@@ -2216,7 +2488,7 @@ def main() -> None:
     s4_t0 = time.perf_counter()
     c4, calls4 = run_suite_4()
     s4_dt = time.perf_counter() - s4_t0
-    print(f"[Suite 4] 5 Strict Non-Tautological Negative Controls : {c4:4d} checks  | {calls4:10,d} calls | {s4_dt:6.2f}s | PASS")
+    print(f"[Suite 4] 6 Strict Non-Tautological Negative Controls : {c4:4d} checks  | {calls4:10,d} calls | {s4_dt:6.2f}s | PASS")
 
     s5_t0 = time.perf_counter()
     c5 = run_suite_5()

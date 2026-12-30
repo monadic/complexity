@@ -1,6 +1,6 @@
 # Paper 8 · Nondeterministic and Alternating Catalytic Computation: Commitment-Order Fingerprint Separations, Witness--Work Thresholds, and Strict Multi-Round Communication Hierarchies
 
-**Authors:** Technical review copy (Author review and public staging pending, December 2026)  
+**Author:** Alexis Richardson, ConfigHub Inc. (`github.com/monadic/complexity`), with AI research assistance from Gemini Neon, ChatGPT Astra, and Claude Fable (December 2026)  
 **Target arXiv Categories:** `cs.CC`, `cs.DS`  
 **arXiv LaTeX Source:** [`paper8-nondet-alternating-catalytic-and-witness-work.tex`](paper8-nondet-alternating-catalytic-and-witness-work.tex) · **PDF:** [`paper8-nondet-alternating-catalytic-and-witness-work.pdf`](../docs/pdfs/paper8-nondet-alternating-catalytic-and-witness-work.pdf)
 

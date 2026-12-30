@@ -1,6 +1,6 @@
 # Paper 5 · Explicit $O(\log N)$-Space Multi-Layout Shannon Expanders: Pair-Graph Coupling, Constant-$k$ Amplification, Affine Matroid Bounds, and Higher-Moment Obstructions
 
-**Authors:** Technical review copy (Author review and public staging pending, December 2026)  
+**Author:** Alexis Richardson, ConfigHub Inc. (`github.com/monadic/complexity`), with AI research assistance from Gemini Neon, ChatGPT Astra, and Claude Fable (December 2026)  
 **Target arXiv Categories:** `cs.IT`, `math.CO`, `cs.CC`  
 **arXiv LaTeX Source:** [`paper5-explicit-shannon-layouts.tex`](paper5-explicit-shannon-layouts.tex) · **PDF:** [`paper5-explicit-shannon-layouts.pdf`](../docs/pdfs/paper5-explicit-shannon-layouts.pdf)
 

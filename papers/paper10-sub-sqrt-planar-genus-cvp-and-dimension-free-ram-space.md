@@ -1,6 +1,6 @@
 # Paper 10 · Oracle-Free Sub-Square-Root Space Evaluation of Bounded-Genus Circuits and Dimension-Free $T^{2/3}$ Space Simulation of Multidimensional Turing Machines and RAMs
 
-**Authors:** Technical review copy (Rev. 2; author review and public staging pending, December 2026)  
+**Author:** Alexis Richardson, ConfigHub Inc. (`github.com/monadic/complexity`), with AI research assistance from Gemini Neon, ChatGPT Astra, and Claude Fable (Rev. 2, December 2026)  
 **Target arXiv Categories:** `cs.CC`, `cs.DS`, `math.CO`  
 **arXiv LaTeX Source:** [`paper10-sub-sqrt-planar-genus-cvp-and-dimension-free-ram-space.tex`](paper10-sub-sqrt-planar-genus-cvp-and-dimension-free-ram-space.tex) · **PDF:** [`paper10-sub-sqrt-planar-genus-cvp-and-dimension-free-ram-space.pdf`](../docs/pdfs/paper10-sub-sqrt-planar-genus-cvp-and-dimension-free-ram-space.pdf)
 

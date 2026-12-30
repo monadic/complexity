@@ -1,6 +1,6 @@
 # Paper 2 · Discovery-Order Dissipation and Tight Hard-Deadline Certainty Cliffs in Adaptive Mixed-Test Queries
 
-**Authors:** Alexis *et al.* (`github.com/monadic/complexity`, Preprint, December 2026)  
+**Author:** Alexis Richardson, ConfigHub Inc. (`github.com/monadic/complexity`), with AI research assistance from Gemini Neon, ChatGPT Astra, and Claude Fable (December 2026)  
 **Target arXiv Categories:** `cs.CC`, `cs.DS`  
 **arXiv LaTeX Source:** [`paper2-order-dissipation-and-hard-deadline-cliffs.tex`](paper2-order-dissipation-and-hard-deadline-cliffs.tex) · **PDF:** [`paper2-order-dissipation-and-hard-deadline-cliffs.pdf`](../docs/pdfs/paper2-order-dissipation-and-hard-deadline-cliffs.pdf)
 

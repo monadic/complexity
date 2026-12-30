@@ -1,6 +1,6 @@
 # Paper 1 · Certainty versus Approximation on Balanced Alternating Trees Under Hard Query Deadlines
 
-**Authors:** Alexis *et al.* (`github.com/monadic/complexity`, Preprint, December 2026)  
+**Author:** Alexis Richardson, ConfigHub Inc. (`github.com/monadic/complexity`), with AI research assistance from Gemini Neon, ChatGPT Astra, and Claude Fable (December 2026)  
 **Target arXiv Categories:** `cs.DS`, `cs.CC`, `math.CO`  
 **arXiv LaTeX Source:** [`paper1-certainty-vs-approximation-trees.tex`](paper1-certainty-vs-approximation-trees.tex) · **PDF:** [`paper1-certainty-vs-approximation-trees.pdf`](../docs/pdfs/paper1-certainty-vs-approximation-trees.pdf)
 

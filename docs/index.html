@@ -230,6 +230,10 @@
   <div class="wrap">
     <header>
       <h1>Computational Complexity Preprints</h1>
+      <p class="lead" style="margin-bottom:0.65rem;color:var(--ink);font-size:0.95rem;">
+        <strong>Author:</strong> Alexis Richardson, ConfigHub Inc. (<code>github.com/monadic/complexity</code>) &middot;
+        <em>With AI research assistance from Gemini Neon, ChatGPT Astra, and Claude Fable</em>
+      </p>
       <p class="lead">
         Nineteen standalone arXiv-ready manuscripts spanning possible-worlds query complexity, R&eacute;nyi phase transitions,
         explicit logspace Shannon expanders, catalytic algebraic computation, bounded-genus &amp; minor-closed circuit evaluation,
@@ -314,7 +318,7 @@
         <h3>Bounded-Reversal Multi-Tape Compression Below Square-Root Space and Arbitrary-Wrap Frobenius Barriers over F<sub>2<sup>k</sup></sub></h3>
         <p>Simulates 1 unrestricted non-oblivious work tape plus q full-speed, full-space auxiliary work tapes (or k-turn pushdowns) making &le; k combined head reversals in deterministic space O((k+1)<sup>3/5</sup> T<sup>2/5</sup> log<sup>3/5</sup> T + (k+1) log T) (sub-&radic;T up to k = o(T<sup>1/6</sup>/log T)), reaches O(T<sup>3/8</sup> log T) and O&#771;(T<sup>10/33</sup>) via multi-tape Serret towers, and forces &Omega;(n<sup>5/3</sup>/(T<sup>2/3</sup> log T)) reversals simultaneously on both tapes of fast 2-tape DSPACE(n) solvers. On arbitrary-wrap Frobenius composed rounds over F<sub>2<sup>k</sup></sub>, establishes the exact simultaneously dirty threshold L<sub>r*+1</sub> + 2 &le; 2<sup>k</sup> &minus; 2 (48.8M-rule k = 5 census), the first unconditional all-k subexponential barrier 2<sup>O(&radic;k log<sup>2</sup>k)</sup> via three-row suffix-power packing, unconditional polynomial 186 k<sup>6</sup> + 6 k<sup>3</sup> (Toeplitz: 186 k<sup>4</sup> + 6 k) barriers on every Mersenne-prime field (ruling out T<sup>1/3</sup> unconditionally), exact O(k) bounded-shift Toeplitz closure at T<sup>2/5</sup>, and a single-conjecture reduction for all composite 2<sup>k</sup> &minus; 1 (0/47,252 exceptions).</p>
         <div class="links">
-          <a class="btn primary" href="pdfs/paper18-bounded-reversal-multitape-and-frobenius-barriers.pdf">PDF (45 pp.)</a>
+          <a class="btn primary" href="pdfs/paper18-bounded-reversal-multitape-and-frobenius-barriers.pdf">PDF (47 pp.)</a>
           <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper18-bounded-reversal-multitape-and-frobenius-barriers.md">5-Part Summary</a>
           <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper18-bounded-reversal-multitape-and-frobenius-barriers.tex">LaTeX</a>
           <a class="btn" href="https://github.com/monadic/complexity/blob/main/verification/python/verify_paper18_non_oblivious_multitape_reversals.py">Python (Multi-Tape)</a>
@@ -329,9 +333,9 @@
           <span class="cats">cs.CC &middot; math.CO &middot; math.NT &middot; cs.LO</span>
         </div>
         <h3>An Algebraic Phase Map of Alternation-Trading Calculi and Frobenius-Power Composed Catalytic Rounds</h3>
-        <p>Universal cubic law P<sub>k</sub>(c) = c<sup>3</sup> &minus; &delta;&beta;<sub>k</sub>c<sup>2</sup> &minus; (1+&delta;)&beta;<sub>k</sub>c + &delta;&beta;<sub>k</sub><sup>2</sup> = 0 of B<sub>1</sub><sup>+</sup> across all k &ge; 1, &gamma; &in; [0, 1) (cyclotomic 2 cos(&pi;/7) recovery) &amp; literal stack-machine bijection via Invariant (H); complete S<sub>4</sub><sup>+</sup> algebraic closure at k = 3 and k = 4 (proving the classical top-level law is exact across all (c, e, &tau;, &theta;) iff k &in; {2, 3, 4}, zero open integers), unconditional closure for c &ge; k &minus; 2 and &tau; = 0, uniform zero-tax refutation for every k &ge; 5, sharp full-tax onset k<sub>min</sub>(1) = 13 (65 rules), exact universal envelope iff law, and exact large-k ridge supremum 2 &minus; &radic;(2/3) uniquely achieved at r = 2 chained inner re-entries; plus Frobenius composed catalytic rounds: Zeckendorf 2<sup>k</sup> &gt; F<sub>R+2</sub>, O(k<sup>2</sup>) cyclic-value iff oracle Val<sub>min</sub>(E) &le; 2<sup>k</sup>&minus;2, Lucas family R<sub>half</sub> (32.77% density), and non-wrapping barrier R &lt; 2.885k + 1.</p>
+        <p>Universal cubic law P<sub>k</sub>(c) = c<sup>3</sup> &minus; &delta;&beta;<sub>k</sub>c<sup>2</sup> &minus; (1+&delta;)&beta;<sub>k</sub>c + &delta;&beta;<sub>k</sub><sup>2</sup> = 0 of B<sub>1</sub><sup>+</sup> across all k &ge; 1, &gamma; &in; [0, 1) (cyclotomic 2 cos(&pi;/7) recovery) &amp; literal stack-machine bijection via Invariant (H); complete S<sub>4</sub><sup>+</sup> algebraic closure at k = 3 and k = 4 (proving the classical top-level law is exact across all (c, e, &tau;, &theta;) iff k &in; {2, 3, 4}, zero open integers), unconditional closure for c &ge; k &minus; 2 and &tau; = 0, uniform zero-tax refutation for every k &ge; 5, proved full-tax bracket 5 &le; k<sub>min</sub>(1) &le; 13 (65 rules at k = 13; finite check k = 5&ndash;12; upgraded achievable witnesses &theta; = 0.8977 at k = 12 and 1.0553 at k = 13), exact universal envelope iff law, and exact chained depth-0/depth-1 ridge-family limit 2 &minus; &radic;(2/3) uniquely achieved at r = 2 chained inner re-entries (literal 9,999-rule k = 2500 replay certifying ratio 1.1364); plus Frobenius composed catalytic rounds: Zeckendorf 2<sup>k</sup> &gt; F<sub>R+2</sub>, O(k<sup>2</sup>) cyclic-value iff oracle Val<sub>min</sub>(E) &le; 2<sup>k</sup>&minus;2, Lucas family R<sub>half</sub> (32.77% density), and non-wrapping barrier R &lt; 2.885k + 1.</p>
         <div class="links">
-          <a class="btn primary" href="pdfs/paper17-algebraic-alternation-trading-phase-map-and-frobenius-rounds.pdf">PDF (48 pp.)</a>
+          <a class="btn primary" href="pdfs/paper17-algebraic-alternation-trading-phase-map-and-frobenius-rounds.pdf">PDF (49 pp.)</a>
           <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper17-algebraic-alternation-trading-phase-map-and-frobenius-rounds.md">5-Part Summary</a>
           <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper17-algebraic-alternation-trading-phase-map-and-frobenius-rounds.tex">LaTeX</a>
           <a class="btn" href="https://github.com/monadic/complexity/blob/main/verification/python/verify_paper17_alternation_phase_map_and_frobenius_rounds.py">Python (Part 1)</a>
@@ -570,7 +574,8 @@
     </div>
 
     <footer>
-      Reproduce all 39 Python suites, 18 Pure Lean 4.37.1 modules, and 9 C++17 builds locally with <code>python3 -B verify_all.py --all</code>
+      <strong>Alexis Richardson, ConfigHub Inc.</strong> (with AI research assistance from Gemini Neon, ChatGPT Astra, and Claude Fable)
+      &middot; Reproduce all 39 Python suites, 18 Pure Lean 4.37.1 modules, and 9 C++17 builds locally with <code>python3 -B verify_all.py --all</code>
       (fast default: <code>python3 -B verify_all.py --lean --cpp</code>)
       &middot; <a href="primer.html">Primer</a>
       &middot; <a href="llms.txt">llms.txt</a>

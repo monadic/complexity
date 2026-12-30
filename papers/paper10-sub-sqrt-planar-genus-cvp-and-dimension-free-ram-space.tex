@@ -59,9 +59,9 @@
 
 \title{\textbf{Oracle-Free Sub-Square-Root Space Evaluation\\of Bounded-Genus Circuits and Dimension-Free\\ $T^{2/3}$ Space Simulation of Multidimensional\\Turing Machines and RAMs}}
 
-% TODO before arXiv upload: finalize author names, affiliations, and contact email.
-\author{Technical review copy\\
-\small Author review and independent replication pending}
+\author{Alexis Richardson\\
+\small ConfigHub Inc.\ (\texttt{github.com/monadic/complexity})\\
+\small With AI research assistance from Gemini Neon, ChatGPT Astra, and Claude Fable}
 
 \date{December 2026}
 
@@ -863,7 +863,7 @@ Three concrete questions remain open across geometric circuit evaluation and mul
 \begingroup\raggedright All finite controls are implemented in standalone zero-dependency Python~3 verification suites (including \texttt{verify\_\allowbreak{}planar\_\allowbreak{}cvp\_\allowbreak{}multihead\_\allowbreak{}and\_\allowbreak{}stack\_\allowbreak{}book.py}, \texttt{verify\_\allowbreak{}paper10\_\allowbreak{}11\_\allowbreak{}rev2\_\allowbreak{}apex\_\allowbreak{}short\_\allowbreak{}reread\_\allowbreak{}and\_\allowbreak{}golden\_\allowbreak{}ratio.py}, and the standalone epoch-batching, genus-planarization, and sparse-epoch control suites described in Section~\ref{sec:mech}) together with the companion pure Lean~4.37.1 module \texttt{GeometricCatalyticSimulation.lean}. A versioned public archive of the reviewed sources at \texttt{github.com/monadic/complexity} is pending final staging.\par\endgroup
 
 \section*{Acknowledgments and AI-Assistance Disclosure}
-This work was conducted in collaboration with multiple large language model systems (Antigravity/Gemini, Codex, and Claude) used for proof exploration, model-assisted proof checks, counterexample discovery (including the five-vertex directed-boundary, planar checkerboard disconnected-leaf, partial-chunk Lagrange degree-leak, multi-head aliasing, and conditional-store counterexamples, as well as the single-bank simplification, universal apex-grid vertex-splitting obstruction, two-bank no-short-reread simulation, and exact round-design ceiling), drafting, and generating executable verification scripts and companion Lean~4 component proofs. As detailed in Section~\ref{sec:mech}, the Lean~4.37.1 file \texttt{GeometricCatalyticSimulation.lean} kernel-checks the algebraic and combinatorial component lemmas ($\F_{16}$ constant-term extraction, three-bank and single-bank restoration, degree safety~\eqref{eq:sparse-epoch-deg}, Example~\ref{ex:five-vertex}, planar fan-out degree/size bounds, rational exponent and AM--GM balances, and Euler-characteristic edge-partition arithmetic) rather than full asymptotic Turing-machine semantics. The mathematical definitions, theorem statements, proofs, and computational revisions in this technical review copy await final independent human author review and attestation prior to public release.
+This work was conducted in collaboration with multiple large language model systems (Gemini Neon, ChatGPT Astra, and Claude Fable) used for proof exploration, model-assisted proof checks, counterexample discovery (including the five-vertex directed-boundary, planar checkerboard disconnected-leaf, partial-chunk Lagrange degree-leak, multi-head aliasing, and conditional-store counterexamples, as well as the single-bank simplification, universal apex-grid vertex-splitting obstruction, two-bank no-short-reread simulation, and exact round-design ceiling), drafting, and generating executable verification scripts and companion Lean~4 component proofs. As detailed in Section~\ref{sec:mech}, the Lean~4.37.1 file \texttt{GeometricCatalyticSimulation.lean} kernel-checks the algebraic and combinatorial component lemmas ($\F_{16}$ constant-term extraction, three-bank and single-bank restoration, degree safety~\eqref{eq:sparse-epoch-deg}, Example~\ref{ex:five-vertex}, planar fan-out degree/size bounds, rational exponent and AM--GM balances, and Euler-characteristic edge-partition arithmetic) rather than full asymptotic Turing-machine semantics. The mathematical definitions, theorem statements, proofs, and computational revisions in this open preprint remain subject to ongoing independent review, verification, and replication.
 
 \begin{thebibliography}{28}\raggedright
 \bibitem{AllenderMahajan2004}

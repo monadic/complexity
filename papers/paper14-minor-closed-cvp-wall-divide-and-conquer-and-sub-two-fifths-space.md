@@ -1,6 +1,6 @@
 # Minor-Closed Circuit Evaluation in Sub-$\sqrt{T}$ Space: Vortices, Universal $T^{2/5}$ Nesting Conservation, $T^{1/3}$ Bounded-Pass Bounds, $T^{3/8}$ Seam Divide-and-Conquer, and $o(D)$ Serret-Tower Nesting
 
-**Authors:** Technical review copy (author review and public staging pending, December 2026)  
+**Author:** Alexis Richardson, ConfigHub Inc. (`github.com/monadic/complexity`), with AI research assistance from Gemini Neon, ChatGPT Astra, and Claude Fable (December 2026)  
 **Target arXiv Categories:** `cs.CC`, `cs.DS`, `math.CO`  
 **Compiled PDF:** [`paper14-minor-closed-cvp-wall-divide-and-conquer-and-sub-two-fifths-space.pdf`](../docs/pdfs/paper14-minor-closed-cvp-wall-divide-and-conquer-and-sub-two-fifths-space.pdf)  
 **arXiv LaTeX Source:** [`paper14-minor-closed-cvp-wall-divide-and-conquer-and-sub-two-fifths-space.tex`](paper14-minor-closed-cvp-wall-divide-and-conquer-and-sub-two-fifths-space.tex)

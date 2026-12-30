@@ -1,6 +1,6 @@
 # Paper 19 · Quantitative Catalytic Linear--Nonlinear Type Theory, Path-Calculus Board Algebras, Deterministic-Cache Bit-RAM Compression, and Non-Abelian $A_5$ Holonomy
 
-**Authors:** Technical review copy (author review and public staging pending, December 2026)  
+**Author:** Alexis Richardson, ConfigHub Inc. (`github.com/monadic/complexity`), with AI research assistance from Gemini Neon, ChatGPT Astra, and Claude Fable (December 2026)  
 **Target arXiv Categories:** `cs.CC`, `cs.LO`, `cs.DS`, `math.GR`, `math.CO`  
 **Compiled PDF:** [`paper19-quantitative-catalytic-type-theory-board-algebras-and-cache-compression.pdf`](../docs/pdfs/paper19-quantitative-catalytic-type-theory-board-algebras-and-cache-compression.pdf) (`45 pp.`)  
 **arXiv LaTeX Source:** [`paper19-quantitative-catalytic-type-theory-board-algebras-and-cache-compression.tex`](paper19-quantitative-catalytic-type-theory-board-algebras-and-cache-compression.tex)

@@ -1,6 +1,6 @@
 # Nonlinear Certificates, Overlapping Skip-Tree Rounds, Basis-Leaving $A_5$ Forecasting, and Self-Modifying Non-Abelian Table Walks
 
-**Authors:** Technical review copy (author review and public staging pending, December 2026)  
+**Author:** Alexis Richardson, ConfigHub Inc. (`github.com/monadic/complexity`), with AI research assistance from Gemini Neon, ChatGPT Astra, and Claude Fable (December 2026)  
 **Target arXiv Categories:** `cs.CC`, `cs.DS`, `cs.IT`, `math.CO`, `math.GR`  
 **Compiled PDF:** [`paper16-nonlinear-certificates-skip-tree-rounds-and-nonabelian-forecasting.pdf`](../docs/pdfs/paper16-nonlinear-certificates-skip-tree-rounds-and-nonabelian-forecasting.pdf)  
 **arXiv LaTeX Source:** [`paper16-nonlinear-certificates-skip-tree-rounds-and-nonabelian-forecasting.tex`](paper16-nonlinear-certificates-skip-tree-rounds-and-nonabelian-forecasting.tex)

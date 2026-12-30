@@ -1,6 +1,6 @@
 # Paper 9 · Exact Algebraic Time Lower Bounds for Satisfiability and the Polynomial Hierarchy on Non-Oblivious Multidimensional Single-Tape Machines
 
-**Authors:** Technical review copy (Author review and public staging pending, December 2026)  
+**Author:** Alexis Richardson, ConfigHub Inc. (`github.com/monadic/complexity`), with AI research assistance from Gemini Neon, ChatGPT Astra, and Claude Fable (December 2026)  
 **Target arXiv Categories:** `cs.CC`  
 **arXiv LaTeX Source:** [`paper9-exact-algebraic-sat-ph-separator-bounds.tex`](paper9-exact-algebraic-sat-ph-separator-bounds.tex) · **PDF:** [`paper9-exact-algebraic-sat-ph-separator-bounds.pdf`](../docs/pdfs/paper9-exact-algebraic-sat-ph-separator-bounds.pdf)
 

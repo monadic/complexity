@@ -53,9 +53,9 @@
 
 \title{\textbf{Nondeterministic and Alternating Catalytic Computation:\\Commitment-Order Fingerprint Separations, Witness--Work Thresholds,\\and Strict Multi-Round Communication Hierarchies}}
 
-% TODO before arXiv upload: finalize author names, affiliations, and contact email.
-\author{Technical review copy\\
-\small Author review and independent replication pending}
+\author{Alexis Richardson\\
+\small ConfigHub Inc.\ (\texttt{github.com/monadic/complexity})\\
+\small With AI research assistance from Gemini Neon, ChatGPT Astra, and Claude Fable}
 
 \date{December 2026}
 
@@ -533,7 +533,7 @@ In a companion study on multi-pass catalytic streaming and branching programs, t
 \begingroup\raggedright The following standalone Python~3 scripts check the indicated finite instances and algebraic identities without external dependencies: \texttt{verify\_\allowbreak{}nondet\_\allowbreak{}catalytic\_\allowbreak{}pebbles.py} (exact pyramid BFS $P_2$--$P_5$, ROM $256/256$ injectivity, formal $\F_p[x,\xi,\tau]$ verification of $S_2$--$S_6$, fingerprint commitment-order check $25/125$ per wrong guess vs.\ $125/125$ adaptive acceptance of invalid witnesses after challenge disclosure on $S_3/\F_5$, Hypercube $I_3$--$I_8$, $\DISJ_3$ $s=W=0, \rho=2^{-4}$ counterexample, finite checks for the Hidden-Order Walk, and the $107$-line binary degree-$2$ PC derivation across all $16{,}384$ inputs on Simplex $[7,3,4]$), \texttt{verify\_\allowbreak{}alternation\_\allowbreak{}and\_\allowbreak{}crt\_\allowbreak{}compression.py} (Suites~2--4: greedy row-block peeling on $c=3$ protocols, $\mathrm{OR}_m\text{-}\DISJ_n$ and parallel-copy tradeoffs, sharp row-peeling $=\min(B,m)^m$, $m\ge 21$ $m/7$ invariant, $1$-probe raw $\MUX_1$ protocol, and $400/400$ read-once ROM cuts), and \texttt{verify\_\allowbreak{}open\_\allowbreak{}frontiers\_\allowbreak{}41b.py} plus independent finite controls (Suites~4--5: exhaustive $R=2,s=1,c=0$ unrestricted-decoder $3$-row counterexample against all $40$ $1$-round matrices, $R=4$ XOR-readout collapse on $\F_2^2$ and $\Z_4$, full-grid $64\times 64$ $D_4$ $R=5$ $\ker(C^\top)$-projection over all $528$ nullspace basis vectors, $\F_2^4\rtimes\Z_4$ subgroup non-monotonicity over $6{,}400$ checks, basis-changed $\Lambda^d$ exterior-power protocols for $I_{2\binom{c}{d}+2}$ across $318{,}768$ input/tape states for $1\le d\le c\le 6$, and $\PJ_{R,K}$ trials across $R=1$--$6$), together with the companion pure zero-Mathlib Lean~4.37.1 module \texttt{Nondet\allowbreak{}Catalytic\allowbreak{}Pebbles.lean} ($1{,}048$ lines, $28$ theorems and lemmas, five parametric flagship theorems checked under standard Lean core axioms only). A versioned public archive of the exact reviewed sources at \texttt{github.com/monadic/complexity} is planned but has not yet been released.\par\endgroup
 
 \section*{Acknowledgments and AI-Assistance Disclosure}
-This work was conducted in collaboration with large language model systems (Antigravity/Gemini and Codex) used for proof exploration, additional proof checks, counterexample search, drafting, and generating executable verification scripts. The mathematical definitions, theorem statements, proofs, and computational revisions in this technical review copy await final independent human author review and attestation prior to public release.
+This work was conducted in collaboration with large language model systems (Gemini Neon, ChatGPT Astra, and Claude Fable) used for proof exploration, additional proof checks, counterexample search, drafting, and generating executable verification scripts. The mathematical definitions, theorem statements, proofs, and computational revisions in this open preprint remain subject to ongoing independent review, verification, and replication.
 
 \begin{thebibliography}{16}\raggedright
 \bibitem{BFS1986}
@@ -565,9 +565,9 @@ A.~Shen, \emph{$\mathrm{IP}=\mathrm{PSPACE}$: Simplified proof}, J.\ ACM \textbf
 \bibitem{Williams2025}
 R.~Williams, \emph{Simulating time with square-root space}, Proc.\ 57th STOC (2025), arXiv:2502.17779.
 \bibitem{Paper2}
-Companion technical review copy, \emph{Discovery-Order Dissipation and Tight Hard-Deadline Certainty Cliffs in Adaptive Mixed-Test Queries}, December 2026.
+Companion open preprint, \emph{Discovery-Order Dissipation and Tight Hard-Deadline Certainty Cliffs in Adaptive Mixed-Test Queries}, December 2026.
 \bibitem{Paper6}
-Companion technical review copy, \emph{Catalytic Multiply-Accumulate Complexity: Exact Scalar Quadratics, Clean-Slack Thresholds, and Sub-$\log_2 3$ Width-$3$ Product Trees}, December 2026.
+Companion open preprint, \emph{Catalytic Multiply-Accumulate Complexity: Exact Scalar Quadratics, Clean-Slack Thresholds, and Sub-$\log_2 3$ Width-$3$ Product Trees}, December 2026.
 \end{thebibliography}
 
 \end{document}

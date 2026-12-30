@@ -1,6 +1,6 @@
 # Sub-Square-Root Deterministic Space for Non-Oblivious One-Tape Turing Machines, Serret-Tower Reversal Compression, and Hybrid-Memory Phase Diagrams
 
-**Authors:** Technical review copy (author review and public staging pending, December 2026)  
+**Author:** Alexis Richardson, ConfigHub Inc. (`github.com/monadic/complexity`), with AI research assistance from Gemini Neon, ChatGPT Astra, and Claude Fable (December 2026)  
 **Target arXiv Categories:** `cs.CC`, `cs.DS`, `math.CO`  
 **Compiled PDF:** [`paper15-nonoblivious-one-tape-sub-sqrt-space-and-hybrid-phase-diagrams.pdf`](../docs/pdfs/paper15-nonoblivious-one-tape-sub-sqrt-space-and-hybrid-phase-diagrams.pdf)  
 **arXiv LaTeX Source:** [`paper15-nonoblivious-one-tape-sub-sqrt-space-and-hybrid-phase-diagrams.tex`](paper15-nonoblivious-one-tape-sub-sqrt-space-and-hybrid-phase-diagrams.tex)

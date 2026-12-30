@@ -1,6 +1,6 @@
 # Paper 3 · A Discontinuous Rényi Entropy Phase Transition Across Rearranged Perspectives
 
-**Authors:** Alexis *et al.* (`github.com/monadic/complexity`, Preprint, December 2026)  
+**Author:** Alexis Richardson, ConfigHub Inc. (`github.com/monadic/complexity`), with AI research assistance from Gemini Neon, ChatGPT Astra, and Claude Fable (December 2026)  
 **Target arXiv Categories:** `cs.IT`, `math.CO`, `cs.CC`  
 **arXiv LaTeX Source:** [`paper3-renyi-entropy-phase-transition.tex`](paper3-renyi-entropy-phase-transition.tex) · **PDF:** [`paper3-renyi-entropy-phase-transition.pdf`](../docs/pdfs/paper3-renyi-entropy-phase-transition.pdf)
 

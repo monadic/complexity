@@ -1,6 +1,6 @@
 # Paper 12 · Compositional Possible-Worlds Path Calculus, Williams-Board Trees, Forward Meetings, and Motion-Entropy Blocker Conservation
 
-**Authors:** Technical review copy (author review and public staging pending, December 2026)  
+**Author:** Alexis Richardson, ConfigHub Inc. (`github.com/monadic/complexity`), with AI research assistance from Gemini Neon, ChatGPT Astra, and Claude Fable (December 2026)  
 **Target arXiv Categories:** `cs.CC`, `cs.DS`, `cs.IT`, `math.CO`  
 **arXiv LaTeX Source:** [`paper12-possible-worlds-path-calculus-williams-boards-and-motion-entropy.tex`](paper12-possible-worlds-path-calculus-williams-boards-and-motion-entropy.tex) · **PDF:** [`paper12-possible-worlds-path-calculus-williams-boards-and-motion-entropy.pdf`](../docs/pdfs/paper12-possible-worlds-path-calculus-williams-boards-and-motion-entropy.pdf)
 

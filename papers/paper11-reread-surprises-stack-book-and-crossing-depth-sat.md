@@ -1,6 +1,6 @@
 # Paper 11 · Reread Surprises, Stack-Book Phase Transitions, and Unlimited-Contact Bounded-Crossing-Depth Lower Bounds for Satisfiability
 
-**Authors:** Technical review copy (Rev. 2; author review and public staging pending, December 2026)  
+**Author:** Alexis Richardson, ConfigHub Inc. (`github.com/monadic/complexity`), with AI research assistance from Gemini Neon, ChatGPT Astra, and Claude Fable (Rev. 2, December 2026)  
 **Target arXiv Categories:** `cs.CC`, `cs.DS`  
 **arXiv LaTeX Source:** [`paper11-reread-surprises-stack-book-and-crossing-depth-sat.tex`](paper11-reread-surprises-stack-book-and-crossing-depth-sat.tex) · **PDF:** [`paper11-reread-surprises-stack-book-and-crossing-depth-sat.pdf`](../docs/pdfs/paper11-reread-surprises-stack-book-and-crossing-depth-sat.pdf)
 

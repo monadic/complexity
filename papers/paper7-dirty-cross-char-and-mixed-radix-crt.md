@@ -1,6 +1,6 @@
 # Paper 7 · Pure Dirty-Tape Catalytic Tree Evaluation: Cross-Characteristic Conversion, Mixed-Radix MSB Folding, Constant-Depth $\mathrm{TC}^0$ Space Bounds, and Non-Polynomial Group-Program Obstructions
 
-**Authors:** Technical review copy (Author review and public staging pending, December 2026)  
+**Author:** Alexis Richardson, ConfigHub Inc. (`github.com/monadic/complexity`), with AI research assistance from Gemini Neon, ChatGPT Astra, and Claude Fable (December 2026)  
 **Target arXiv Categories:** `cs.CC`, `math.GR`  
 **arXiv LaTeX Source:** [`paper7-dirty-cross-char-and-mixed-radix-crt.tex`](paper7-dirty-cross-char-and-mixed-radix-crt.tex) · **PDF:** [`paper7-dirty-cross-char-and-mixed-radix-crt.pdf`](../docs/pdfs/paper7-dirty-cross-char-and-mixed-radix-crt.pdf)
 

@@ -1,6 +1,6 @@
 # Constructive Holonomy, Non-Abelian $A_5$ Fiber Sheaves, Weakly-Terminal Gauge Orbits, and Physical Work Conservation
 
-**Authors:** Technical review copy (author review and public staging pending, December 2026)  
+**Author:** Alexis Richardson, ConfigHub Inc. (`github.com/monadic/complexity`), with AI research assistance from Gemini Neon, ChatGPT Astra, and Claude Fable (December 2026)  
 **Target arXiv Categories:** `cs.CC`, `cs.DS`, `cs.IT`, `math.CO`, `math.CT`  
 **Compiled PDF:** [`paper13-constructive-holonomy-nonabelian-sheaves-and-weakly-terminal-orbits.pdf`](../docs/pdfs/paper13-constructive-holonomy-nonabelian-sheaves-and-weakly-terminal-orbits.pdf)  
 **arXiv LaTeX Source:** [`paper13-constructive-holonomy-nonabelian-sheaves-and-weakly-terminal-orbits.tex`](paper13-constructive-holonomy-nonabelian-sheaves-and-weakly-terminal-orbits.tex)

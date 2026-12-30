@@ -158,9 +158,18 @@ def run_public_hygiene_audit() -> tuple[bool, str]:
         os.path.join(ROOT, "papers", "README.md"),
         os.path.join(ROOT, "reports", "README.md"),
     ]
+    # Note: Scholarly AI research attribution ("Gemini Neon", "ChatGPT Astra",
+    # "Claude Fable") is intentionally permitted; internal lab codes and paths remain blocked.
     honest_rx = re.compile(r"\bhonest(?:ly)?\b", re.I)
     emdash_rx = re.compile(r"\u2014")
     host_path_rx = re.compile(r"/Users/")
+    internal_lab_rules = [
+        ("internal lab path 'ag/'", re.compile(r"\bag/\d+")),
+        ("internal wave tag", re.compile(r"\bWave\s+(?:Z\d*|[A-Z]\d+|\d+)\b")),
+        ("internal strike tag", re.compile(r"\bStrike\s+\d+\b")),
+        ("internal 66/67/68 task code", re.compile(r"(?<![.\d])\b(?:66|67|68)[A-Z]\b|\b[A-Z](?:66|67|68)-")),
+        ("stale staging placeholder", re.compile(r"Technical review copy|staging pending", re.I)),
+    ]
 
     for path in portal_files + tex_files + md_files:
         if not os.path.isfile(path):
@@ -174,6 +183,10 @@ def run_public_hygiene_audit() -> tuple[bool, str]:
             issues.append(f"Unicode em-dash found in {rel}")
         if host_path_rx.search(txt):
             issues.append(f"Host path '/Users/' found in {rel}")
+        for label, rx in internal_lab_rules:
+            m = rx.search(txt)
+            if m:
+                issues.append(f"Disallowed {label} ({m.group(0)!r}) in {rel}")
 
     # 4. Relative link check across portal Markdown & HTML files + all 19 paper summaries
     md_link_rx = re.compile(r"\[[^\]]*\]\(([^)]+)\)")

@@ -1,6 +1,6 @@
 # Paper 6 · Catalytic Multiply-Accumulate Complexity: Exact Scalar Quadratics, Clean-Slack Thresholds, and Sub-$\log_2 3$ Width-3 Product Trees
 
-**Authors:** Technical review copy (Author review and public staging pending, December 2026)  
+**Author:** Alexis Richardson, ConfigHub Inc. (`github.com/monadic/complexity`), with AI research assistance from Gemini Neon, ChatGPT Astra, and Claude Fable (December 2026)  
 **Target arXiv Categories:** `cs.CC`, `math.AC`  
 **arXiv LaTeX Source:** [`paper6-catalytic-algebraic-pebbling.tex`](paper6-catalytic-algebraic-pebbling.tex) · **PDF:** [`paper6-catalytic-algebraic-pebbling.pdf`](../docs/pdfs/paper6-catalytic-algebraic-pebbling.pdf)
 
