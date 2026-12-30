@@ -1,0 +1,57 @@
+(3) Partition both halves jointly into D+1 paired blocks Z^(r) = (X^(r), Y^(r)) (r=1,...,D+1), where X^(r), Y^(r) gather the r-th bit of every (D+1)-tuple across all m columns. Take any joint degree-D polynomial p_D(X, Y) and any nonzero (alpha, beta) in F_2^m x F_2^m minus (0,0). Every monomial of p_D(X, Y) has degree at most D and therefore touches at most D of the D+1 paired blocks Z^(1),...,Z^(D+1). Applying D successive Cauchy-Schwarz steps over Z^(1),...,Z^(D) takes D-fold discrete differences Delta_h^(1)... Delta_h^(D), annihilating every monomial that omits any block in 1,...,D, while any degree-D monomial hitting all D blocks is independent of Z^(D+1) and pulls out of | E_Z^(D+1)[*]|. On the target phase < alpha, Q_L^(D+1)(X) > XOR < beta, Q_R^(D+1)(Y) >, the D-fold difference leaves k(| alpha |+| beta |) independent linear terms in Z^(D+1) whose coefficients are products of D independent uniform difference bits; the expectation over Z^(D+1) vanishes unless all k(| alpha |+| beta |) products vanish, giving
+
+where epsilon:= (1 - 2^-D)^k/2^D. Put W:= P(X,Y) in F_2^s, Z:= (Q_L^(D+1)(X), Q_R^(D+1)(Y)) in F_2^2m, and f(w, z):= P_W,Z(w,z) - P_W(w)2^-2m. For every gamma in F_2^s and nonzero (alpha, beta) in F_2^2m, gamma * P(X,Y) is a degree-D polynomial p_D(X,Y), so the Fourier coefficient f (gamma, alpha, beta) = 2^-(s+2m) E [(-1)^gamma * W XOR (alpha, beta) * Z] has magnitude at most 2^-(s+2m) epsilon^| alpha |+| beta | (and f (gamma, 0, 0)=0). By Parseval on F_2^s+2m,
+
+By Cauchy-Schwarz over F_2^s+2m, TV (P_W,Z, P_W x U_2m) = (1)/(2) \|f\|_1 <= (1)/(2) 2^(s+2m)/2\|f\|_2 <= (1)/(2) 2^s/2 (1+ epsilon^2)^2m-1. Using 1-2^-D <= e^-2^-D and k = floor(q/(D+1)), whenever s <= q(D+1)2^2D ln 2 - 2 log_2(2m) - 4 we obtain TV (P_W,Z, P_W x U_2m) = o(1/m), hence I(W; Z) = o(1) by Fannes-Audenaert continuity and E [K] = Omega_C(m) by Theorem 3.2(2).
+
+(4) An NC^1^0_d map of output length s reads at most ds input coordinates in total. On the left half, every column t in [m] having at least one untouched page X_i,t leaves L_t strictly uniform and independent of (Sigma, L_-t, R), so at most floor(ds_left /q) columns of L can carry information about Sigma, and similarly on the right half; summing gives I(Sigma; L, R) <= ds/q. Comparing with m - C(mu +1) and recalling n = 2qm yields s >= (1-o(1)) (qm)/(d) = ((1)/(2) -o(1)) (n)/(d).
+
+Finally, we isolate the exact bridge separating restricted rewrite-closure infima from unrestricted multitape time.
+
+Let [p] intersect M_C be the equivalence class of exact deterministic multitape solvers for a game F_n, and define the effective time-per-blocker tau_eff (p'):= E [T(p')]/ max (1, E [K(p')]) and unrestricted schedule-generation time T_multi (Sigma). Then
+
+In addition, on F_quad, even though F_2-linear low-blocker summaries suffer an Omega (n^2/3) blowup (Theorem 3.7(2)), an explicit unrestricted multitape solver achieves T = O(n) with H(Sigma) = 0 (a trivial 0-bit linear schedule) and K = O(m), demonstrating that both arms of (8) must grow superlinearly at a common threshold k^* to imply inf_p' E [T(p')] = omega (n).
+
+Any solver either stays below threshold k^* and must physically compute an admissible low-blocker summary Sigma in S_opt (F_n, k^*; C) (Arm 1), or exceeds k^* blockers and pays at least k^* tau_eff ticks (Arm 2). On F_quad, abandoning low blockers lets a machine transmit Q_L(X) bit-by-bit across 2m guarded ticks in linear time with zero schedule entropy, illustrating why summary-class lower bounds alone cannot force superlinear unrestricted time without a companion time-per-blocker floor.
+
+Fix any k^* >= 1 and p' in [p] intersect M_C. If E [K(p')] <= k^*, then Sigma_p' in S_opt (F_n, k^*; C) and p' itself computes Sigma_p' in time E [T(p')] >= E [T_multi (Sigma_p')], bounding E [T(p')] by Arm 1. If E [K(p')] > k^*, then E [T(p')] = E [K(p')] * tau_eff (p') > k^* * inf_p": E [K(p")]>k^* tau_eff (p"), bounding E [T(p')] by Arm 2. Taking inf_p' and sup_k^* >= 1 gives (8). For the high-blocker witness on F_quad, compute Q_L(X) on a private buffer buf_L and Q_R(Y) on a separate private buffer buf_R in a single oblivious O(n) scan, then copy buf_L bit-by-bit onto a neutral tape across 2m guarded stays (separating every read of buf_L from the write) and take the inner product with buf_R: the schedule is input-independent (H(Sigma)=0), K = O(m), and total time is O(n).
+
+Closed-Walk Converse Refutation and the Unified Sparse Density Law
+
+Let E subset of [L] x [L] be the edge set of a bipartite graph on L x L vertices carrying a sign matrix W in -1, 0, +1^L x L supported on E. Denote by a_x, b_y the original degrees of vertices x, y in [L] in E, and by a_x, b_y their rounded original degrees (rounding each positive degree up to the next power of two, or keeping exact degrees a_x = b_y = d on a d-regular graph). Define the degree-normalized signed operator Z_E in R^L x L by (Z_E)_xy:= W_xy/ sqrt(a_x b_y) (so Z_E = (1)/(d) W when E is d-regular), and for integer t >= 1 define the 2t-step closed-walk trace moment
+
+Under the uniform prior over E, define the maximum 2-bit nonuniform sign correlation and c-bit interactive protocol correlation
+
+where Pi_c: [L] x [L] -> +/- 1 ranges over deterministic c-bit interactive protocols (which partition [L]^2 into at most 2^c pairwise-disjoint rectangles on the full Cartesian product [L]^2).
+
+Before refuting the sparse converse and proving the unified density law, we record two boundary conditions showing why original-degree normalization and full-product rectangle disjointness are both indispensable.
+
+Two structural hypotheses are strictly required for degree-normalized walk and rectangle bounds:
+
+(Original-degree rounding before pruning): If vertices of degree below d are pruned from E, normalizing Z_E by post-pruning degrees can violate the prescribed-step weight bound 1/ a_x <= 1/d (witnessed at d=3 by a vertex of original degree 4 whose pruned degree drops to 1), whereas normalizing by rounded original degrees preserves both substochasticity (sum_y |(Z_E)_xy|/ sqrt(a_x/ b_y) <= 1) and the 1/d edge-weight cap.
+
+(Sharp k=21 onset of E-disjoint overflow): Every partition of the full Cartesian product [L]^2 into pairwise-disjoint rectangles U_i x V_i obeys sum_i a (U_i) b (V_i) <= 4|E|^2, where a (U):= sum_x in U a_x and b (V):= sum_y in V b_y. If the rectangles are required to be disjoint only on E (rather than on [L]^2), this bound fails sharply beginning at k = 21: for the matching E = (i, i): 0 <= i < k (|E| = k, a_i = b_i = 1) and rectangles R_i:= 0,..., i x i,..., k-1, the intersections R_i intersect E = (i,i) are pairwise disjoint, yet
+
+which satisfies C(22,3) = 1540 < 1600 = 4 * 20^2 at k = 20 and C(23,3) = 1771 > 1764 = 4 * 21^2 for every k >= 21.
+
+Pruning low-degree vertices can artificially shrink a surviving vertex's degree below d without shrinking its original edge-mass contribution, which is why normalization must freeze rounded original degrees before pruning. Likewise, an interactive communication protocol partitions the entire product space [L]^2 rather than only the promised support E; relaxing disjointness from [L]^2 to E lets nested triangles overlap off the diagonal and accumulate cubic volume C(k+2,3), explaining why degree-weighted rectangle bounds rely on full-product disjointness.
+
+(1) Consider a bipartite graph with threshold d = 3 where vertex x_0 has four neighbors y_1, y_2, y_3, y_4, of which y_1 has degree 3 while y_2, y_3, y_4 each have degree 1. Pruning degree-<3 vertices deletes y_2, y_3, y_4, reducing x_0's degree from 4 to 1 < d; using post-pruning degree 1 inflates the inverse-degree weight to 1 > 1/3, whereas retaining rounded original degree a_x_0=4 >= d keeps all weights <= 1/d and keeps the unsigned adjacency matrix dominated by the original substochastic walk operator. (2) For R_i = 0,...,i x i,...,k-1 and (u,u) in E, (u,u) in R_i if and only if u <= i and u >= i, i.e., i = u, so the R_i intersect E are pairwise disjoint; meanwhile sum_i=0^k-1(i+1)(k-i) = C(k+2,3) by standard hockey-stick summation, and C(k+2,3) - 4k^2 = (k(k^2 - 21k + 2))/(6) changes sign strictly between k = 20 and k = 21.
+
+Explicit d-Regular Refutation of the Closed-Walk Converse
+
+A natural converse question asks whether a large closed-walk trace moment J_t^deg (W) (say exceeding 2^-41m at n=24m, L=2^n, d=2^3m, t=64) implies the existence of a short protocol achieving non-negligible correlation on E. The next theorem proves that this converse fails, even against nonuniform unbounded-time readers and even on strictly d-regular, component-homogeneous signed graphs lifted to a full partition of [L]^2.
+
+Fix parameters m >= 1, n = 24m, L = 2^n, d = 2^3m, K = L/d = 2^21m, t = 64, and c = floor(m/2) (or arbitrary powers of two L = Kd, t >= 2). The closed-walk converse fails even against nonuniform unbounded-time protocols via two explicit 100% d-regular constructions:
+
+(Localized-spike family G_spike): Partition [L] into K disjoint blocks B_1,..., B_K of size d, take E = union_r=1^K (B_r x B_r), and set W = +1 on B_1 x B_1 and W|_B_r x B_r = H_log_2 d (the d x d Walsh-Hadamard matrix) for r = 2,..., K. Then E is strictly d-regular with maximal operator norm \|Z_E\|_op = 1 and closed-walk moment
+
+(exceeding 2^-41m by a factor > 2^41m), yet every nonuniform c-bit protocol satisfies
+
+Adding a single bridge edge between B_r and B_r+1 for each r < K yields a connected graph with J_t^deg >= 2^-2t and unchanged 2^- Omega (m) correlation.
+
+(Uniform-spectrum block-Hadamard family G_hom and full 2^h-class partition lift): On the same d-regular graph E = union_r=1^K (B_r x B_r), assign every block W|_B_r x B_r(x,y):= (-1)^h(x) * h(y) via a balanced projection h: B_r -> 0,1^b with b:= ceil(3m/4). Then E is strictly d-regular and component-homogeneous with zero spectral spikes: every nonzero singular value of Z_E equals 2^-b/2 (with multiplicity K 2^b), yielding
+
+while every nonuniform c-bit protocol satisfies kappa_edge^(c)(W) <= 2^(c-b)/2 <= 2^-m/8 identically for all m >= 1. Lifting G_hom to a full 2^h-class partition of [L]^2 with h:= n - 4m = 20m, K':= 2^20m, and d':= 2^4m (where class s in F_2^20m is the disjoint union of K' block translates E_s = union_r in F_2^20m (B_r x B_r XOR s), zero pruning, uniform class weights w_s = 2^-h) yields an average trace moment
+
+(exceeding 2^-41m by > 2^12m for all large m), while every nonuniform c-bit protocol achieves correlation at most 2^-m/8 on every single class E_s.

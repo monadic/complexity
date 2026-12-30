@@ -1,0 +1,75 @@
+Applying Cauchy-Schwarz per leaf over x_k(tau) (using E_x_k(tau)[2^-w] = ((1)/(2) + (1)/(4))^m = (3/4)^m) yields | E [Y_3 1_L_tau | P]| <= (1)/(2) (3/4)^m/2 sqrt(Pr [L_tau | P]). Summing over the R <= 4 disjoint leaves (sum_tau =1^R sqrt(Pr [L_tau | P]) <= sqrt(R) <= 2) gives E | E [Y_3 | D_curved, Pi_2]| <= (3/4)^m/2. (If L_tau is monochromatic, squaring the per-leaf bound gives Pr [L_tau | P] <= (1)/(4) (3/4)^m, summing to at most (3/4)^m across 4 leaves.)
+
+For general p >= 3 and any c-bit NOF protocol Pi_c, condition on (P_1,...,P_p) and apply p-1 Cauchy-Schwarz steps on each of the <= 2^c cylinder-intersection leaves L_tau (pulling out Player p's cylinder before averaging over A_p), yielding | E [Y_p 1_L_tau | P]|^2^p-1 <= Pr [for all t, prod_j=1^p-1 u_j,t = 0] = (1 - 2^-(p-1))^m. Summing over <= 2^c leaves gives E | E [Y_p | D_curved, Pi_c]| <= 2^c (1 - 2^-(p-1))^m/2^p-1. Since
+
+attaining constant bias unconditionally forces c = Omega (m/4^p).
+
+Three-Chart C6 C
+
+ech Obstruction and Trace Girth-Blindness
+
+We now show that even when every local chart and every pairwise overlap of a possible-worlds graph is completely flat, a global topological twist in Cech cohomology H^1 prevents global flattening and creates an exact girth-blindness phenomenon in closed-walk trace moments.
+
+Local flatness on every chart and pairwise overlap does not force global sections or immediate low-order trace detection:
+
+(Explicit 3-chart Cech obstruction): Let C_6 be the 6-vertex bipartite cycle (v_0,..., v_5) with edges e_k = (v_k, v_k+1 mod 6) and Z /2 Z-connection Y(e_k) = +1 (0 <= k <= 4), Y(e_5) = -1, covered by three overlapping charts U_0 = e_0, e_1, e_2, U_1 = e_2, e_3, e_4, U_2 = e_4, e_5, e_0 (pairwise overlaps U_01=e_2, U_12=e_4, U_20=e_0, triple overlap U_012= empty, nerve S^1). Define the local-flattening sheaf F (U) to consist of all assignments s: V(U) -> +/- 1 satisfying s(u)s(v)=Y(u,v) on every edge (u,v) in E(U). Then:
+
+| F (U_i)| = 2 for every chart i in 0,1,2, and | F (U_i union U_j)| = | F (U_i) x_F (U_ij) F (U_j)| = 2 for every pairwise union;
+
+for every choice of local sections (s_0, s_1, s_2) in F (U_0) x F (U_1) x F (U_2), the Cech 1-cocycle c_ij:= s_i|_U_ij s_j|_U_ij in +/- 1 satisfies the coboundary-invariant identity
+
+forcing F (C_6) = H^0_glob = empty (contrasted with the flat control Y(e_5)=+1, where [c]=0 and | F (C_6)|=2).
+
+(2B-regular 3-block lift and exact t=2 girth-blindness): Lifting C_6 to the 2B-regular 3B x 3B bipartite signed graph W_tw:= M_tw x (1_B 1_B^T) with M_tw:= (smallmatrix1&1&0\ &1&1 -1&0&1 smallmatrix) (and flat control M_fl replacing -1 by +1) produces a sheaf in which every 2-block chart is flat (H^1(U_b)=0), global +/- 1 correlation is capped at 2/3 (edge agreement 5/6), and closed-walk moments exhibit exact girth-blindness:
+
+Every 4-step closed walk (t = 2) on the 3-block cover stays completely inside locally flat 2-block charts and can never wind around the S^1 nerve of the cover, rendering J_2^deg blind to the global Cech twist. Only walks of length 2t >= 6 traverse the full homology class of the nerve and register the 3/16 spectral separation, illustrating geometrically why local flatness and low-order trace moments cannot enforce global sections on sparse supports.
+
+(1) Each chart U_i (3 edges) and each pairwise union U_i union U_j (5 edges) is a tree, so every Z /2 Z-connection on it has trivial H^1 and exactly 2 local sections (differing by global sign). Under any local gauge change s_i -> lambda_i s_i (lambda_i in +/- 1), c_01c_12c_20 -> (lambda_0 lambda_1)(lambda_1 lambda_2)(lambda_2 lambda_0)c_01c_12c_20 = c_01c_12c_20. Evaluating the constant transition signs at the symmetric overlap vertices v_2 in U_01, v_4 in U_12, and v_0 in U_20 yields
+
+Any global section s in F (C_6) would restrict to (s|_U_0, s|_U_1, s|_U_2) with c_ij = +1 and c_01c_12c_20=+1, contradiction.
+
+(2) Since Z_tw = (1)/(2) M_tw x ((1)/(B) 1_B 1_B^T) and (1)/(B) 1_B 1_B^T is a rank-1 orthogonal projection, the nonzero eigenvalues of Z_tw Z_tw^T coincide with those of (1)/(4) M_tw M_tw^T = (1)/(4) (smallmatrix2&1&-1\ 1 &2&1 -1&1&2 smallmatrix), which are 0, (3)/(4), (3)/(4) (versus 1, (1)/(4), (1)/(4) for (1)/(4) M_fl M_fl^T). Consequently,
+
+while J_3^deg (W_tw) = 2((3)/(4))^3 = (27)/(32) and J_3^deg (W_fl) = 1^3 + 2((1)/(4))^3 = (33)/(32). Finally, for any a, b in +/- 1^3B, writing block sums a_r, b_c in [-B, B] gives a^T W_tw b = a^T M_tw b, whose maximum over [-B, B]^6 is attained at extreme points +/- B^6 (block-constant signs); every block sign choice violates at least 1 of the 6 blocks of M_tw (since their product around the 6-cycle is -1), capping edge agreement at 5/6 and +/- 1 correlation at (5-1)/6 = 2/3.
+
+Constructive Non-Abelian A5 Fiber Sheaves and All-m Peter-Weyl Decay
+
+Let G = A_5 be the alternating group on five elements (|A_5| = 60, simple, non-abelian, and perfect: [A_5, A_5] = A_5, with five conjugacy classes of sizes 1, 15, 20, 12, 12 and five irreducible characters Irr (A_5) = chi_1, chi_3, chi_3', chi_4, chi_5 of dimensions 1, 3, 3, 4, 5). Let pages x = (g_1(x), P(x), A(x)) and y = (r_1(y), Q(y), B(y)) range uniformly over A_5 x A_5^m x A_5^m. Define the non-abelian commutator cocycle Y_G: X x Y -> A_5 by
+
+paired with the flat foliation H_flat (x, y):= (A_t(x)^-1 B_t(y))_t=1^m in A_5^m and the curved decoy foliation D_curved (x, y):= (P_t(x)^-1 Q_t(y))_t=1^m in A_5^m.
+
+For the A_5 commutator sheaf Y_G(x,y) = g_1(x) omega (A(x),B(y))r_1(y) with foliations H_flat and D_curved:
+
+(Identical uniform stalks and complete abelian blindness): For every m >= 1, the single-page stalks (x, H_flat, Y_G) d=(x, D_curved, Y_G) and (y, H_flat, Y_G) d=(y, D_curved, Y_G) are exact product-uniform distributions with I(x; y | H_flat) = I(x; y | D_curved) = m log_2 60. Because A_5 is perfect ([A_5, A_5] = A_5), its only 1-dimensional representation is chi_1 = 1 (A_5^ab =e): every abelian character trace and every abelian quotient vanishes identically on both H_flat and D_curved.
+
+(Gauge-covariant holonomy and H^1(G_s; A_5)=1): Under arbitrary local 0-cochain OTP twists (g_1(x), r_1(y)), the 4-cycle holonomy transforms purely by conjugation:
+
+Hence its conjugacy class [Hol_Y_G(C_4)] in Conj (A_5) and every irreducible character chi_rho (Hol_Y_G(C_4)) (rho in Irr (A_5)) are strictly gauge-invariant. On any fiber G_s, Hol_Y_G(C) = e on all closed walks if and only if Y_G|_E_s admits exact local sections Y_G(x,y) = alpha_s(x) beta_s(y).
+
+(Flatness on H_flat vs. unconditional all-m exponential decay on D_curved):
+
+On every fiber H_flat^-1(h) (h=(h_1,...,h_m) in A_5^m), B_t = A_t h_t gives exact local sections alpha_h(x) = g_1(x) omega (A(x), A(x)h) and beta_h(y) = r_1(y), so Alice and Bob compute Y_G with certainty (advantage 59/60) in 2 ceil(log_2 60) = 12 binary bits (2 log_2 60 ~ 11.81) independently of m.
+
+On every (P, Q)-component X_0 x Y_0 (| X_0|=| Y_0|=60^m+1) of D_curved^-1(d), for every nontrivial unitary irrep rho in chi_3, chi_3', chi_4, chi_5, the 4-cycle holonomy character moment satisfies E [chi_rho (Hol_Y_G(C_4))] = 1/d_rho at m=1 and evolves under a 77-orbit diagonal-conjugation Burnside transfer operator T_rho obeying the unconditional Hilbert-Schmidt contraction
+
+where gamma_rho:= max_g!= e | chi_rho (g)|/d_rho < 1 (gamma_3= gamma_3'= (1+ sqrt(5))/(6), gamma_4= (1)/(4), gamma_5= (1)/(5)). On its finite-dimensional Krylov subspaces inside End_A_5(V_rho x V_rho) (exact dimensions k = 3, 4, 6 for d_rho = 3, 4, 5), exact rational minimal-polynomial annihilation and similarity-scaled companion powers also certify rho_spec (T_rho |_Krylov) < 1/20 for all m >= 1 (Table 15).
+
+(Exact non-abelian Peter-Weyl communication lower bound): Every deterministic c-bit interactive protocol Pi_c guessing Y_G given D_curved satisfies
+
+unconditionally forcing c = Omega (m) bits for all m >= 1 to achieve any constant advantage over 1/60 (at c=12, advantage is already <= 0.4677 at m=6 and <= 0.0886 at m=8).
+
+Because A_5 is perfect and simple, abelianization collapses all of A_5 to the trivial group while every nontrivial unitary representation rho is faithful, ensuring strict contraction | chi_rho (g)|/d_rho <= gamma_rho < 1 at all 118 identity-axis pairs (e, b') and (b, e) of the commutator transfer operator. Non-abelian Peter-Weyl inversion then turns that exponential decay of irreducible 4-cycle characters into an Omega (m) communication floor on every rectangle partition, proving that genuinely non-abelian curvature carries work invisible to every abelian invariant.
+
+table[t]
+
+Exact rational A_5 4-cycle holonomy character moments (E [chi_1(Hol)] = 1) and c=12 Peter-Weyl advantage upper bounds on D_curved (exact (14) RHS and rational 4th-power Holder relaxation).
+
+table
+
+(1)-(2) Holding x fixed leaves (r_1, Q, B) independent uniform in A_5^2m+1, making both (H_flat, Y_G) and (D_curved, Y_G) uniform independent pairs (and symmetrically for fixed y), with I(x; y | M)=m log_2 60. Since [A_5, A_5]=A_5, every 1-dimensional character is chi_1 = 1. In Hol_Y_G(x,y,x',y') = Y_G(x,y)Y_G(x',y)^-1Y_G(x',y')Y_G(x,y')^-1, r_1(y)r_1(y)^-1, g_1(x')^-1g_1(x'), and r_1(y')r_1(y')^-1 cancel adjacently, leaving g_1(x) Hol_omega (x,y,x',y')g_1(x)^-1. Spanning-forest propagation (alpha_s(r)=e, beta_s(v)= alpha_s(u)^-1Y_G(u,v), alpha_s(u')=Y_G(u',v) beta_s(v)^-1) gives the exact equivalence H^1(G_s;A_5)=1 iff Hol_Y_G(C) = e.
+
+(3) On H_flat^-1(h), substituting B_t = A_t h_t expresses [A_t, B_t] = A_t^2 h_t A_t^-1 h_t^-1 A_t^-1 purely from (A_t, h_t), giving the stated 12-bit sections. On a (P, Q)-component of D_curved^-1(d), fix a unitary realization rho: A_5 -> U(d_rho). Write Z_m:= Hol_omega (C_4) and conjugate by omega_m(A, B')^-1 to obtain Q_m P_m, where (Q_0, P_0) = (e, e) and
+
+Because A_m, A'_m are independent given (B_m, B'_m), the tensor Y^(m)_(i,j),(k,l):= E [rho (Q_m)_ij rho (P_m)_kl] satisfies Y^(0) = I_d_rho x I_d_rho and Y^(m+1) = T_rho (Y^(m)):= E_b,b'[S_rho (b, b') Y^(m) S_rho (b', b)^T], where S_rho (b,b')(X):= E_a[rho ([a,b']^-1) X rho ([a,b])] on End (V_rho), and E [chi_rho (Z_m)] = sum_i,j Y^(m)_(i,j),(j,i) = < E_swap, Y^(m) >_HS. Diagonal conjugation (b, b') -> (gbg^-1, gb'g^-1) preserves the law of (Q_m, P_m) and partitions A_5 x A_5 into (1)/(60) sum_g in A_5|C_A_5(g)|^2 = (1)/(60) (60^2+15 * 4^2+20 * 3^2+24 * 5^2) = 77 orbits by Burnside's lemma. At m = 1, [a, b']^-1[a, b] = b' a (b'^-1b) a^-1 b^-1, so Schur's Lemma gives M_1(b,b'):= E_a[rho ([a,b']^-1[a,b])] = chi_rho (b'^-1b)d_rho rho (b'b^-1) and First Schur Orthogonality yields E [chi_rho (Z_1)] = E_b,b'[\|M_1(b,b')\|_F^2] = (1)/(d_rho) E_g[| chi_rho (g)|^2] = 1/d_rho.
+
+For unconditional all-m contraction, equip End (V_rho) with the Frobenius norm \| * \|_F (in which unitary left/right multiplications are isometries). By triangle inequality, \| S_rho (b,b')\|_F -> F <= 1 for all 3600 pairs (b,b') in A_5^2. Whenever b = e and b'!= e, [a, e] = e and Schur's Lemma gives

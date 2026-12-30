@@ -1,0 +1,61 @@
+For each L in GL_m(F_2), define the linear flat foliation H_L(x, y):= A(x) XOR L B(y), contrasted with the decoy foliation D(x, y):= P(x) XOR Q(y).
+
+On the two-page OTP inner-product space Y(x,y) = (-1)^x_1+y_1+A(x) * B(y):
+
+(Gauge invariance and marginal blindness): On every closed alternating walk C in any fiber G_s, the OTP gauge ((-1)^x_1, (-1)^y_1) cancels identically from Hol_Y(C); on any 4-cycle C_4 = (x, y, x', y'), one has Hol_Y(C_4) = (-1)^(A(x) XOR A(x')) * (B(y) XOR B(y')). Simultaneously, for every M in H_L: L in GL_m(F_2) union D, the single-page stalks (x, M, Y) and (y, M, Y) are exact product-uniform distributions with I(x; y | M) = m.
+
+(Exact cohomology equivalence): On every fiber graph G_s, the following conditions are equivalent:
+
+for local sections alpha_s: X -> +/- 1 and beta_s: Y -> +/- 1 (equivalently, an exact 2-bit public protocol on E_s).
+
+(Transitive GL_m(F_2) flattening orbit): Every H_L (L in GL_m(F_2)) is flat with explicit local sections alpha_h(x) = (-1)^x_1 + A(x) * L^-1(A(x) XOR h) and beta_h(y) = (-1)^y_1. The group GL_m(F_2) acts simply transitively on H_L, and H_L_1 perp H_L_2 if and only if L_1 XOR L_2 in GL_m(F_2).
+
+(Interactive curvature-conservation law and sharp flattening vs. certainty thresholds): On every (P, Q)-component U x V (|U|=|V|=2^m+1) of D^-1(d), the mean 4-cycle holonomy is Hol_Y(U x V):= E_x,x' in U, y,y' in V[Hol_Y(C_4)] = 2^-m. Any deterministic c-bit interactive protocol refining U x V into R <= 2^c disjoint sub-rectangles A_tau x B_tau_tau =1^R of component masses p_tau = (|A_tau || B_tau |)/(|U || V|) and biases b_tau = E_A_tau x B_tau [Y] obeys
+
+In addition: (i) Lindsey's Lemma yields E |b_tau | <= sqrt(R) 2^-m/2 <= 2^(c-m)/2; (ii) making every leaf (1- epsilon)-flat (Hol_tau >= 1- epsilon) requires R >= (1- epsilon)2^m, hence c >= m + log_2(1- epsilon); and (iii) exact flattening (Hol_tau = 1) occurs sharply at c = m bits (saturating (12) with equality), whereas exact public certainty (|b_tau | = 1) strictly requires c >= m+1 bits without OTP (attained at c=m+1) and c >= m+2 bits with OTP (attained at c=m+2).
+
+The curvature-conservation inequality (12) governs interactive refinement as a geometric potential law: splitting a curved fiber into sub-rectangles can raise leaf flatness Hol_tau only by shrinking leaf mass p_tau proportionally to 2^-m. Flattening all leaves completely consumes exactly m bits, yet a flat leaf with OTP still carries two local sign gauges (alpha_tau, beta_tau), creating the exact 1-bit (no OTP) and 2-bit (with OTP) separation between flattening and public certainty.
+
+(1) Every vertex in a closed walk C is traversed an even number of times, so (-1)^x_1 and (-1)^y_1 appear in pairs and cancel. Holding x fixed leaves (y_1, Q, B) independent uniform, so both (A XOR LB, Y) and (P XOR Q, Y) are uniform independent pairs (and symmetrically for fixed y), giving I(x; y | M) = 2(2m+1) - (4m+2-m) = m.
+
+(2) On a 1-complex G_s, Z^1 = C^1, so [Y|_E_s]=0 in H^1(G_s; Z /2 Z) means Y|_E_s is a coboundary alpha_s(x) beta_s(y). If Y|_E_s = alpha_s(x) beta_s(y), every closed-walk holonomy cancels to +1. Conversely, if Hol_Y(C) = +1, choose a spanning forest F subset of G_s, fix alpha_s(r)=+1 at one root per connected component, and propagate alpha_s, beta_s uniquely along tree edges via alpha_s(x) beta_s(y)=Y(x,y). For every non-tree edge e=(u,v), alpha_s(u) beta_s(v)Y(u,v) = Hol_Y(C_e) = +1 along the fundamental cycle C_e, confirming global agreement on E_s.
+
+(3) On H_L^-1(h), B(y) = L^-1(A(x) XOR h), so A(x) * B(y) = A(x) * L^-1(A(x) XOR h) depends solely on (x, h), giving the stated sections. The GL_m(F_2) orbit action and independence criterion follow immediately as in Proposition 2.4(2).
+
+(4) Set W:= Y|_U x V (N x N, N = 2^m+1). Since W = (smallmatrix1&-1 -1&1 smallmatrix) x H_m, its 2^m nonzero singular values equal N 2^-m/2, so \|W\|_op^2 = N^2 2^-m and Hol_Y(U x V) = N^-4 tr ((WW^T)^2) = 2^-m. For each sub-rectangle W_tau:= P_A_tau W P_B_tau, two applications of Cauchy-Schwarz give
+
+Meanwhile, singular-value contraction \|W_tau \|_op <= \|W\|_op and \|W_tau \|_S_2^2 = |A_tau || B_tau | give
+
+Dividing by N^4 gives p_tau^2 Hol_tau <= p_tau 2^-m (hence Hol_tau <= 2^-m/p_tau), and summing over sum_tau =1^R p_tau = 1 proves (12). For (i), Lindsey's Lemma gives p_tau |b_tau | = N^-2| 1_A_tau^T W 1_B_tau | <= N^-2\|W\|_op sqrt(|A_tau || B_tau |) = 2^-m/2 sqrt(p_tau), and Cauchy-Schwarz gives sum_tau p_tau |b_tau | <= sqrt(R) 2^-m/2 <= 2^(c-m)/2. For (ii), if Hol_tau >= 1- epsilon for all tau, Cauchy-Schwarz yields (1- epsilon)/R <= (1- epsilon) sum_tau p_tau^2 <= 2^-m, hence R >= (1- epsilon)2^m. For (iii), Alice sending A(x) in m bits creates 2^m rank-1 leaves with p_tau = 2^-m and Hol_tau = 1, saturating (12). For public certainty (|b_tau | = 1): (a) without OTP (matrix H_m), Lindsey's Lemma caps every monochromatic rectangle at size at most 2^m, so a 2^m-leaf cover would force every leaf to have size exactly 2^m, contradicting #-1 entries in H_m = 2^m-1(2^m-1)!= 0 mod 2^m, hence R >= 2^m+1 and c >= m+1 (attained by sending A(x) and A(x) * B(y)); (b) with OTP (matrix W_OTP = (smallmatrix1&-1 -1&1 smallmatrix) x H_m), every row sum vanishes so 1 perp col (W_OTP), giving rank_R ((J+W_OTP)/2) = rank_R ((J-W_OTP)/2) = 2^m+1, which forces R = R_+1+R_-1 >= 2^m+1+2 and hence c >= m+2 (attained by sending A(x), x_1, and y_1 XOR A(x) * B(y)).
+
+All-p F2 Degree-Drop Order-(p-1) Marginal-Blind Cocycles
+
+Fix p >= 3 independent uniform pages x_1,..., x_p in X:= 0,1 x F_2^m x F_2^m, written x_j = (x_j,1, P_j(x_j), A_j(x_j)), and define the p-party generalized inner-product cocycle
+
+Notice first a structural distinction in marginal order: the (p-1)m-bit multi-difference summary H_flat:= (A_1 XOR A_2,..., A_1 XOR A_p) remains 1-party marginal-blind and collapses number-in-hand (NIH) communication to p bits, yet it fails 2-party (and hence (p-1)-party) blindness because observing (x_1, x_2) deterministically fixes A_1 XOR A_2. To achieve exact order-(p-1) marginal blindness, we use the single-m-bit summaries
+
+For every p >= 3 and m >= 1:
+
+(Exact order-(p-1) marginal blindness): For every j in 1,..., p, writing x_-j:= (x_1,..., x_j-1, x_j+1,..., x_p), the joint view of all other p-1 pages together with the summary and verdict is identically product-uniform:
+
+with identical conditional mutual information I(x_j; x_-j | M) = m and Watanabe total correlation TC^0 (x_1;...;x_p | M) = m for M in H_flat, D_curved.
+
+(All-p F_2 degree-drop identity): On every fiber H_flat = h in F_2^m, substituting A_p = h XOR XOR_j=1^p-1 A_j over F_2 collapses the degree-p monomial to a (p-1)-party function independent of A_p for both odd and even p >= 3:
+
+(Exact 2^p-hypercube holonomy separation): Define the p-cube holonomy on opposite corners (x_1^(0), x_1^(1)) x... x (x_p^(0), x_p^(1)) by Hol_Y_p^(p)(x^(0), x^(1)):= prod_epsilon in 0,1^p Y_p(x_1^(epsilon_1),..., x_p^(epsilon_p)). Every local OTP sign and every (p-1)-page cylinder function cancels identically, leaving Hol_Y_p^(p) = (-1)^sum_t=1^m prod_j=1^p (A_j,t^(0) XOR A_j,t^(1)). On every fiber H_flat^-1(h), Hol_Y_p^(p) = +1 and Y_p = alpha_h(x_-p) * (-1)^x_p,1; on every (P_1,...,P_p)-component of D_curved^-1(d),
+
+(Sharp NOF and NIH communication gaps): Given H_flat = h, an exact 2-bit deterministic number-on-forehead (NOF) protocol computes Y_p for all p >= 3 and m >= 1. On D_curved: (i) for p = 3, every adaptive 2-bit NOF protocol Pi_2 satisfies E | E [Y_3 | D_curved, Pi_2]| <= (3/4)^m/2 < 1 (and any 4 monochromatic 2-cylinder leaves cover mass at most (3/4)^m); and (ii) for arbitrary c-bit NOF protocols and all p >= 3,
+
+forcing c = Omega (m/4^p) bits for constant bias. In the NIH model, H_flat decouples Player p (reducing p-party GIP_p,m to (p-1)-party GIP), whereas achieving O(p)-bit NIH requires switching to H_flat and trading order-(p-1) blindness down to order 1.
+
+Idempotence a^2 = a in F_2 causes every quadratic term A_i,t prod_j<pA_j,t to reproduce the exact same (p-1)-fold product prod_j<pA_j,t when A_p is eliminated by the single XOR constraint XOR_j=1^p A_j = h. Thus one m-bit linear parity, completely invisible to every coalition of p-1 players, drops the algebraic degree of Y_p from p to p-1 and collapses NOF communication from Omega (m/4^p) to 2 bits.
+
+(1) Fixing x_-j leaves the unseen page x_j = (x_j,1, P_j, A_j) independent uniform, so A_j masks H_flat, P_j masks D_curved, and x_j,1 independently masks Y_p. Every fiber has equal cardinality | X |^p 2^-m, giving I(x_j; x_-j | M) = TC^0 (x_1;...;x_p | M) = p log_2| X | - (p log_2| X | - m) = m.
+
+(2) Since a^2 = a for all a in F_2, for each coordinate t in [m],
+
+(3) Inside Hol_Y_p^(p), each corner input x_-j^(epsilon_-j) appears twice (for epsilon_j = 0, 1), so every (p-1)-page cylinder factor (including each x_j,1^(epsilon_j)) squares to +1, leaving the multilinear difference product prod_j=1^p (A_j,t^(0) XOR A_j,t^(1)). On H_flat^-1(h), (13) factors Y_p = alpha_h(x_-p) * (-1)^x_p,1, forcing all p-cube holonomies to +1. On a (P_1,...,P_p)-component of D_curved^-1(d), the differences u_j:= A_j^(0) XOR A_j^(1) are independent uniform in F_2^m, and E [(-1)^prod_j=1^p u_j,t] = (1 - 2^-p) - 2^-p = 1 - 2^-(p-1), multiplying across m independent coordinates to (1 - 2^-(p-1))^m.
+
+(4) On H_flat =h, Player p (who sees x_-p) announces b_p:= sum_j=1^p-1 x_j,1 XOR sum_t=1^m (h_t XOR ((p-1) mod 2)) prod_j=1^p-1 A_j,t (1 bit) and Player 1 (who sees x_p since p >= 3) announces b_1:= x_p,1 (1 bit), yielding Y_p = (-1)^b_p XOR b_1 exactly.
+
+Now consider D_curved at p = 3 and any adaptive 2-bit NOF protocol Pi_2. Condition first on P = (P_1, P_2, P_3) (restoring independent uniform (x_j,1, A_j), and removing the conditioning at the end by Jensen's inequality). Each of the R <= 4 leaves L_tau of Pi_2 is determined by at most two speakers, so L_tau = C_i(tau)(x_-i(tau)) intersect C_j(tau)(x_-j(tau)) with a leaf-dependent silent third player k(tau) not in i(tau), j(tau). Fix x_k(tau) with active support S:= t in [m]: A_k(tau),t=1 of size w:= |S| and inactive complement S:= [m] minus S of size m - w. Given (P, x_k(tau)), the leaf slice is a product rectangle A x B subset of (0,1 x F_2^m)^2, and Y_3 depends only on (x_i,1, A_i,S) and (x_j,1, A_j,S). Marginalizing over the m-w inactive coordinates S, define u(a_S):= 2^-(m-w)(A_0(a_S) - A_1(a_S)) in [-1, 1] (where A_s(a_S) counts completions in A with x_i,1=s and active slice a_S) and analogously v(b_S) in [-1, 1]. Since |u(a_S)| <= 1, we have \|u\|_2^2 <= sum_a_S|u(a_S)| <= |A|/2^m-w and \|v\|_2^2 <= |B|/2^m-w. By \|H_w\|_op = 2^w/2,

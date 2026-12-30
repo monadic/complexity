@@ -12,7 +12,7 @@ Fixed-logspace-observer SC converse. Does every language L in SC^c, that is, DTI
 
 Code and Reproducibility
 
-All finite controls, adversarial forgery tests, exact-rational contradiction certificates, and graph-minor embeddings are backed by standalone zero-dependency Python 3 scripts (verify_ strike3_ reread_ space_ spectrum.py, verify_ strike4_ windowed_ reread_ ph_ sat.py, verify_ claude_ wave2_ audit.py, wave2_ strike4.py, verify_ steering_ audit.py, verify_ compiler_ time_ date_ and_ stack_ sat.py, verify_ planar_ cvp_ multihead_ and_ stack_ book.py, and verify_ two_ doors_ audit.py) together with the three standalone zero-Mathlib Lean 4.37.1 companion modules RereadSpaceSpectrum.lean (Module 16), StackBookPhaseTransition.lean (Module 19), and GoldenRatioReentryLaws.lean (Module 21). A versioned public archive of the reviewed sources at github.com/monadic/complexity is pending final staging.
+All finite controls, adversarial forgery tests, exact-rational contradiction certificates, and graph-minor embeddings are backed by standalone zero-dependency Python 3 scripts (verify_strike3_reread_space_spectrum.py, verify_strike4_windowed_reread_ph_sat.py, verify_claude_wave2_audit.py, wave2_strike4.py, verify_steering_audit.py, verify_compiler_time_date_and_stack_sat.py, verify_planar_cvp_multihead_and_stack_book.py, and verify_two_doors_audit.py) together with the three standalone zero-Mathlib Lean 4.37.1 companion modules RereadSpaceSpectrum.lean (Module 16), StackBookPhaseTransition.lean (Module 19), and GoldenRatioReentryLaws.lean (Module 21). A versioned public archive of the reviewed sources at github.com/monadic/complexity is pending final staging.
 
 Acknowledgments and AI-Assistance Disclosure
 

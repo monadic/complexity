@@ -1,8 +1,8 @@
 # Published Papers (`papers/`)
 
-Twelve continuous, self-contained arXiv-ready LaTeX manuscripts (`Papers 1–12` — zero proof sketches, zero AI-tells, strict TeX linter PASS across all 12, and zero-warning Tectonic PDF visual checks across all 12), staged in **`github.com/monadic/complexity`** alongside compiled PDFs in [`../docs/pdfs/`](../docs/pdfs/) and a static GitHub Pages index in [`../docs/index.html`](../docs/index.html).
+Fourteen continuous, self-contained arXiv-ready LaTeX manuscripts (`Papers 1–14` — zero proof sketches, zero AI-tells, strict TeX linter PASS across all 14, and zero-warning Tectonic PDF visual checks across all 14), staged in **`github.com/monadic/complexity`** alongside compiled PDFs in [`../docs/pdfs/`](../docs/pdfs/) and a static GitHub Pages index in [`../docs/index.html`](../docs/index.html).
 
-## Continuous Manuscript Suite (`12/12`)
+## Continuous Manuscript Suite (`14/14`)
 
 | Paper | Target arXiv | PDF | arXiv LaTeX | Readable Mirror | Rewrite Outline |
 |---|---|---|---|---|---|
@@ -18,10 +18,12 @@ Twelve continuous, self-contained arXiv-ready LaTeX manuscripts (`Papers 1–12`
 | **Paper 10 (Rev. 2):** *Oracle-Free Sub-Square-Root Space Evaluation of Bounded-Genus Circuits and Dimension-Free $T^{2/3}$ Space Simulation of Multidimensional Turing Machines and RAMs* | `cs.CC`, `cs.DS`, `math.CO` | [PDF](../docs/pdfs/paper10-sub-sqrt-planar-genus-cvp-and-dimension-free-ram-space.pdf) | [`.tex`](paper10-sub-sqrt-planar-genus-cvp-and-dimension-free-ram-space.tex) | [`.md`](paper10-sub-sqrt-planar-genus-cvp-and-dimension-free-ram-space.md) | [`paper10-outline.md`](rewrite-outlines/paper10-outline.md) |
 | **Paper 11 (Rev. 2):** *Reread Surprises, Stack-Book Phase Transitions, and Unlimited-Contact Bounded-Crossing-Depth Lower Bounds for Satisfiability* | `cs.CC`, `cs.DS` | [PDF](../docs/pdfs/paper11-reread-surprises-stack-book-and-crossing-depth-sat.pdf) | [`.tex`](paper11-reread-surprises-stack-book-and-crossing-depth-sat.tex) | [`.md`](paper11-reread-surprises-stack-book-and-crossing-depth-sat.md) | [`paper11-outline.md`](rewrite-outlines/paper11-outline.md) |
 | **Paper 12:** *Compositional Possible-Worlds Path Calculus, Williams-Board Trees, Forward Meetings, and Motion-Entropy Blocker Conservation* | `cs.CC`, `cs.IT`, `cs.DS` | [PDF](../docs/pdfs/paper12-possible-worlds-path-calculus-williams-boards-and-motion-entropy.pdf) | [`.tex`](paper12-possible-worlds-path-calculus-williams-boards-and-motion-entropy.tex) | [`.md`](paper12-possible-worlds-path-calculus-williams-boards-and-motion-entropy.md) | [`paper12-outline.md`](rewrite-outlines/paper12-outline.md) |
+| **Paper 13:** *Constructive Holonomy, Non-Abelian $A_5$ Fiber Sheaves, Weakly-Terminal Gauge Orbits, and Physical Work Conservation* | `cs.CC`, `cs.DS`, `cs.IT`, `math.CO`, `math.CT` | [PDF](../docs/pdfs/paper13-constructive-holonomy-nonabelian-sheaves-and-weakly-terminal-orbits.pdf) | [`.tex`](paper13-constructive-holonomy-nonabelian-sheaves-and-weakly-terminal-orbits.tex) | [`.md`](paper13-constructive-holonomy-nonabelian-sheaves-and-weakly-terminal-orbits.md) | — |
+| **Paper 14:** *Minor-Closed Circuit Evaluation in Sub-$\sqrt{T}$ Space: Vortices, Universal $T^{2/5}$ Nesting Conservation, $T^{1/3}$ Bounded-Pass Bounds, $T^{3/8}$ Seam Divide-and-Conquer, and $o(D)$ Serret-Tower Nesting* | `cs.CC`, `cs.DS`, `math.CO` | [PDF](../docs/pdfs/paper14-minor-closed-cvp-wall-divide-and-conquer-and-sub-two-fifths-space.pdf) | [`.tex`](paper14-minor-closed-cvp-wall-divide-and-conquer-and-sub-two-fifths-space.tex) | [`.md`](paper14-minor-closed-cvp-wall-divide-and-conquer-and-sub-two-fifths-space.md) | — |
 
 ---
 
-## Running Local Hygiene & Pangram Labs AI-Detection (`12/12`)
+## Running Local Hygiene & Pangram Labs AI-Detection (`14/14`)
 
 ```bash
 python3 -B prose_hygiene_and_pangram.py --export-pangram

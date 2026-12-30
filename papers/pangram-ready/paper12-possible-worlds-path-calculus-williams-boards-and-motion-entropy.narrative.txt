@@ -66,7 +66,7 @@ The time-per-blocker geometric amplification bridge. Theorem 5.9 proves simultan
 
 Code and Reproducibility
 
-All finite controls and stress checks are implemented in six standalone zero-dependency Python 3 verification suites (verify_ two_ stretches_ and_ path_ calculus.py, verify_ multi_ world_ audit.py, verify_ board_ paths_ audit.py, verify_ nested_ worlds_ audit.py, verify_ discharge_ audit.py, and verify_ partners_ audit.py) together with the companion pure Lean 4.37.1 module Possible Worlds Path And Entropy.lean (6,332 lines, zero Mathlib). A versioned public archive of the reviewed sources at github.com/monadic/complexity is pending final staging.
+All finite controls and stress checks are implemented in six standalone zero-dependency Python 3 verification suites (verify_two_stretches_and_path_calculus.py, verify_multi_world_audit.py, verify_board_paths_audit.py, verify_nested_worlds_audit.py, verify_discharge_audit.py, and verify_partners_audit.py) together with the companion pure Lean 4.37.1 module PossibleWorldsPathAndEntropy.lean (6,332 lines, zero Mathlib). A versioned public archive of the reviewed sources at github.com/monadic/complexity is pending final staging.
 
 Acknowledgments and AI-Assistance Disclosure
 

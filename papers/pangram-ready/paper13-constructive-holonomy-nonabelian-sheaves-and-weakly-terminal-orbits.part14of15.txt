@@ -1,0 +1,65 @@
+Let Phi_t be the signed tree distance from the current walk state to leaf v^* = j^* (taking negative values as the walk descends v^*'s virtual chain). At every step, at most two active unequal-prefix checks can suffer false positives, so Phi_t+1 = Phi_t - 1 with probability at least 1 - 2/8 = 3/4 and Phi_t+1 = Phi_t + 1 with probability at most 1/4. Starting at Phi_0 = D and running N:= 10(D + x) steps where x:= ceil(log_2(40p(k+1))) (9N = O(log_2(p| Gamma |T+2)) bits), the walk terminates strictly inside v^*'s virtual chain (Phi_N < 0, reporting exact j^*) unless the number of wrong steps B_N satisfies B_N >= (N - D)/2. Since (N-D)/(2) - (N)/(4) = (N-2D)/(4) >= (N)/(5) and B_N is stochastically dominated by Bin (N, 1/4), Hoeffding's inequality yields
+
+(since 4/5 = 0.8 > ln 2 ~ 0.6931). If equal on the initial test, pad with dummy bits to keep transcript length constant.
+
+Bob identifies the stream whose first mismatch occurs at the earliest Phase-2 timestamp tau (resolving same-step ties in canonical tape order i = 1,..., p): on a correct run, this is literally the exact next old-arrival surprise of (M, O). Alice sends the true symbol a in Gamma (b_Gamma bits); Bob updates t_cur <- tau, advances all 2p verified cursors v_i, dir up to tau, corrects the symbol at tau, and proceeds to the next iteration.
+
+Because (M, O) incurs at most k old-arrival surprises on every input, whenever all tests succeed the (k+1)-st blind simulation reaches the true halting verdict before step T with zero further mismatches. Across k+1 iterations and 2p streams (at most 2 delta_0 error per stream-iteration), total union-bound error is at most 4p(k+1) delta_0 = 1/10, and the worst-case transcript length across all coins is c_pub = s + log_2|Q| + O(p(k+1) log_2(p| Gamma |T+2)). By Yao's minimax principle, fixing the optimal public coin string yields a deterministic c_pub-bit protocol with error at most 1/10 under the uniform sheaf prior, hence correlation | E [Y_A_5 Pi]| >= 4/5 (and Pr [Pi = Y_G] - (1)/(60) >= (53)/(60) on Y_G). Applying Theorem 6.1(2) (resp. Theorem 5.4(4)) forces c_pub = Omega (m), proving (18).
+
+Three-Stack LIFO K6 Minors and Hadwiger-Number Bounds
+
+Finally, we connect non-abelian A_5 transitions on p-stack schedules to spacetime graph-minor complexity and Hadwiger number h(G):= max h: K_h <=_minor G. Recall that every balanced-LIFO 2-stack schedule graph is planar (each stack's matched push-pop arcs embed cleanly without crossings in one half-plane on opposite sides of the chronological spine), hence K_5-minor-free with Hadwiger number h <= 4. In sharp contrast, moving to p = 3 stacks allows routing an explicit Gabber-Galil expander in O(n log n) contacts.
+
+Three-stack expander schedules and compact uniform circuits obey the following minor-complexity lower bounds:
+
+(Three-stack Gabber-Galil A_5 schedule and explicit K_6 minor): For every power of two q >= 4 and n:= q^2, the explicit p = 3-stack balanced-LIFO schedule G_sched routing the 8-regular Gabber-Galil expander H_q on n items (via n initial pushes, 8 radix-permutation sweeps of at most 4n log_2 n + 4n push-pop contacts each, and n final drain pops) has total contact length
+
+carries coupled non-abelian A_5 transitions (16) resisting solvable derived-series collapse (Theorem 6.1(3)), embeds H_q as a graph minor via n pairwise vertex-disjoint connected item branch sets, and satisfies both tw (G_sched) >= tw (H_q) = Omega (n) = Omega (m/ log m) and
+
+Concretely, at q = 4 (n = 16), G_sched contains an explicit K_6 minor (six connected pairwise vertex-disjoint super-branch sets realizing all C(6,2) =15 clique edges inside the literal 3-stack LIFO schedule graph, strictly exceeding planar h <= 4 and K_5-minor-free bounds simultaneously).
+
+(Conditional uniform Hadwiger bound): Conditional on an O_h(T^2/5 log^1/5 T)-space evaluation algorithm for explicitly given K_h-minor-free fan-in-2 Boolean circuits of size T (extending planar and bounded-genus catalytic separator evaluation via the Robertson-Seymour graph-structure theorem), let L in DSPACE (n) minus DSPACE (o(n)) be any linear-space-hard language (in particular, one whose verdict is wrapped through the A_5 commutator readout b(Y_A_5)), and let C_n_n >= 1 be any o(n)-space-uniform fan-in-2 circuit family (arbitrary fan-out) deciding L of size
+
+Then limsup_n -> infinity h(C_n) = infinity (and lim_n -> infinity h(C_n) = infinity when L is chosen via every-large-length space diagonalization). Here o(n)-space uniformity is required because the evaluation oracle queries gates of C_n on the fly; no nonuniform circuit lower bound is claimed.
+
+Two LIFO stacks keep every dependency graph inside the planar world (h <= 4), where recursive separators compress space far below sqrt(T). Adding a third stack lets radix bit-routing implement all eight Gabber-Galil shear permutations in O(n log n) contacts, embedding an expander minor whose linear treewidth forces h^3/2 sqrt(n) = Omega (n) via the Alon-Seymour-Thomas separator theorem; correspondingly, any compact uniform circuit deciding a linear-space-hard language must escape every proper minor-closed class once K_h-minor-free circuits evaluate in O_h(T^2/5 log^1/5 T) space.
+
+(1) Arrange the n = q^2 items on (Z /q Z)^2. A single radix permutation of n items using three LIFO stacks splits items bit-by-bit across log_2 n passes: each pass pops all n items from the active stack and distributes them onto the other two stacks according to the current destination bit (2n contacts), then merges them back onto one stack in order (2n contacts), totaling 4n log_2 n contacts per permutation plus at most 4n contacts for applying the local adjacency step and restoring alignment. Executing the 8 Gabber-Galil affine shears (u,v) -> (u, v +/- u), (u, v +/- (u+1)), (u +/- v, v), (u +/- (v+1), v) (modulo q), together with n initial pushes and n final drain pops, yields m <= n + 8(4n log_2 n + 4n) + n = 32n log_2 n + 34n contacts.
+
+For each item v in (Z /q Z)^2, the set B_v of all push-pop contacts carrying item v is connected by its matched push-pop arcs and single-step local handover edges, and B_v_v in (Z /q Z)^2 are pairwise vertex-disjoint; every expander edge (v, w) in E(H_q) is realized by an adjacent spine edge during the corresponding shear sweep, proving H_q <=_minor G_sched. By the expansion of H_q, tw (H_q) = Omega (n) (since every balanced separator of an n-vertex constant-degree expander has size Omega (n)). On the other hand, the Alon-Seymour-Thomas theorem states that every K_h-minor-free graph on n vertices has treewidth O(h^3/2 sqrt(n)). Hence h(H_q)^3/2 sqrt(n) = Omega (n), yielding h(G_sched) >= h(H_q) = Omega (n^1/3) = Omega ((m/ log m)^1/3). At q = 4 (n = 16), grouping the 16 vertices of H_4 into six disjoint connected subsets of H_4 with pairwise edges between every pair of subsets (lifting each subset S_a to union_v in S_a B_v in G_sched) produces six connected pairwise vertex-disjoint super-branch sets realizing all 15 edges of K_6 inside G_sched (explicitly constructed and certified in Suite 5 of Section 7.1, together with exact m = 14,464 = 32 * 64 * 6 + 34 * 64 at q=8).
+
+(2) Suppose for contradiction that h(C_n) < h for some fixed integer h >= 1 and all sufficiently large n. Because C_n is o(n)-space-uniform, every gate-and-edge query to C_n is answered in o(n) deterministic space. Composing this query oracle with the hypothesized O_h(T^2/5 log^1/5 T)-space evaluator for K_h-minor-free circuits decides L on length n in deterministic space
+
+placing L in DSPACE (o(n)) and contradicting L not in DSPACE (o(n)) (with the Deterministic Space Hierarchy Theorem supplying explicit L in DSPACE (n) minus DSPACE (o(n))).
+
+Executable Verification, Lean 4 Mechanization, Scope Limits, and Open Frontiers
+
+Executable Verification Suites and Pure Lean 4 Component Proofs
+
+Every finite identity, exact rational A_5 character moment, Krylov companion-matrix certificate, literal unit-speed Turing-machine trace, augmented crossing-sequence bijection, noisy binary search run, two-bank catalytic S_3 evaluator, and 3-stack K_6 minor in this paper is backed by five standalone, zero-dependency Python 3 verification suites (totaling 8,546 exact checks, all exiting with status 0 in under 18 seconds combined, summarized in Table 20), alongside a companion zero-Mathlib Lean 4.37.1 module covering three parametric algebraic kernels.
+
+Pure Lean 4.37.1 component proofs.
+
+The standalone file ConstructiveHolonomyAndSubTwoFifths.lean (2,822 lines, Lean 4.37.1, zero Mathlib, zero external imports, zero sorry/axiom/native_decide, compiling with 0 errors and 0 warnings under standard Lean axioms only) mechanizes three parametric algebraic kernels backing this paper:
+
+holonomy_gauge_invariance_and_flat_iff_section (Theorem 5.1(1)-(3)): exact Z /2 Z 4-cycle and arbitrary closed-walk 0-cochain gauge invariance, flatness iff 1-bit local sections on complete and connected bipartite fibers, and explicit flat-foliation sections.
+
+joint_oracle_one_bit_summary_flatness_and_orbit_transport (Proposition 2.4(3) and Theorem 6.1(2), zero axioms): exact 1-bit local sections and zero 4-cycle holonomy on both fibers of M_0, exact holonomy and section transport across arbitrary (sigma_X, sigma_Y, psi), and exact abelian-blindness of commutators and perfect groups.
+
+separating_index_commutator_identity_all_groups (Theorem 6.2(1)): parametric parent-product preservation and the literal [x_0, z] commutator identity on both half-faces for every group G, every r >= 2, every permutation sigma in S_r, and every (A, B) in G^2.
+
+table[p]
+
+Executable Python 3 verification suites covering finite algebraic identities, literal unit-speed TM traces, exact rational Krylov certificates, and negative controls across Sections 2-6.
+
+table
+
+Scope Limits
+
+The finite Python suites verify exact algebraic identities, bit-level catalytic bank restoration, exact rational companion-matrix certificates, concrete literal unit-speed TM executions, and explicit small-scale counterexamples; asymptotic Turing-machine and communication bounds are proved mathematically in Sections 2-6. Likewise, the companion Lean 4.37.1 module mechanizes the three parametric algebraic and group-theoretic component theorems listed in Section 7.1, and does not claim to mechanize asymptotic Turing-machine semantics, analytic Peter-Weyl representation bounds, or graph-minor reductions. Throughout, all machine constants depend on the fixed program (control states, tape count, alphabet), one unit-speed head per tape governs the multitape and one-pass theorems, o(n)-space uniformity governs Theorem 6.5(2) (which is explicitly conditional on K_h-minor-free O_h(T^2/5 log^1/5 T)-space circuit evaluation), and no claim is made regarding P versus PSPACE, L versus P, nonuniform circuit lower bounds, or unrestricted superlinear multitape time.
+
+Open Frontiers
+
+Four concrete mathematical frontiers emerge directly from our results:
+
+Simultaneously closing both arms of the Necessary Coupling Inequality. Theorem 3.8 shows that forcing inf_p' in [p] E [T(p')] = omega (n) on unrestricted multitape machines requires a common threshold k^* at which both Arm 1 (the unrestricted multitape time to generate any admissible low-blocker summary Sigma in S_opt (F_n, k^*; C)) and Arm 2 (k^* times the minimum effective time-per-blocker tau_eff whenever E [K]>k^*) grow superlinearly. Can an explicit non-abelian sheaf game prevent both the low-blocker self-simulation escape and the high-blocker zero-entropy escape simultaneously?

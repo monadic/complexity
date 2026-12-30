@@ -1,0 +1,49 @@
+Pass 2 (Z /3 Z kernel): For any (s, a) in S_3, (0, a)^e = (0, ea mod 3) while (1, a)^e equals (0,0) for even e and (1,a) for odd e. Thus the Z /3 Z component of gamma_t,i(X_0[i], X_1[i]) is affine-linear in (a(X_0[i]), a(X_1[i])) with coefficients in Z /3 Z determined solely by the quotient bits s(X_0[i]), s(X_1[i]), and multiplying factors i=0,..., l multiplies term i by (-1)^XOR_r<i s(gamma_t,r), again determined solely by the quotient bits. Streaming clean single-bit values of s(X_0[i]), s(X_1[i]) on the fly via Pass 1 (copying one bit out while restoring bank_s) turns (16) into an affine-linear operator over (Z /3 Z)^b, evaluated by the signed 2-call catalytic cancellation sigma (L(d_1 + X_r) - L(d_1)) = sigma L(X_r) (carrying a 1-bit sign sigma in +/- 1 so step (d) subtracts X_r to restore d_1) on two dirty b-trit banks (bank_a[0], bank_a[1]) in O(b + m) space.
+
+By induction on the derived length d of any finite solvable group G = G^(0) G^(1)... G^(d) = e (writing each extension G/G^(j+1) over Q:= G/G^(j) with abelian kernel N:= G^(j)/G^(j+1) via a fixed section iota: Q -> G/G^(j+1) as (q, a):= iota (q)a, where multiplication (q_1,a_1)(q_2,a_2) = (q_1 q_2, kappa (q_1,q_2) + q_2^-1 * a_1 + a_2) is affine-linear in (a_1, a_2) with coefficients and 2-cocycle kappa determined by Q), layering d two-bank catalytic evaluators uses O_G(b + m) = O(log N) space. Conversely, since A_5 is simple and non-abelian, [A_5, A_5]=A_5, every homomorphism A_5 -> H_solv has kernel A_5, and A_5-WordProd is NC^1^1-complete by Barrington's theorem.
+
+Dynamic Alignment DynAlign_A_5
+
+DynAlign_A5, Speculative-Track Blowup, and the Multitape Merge-Sort Escape
+
+In fixed-column recursive A_5 refinement games on p pages, although a machine with h < p input heads suffers a space-time lower bound Theta_p(n(1 + 2^j/S)), a two-writable-tape machine can copy all pages onto permanently aligned columns in O(n) time and maintain just 2 speculative accumulators per depth level to run in strictly linear time O_p(n). We now eliminate both structural degeneracies (static column alignment and constant speculation fan-out) through a dynamic child-pairing game, and then examine how unrestricted multitape machines still adapt via merge-sort.
+
+Construction of DynAlign_A_5(d, r, n) and GlobalDynAlign_A_5(d, M).
+
+Fix p = 2 pages X, Y in A_5^n with n = r^d w where r >= 2 divides 60 (e.g., r = 5 with balanced selector sel_5(g):= g^-1(0) in 0,1,2,3,4, | sel_5^-1(c)|=12; for r = 2, 3, map 0,...,59 via balanced quotients), and cyclic shifts pi_c(alpha):= (alpha + c) mod r in S_r. Partition each page at depth j in 0,...,d into r^j blocks of length n/r^j with left-to-right block products a_j, i, b_j, i in A_5:
+
+Depth 0: g_0:= a_0,0 b_0,0 and initial bijection Phi_0(0):= 0.
+
+Depth j >= 1: Each parent block u in [r^j-1] of X is paired with Phi_j-1(u) of Y. Set c_u:= sel_r(g_j-1 * a_j-1, u) in [r] and sigma_u:= pi_c_u, refining the pairing to Phi_j(ru + alpha):= r Phi_j-1(u) + sigma_u(alpha) and updating
+
+Global non-local variant GlobalDynAlign_A_5(d, M): On M = 2^k blocks per page, at each round j in 1,..., d, g_j-1 selects a global affine bijection Phi_j(i):= (alpha_j i + beta_j) mod M (alpha_j odd) across all M blocks, updating g_j:= g_j-1 prod_i=0^M-1 a_i b_Phi_j(i).
+
+For the recursive dynamic alignment games DynAlign_A_5(d, r, n) and GlobalDynAlign_A_5(d, M):
+
+(All-r, all-sigma conditional A_5 mixing): Fix any r >= 2, any permutation sigma in S_r, and any prescribed parent products (A, B) in A_5^2. With free child variables x_0,...,x_r-2 (setting x_r-1:= (x_0... x_r-2)^-1A) and y_0,...,y_r-2 (setting y_r-1:= (y_0... y_r-2)^-1B), define the separating index
+
+and set all other free children to e. Putting z:= y_0 when sigma (r-1)=r-1 and z:= y_beta^-1B when sigma (r-1) < r-1 (basepoint z = e), both the Page-1 right difference h(x_0, z)h(e, z)^-1 and the Page-2 cancelled difference (h(x_0, z)h(x_0, e)^-1)(h(e, z)h(e, e)^-1)^-1 equal literally the commutator [x_0, z] for all (A, B) in A_5^2 and all sigma in S_r, generating all of A_5^4 and yielding uniform exponential cube contraction at every depth j.
+
+(Exponential Omega (r^j) speculative-track blowup): For every fixed left page X, varying the ancestor global states (g_0,..., g_j-1) in A_5^j surjects every X-block v in [r^j] onto all r^j blocks of Y. Consequently, no static column alignment on a scratch tape can co-locate (X_j,v, Y_j, Phi_j(v)) for more than a 1/r^j fraction of shift histories, and any single-pass speculative carry-stack precomputing candidate depth-j products prior to resolving (g_0,...,g_j-1) requires Omega (r^j) speculative accumulators at depth j (Omega (n/w) tracks and Omega (n^2/w) accumulator work at j = d).
+
+(Single-head space-time hierarchy): On a machine with h = 1 unit-speed input head and S bits of live mutable workspace (C log n <= S <= O(n)), computing b(g_j) on DynAlign_A_5(d, r, n) requires time Omega (n(1 + r^j/S)) and is solved by subtree-aligned batching in time O(n(1 + r^j/S) + (S + r^j) log S), giving the exact tradeoff
+
+(Unrestricted multitape upper bounds): An unrestricted 3-tape machine avoids speculation altogether: on parent-nested DynAlign_A_5(d, r, n), resolving g_j-1 and cyclically shifting each length-n/r^j-1 right parent block in place via Tape 3 uses exact 4n steps per level, totaling 2n + 4dn = O(n log_r n) steps (O(n log^2 n) on 2 tapes via Hennie-Stearns). On non-local GlobalDynAlign_A_5(d, M), attaching destination keys i = alpha_j^-1(k - beta_j) mod M to Y[k] and executing 3-tape sequential bottom-up merge-sort uses 2M log_2 M record operations (O(M log^2 M) bit steps) per round, solving all d rounds in O(d M log^2 M) bit steps (O(d M log^3 M) on 2 tapes).
+
+Choosing beta (sigma) to separate y_beta and y_r-1 onto opposite sides of x_r-1 prevents y_r-1y_beta from canceling when B = e and forces full non-abelian commutator generation [x_0, z] for every shift permutation sigma. Because every ancestor shift depends on the global A_5 product g_l -1, static pre-alignment and constant-size speculation both fail exponentially (Omega (r^j)); yet an adaptive three-tape machine can still wait for g_j-1 and physically re-sort Y in O(M log^2 M) bit steps per round, pinpointing super-polylogarithmic adaptive non-local rounds as the remaining obstruction for unrestricted multitape lower bounds.
+
+(1) With x_alpha = e for alpha in 1,...,r-2 and y_gamma = e for gamma in 0,...,r-2 minus beta (sigma), x_0 sits at slot 0 and x_r-1 = x_0^-1A sits at slot r-1, while only y_beta and y_r-1 = y_beta^-1B can be nontrivial.
+
+If sigma (r-1) = r-1, then beta = 0 and z = y_0 appears at slot sigma^-1(0) in 0,...,r-2 (at or after x_0, strictly before x_r-1), while y_r-1 = z^-1B sits at slot r-1 (strictly after x_r-1), yielding h(x_0, z) = x_0 z x_0^-1 A z^-1 B and h(x_0, e) = AB.
+
+If sigma (r-1) = beta < r-1, then z:= y_beta^-1B (y_beta = B z^-1) sits at slot sigma^-1(r-1) in 0,...,r-2 (strictly before x_r-1), while y_beta = B z^-1 sits at slot r-1 (strictly after x_r-1), yielding h(x_0, z) = x_0 z x_0^-1 (AB) z^-1 and h(x_0, e) = AB.
+
+In both cases, h(e, z) equals z A z^-1 B (resp. z AB z^-1), so h(x_0, z) h(e, z)^-1 = x_0 z x_0^-1 z^-1 = [x_0, z]. Since h(x_0, e) = h(e, e) = AB, the Page-2 cancelled difference simplifies to
+
+identically. Because [A_5, A_5] = A_5 and A_5 is simple, the subgroup generated by the two half-face perturbations is all of A_5^4, yielding conditional Gowers-Viola cube mixing for every sigma in S_r and every prescribed (A, B).
+
+(2) Write v in [r^j] in base r as (v_0,..., v_j-1). At each level l in 1,..., j with ancestor u_l (v) = floor(v / r^j- l +1), the l-th digit of Phi_j(v) is shifted by c_u_l (v) = sel_r(g_l -1 a_l -1, u_l (v)) mod r. For any fixed left page X (fixing every a_l -1, u), g -> g * a_l -1, u is a bijection on A_5 and sel_r is balanced onto [r], so varying (g_0,...,g_j-1) in A_5^j independently surjects all j digits of Phi_j(v) onto [r]^j, hitting every Y-block with exact frequency 1/r^j. Any static column alignment therefore aligns at most a 1/r^j fraction of histories, and any single-pass speculative carry-stack must track Omega (r^j) distinct shift-conditioned accumulators at depth j.
+
+(3) Lower bound: For j <= 1, r^j <= r = O(1) <= S and reading the input already forces T = Omega (n) = Omega (n(1 + r^j/S)). For j >= 2, keep the first floor(r/2) r^j-2 = Theta (r^j-1) parent blocks of X (lying entirely inside [0, n/2)) and their Phi_j-1-matched images inside Y (lying entirely inside [n, 2n)) private, conditioning on all other cells and parent totals. Because every private cell on X lies at distance at least n/2 from every private cell on Y regardless of how Phi_j-1 permutes Y, any floor(n/10)-step stretch of the single unit-speed head has diameter at most n/5 < n/2 and misses at least one private half. By part (1), conditional A_5 commutator mixing gives Omega (r^j) bits of conditional min-entropy across the private parents given any S-bit state transcript, forcing Omega (1 + r^j/S) stretches of length floor(n/10), i.e., T = Omega (n(1 + r^j/S)) (and Omega (n) at r^j <= S).
+
+Subtree-batched upper bound: Let t <= j be maximal with 2 r^t <= c S (K:= r^t = Theta (S)). One O(n) scan collects all 2r^t coarse block products at depth t and resolves g_0,..., g_t in O(S log S) work steps. For each finer depth l = t+1,..., j, partition the r^l -1 parents into r^l -1-t complete r^t-parent subtrees w. Because Phi_l -1 is parent-nested, each depth-(l -1-t) X-subtree w maps to a single contiguous Y-subtree located by one O(log n)-bit root index Phi_l -1-t(w). One linear pass over X and one over Y load all rK X-children and rK Y-children of subtree w into O(S) workspace, where applying the t-level local cyclic shifts takes O(tK) = O(S log S) work steps. Summing over O(1 + r^j/S) batches gives O(n(1 + r^j/S) + (S + r^j) log S), which equals Theta (n(1 + r^j/S)) whenever C log n <= S <= O(n/ log n).

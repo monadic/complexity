@@ -6,7 +6,7 @@ Improving below T^1/2 for 2-dimensional single-tape Turing machines. At gamma =2
 
 Code and Reproducibility
 
-All finite controls are implemented in standalone zero-dependency Python 3 scripts (verify_ strike1_ williams_ and_ a5.py, verify_ planar_ cvp_ multihead_ and_ stack_ book.py, verify_ claude_ standalone_ audit_ and_ unification.py, challenge_ a_ separator_ checks.py, wave2_ m22a_ check.py, wave2_ a_ checks.py, and verify_ claude_ wave2_ audit.py) and the companion pure Lean 4.37.1 module GeometricCatalyticSimulation.lean. A versioned public archive of the reviewed sources at github.com/monadic/complexity is pending final staging.
+All finite controls are implemented in standalone zero-dependency Python 3 scripts (verify_strike1_williams_and_a5.py, verify_planar_cvp_multihead_and_stack_book.py, verify_claude_standalone_audit_and_unification.py, challenge_a_separator_checks.py, wave2_m22a_check.py, wave2_a_checks.py, and verify_claude_wave2_audit.py) and the companion pure Lean 4.37.1 module GeometricCatalyticSimulation.lean. A versioned public archive of the reviewed sources at github.com/monadic/complexity is pending final staging.
 
 Acknowledgments and AI-Assistance Disclosure
 

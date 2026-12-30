@@ -28,6 +28,8 @@ TEX_FILES = [
     os.path.join(HERE, "paper10-sub-sqrt-planar-genus-cvp-and-dimension-free-ram-space.tex"),
     os.path.join(HERE, "paper11-reread-surprises-stack-book-and-crossing-depth-sat.tex"),
     os.path.join(HERE, "paper12-possible-worlds-path-calculus-williams-boards-and-motion-entropy.tex"),
+    os.path.join(HERE, "paper13-constructive-holonomy-nonabelian-sheaves-and-weakly-terminal-orbits.tex"),
+    os.path.join(HERE, "paper14-minor-closed-cvp-wall-divide-and-conquer-and-sub-two-fifths-space.tex"),
 ]
 
 # Common LLM / AI-writing tells in mathematical preprints
@@ -100,6 +102,8 @@ MATH_CMD_MAP = {
     "AuxPDA": "AuxPDA",
     "CrossD": "Cross_D",
     "BUF": "BUF",
+    "VBUF": "VBUF",
+    "HBUF": "HBUF",
     "CONST": "CONST",
     "NAND": "NAND",
     "NOT": "NOT",
@@ -127,6 +131,21 @@ MATH_CMD_MAP = {
     "rot": "rot",
     "sz": "sz",
     "tw": "tw",
+    "pw": "pw",
+    "intv": "int",
+    "crnum": "cr",
+    "Irr": "Irr",
+    "Conj": "Conj",
+    "End": "End",
+    "Aut": "Aut",
+    "tr": "tr",
+    "codim": "codim",
+    "Hol": "Hol",
+    "Sem": "Sem",
+    "Lan": "Lan",
+    "DynAlign": "DynAlign",
+    "GlobalDynAlign": "GlobalDynAlign",
+    "WordProd": "WordProd",
     "TreeEval": "TreeEval",
     "CarryOut": "CarryOut",
     "Tr": "Tr",
@@ -413,7 +432,7 @@ def _clean_latex_fragment(body: str, label_map: dict[str, str]) -> str:
     body = re.sub(r"\\emergencystretch\s*=\s*[^\s]+", "", body)
     body = re.sub(r"\\setlength\{[^}]*\}\{[^}]*\}", "", body)
     body = re.sub(r"\\maketitle\b", "", body)
-    body = re.sub(r"\\(?:noindent|medskip|smallskip|bigskip|raggedright|qedhere)\b", "", body)
+    body = re.sub(r"\\(?:noindent|medskip|smallskip|bigskip|raggedright|qedhere|allowbreak)\b", "", body)
     body = re.sub(r"\\begin\{tabular\}.*?\\end\{tabular\}", "\n\n", body, flags=re.S)
     body = re.sub(r"\\\[.*?\\\]", " ", body, flags=re.S)
     body = re.sub(
@@ -441,7 +460,7 @@ def _clean_latex_fragment(body: str, label_map: dict[str, str]) -> str:
     for _ in range(3):
         body = re.sub(r"\\(?:emph|textbf|textit|texttt|textrm|mathrm)\{([^{}]*)\}", r"\1", body)
     # Accents and escaped punctuation
-    body = body.replace(r"\'e", "e").replace(r"\'a", "a").replace(r"\'c", "c").replace(r"\"u", "u").replace(r"\"o", "o").replace(r"\`e", "e")
+    body = body.replace(r"\'e", "e").replace(r"\'a", "a").replace(r"\'c", "c").replace(r"\"u", "u").replace(r"\"o", "o").replace(r"\`e", "e").replace(r"\v{C}", "C").replace(r"\v{c}", "c")
     body = body.replace(r"\%", "%").replace(r"\&", "&").replace(r"\#", "#").replace(r"\_", "_")
     body = body.replace(r".\ ", ". ").replace(r"\\", "\n")
     body = re.sub(r"\\[a-zA-Z]+\*?(?:\[[^\]]*\])?(?:\{([^{}]*)\})?", lambda g: g.group(1) or " ", body)
