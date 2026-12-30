@@ -10,15 +10,14 @@
 
 When a computer solves a problem, what actually forces it to spend time and memory?
 
-Most people start with three natural intuitions:
-1. **Entropy measures difficulty:** If a summary holds more bits of Shannon entropy, it should be more helpful.
-2. **Memory needs to be blank:** You cannot use a buffer already filled with someone else's data as scratch space without erasing it.
-3. **Identical execution statistics mean identical cost:** If two games produce the exact same probability distribution over every execution trace and every winner, they should cost the same amount of work.
+This primer introduces the main constructions behind our **19 standalone papers** and **18 Pure Lean 4.37.1 formalization modules** (`44,897` lines of code, `1,780` theorems and lemmas, and `123` flagship `#print axioms` theorems) using concrete toy examples before formal notation. The program investigates two linked questions in complexity theory:
+1. **How far can catalytic memory compress time into space?** Building on catalytic computation (Buhrman, Cleve, Koucký, Loff, and Speelman 2014; Cook and Mertz 2024) and Williams's $O(\sqrt{T\log T})$ simulation (2025), borrowing pre-filled ("dirty") memory and restoring every bit on exit pushes non-oblivious single-work-tape Turing machines, $K_h$-minor-free circuits, bounded-reversal multi-tape machines, and cached Bit-RAMs strictly below $\sqrt{T}$ space.
+2. **What separates computational cost when marginal statistics match?** Two summaries can share the exact same Shannon entropy, conditional mutual information, and single-side marginals while differing exponentially in remaining communication cost; two pointer games can share identical distributions over execution paths and verdicts while differing polynomially in query work. Tracking fibers across the universe $\Omega$ of possible inputs using 4-cycle holonomy, non-abelian $A_5$ actions, and linear-logic resource grades isolates the exact structural invariants behind those gaps.
 
-All three intuitions break down in surprising, mathematically sharp ways. This research suite (**19 standalone papers** and **18 Pure Lean 4.37.1 formalization modules**, totaling `44,897` lines of code, `1,780` theorems and lemmas, and `123` flagship `#print axioms` theorems) builds a unified geometric, algebraic, and type-theoretic model of computation around those exact breakdowns:
+The core tools fall into three recurring themes:
 - **Possible-Worlds Computing:** viewing computation not as a single run on one input, but as partitioning a universe $\Omega$ of possible inputs into consistent fibers.
-- **Catalytic Memory and Williams Boards:** borrowing dirty memory full of unknown data, using it to compress Turing machine executions below $\sqrt{T}$ space, and restoring every single bit when finished.
-- **Non-Abelian Holonomy and Linear-Logic Coupling:** explaining why Shannon entropy misses computational power, why a single tape behaves like a flat ribbon while two freely reversing tapes weave an uncompressible wiring harness, and why every upper bound is a typed program while every lower bound is an empty type.
+- **Catalytic Memory and Williams Boards:** borrowing pre-filled memory, compressing Turing machine executions below $\sqrt{T}$ space, and restoring every single bit on exit.
+- **Non-Abelian Holonomy and Linear-Logic Coupling:** distinguishing equal-entropy summaries via 4-cycle curvature and simple-group actions, separating single-tape ribbons from freely reversing multi-tape wiring harnesses, and typing upper bounds as reversible catalytic morphisms while lower bounds inhabit empty solver types.
 
 Part I climbs the 5-step conceptual ladder from a single 8-bit input string to Williams's spacetime boards. Part II explains the six core technical primitives using concrete software analogies and toy examples. Part III gives a 4-track reading map into all 19 papers and 18 Lean 4 modules.
 

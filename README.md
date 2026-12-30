@@ -14,7 +14,7 @@
 
 ## Start Here: 5 Core Ideas & 4 Thematic Tracks
 
-Most textbooks treat computation through three natural intuitions: higher Shannon entropy means higher computational power, scratch memory must be blank before use, and identical path distributions imply identical algorithmic cost. This 19-paper program develops a unified geometric, algebraic, and type-theoretic picture built around the exact points where those intuitions break down.
+This repository collects 19 standalone preprints and 18 zero-import Pure Lean 4.37.1 formalizations studying time-space tradeoffs and information-theoretic lower bounds for Turing machines, circuits, and query games. Building on catalytic space (Buhrman, Cleve, Koucký, Loff, and Speelman 2014; Cook and Mertz 2024) and Williams's $O(\sqrt{T\log T})$ time-to-space simulation (2025), the papers ask two complementary questions: **how far below $\sqrt{T}$ space can structured and non-oblivious computations be compressed**, and **which geometric, algebraic, and type-theoretic invariants capture computational work when Shannon marginals and path distributions alone do not**?
 
 ### 5 Core Ideas
 
