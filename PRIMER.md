@@ -10,7 +10,7 @@
 
 When a computer solves a problem, what actually forces it to spend time and memory?
 
-This primer introduces the main constructions behind our **19 standalone papers** and **18 Pure Lean 4.37.1 formalization modules** (`44,897` lines of code, `1,780` theorems and lemmas, and `123` flagship `#print axioms` theorems) using concrete toy examples before formal notation. The program investigates two linked questions in complexity theory:
+This primer introduces the main constructions behind our **21 standalone papers** and **19 Pure Lean 4.37.1 formalization modules** (`49,155` lines of code, `1,959` theorems and lemmas, and `129` flagship `#print axioms` theorems) using concrete toy examples before formal notation. The program investigates two linked questions in complexity theory:
 1. **How far can catalytic memory compress time into space?** Building on catalytic computation (Buhrman, Cleve, Koucký, Loff, and Speelman 2014; Cook and Mertz 2024) and Williams's $O(\sqrt{T\log T})$ simulation (2025), borrowing pre-filled ("dirty") memory and restoring every bit on exit pushes non-oblivious single-work-tape Turing machines, $K_h$-minor-free circuits, bounded-reversal multi-tape machines, and cached Bit-RAMs strictly below $\sqrt{T}$ space.
 2. **What separates computational cost when marginal statistics match?** Two summaries can share the exact same Shannon entropy, conditional mutual information, and single-side marginals while differing exponentially in remaining communication cost; two pointer games can share identical distributions over execution paths and verdicts while differing polynomially in query work. Tracking fibers across the universe $\Omega$ of possible inputs using 4-cycle holonomy, non-abelian $A_5$ actions, and linear-logic resource grades isolates the exact structural invariants behind those gaps.
 
@@ -19,7 +19,7 @@ The core tools fall into three recurring themes:
 - **Catalytic Memory and Williams Boards:** borrowing pre-filled memory, compressing Turing machine executions below $\sqrt{T}$ space, and restoring every single bit on exit.
 - **Non-Abelian Holonomy and Linear-Logic Coupling:** distinguishing equal-entropy summaries via 4-cycle curvature and simple-group actions, separating single-tape ribbons from freely reversing multi-tape wiring harnesses, and typing upper bounds as reversible catalytic morphisms while lower bounds inhabit empty solver types.
 
-Part I climbs the 5-step conceptual ladder from a single 8-bit input string to Williams's spacetime boards. Part II explains the six core technical primitives using concrete software analogies and toy examples. Part III gives a 4-track reading map into all 19 papers and 18 Lean 4 modules.
+Part I climbs the 5-step conceptual ladder from a single 8-bit input string to Williams's spacetime boards. Part II explains the six core technical primitives using concrete software analogies and toy examples. Part III gives a 4-track reading map into all 21 papers and 19 Lean 4 modules.
 
 ---
 
@@ -414,7 +414,7 @@ This Rosetta Stone pinpoints the exact remaining wall. On one side, $!_1$ ribbon
 
 ## Part III: Where to Go Next (4 Thematic Reading Tracks)
 
-You do not need to read Papers 1 through 19 linearly. Pick the track that matches your interests:
+You do not need to read Papers 1 through 21 linearly. Pick the track that matches your interests:
 
 ### Track 1: Possible Worlds, Bayesian Surprise, and Hard-Deadline Games
 *Start here if you care about decision trees, information theory, probability, and why certainty costs dramatically more than near-certainty.*
@@ -436,6 +436,7 @@ You do not need to read Papers 1 through 19 linearly. Pick the track that matche
 - **[Paper 15](papers/paper15-nonoblivious-one-tape-sub-sqrt-space-and-hybrid-phase-diagrams.md):** Non-oblivious single-work-tape Turing machines in $O(T^{2/5}\log^{3/5} T)$ space and complete hybrid-memory phase diagrams ([`NonObliviousOneTapeAndBayesianLaws.lean`](verification/lean/NonObliviousOneTapeAndBayesianLaws.lean)).
 - **[Paper 18](papers/paper18-bounded-reversal-multitape-and-frobenius-barriers.md):** Bounded-reversal multi-tape compression in $O((k+1)^{3/5} T^{2/5}\log^{3/5} T)$ space and unconditional subexponential/Mersenne-polynomial arbitrary-wrap Frobenius round barriers ([`BoundedReversalAndFrobeniusSubexpLaws.lean`](verification/lean/BoundedReversalAndFrobeniusSubexpLaws.lean)).
 - **[Paper 19](papers/paper19-quantitative-catalytic-type-theory-board-algebras-and-cache-compression.md):** Path-calculus $!_1$ polygon $4\rho + 6\phi < 1$, 7-bank doubly-catalytic Williams-board binary trees, and 3-bank deterministic-cache Bit-RAM compression ([`CatalyticLinearTypeWitnesses.lean`](verification/lean/CatalyticLinearTypeWitnesses.lean)).
+- **[Paper 20](papers/paper20-unified-non-oblivious-space-compression-and-frobenius-closure.md):** Shared-bank symmetric polygon $4\rho + 4\phi < 1$, adaptive short-sweep compression, heavy-hitter `MG-Bypass` Zipf Bit-RAMs & adaptive-cut $T^{2/3}$ epoch barriers, near-linear $k^{1+o(1)}$ Frobenius closure, monotone serpentine crossover dichotomy, and bounded-defect evaluators shattering $T^{2/5}$ and $T^{3/8}$.
 
 ### Track 3: Non-Abelian $A_5$ Holonomy, Sheaves, and Counterfactual Gluing
 *Start here if you care about why Shannon entropy misses work, cohomology/sheaves over $\Omega$, category theory, and non-abelian $A_5$ group programs.*
@@ -443,6 +444,7 @@ You do not need to read Papers 1 through 19 linearly. Pick the track that matche
 - **[Paper 13](papers/paper13-constructive-holonomy-nonabelian-sheaves-and-weakly-terminal-orbits.md):** Constructive 4-cycle holonomy, non-abelian $A_5$ commutator sheaves, Left Kan Extension rewrite-closure infima, and weakly-terminal gauge orbits ([`ConstructiveHolonomyAndSubTwoFifths.lean`](verification/lean/ConstructiveHolonomyAndSubTwoFifths.lean)).
 - **[Paper 16](papers/paper16-nonlinear-certificates-skip-tree-rounds-and-nonabelian-forecasting.md):** Derived-length extinction ladder $C_2 < S_3, A_4 < S_4 < \mathrm{GL}_2(\mathbb{F}_3) < A_5$ and height-5 $A_5$ Peter–Weyl bounds ([`NonObliviousOneTapeAndBayesianLaws.lean`](verification/lean/NonObliviousOneTapeAndBayesianLaws.lean)).
 - **[Paper 19](papers/paper19-quantitative-catalytic-type-theory-board-algebras-and-cache-compression.md):** Universal outer-factorable stabilizer laws $|\mathcal{G}_{\mathrm{out}}(G)| = |Z_2(G)|\cdot|Z(G)|$, centerless and simple-group collapse, $60^{60}$ Maurer–Rhodes explosion, and $16\times$ matrix-bilinear multiplier ([`CatalyticLinearTypeWitnesses.lean`](verification/lean/CatalyticLinearTypeWitnesses.lean)).
+- **[Paper 21](papers/paper21-five-axis-compound-invariant-algebra-and-nonabelian-multicut-redundancy.md):** Five-Axis Compound Invariant Algebra ($\mathbf{L1}$--$\mathbf{L10}$), universal simple-group diagonal commutator generation, exact group-inversion rectangle multiplicativity ($A_5$ saturating $100\%$ entropy), capacity-bounded nonlinear $\Omega(r\epsilon N)$ multi-cut scaling breaking static MDS, $100\%$ free-broadcast $\operatorname{TC}$-churn floors, and $\Psi_{\mathrm{global}}$ zeroing all 5 known $O(N)$ 1D killers ([`CompoundAxisLaws.lean`](verification/lean/CompoundAxisLaws.lean)).
 
 ### Track 4: Unconditional `SAT`/`PH` Time–Space Tradeoffs, Reread Surprises, and Quantitative Type Theory (`QCLNL`)
 *Start here if you care about unconditional lower bounds for `SAT` and the Polynomial Hierarchy, stack-book phase transitions, and machine-checked Lean 4 foundations.*
@@ -450,13 +452,14 @@ You do not need to read Papers 1 through 19 linearly. Pick the track that matche
 - **[Paper 11](papers/paper11-reread-surprises-stack-book-and-crossing-depth-sat.md):** Reread-surprise $\leftrightarrow$ `DTISP`/`DSPACE` spectrum, Golden Ratio $\varphi \approx 1.618034$ and Metallic Mean $\frac{k+\sqrt{k^2+4}}{2}$ `SAT`/`PH` exclusions, and the $p=1$ vs. $p=2$ vs. $p \ge 3$ Stack-Book phase transition ([`RereadSpaceSpectrum.lean`](verification/lean/RereadSpaceSpectrum.lean), [`StackBookPhaseTransition.lean`](verification/lean/StackBookPhaseTransition.lean), [`GoldenRatioReentryLaws.lean`](verification/lean/GoldenRatioReentryLaws.lean)).
 - **[Paper 17 (Rev. 2)](papers/paper17-algebraic-alternation-trading-phase-map-and-frobenius-rounds.md):** Universal cubic alternation-trading law, complete $\mathcal{S}_4^+$ algebraic closure iff $k \in \{2, 3, 4\}$, full-tax bracket $5 \le k_{\min}(1) \le 13$ (finite check $k = 5, \dots, 12$), exact chained depth-$0$/depth-$1$ ridge-family limit $2 - \sqrt{2/3}$, and non-wrapping Frobenius composed-round barrier $R < 2.885 k + 1$ ([`AlgebraicAlternationAndFrobeniusLaws.lean`](verification/lean/AlgebraicAlternationAndFrobeniusLaws.lean)).
 - **[Paper 18](papers/paper18-bounded-reversal-multitape-and-frobenius-barriers.md)** & **[Paper 19](papers/paper19-quantitative-catalytic-type-theory-board-algebras-and-cache-compression.md)**: Arbitrary-wrap Frobenius barriers, bounded-reversal multi-tape `DSPACE(n)` lower bounds, and the full `QCLNL` Curry–Howard–Lambek kernel ([`BoundedReversalAndFrobeniusSubexpLaws.lean`](verification/lean/BoundedReversalAndFrobeniusSubexpLaws.lean), [`CatalyticLinearTypeWitnesses.lean`](verification/lean/CatalyticLinearTypeWitnesses.lean)).
+- **[Paper 20](papers/paper20-unified-non-oblivious-space-compression-and-frobenius-closure.md)** & **[Paper 21](papers/paper21-five-axis-compound-invariant-algebra-and-nonabelian-multicut-redundancy.md)**: Near-linear $k^{1+o(1)}$ Frobenius closure locking composed-round peak accounting at $T^{2/5 - o(1)}$, bounded-defect sub-$T^{2/5}$ serpentine compression, and the Pure Lean 4.37.1 mechanized 5-Axis Compound Invariant Algebra ([`CompoundAxisLaws.lean`](verification/lean/CompoundAxisLaws.lean)).
 
 ---
 
 ## Verifying Everything Yourself
 
 Every theorem in this suite is backed by executable verification:
-- **39 zero-dependency Python 3 suites** (standard library only, run via `python3 -B verify_all.py`, or `python3 -B verify_all.py --full` to include both heavy Paper 19 live zero-copy suites totaling `92,892,053` recursive catalytic calls) and **9 C++17 large-scale drivers** (`--cpp`).
-- **18 Pure Lean 4.37.1 formalization modules** (`44,897` lines of code, `1,780` theorems and lemmas, `123` flagship `#print axioms` theorems, zero Mathlib, zero external imports, zero `sorry`, zero compiler warnings, strictly standard Lean 4 core axioms; compile all 18 via `python3 -B verify_all.py --lean`).
+- **46 zero-dependency Python 3 suites** (standard library only, run via `python3 -B verify_all.py`, or `python3 -B verify_all.py --full` to include all 4 heavy Paper 19–20 live zero-copy suites totaling `99,054,118` recursive catalytic calls) and **9 C++17 large-scale drivers** (`--cpp`).
+- **19 Pure Lean 4.37.1 formalization modules** (`49,155` lines of code, `1,959` theorems and lemmas, `129` flagship `#print axioms` theorems, zero Mathlib, zero external imports, zero `sorry`, zero compiler warnings, strictly standard Lean 4 core axioms; compile all 19 via `python3 -B verify_all.py --lean`).
 
-See [`README.md`](README.md) for full PDF links, [`RESEARCH-GUIDE.md`](RESEARCH-GUIDE.md) for macro-free theorem summaries, and [`llms.txt`](llms.txt) for AI-agent indexing.
+See [`README.md`](README.md) for direct browser PDF links, [monadic.github.io/complexity/](https://monadic.github.io/complexity/) for the online portal, [`RESEARCH-GUIDE.md`](RESEARCH-GUIDE.md) for macro-free theorem summaries, and [`llms.txt`](llms.txt) for AI-agent indexing.

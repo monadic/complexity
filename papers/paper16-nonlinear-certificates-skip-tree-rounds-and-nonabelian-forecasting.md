@@ -2,7 +2,7 @@
 
 **Author:** Alexis Richardson, ConfigHub Inc. (`github.com/monadic/complexity`), with AI research assistance from Gemini Neon, ChatGPT Astra, and Claude Fable (December 2026)  
 **Target arXiv Categories:** `cs.CC`, `cs.DS`, `cs.IT`, `math.CO`, `math.GR`  
-**Compiled PDF:** [`paper16-nonlinear-certificates-skip-tree-rounds-and-nonabelian-forecasting.pdf`](../docs/pdfs/paper16-nonlinear-certificates-skip-tree-rounds-and-nonabelian-forecasting.pdf)  
+**Compiled PDF:** [`paper16-nonlinear-certificates-skip-tree-rounds-and-nonabelian-forecasting.pdf`](https://monadic.github.io/complexity/pdfs/paper16-nonlinear-certificates-skip-tree-rounds-and-nonabelian-forecasting.pdf)  
 **arXiv LaTeX Source:** [`paper16-nonlinear-certificates-skip-tree-rounds-and-nonabelian-forecasting.tex`](paper16-nonlinear-certificates-skip-tree-rounds-and-nonabelian-forecasting.tex)
 
 ---
@@ -48,7 +48,7 @@ Every one of those first instincts turns out to be half-false and half-true, gov
 
 ## 5. Executable & Formal Verification (PDF, Python, Pure Lean 4)
 
-- **Compiled PDF & LaTeX Source:** [`paper16-nonlinear-certificates-skip-tree-rounds-and-nonabelian-forecasting.pdf`](../docs/pdfs/paper16-nonlinear-certificates-skip-tree-rounds-and-nonabelian-forecasting.pdf) compiled cleanly with `tectonic` (`0` errors, `0` warnings) from [`paper16-nonlinear-certificates-skip-tree-rounds-and-nonabelian-forecasting.tex`](paper16-nonlinear-certificates-skip-tree-rounds-and-nonabelian-forecasting.tex).
+- **Compiled PDF & LaTeX Source:** [`paper16-nonlinear-certificates-skip-tree-rounds-and-nonabelian-forecasting.pdf`](https://monadic.github.io/complexity/pdfs/paper16-nonlinear-certificates-skip-tree-rounds-and-nonabelian-forecasting.pdf) compiled cleanly with `tectonic` (`0` errors, `0` warnings) from [`paper16-nonlinear-certificates-skip-tree-rounds-and-nonabelian-forecasting.tex`](paper16-nonlinear-certificates-skip-tree-rounds-and-nonabelian-forecasting.tex).
 - **Standalone Python 3 Suites (6 suites, all exiting `0` under `python3 -B` in `10.97s` combined):**
   1. *Basis-Leaving $A_5$ Conjugation Suite* (`120` checks, `2.56s`): derived series ($N = 4..32$), $576$-pair Sylow lemma, $\mathcal{Q}_c(1..3)$, $3{,}481$/$7{,}080$ exhaustive classification, ROBP width `60`, literal $O(n)$ and $3$-tape adaptive TMs.
   2. *Zero-Gain Renewal & Bias Suite* (`56` checks, `0.49s`): exact $69/128$ block norm, $m = 1024$ Walsh entropy-drop witness, exact rational Heavy-First renewal ($M = 3, 5$), $k$-ary trap & `1-of-3` Boolean attractor, height-$3$ $A_5$ trace cert, Universal Bias-Threshold Law.

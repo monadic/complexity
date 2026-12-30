@@ -262,11 +262,11 @@
 <body>
   <div class="wrap">
     <nav class="topbar">
-      <a class="btn" href="index.html">&larr; All 19 Preprints</a>
+      <a class="btn" href="index.html">&larr; All 21 Preprints</a>
       <a class="btn primary" href="https://github.com/monadic/complexity/blob/main/PRIMER.md">Markdown Primer</a>
       <a class="btn" href="https://github.com/monadic/complexity/blob/main/RESEARCH-GUIDE.md">Research Guide</a>
       <a class="btn" href="llms.txt">llms.txt</a>
-      <a class="btn lean" href="https://github.com/monadic/complexity/tree/main/verification/lean">18 Pure Lean 4 Modules</a>
+      <a class="btn lean" href="https://github.com/monadic/complexity/tree/main/verification/lean">19 Pure Lean 4 Modules</a>
     </nav>
 
     <header>
@@ -278,7 +278,7 @@
       <p class="lead">
         Software-docs style conceptual guide for engineers, mathematicians, complexity theorists, and AI research agents.
         Prerequisites: binary strings, XOR, and basic probability. Every primitive begins from a tiny example you can trace by hand
-        before opening our 19 preprints and 18 Pure Lean 4.37.1 formalization modules (44,897 LOC, 1,780 theorems, zero Mathlib).
+        before opening our 21 preprints and 19 Pure Lean 4.37.1 formalization modules (49,155 LOC, 1,959 theorems, zero Mathlib).
       </p>
     </header>
 
@@ -520,7 +520,7 @@ Expected Work = (1/2)*2 + (1/4)*3 + (1/8)*4 + (1/8)*4 = 2.75 queries</code></pre
       </div>
     </div>
 
-    <h2 id="part3">Part III: Four Thematic Reading Tracks (All 19 Papers)</h2>
+    <h2 id="part3">Part III: Four Thematic Reading Tracks (All 21 Papers)</h2>
     <div class="track-grid">
       <div class="track-card">
         <h3>Track 1: Possible Worlds, Surprise, &amp; Hard Deadlines</h3>
@@ -545,15 +545,17 @@ Expected Work = (1/2)*2 + (1/4)*3 + (1/8)*4 + (1/8)*4 = 2.75 queries</code></pre
           <li><a href="pdfs/paper15-nonoblivious-one-tape-sub-sqrt-space-and-hybrid-phase-diagrams.pdf">Paper 15</a>: Non-oblivious 1-tape T<sup>2/5</sup> &amp; hybrid diagrams</li>
           <li><a href="pdfs/paper18-bounded-reversal-multitape-and-frobenius-barriers.pdf">Paper 18</a>: Bounded-reversal multi-tape &amp; Frobenius barriers</li>
           <li><a href="pdfs/paper19-quantitative-catalytic-type-theory-board-algebras-and-cache-compression.pdf">Paper 19</a>: !_1 polygon, 7-bank board trees, &amp; cached RAMs</li>
+          <li><a href="pdfs/paper20-unified-non-oblivious-space-compression-and-frobenius-closure.pdf">Paper 20</a>: Shared-bank 4&rho;+4&phi;&lt;1, Zipf Bit-RAMs, &amp; bounded-defect circuits</li>
         </ul>
       </div>
       <div class="track-card">
-        <h3>Track 3: Non-Abelian A<sub>5</sub> Holonomy &amp; Sheaves</h3>
+        <h3>Track 3: Non-Abelian A<sub>5</sub> Holonomy &amp; 5-Axis Invariants</h3>
         <ul>
           <li><a href="pdfs/paper12-possible-worlds-path-calculus-williams-boards-and-motion-entropy.pdf">Paper 12</a>: Path calculus &amp; forward meetings</li>
           <li><a href="pdfs/paper13-constructive-holonomy-nonabelian-sheaves-and-weakly-terminal-orbits.pdf">Paper 13</a>: 4-cycle holonomy, A<sub>5</sub> sheaves, &amp; Kan extensions</li>
           <li><a href="pdfs/paper16-nonlinear-certificates-skip-tree-rounds-and-nonabelian-forecasting.pdf">Paper 16</a>: Derived-length extinction ladder &amp; A<sub>5</sub> Peter&ndash;Weyl</li>
           <li><a href="pdfs/paper19-quantitative-catalytic-type-theory-board-algebras-and-cache-compression.pdf">Paper 19</a>: |Z<sub>2</sub>|&middot;|Z| stabilizer collapse &amp; 60<sup>60</sup> word maps</li>
+          <li><a href="pdfs/paper21-five-axis-compound-invariant-algebra-and-nonabelian-multicut-redundancy.pdf">Paper 21</a>: 5-Axis Compound Algebra, multi-cut &Omega;(r&epsilon;N), &amp; &Psi;<sub>global</sub></li>
         </ul>
       </div>
       <div class="track-card">
@@ -564,13 +566,15 @@ Expected Work = (1/2)*2 + (1/4)*3 + (1/8)*4 + (1/8)*4 = 2.75 queries</code></pre
           <li><a href="pdfs/paper17-algebraic-alternation-trading-phase-map-and-frobenius-rounds.pdf">Paper 17 (Rev. 2)</a>: B<sub>1</sub><sup>+</sup> cubic, S<sub>4</sub><sup>+</sup> k &isin; {2,3,4} iff, &amp; Frobenius</li>
           <li><a href="pdfs/paper18-bounded-reversal-multitape-and-frobenius-barriers.pdf">Paper 18</a>: Arbitrary-wrap Frobenius &amp; symmetric 2-tape DSPACE(n)</li>
           <li><a href="pdfs/paper19-quantitative-catalytic-type-theory-board-algebras-and-cache-compression.pdf">Paper 19</a>: Full QCLNL Curry&ndash;Howard&ndash;Lambek Lean 4 kernel</li>
+          <li><a href="pdfs/paper20-unified-non-oblivious-space-compression-and-frobenius-closure.pdf">Paper 20</a>: Near-linear k<sup>1+o(1)</sup> Frobenius closure &amp; monotone crossover</li>
+          <li><a href="pdfs/paper21-five-axis-compound-invariant-algebra-and-nonabelian-multicut-redundancy.pdf">Paper 21</a>: 5-Axis QCLNL Algebra mechanized in Lean 4 (4,258 LOC)</li>
         </ul>
       </div>
     </div>
 
     <footer>
       <strong>Alexis Richardson, ConfigHub Inc.</strong> (with AI research assistance from Gemini Neon, ChatGPT Astra, and Claude Fable)
-      &middot; Verify locally with <code>python3 -B verify_all.py --lean</code> (39 Python suites, 18 Pure Lean 4.37.1 modules totaling 44,897 LOC, 9 C++17 drivers)
+      &middot; Verify locally with <code>python3 -B verify_all.py --lean</code> (46 Python suites, 19 Pure Lean 4.37.1 modules totaling 49,155 LOC, 9 C++17 drivers)
       &middot; <a href="index.html">Preprints Portal</a>
       &middot; <a href="llms.txt">llms.txt</a>
       &middot; <a href="https://github.com/monadic/complexity">github.com/monadic/complexity</a>

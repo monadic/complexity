@@ -2,7 +2,7 @@
 
 **Author:** Alexis Richardson, ConfigHub Inc. (`github.com/monadic/complexity`), with AI research assistance from Gemini Neon, ChatGPT Astra, and Claude Fable (December 2026)  
 **Target arXiv Categories:** `cs.CC`, `cs.LO`, `cs.DS`, `math.GR`, `math.CO`  
-**Compiled PDF:** [`paper19-quantitative-catalytic-type-theory-board-algebras-and-cache-compression.pdf`](../docs/pdfs/paper19-quantitative-catalytic-type-theory-board-algebras-and-cache-compression.pdf) (`45 pp.`)  
+**Compiled PDF:** [`paper19-quantitative-catalytic-type-theory-board-algebras-and-cache-compression.pdf`](https://monadic.github.io/complexity/pdfs/paper19-quantitative-catalytic-type-theory-board-algebras-and-cache-compression.pdf) (`45 pp.`)  
 **arXiv LaTeX Source:** [`paper19-quantitative-catalytic-type-theory-board-algebras-and-cache-compression.tex`](paper19-quantitative-catalytic-type-theory-board-algebras-and-cache-compression.tex)
 
 ---
@@ -49,7 +49,7 @@ Paper 19 unifies all five into a single Curry-Howard-Lambek foundation, **Quanti
 
 ## 5. Executable & Formal Verification (PDF, Python, Pure Lean 4)
 
-- **Compiled PDF & LaTeX Source:** [`paper19-quantitative-catalytic-type-theory-board-algebras-and-cache-compression.pdf`](../docs/pdfs/paper19-quantitative-catalytic-type-theory-board-algebras-and-cache-compression.pdf) (`45 pp.`, compiled cleanly via Tectonic with `0` errors and `0` warnings) from [`paper19-quantitative-catalytic-type-theory-board-algebras-and-cache-compression.tex`](paper19-quantitative-catalytic-type-theory-board-algebras-and-cache-compression.tex).
+- **Compiled PDF & LaTeX Source:** [`paper19-quantitative-catalytic-type-theory-board-algebras-and-cache-compression.pdf`](https://monadic.github.io/complexity/pdfs/paper19-quantitative-catalytic-type-theory-board-algebras-and-cache-compression.pdf) (`45 pp.`, compiled cleanly via Tectonic with `0` errors and `0` warnings) from [`paper19-quantitative-catalytic-type-theory-board-algebras-and-cache-compression.tex`](paper19-quantitative-catalytic-type-theory-board-algebras-and-cache-compression.tex).
 - **Standalone Zero-Dependency Python 3 Verification Suites (`22,664` exact checks + `92,892,053` live zero-copy recursive catalytic calls, AST-verified `0` bank copies across all `7` live evaluator classes, `python3 -B`, exit status `0`):**
   1. [`verify_paper19_path_calculus_boards_and_a5_holonomy.py`](../verification/python/verify_paper19_path_calculus_boards_and_a5_holonomy.py) (`16,962` checks, `69,648,756` live zero-copy calls, `~91s`): live multi-phase $F_r$ simulation (including strict zero-cache stress test and Subcases A/B), literal 3-visit oblivious Beneš TMs and cyclic-shift routing, live 7-bank doubly-catalytic Cook-Mertz $\times$ packed-tile binary trees, all 7 groups ($\mathbb{Z}_2, \mathbb{Z}_{60}, D_4, Q_8, S_3, A_4, A_5$), and constructive 58-step Maurer-Rhodes spike on $A_5$.
   2. [`verify_paper19_non_oblivious_cache_compression.py`](../verification/python/verify_paper19_non_oblivious_cache_compression.py) (`5,702` checks, `23,243,297` live zero-copy calls, `~449s`): live 3-bank Design C (`LRU(2)`, `FIFO(2)`, packed $\mathbb{F}_4 \subset \mathbb{F}_{64}$, free short misses, `0` cache bits on stack), live 4-bank `H-A` and 6-bank strictly factored `H-B`, 196-point exact rational LP duals, live Belady `L2`-annihilation negative control, and live 3-bank oblivious Belady $\mathrm{MIN}(2)$ on $R_3$.

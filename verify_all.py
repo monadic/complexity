@@ -4,13 +4,13 @@ Master verification runner for monadic/complexity.
 
 Default (fast, ~1-2 min):
   python3 -B verify_all.py
-  Runs all 37 fast standalone Python 3 suites (Papers 1-18) plus the built-in
-  19-paper public LaTeX/prose/link/bytecode hygiene audit.
+  Runs all 42 fast standalone Python 3 suites (Papers 1-21) plus the built-in
+  21-paper public LaTeX/prose/link/bytecode hygiene audit.
 
 Optional flags:
-  --full   Also run the 2 heavy Paper 19 live zero-copy recursive suites
-           (92,892,053 live recursive catalytic calls, ~9 min total).
-  --lean   Compile and strictly audit all 18 Pure Lean 4.37.1 modules under
+  --full   Also run the 4 heavy Paper 19-20 live zero-copy recursive suites
+           (99,054,118 live recursive catalytic calls, ~10 min total).
+  --lean   Compile and strictly audit all 19 Pure Lean 4.37.1 modules under
            verification/lean/ (0 imports, 0 forbidden constructs, 0 warnings,
            standard Lean core axioms only).
   --cpp    Compile all 9 C++17 companion drivers under verification/cpp/ into
@@ -36,6 +36,8 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 HEAVY_PYTHON_SUITES = {
     "verify_paper19_path_calculus_boards_and_a5_holonomy.py",
     "verify_paper19_non_oblivious_cache_compression.py",
+    "verify_paper20_unified_shared_bank_multitape.py",
+    "verify_paper20_bitram_epoch_barrier_and_zipf.py",
 }
 
 ALLOWED_LEAN_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
@@ -48,6 +50,7 @@ EXPECTED_LEAN_MODULES = [
     ("BoundedReversalAndFrobeniusSubexpLaws.lean", 6),
     ("CatalyticLinearTypeWitnesses.lean", 6),
     ("CatalyticTailCollapse.lean", 5),
+    ("CompoundAxisLaws.lean", 6),
     ("ConstructiveHolonomyAndSubTwoFifths.lean", 6),
     ("DirtyCrossCharLift.lean", 7),
     ("GeometricCatalyticSimulation.lean", 8),
@@ -121,7 +124,7 @@ def strip_lean_comments(src: str) -> str:
 
 
 def run_public_hygiene_audit() -> tuple[bool, str]:
-    """Verify 19-paper completeness, zero bytecode pollution, clean prose, and valid relative links."""
+    """Verify 21-paper completeness, zero bytecode pollution, clean prose, and valid links."""
     t0 = time.time()
     issues: list[str] = []
 
@@ -135,18 +138,18 @@ def run_public_hygiene_audit() -> tuple[bool, str]:
             if fn.endswith(".pyc"):
                 issues.append(f".pyc file found: {os.path.join(rpath, fn)}")
 
-    # 2. Exactly 19 LaTeX manuscripts, 19 summaries, and 19 PDFs
+    # 2. Exactly 21 LaTeX manuscripts, 21 summaries, and 21 PDFs
     tex_files = sorted(glob.glob(os.path.join(ROOT, "papers", "paper*.tex")))
     md_files = sorted(glob.glob(os.path.join(ROOT, "papers", "paper*.md")))
     pdf_files = sorted(glob.glob(os.path.join(ROOT, "docs", "pdfs", "paper*.pdf")))
-    if len(tex_files) != 19:
-        issues.append(f"Expected 19 .tex files in papers/, found {len(tex_files)}")
-    if len(md_files) != 19:
-        issues.append(f"Expected 19 .md summaries in papers/, found {len(md_files)}")
-    if len(pdf_files) != 19:
-        issues.append(f"Expected 19 .pdf files in docs/pdfs/, found {len(pdf_files)}")
+    if len(tex_files) != 21:
+        issues.append(f"Expected 21 .tex files in papers/, found {len(tex_files)}")
+    if len(md_files) != 21:
+        issues.append(f"Expected 21 .md summaries in papers/, found {len(md_files)}")
+    if len(pdf_files) != 21:
+        issues.append(f"Expected 21 .pdf files in docs/pdfs/, found {len(pdf_files)}")
 
-    # 3. Editorial doctrine check on portal docs & all 19 papers (.tex + .md)
+    # 3. Editorial doctrine check on portal docs & all 21 papers (.tex + .md)
     portal_files = [
         os.path.join(ROOT, "README.md"),
         os.path.join(ROOT, "PRIMER.md"),
@@ -167,7 +170,7 @@ def run_public_hygiene_audit() -> tuple[bool, str]:
         ("internal lab path 'ag/'", re.compile(r"\bag/\d+")),
         ("internal wave tag", re.compile(r"\bWave\s+(?:Z\d*|[A-Z]\d+|\d+)\b")),
         ("internal strike tag", re.compile(r"\bStrike\s+\d+\b")),
-        ("internal 66/67/68 task code", re.compile(r"(?<![.\d])\b(?:66|67|68)[A-Z]\b|\b[A-Z](?:66|67|68)-")),
+        ("internal 66-69 task code", re.compile(r"(?<![.\d])\b(?:66|67|68|69)[A-Z]\b|\b[A-Z](?:66|67|68|69)-")),
         ("stale staging placeholder", re.compile(r"Technical review copy|staging pending", re.I)),
     ]
 
@@ -188,9 +191,17 @@ def run_public_hygiene_audit() -> tuple[bool, str]:
             if m:
                 issues.append(f"Disallowed {label} ({m.group(0)!r}) in {rel}")
 
-    # 4. Relative link check across portal Markdown & HTML files + all 19 paper summaries
+    # 3b. Ensure llms.txt and docs/llms.txt are byte-for-byte identical
+    llms_root = os.path.join(ROOT, "llms.txt")
+    llms_docs = os.path.join(ROOT, "docs", "llms.txt")
+    if os.path.isfile(llms_root) and os.path.isfile(llms_docs):
+        if open(llms_root, "rb").read() != open(llms_docs, "rb").read():
+            issues.append("llms.txt and docs/llms.txt differ (must be byte-for-byte identical)")
+
+    # 4. Relative link check + live GitHub Pages PDF/portal URL check
     md_link_rx = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
     html_href_rx = re.compile(r'href="([^"]+)"')
+    gh_pages_prefix = "https://monadic.github.io/complexity/"
     for path in [p for p in portal_files if p.endswith((".md", ".html"))] + md_files:
         if not os.path.isfile(path):
             continue
@@ -198,6 +209,16 @@ def run_public_hygiene_audit() -> tuple[bool, str]:
         base = os.path.dirname(path)
         rx = html_href_rx if path.endswith(".html") else md_link_rx
         for target in rx.findall(txt):
+            if target.startswith(gh_pages_prefix):
+                sub = target[len(gh_pages_prefix):].split("#")[0].split("?")[0]
+                if sub:
+                    resolved = os.path.normpath(os.path.join(ROOT, "docs", sub))
+                    if not os.path.exists(resolved):
+                        issues.append(
+                            f"Broken GitHub Pages link in {os.path.relpath(path, ROOT)}: {target} "
+                            f"(missing docs/{sub})"
+                        )
+                continue
             if target.startswith(("http://", "https://", "mailto:", "#")):
                 continue
             clean_t = target.split("#")[0].split("?")[0]
@@ -210,7 +231,7 @@ def run_public_hygiene_audit() -> tuple[bool, str]:
     dt = time.time() - t0
     if issues:
         return False, f"Hygiene audit failed ({len(issues)} issues, {dt:.2f}s):\n  - " + "\n  - ".join(issues[:25])
-    return True, f"19/19 papers, 0 bytecode files, 0 broken links, 0 hygiene issues ({dt:.2f}s)"
+    return True, f"21/21 papers, 0 bytecode files, 0 broken links, 0 hygiene issues ({dt:.2f}s)"
 
 
 def run_lean_verification() -> int:
@@ -332,8 +353,8 @@ def main() -> int:
         raise RuntimeError("Run without -O so all assertions are enforced.")
 
     parser = argparse.ArgumentParser(description="Master verification runner for monadic/complexity.")
-    parser.add_argument("--full", action="store_true", help="Include the 2 heavy Paper 19 live zero-copy suites (~9 min).")
-    parser.add_argument("--lean", action="store_true", help="Compile and audit all 18 Pure Lean 4.37.1 modules.")
+    parser.add_argument("--full", action="store_true", help="Include the 4 heavy Paper 19-20 live zero-copy suites (~10 min).")
+    parser.add_argument("--lean", action="store_true", help="Compile and audit all 19 Pure Lean 4.37.1 modules.")
     parser.add_argument("--cpp", action="store_true", help="Compile all 9 C++17 companion drivers in a temp directory.")
     parser.add_argument("--all", action="store_true", help="Run --full, --lean, and --cpp together.")
     args = parser.parse_args()
@@ -354,7 +375,7 @@ def main() -> int:
     print(
         f"MONADIC/COMPLEXITY VERIFICATION RUNNER "
         f"({len(py_suites)} Python suites + public hygiene"
-        f"{' + 18 Lean 4' if run_lean else ''}"
+        f"{' + 19 Lean 4' if run_lean else ''}"
         f"{' + 9 C++17' if run_cpp else ''})"
     )
     print("=" * 78)
@@ -375,8 +396,8 @@ def main() -> int:
     if skipped:
         print("-" * 78)
         print(
-            f"Note: {len(skipped)} heavy Paper 19 live zero-copy suites skipped in default mode "
-            f"(92,892,053 live recursive catalytic calls, ~9 min total). Run with --full to include:"
+            f"Note: {len(skipped)} heavy Paper 19-20 live zero-copy suites skipped in default mode "
+            f"(99,054,118 live recursive catalytic calls, ~10 min total). Run with --full to include:"
         )
         for s in skipped:
             print(f"  - verification/python/{s}")

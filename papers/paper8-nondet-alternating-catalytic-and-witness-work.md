@@ -2,7 +2,7 @@
 
 **Author:** Alexis Richardson, ConfigHub Inc. (`github.com/monadic/complexity`), with AI research assistance from Gemini Neon, ChatGPT Astra, and Claude Fable (December 2026)  
 **Target arXiv Categories:** `cs.CC`, `cs.DS`  
-**arXiv LaTeX Source:** [`paper8-nondet-alternating-catalytic-and-witness-work.tex`](paper8-nondet-alternating-catalytic-and-witness-work.tex) · **PDF:** [`paper8-nondet-alternating-catalytic-and-witness-work.pdf`](../docs/pdfs/paper8-nondet-alternating-catalytic-and-witness-work.pdf)
+**arXiv LaTeX Source:** [`paper8-nondet-alternating-catalytic-and-witness-work.tex`](paper8-nondet-alternating-catalytic-and-witness-work.tex) · **PDF:** [`paper8-nondet-alternating-catalytic-and-witness-work.pdf`](https://monadic.github.io/complexity/pdfs/paper8-nondet-alternating-catalytic-and-witness-work.pdf)
 
 ---
 
@@ -52,7 +52,7 @@ Building on Babai--Frankl--Simon (1986), Buhrman--Cleve--Koucký--Loff--Speelman
 
 ## 5. Executable & Formal Verification (PDF, Python, Pure Lean 4)
 
-- **Manuscript & PDF:** [`paper8-nondet-alternating-catalytic-and-witness-work.tex`](paper8-nondet-alternating-catalytic-and-witness-work.tex) · [`paper8-nondet-alternating-catalytic-and-witness-work.pdf`](../docs/pdfs/paper8-nondet-alternating-catalytic-and-witness-work.pdf) (recompiled cleanly via Tectonic with `0` errors and `0` warnings).
+- **Manuscript & PDF:** [`paper8-nondet-alternating-catalytic-and-witness-work.tex`](paper8-nondet-alternating-catalytic-and-witness-work.tex) · [`paper8-nondet-alternating-catalytic-and-witness-work.pdf`](https://monadic.github.io/complexity/pdfs/paper8-nondet-alternating-catalytic-and-witness-work.pdf) (recompiled cleanly via Tectonic with `0` errors and `0` warnings).
 - **Python 3 Verification Suites (stdlib only, `python3 -B`):**
   - `verify_nondet_catalytic_pebbles.py`: exact pyramid BFS ($P_2$--$P_5$), `256/256` ROM injectivity, formal $\mathbb{F}_p[x,\xi,\tau]$ verification of $S_2$--$S_6$, `25/125` vs. `125/125` fingerprint commitment-order checks on $S_3/\mathbb{F}_5$, Hypercube $I_3$--$I_8$, $\mathrm{DISJ}_3$ density counterexample, Hidden-Order Walk finite simulations (`500/500`, `0` FP), and the `107`-line binary degree-$2$ PC derivation across all `16,384` inputs on Simplex $[7,3,4]$.
   - `verify_alternation_and_crt_compression.py` (Suites 2--4): greedy row-block peeling on $c=3$ protocols, $\mathrm{OR}_m\text{-}\mathrm{DISJ}_n$ and parallel-copy bounds, sharp row peeling, $m\ge 21$ $m/7$ invariant, $1$-probe raw $\mathrm{MUX}_1$, and `400/400` read-once ROM cuts (`16/16` injective).

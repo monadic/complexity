@@ -2,7 +2,7 @@
 
 **Author:** Alexis Richardson, ConfigHub Inc. (`github.com/monadic/complexity`), with AI research assistance from Gemini Neon, ChatGPT Astra, and Claude Fable (December 2026)  
 **Target arXiv Categories:** `cs.CC`  
-**arXiv LaTeX Source:** [`paper9-exact-algebraic-sat-ph-separator-bounds.tex`](paper9-exact-algebraic-sat-ph-separator-bounds.tex) · **PDF:** [`paper9-exact-algebraic-sat-ph-separator-bounds.pdf`](../docs/pdfs/paper9-exact-algebraic-sat-ph-separator-bounds.pdf)
+**arXiv LaTeX Source:** [`paper9-exact-algebraic-sat-ph-separator-bounds.tex`](paper9-exact-algebraic-sat-ph-separator-bounds.tex) · **PDF:** [`paper9-exact-algebraic-sat-ph-separator-bounds.pdf`](https://monadic.github.io/complexity/pdfs/paper9-exact-algebraic-sat-ph-separator-bounds.pdf)
 
 ---
 
@@ -49,7 +49,7 @@ Building on Hennie (1965/1966), Maass (1985), Maass--Schorr (1987), Lipton--Tarj
 
 ## 5. Executable & Formal Verification (PDF, Python, Pure Lean 4)
 
-- **Manuscript & PDF:** [`paper9-exact-algebraic-sat-ph-separator-bounds.tex`](paper9-exact-algebraic-sat-ph-separator-bounds.tex) · [`paper9-exact-algebraic-sat-ph-separator-bounds.pdf`](../docs/pdfs/paper9-exact-algebraic-sat-ph-separator-bounds.pdf) (compiled cleanly via Tectonic with `0` errors and `0` warnings).
+- **Manuscript & PDF:** [`paper9-exact-algebraic-sat-ph-separator-bounds.tex`](paper9-exact-algebraic-sat-ph-separator-bounds.tex) · [`paper9-exact-algebraic-sat-ph-separator-bounds.pdf`](https://monadic.github.io/complexity/pdfs/paper9-exact-algebraic-sat-ph-separator-bounds.pdf) (compiled cleanly via Tectonic with `0` errors and `0` warnings).
 - **Python 3 Exact-Rational Verification Suites (`fractions.Fraction`, stdlib only, `python3 -B`):**
   - `verify_separator_and_ddim_sat_ph.py` (`5/5` suites, `4,303` checks): `152` live 2D/3D TM runs (Models A/B1/B2), `98` match + `89` mismatch two-level nested box certificates, `1,110` adversarial forgeries rejected, `90` guarded exact-`Fraction` DAGs, live Batcher bitonic networks, depth-$1$ Seed-BFS planar circuits (including the $\partial=\{v_{\mathrm{out}}\}$ rejection), and RAM/wire-subdivision controls.
   - Exact algebraic-law and continuous-ceiling verification suite (`6/6` suites, `2,160` checks) plus independent grid-bracket/random-tree stress suite (`34,459` assertions): `19` continuous zero-epsilon Lemma 3.7 ceilings (`min(T(Psi)-Psi) == 0`), exact literal refutations of `4/3` (`63` rules), `47/39` (`31` rules), and `39/34`, `18` `50`-digit algebraic roots, `4,898`-rule $\gamma=0,k=2$ floor at `2.9030`, and `15` $\Sigma_2/\Sigma_3$ literal proofs across $d=1..6$ at $u_0=10^{-6}$.

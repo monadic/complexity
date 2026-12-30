@@ -2,7 +2,7 @@
 
 **Author:** Alexis Richardson, ConfigHub Inc. (`github.com/monadic/complexity`), with AI research assistance from Gemini Neon, ChatGPT Astra, and Claude Fable (Rev. 2, December 2026)  
 **Target arXiv Categories:** `cs.CC`, `cs.DS`, `math.CO`  
-**arXiv LaTeX Source:** [`paper10-sub-sqrt-planar-genus-cvp-and-dimension-free-ram-space.tex`](paper10-sub-sqrt-planar-genus-cvp-and-dimension-free-ram-space.tex) · **PDF:** [`paper10-sub-sqrt-planar-genus-cvp-and-dimension-free-ram-space.pdf`](../docs/pdfs/paper10-sub-sqrt-planar-genus-cvp-and-dimension-free-ram-space.pdf)
+**arXiv LaTeX Source:** [`paper10-sub-sqrt-planar-genus-cvp-and-dimension-free-ram-space.tex`](paper10-sub-sqrt-planar-genus-cvp-and-dimension-free-ram-space.tex) · **PDF:** [`paper10-sub-sqrt-planar-genus-cvp-and-dimension-free-ram-space.pdf`](https://monadic.github.io/complexity/pdfs/paper10-sub-sqrt-planar-genus-cvp-and-dimension-free-ram-space.pdf)
 
 ---
 
@@ -51,7 +51,7 @@ Building on Lipton--Tarjan (1979/1980), Reingold (2008), Allender--Mahajan (2004
 
 ## 5. Executable & Formal Verification (PDF, Python, Pure Lean 4)
 
-- **Manuscript & PDF:** [`paper10-sub-sqrt-planar-genus-cvp-and-dimension-free-ram-space.tex`](paper10-sub-sqrt-planar-genus-cvp-and-dimension-free-ram-space.tex) · [`paper10-sub-sqrt-planar-genus-cvp-and-dimension-free-ram-space.pdf`](../docs/pdfs/paper10-sub-sqrt-planar-genus-cvp-and-dimension-free-ram-space.pdf) (recompiled cleanly via Tectonic with `0` errors and `0` warnings).
+- **Manuscript & PDF:** [`paper10-sub-sqrt-planar-genus-cvp-and-dimension-free-ram-space.tex`](paper10-sub-sqrt-planar-genus-cvp-and-dimension-free-ram-space.tex) · [`paper10-sub-sqrt-planar-genus-cvp-and-dimension-free-ram-space.pdf`](https://monadic.github.io/complexity/pdfs/paper10-sub-sqrt-planar-genus-cvp-and-dimension-free-ram-space.pdf) (recompiled cleanly via Tectonic with `0` errors and `0` warnings).
 - **Python 3 Verification Suites (stdlib only, `python3 -B`):**
   - `verify_planar_cvp_multihead_and_stack_book.py` (`4,871` checks and over `4.79M` live zero-copy catalytic calls): all `10/10` Lipton--Tarjan Phase 1+2 branches, `849,014` planar `CVP` calls, `412,870` aliased $2$-head $2$D TM calls, `3,378,996` in-bank Bit-RAM calls, and `154,160` oblivious RMW `LinearExtract` calls.
   - `verify_paper10_11_rev2_apex_short_reread_and_golden_ratio.py` (Suites 1--3): $(\tilde{g},k)$-apex & few-hub `CVP`, apex-grid splitting, $\mathbb{F}_{64}$ partial-chunk DFT degree leak (`13>7`, `26>14`), round-design $2/3$ ceiling, and live $2$-bank Theorem 1.5 execution (`14,669` calls, `1,035` mid-epoch restores, gap-$1$ negative control).

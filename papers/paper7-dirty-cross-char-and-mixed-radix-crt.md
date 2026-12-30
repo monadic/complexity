@@ -2,7 +2,7 @@
 
 **Author:** Alexis Richardson, ConfigHub Inc. (`github.com/monadic/complexity`), with AI research assistance from Gemini Neon, ChatGPT Astra, and Claude Fable (December 2026)  
 **Target arXiv Categories:** `cs.CC`, `math.GR`  
-**arXiv LaTeX Source:** [`paper7-dirty-cross-char-and-mixed-radix-crt.tex`](paper7-dirty-cross-char-and-mixed-radix-crt.tex) · **PDF:** [`paper7-dirty-cross-char-and-mixed-radix-crt.pdf`](../docs/pdfs/paper7-dirty-cross-char-and-mixed-radix-crt.pdf)
+**arXiv LaTeX Source:** [`paper7-dirty-cross-char-and-mixed-radix-crt.tex`](paper7-dirty-cross-char-and-mixed-radix-crt.tex) · **PDF:** [`paper7-dirty-cross-char-and-mixed-radix-crt.pdf`](https://monadic.github.io/complexity/pdfs/paper7-dirty-cross-char-and-mixed-radix-crt.pdf)
 
 ---
 

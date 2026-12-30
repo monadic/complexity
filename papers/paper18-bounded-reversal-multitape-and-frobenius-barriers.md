@@ -2,7 +2,7 @@
 
 **Author:** Alexis Richardson, ConfigHub Inc. (`github.com/monadic/complexity`), with AI research assistance from Gemini Neon, ChatGPT Astra, and Claude Fable (December 2026)  
 **Target arXiv Categories:** `cs.CC`, `cs.DS`, `math.NT`, `math.CO`  
-**Compiled PDF:** [`paper18-bounded-reversal-multitape-and-frobenius-barriers.pdf`](../docs/pdfs/paper18-bounded-reversal-multitape-and-frobenius-barriers.pdf) (`47 pp.`)  
+**Compiled PDF:** [`paper18-bounded-reversal-multitape-and-frobenius-barriers.pdf`](https://monadic.github.io/complexity/pdfs/paper18-bounded-reversal-multitape-and-frobenius-barriers.pdf) (`47 pp.`)  
 **arXiv LaTeX Source:** [`paper18-bounded-reversal-multitape-and-frobenius-barriers.tex`](paper18-bounded-reversal-multitape-and-frobenius-barriers.tex)
 
 ---
@@ -47,7 +47,7 @@ Paper 18 resolves both sides of this sub-square-root frontier:
 
 ## 5. Executable & Formal Verification (PDF, Python, Pure Lean 4)
 
-- **Compiled PDF & LaTeX Source:** [`paper18-bounded-reversal-multitape-and-frobenius-barriers.pdf`](../docs/pdfs/paper18-bounded-reversal-multitape-and-frobenius-barriers.pdf) (`47 pp.`, compiled cleanly via Tectonic with `0` errors and `0` warnings) from [`paper18-bounded-reversal-multitape-and-frobenius-barriers.tex`](paper18-bounded-reversal-multitape-and-frobenius-barriers.tex).
+- **Compiled PDF & LaTeX Source:** [`paper18-bounded-reversal-multitape-and-frobenius-barriers.pdf`](https://monadic.github.io/complexity/pdfs/paper18-bounded-reversal-multitape-and-frobenius-barriers.pdf) (`47 pp.`, compiled cleanly via Tectonic with `0` errors and `0` warnings) from [`paper18-bounded-reversal-multitape-and-frobenius-barriers.tex`](paper18-bounded-reversal-multitape-and-frobenius-barriers.tex).
 - **Standalone Zero-Dependency Python 3 Verification Suites (`89,415` exact checks + `8,240,577` live zero-copy recursive catalytic calls, `python3 -B`, exit status `0`):**
   1. [`verify_paper18_non_oblivious_multitape_reversals.py`](../verification/python/verify_paper18_non_oblivious_multitape_reversals.py) (`175` checks, `8,240,577` live zero-copy calls, `~36s`): runtime-enforced `SealedBank` zero-snapshot wrapper (forbidding `__getitem__`, `__setitem__`, `__iter__`, slicing, `.copy()`, `copy`/`deepcopy`, and pickling, with one-way SHA-256 restoration digests), hardened AST zero-copy audit, runtime symmetric load/unload provenance checks, live 4-bank-per-sweep simulator ($k = 1$ misaligned seam, $E = 2$ multi-epoch over $\mathbb{F}_{16}$, online $B_p$ doubling + Paterson bad-shift rejection, automatic $\mathsf{INIT\_FLIP}$, 100% zero-cache stress test, $q = 2$ 3-work-tape skip-and-revisit, $q = 1, k = 3$ 4-sweep skip, live same-epoch earlier-visit tile replay on `TM_REVISIT_REPLAY`), and `6` strict negative controls (including `NC6` `bug_drop_earlier_tile_replay`).
   2. [`verify_paper18_frobenius_wrap_around.py`](../verification/python/verify_paper18_frobenius_wrap_around.py) (`15,255` checks, `~5.0s`): 4-row `AX` blocks vs. live $\mathbb{F}_{2^k}$, live $\mathbb{F}_{32}$ + real $7 \times 10$ serpentine grid failure at $k = 5$, live $\mathbb{F}_{128}$ $k = 7$ pass, exhaustive $5^{11} = 48{,}828{,}125$-rule $k = 5$ census, Toeplitz lockdowns, and $k = 4c$ orbit trap.

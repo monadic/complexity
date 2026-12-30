@@ -2,7 +2,7 @@
 
 **Author:** Alexis Richardson, ConfigHub Inc. (`github.com/monadic/complexity`), with AI research assistance from Gemini Neon, ChatGPT Astra, and Claude Fable (December 2026)  
 **Target arXiv Categories:** `cs.CC`, `cs.DS`, `math.CO`  
-**Compiled PDF:** [`paper15-nonoblivious-one-tape-sub-sqrt-space-and-hybrid-phase-diagrams.pdf`](../docs/pdfs/paper15-nonoblivious-one-tape-sub-sqrt-space-and-hybrid-phase-diagrams.pdf)  
+**Compiled PDF:** [`paper15-nonoblivious-one-tape-sub-sqrt-space-and-hybrid-phase-diagrams.pdf`](https://monadic.github.io/complexity/pdfs/paper15-nonoblivious-one-tape-sub-sqrt-space-and-hybrid-phase-diagrams.pdf)  
 **arXiv LaTeX Source:** [`paper15-nonoblivious-one-tape-sub-sqrt-space-and-hybrid-phase-diagrams.tex`](paper15-nonoblivious-one-tape-sub-sqrt-space-and-hybrid-phase-diagrams.tex)
 
 ---
@@ -49,7 +49,7 @@ We answer yes and chart the surrounding hybrid-memory and reread-surprise fronti
 
 ## 5. Executable & Formal Verification (PDF, Python, Pure Lean 4)
 
-- **Compiled PDF & LaTeX Source:** [`paper15-nonoblivious-one-tape-sub-sqrt-space-and-hybrid-phase-diagrams.pdf`](../docs/pdfs/paper15-nonoblivious-one-tape-sub-sqrt-space-and-hybrid-phase-diagrams.pdf) compiled cleanly with `tectonic` (`0` errors, `0` warnings) from [`paper15-nonoblivious-one-tape-sub-sqrt-space-and-hybrid-phase-diagrams.tex`](paper15-nonoblivious-one-tape-sub-sqrt-space-and-hybrid-phase-diagrams.tex).
+- **Compiled PDF & LaTeX Source:** [`paper15-nonoblivious-one-tape-sub-sqrt-space-and-hybrid-phase-diagrams.pdf`](https://monadic.github.io/complexity/pdfs/paper15-nonoblivious-one-tape-sub-sqrt-space-and-hybrid-phase-diagrams.pdf) compiled cleanly with `tectonic` (`0` errors, `0` warnings) from [`paper15-nonoblivious-one-tape-sub-sqrt-space-and-hybrid-phase-diagrams.tex`](paper15-nonoblivious-one-tape-sub-sqrt-space-and-hybrid-phase-diagrams.tex).
 - **Standalone Zero-Copy Python 3 Suites (`9,663` checks, `55,063,801` live zero-copy recursive catalytic calls across randomized dirty initial banks with AST-verified zero bank copies, `57.89s` combined, all exiting `0` under `python3 -B`):**
   1. *Non-Oblivious $1$-Work-Tape & Reversal D\&C Suite* (`1,169` checks, `29,758,186` live calls, `14.88s`): live $4$-bank simulator across $h = 1, 2$, bad-shift rejection, unequal $u = 2$ rounds, $4$ negative controls, rational $d$-D / $k \ge 2$ / alternation-trading certificates, live $4$-tile middle-seam D\&C + phantom-head control.
   2. *Serret Towers & Hybrid Phase-Diagram Suite* (`299` checks, `21,830,988` live calls, `18.97s`): $\Phi_{3^{c+1}}$ irreducibility & sparse trace, live $7$-bank $2$-level Serret evaluator (`pending_entry`, $5$ controls), live cache / write-log / $6$-bank asymmetric $2$-tape simulators, exact rational two-phase simplex LP duals.

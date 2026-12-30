@@ -2,7 +2,7 @@
 
 **Author:** Alexis Richardson, ConfigHub Inc. (`github.com/monadic/complexity`), with AI research assistance from Gemini Neon, ChatGPT Astra, and Claude Fable (Rev. 2, December 2026)  
 **Target arXiv Categories:** `cs.CC`, `cs.DS`  
-**arXiv LaTeX Source:** [`paper11-reread-surprises-stack-book-and-crossing-depth-sat.tex`](paper11-reread-surprises-stack-book-and-crossing-depth-sat.tex) · **PDF:** [`paper11-reread-surprises-stack-book-and-crossing-depth-sat.pdf`](../docs/pdfs/paper11-reread-surprises-stack-book-and-crossing-depth-sat.pdf)
+**arXiv LaTeX Source:** [`paper11-reread-surprises-stack-book-and-crossing-depth-sat.tex`](paper11-reread-surprises-stack-book-and-crossing-depth-sat.tex) · **PDF:** [`paper11-reread-surprises-stack-book-and-crossing-depth-sat.pdf`](https://monadic.github.io/complexity/pdfs/paper11-reread-surprises-stack-book-and-crossing-depth-sat.pdf)
 
 ---
 
@@ -51,7 +51,7 @@ Building on Cook (1973, 1979), Žák (1983), Fortnow--van Melkebeek (2000), Will
 
 ## 5. Executable & Formal Verification (PDF, Python, Pure Lean 4)
 
-- **Manuscript & PDF:** [`paper11-reread-surprises-stack-book-and-crossing-depth-sat.tex`](paper11-reread-surprises-stack-book-and-crossing-depth-sat.tex) · [`paper11-reread-surprises-stack-book-and-crossing-depth-sat.pdf`](../docs/pdfs/paper11-reread-surprises-stack-book-and-crossing-depth-sat.pdf) (recompiled cleanly via Tectonic with `0` errors and `0` warnings).
+- **Manuscript & PDF:** [`paper11-reread-surprises-stack-book-and-crossing-depth-sat.tex`](paper11-reread-surprises-stack-book-and-crossing-depth-sat.tex) · [`paper11-reread-surprises-stack-book-and-crossing-depth-sat.pdf`](https://monadic.github.io/complexity/pdfs/paper11-reread-surprises-stack-book-and-crossing-depth-sat.pdf) (recompiled cleanly via Tectonic with `0` errors and `0` warnings).
 - **Python 3 Verification Suites (stdlib only, `python3 -B`):**
   - `verify_paper10_11_rev2_apex_short_reread_and_golden_ratio.py` (Suites 4--6) plus companion exact-rational $\mathrm{S4}^+$ / $\mathrm{Cross}_D$ suites (`6,728` + `113,056` + `41` checks): literal $1$D $\mathrm{S4}^+$ certificates (plain $\mathrm{SAT}$ up to `1.615`, $\Sigma_2$--$\Sigma_5$ up to `2.41, 3.30, 4.23, 5.19`), all-$k$ potential $\alpha_{k-u}=\mu_{u+1}$, positive-$e$ crossover $e_{\mathrm{crit}}\approx 0.388$, Pass-$2$ rewind & negative-$1$-split implication controls, and $\mathrm{Cross}_D$ transfer.
   - `verify_compiler_time_date_and_stack_sat.py` (`1,811` checks): zero-slowdown watch-stack verifier, binarized Dyck centroid ($\le 9q$), and live adaptive multi-stack $\mathrm{Cross}_D$ replay ($p\in\{2,3\}, D\in\{1,2,3\}$).

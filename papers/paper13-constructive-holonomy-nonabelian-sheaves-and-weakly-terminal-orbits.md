@@ -2,7 +2,7 @@
 
 **Author:** Alexis Richardson, ConfigHub Inc. (`github.com/monadic/complexity`), with AI research assistance from Gemini Neon, ChatGPT Astra, and Claude Fable (December 2026)  
 **Target arXiv Categories:** `cs.CC`, `cs.DS`, `cs.IT`, `math.CO`, `math.CT`  
-**Compiled PDF:** [`paper13-constructive-holonomy-nonabelian-sheaves-and-weakly-terminal-orbits.pdf`](../docs/pdfs/paper13-constructive-holonomy-nonabelian-sheaves-and-weakly-terminal-orbits.pdf)  
+**Compiled PDF:** [`paper13-constructive-holonomy-nonabelian-sheaves-and-weakly-terminal-orbits.pdf`](https://monadic.github.io/complexity/pdfs/paper13-constructive-holonomy-nonabelian-sheaves-and-weakly-terminal-orbits.pdf)  
 **arXiv LaTeX Source:** [`paper13-constructive-holonomy-nonabelian-sheaves-and-weakly-terminal-orbits.tex`](paper13-constructive-holonomy-nonabelian-sheaves-and-weakly-terminal-orbits.tex)
 
 ---
@@ -48,7 +48,7 @@ Twisting each page with an independent local one-time pad erases every single-re
 
 ## 5. Executable & Formal Verification (PDF, Python, Pure Lean 4)
 
-- **Compiled PDF & LaTeX Source:** [`paper13-constructive-holonomy-nonabelian-sheaves-and-weakly-terminal-orbits.pdf`](../docs/pdfs/paper13-constructive-holonomy-nonabelian-sheaves-and-weakly-terminal-orbits.pdf) compiled cleanly with `tectonic` (`0` errors, `0` warnings) from [`paper13-constructive-holonomy-nonabelian-sheaves-and-weakly-terminal-orbits.tex`](paper13-constructive-holonomy-nonabelian-sheaves-and-weakly-terminal-orbits.tex).
+- **Compiled PDF & LaTeX Source:** [`paper13-constructive-holonomy-nonabelian-sheaves-and-weakly-terminal-orbits.pdf`](https://monadic.github.io/complexity/pdfs/paper13-constructive-holonomy-nonabelian-sheaves-and-weakly-terminal-orbits.pdf) compiled cleanly with `tectonic` (`0` errors, `0` warnings) from [`paper13-constructive-holonomy-nonabelian-sheaves-and-weakly-terminal-orbits.tex`](paper13-constructive-holonomy-nonabelian-sheaves-and-weakly-terminal-orbits.tex).
 - **Standalone Python 3 Suites (`8,546` total checks, `17.78s` combined, all exiting `0` under `python3 -B`):**
   1. `verify_interchangeable_summaries.py` (`6,922` checks, `0.17s`): transversal bypass/thickening, $r_{\max}=2$, literal $r=3,4$ $F^{(r)}$ and $11$-tape aligned TMs, symplectic-rank duality, BNS, $\mathrm{NC}^0_2$, $1$-tape augmented crossing sequences, $1$-pass streaming, high-blocker linear-time witness.
   2. `verify_summary_price_audit.py` (`208` checks, `3.98s`): two-sided stalks, original-degree pruning, sharp $k = 21$ $E$-disjointness onset, $\mathcal{G}_{\mathrm{spike}}$ and $\mathcal{G}_{\mathrm{hom}}$ ($2^h$-class lift), dense $\delta^3/27$ rounding.

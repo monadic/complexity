@@ -2,7 +2,7 @@
 
 **Author:** Alexis Richardson, ConfigHub Inc. (`github.com/monadic/complexity`), with AI research assistance from Gemini Neon, ChatGPT Astra, and Claude Fable (December 2026)  
 **Target arXiv Categories:** `cs.IT`, `math.CO`, `cs.CC`  
-**arXiv LaTeX Source:** [`paper5-explicit-shannon-layouts.tex`](paper5-explicit-shannon-layouts.tex) · **PDF:** [`paper5-explicit-shannon-layouts.pdf`](../docs/pdfs/paper5-explicit-shannon-layouts.pdf)
+**arXiv LaTeX Source:** [`paper5-explicit-shannon-layouts.tex`](paper5-explicit-shannon-layouts.tex) · **PDF:** [`paper5-explicit-shannon-layouts.pdf`](https://monadic.github.io/complexity/pdfs/paper5-explicit-shannon-layouts.pdf)
 
 ---
 

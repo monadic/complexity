@@ -2,7 +2,7 @@
 
 **Author:** Alexis Richardson, ConfigHub Inc. (`github.com/monadic/complexity`), with AI research assistance from Gemini Neon, ChatGPT Astra, and Claude Fable (December 2026)  
 **Target arXiv Categories:** `cs.IT`, `math.CO`, `cs.CC`  
-**arXiv LaTeX Source:** [`paper3-renyi-entropy-phase-transition.tex`](paper3-renyi-entropy-phase-transition.tex) · **PDF:** [`paper3-renyi-entropy-phase-transition.pdf`](../docs/pdfs/paper3-renyi-entropy-phase-transition.pdf)
+**arXiv LaTeX Source:** [`paper3-renyi-entropy-phase-transition.tex`](paper3-renyi-entropy-phase-transition.tex) · **PDF:** [`paper3-renyi-entropy-phase-transition.pdf`](https://monadic.github.io/complexity/pdfs/paper3-renyi-entropy-phase-transition.pdf)
 
 ---
 

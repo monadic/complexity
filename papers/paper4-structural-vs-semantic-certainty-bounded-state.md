@@ -2,7 +2,7 @@
 
 **Author:** Alexis Richardson, ConfigHub Inc. (`github.com/monadic/complexity`), with AI research assistance from Gemini Neon, ChatGPT Astra, and Claude Fable (December 2026)  
 **Target arXiv Categories:** `cs.CC`, `cs.DS`  
-**arXiv LaTeX Source:** [`paper4-structural-vs-semantic-certainty-bounded-state.tex`](paper4-structural-vs-semantic-certainty-bounded-state.tex) · **PDF:** [`paper4-structural-vs-semantic-certainty-bounded-state.pdf`](../docs/pdfs/paper4-structural-vs-semantic-certainty-bounded-state.pdf)
+**arXiv LaTeX Source:** [`paper4-structural-vs-semantic-certainty-bounded-state.tex`](paper4-structural-vs-semantic-certainty-bounded-state.tex) · **PDF:** [`paper4-structural-vs-semantic-certainty-bounded-state.pdf`](https://monadic.github.io/complexity/pdfs/paper4-structural-vs-semantic-certainty-bounded-state.pdf)
 
 ---
 

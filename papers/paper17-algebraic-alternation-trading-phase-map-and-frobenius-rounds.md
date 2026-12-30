@@ -2,7 +2,7 @@
 
 **Author:** Alexis Richardson, ConfigHub Inc. (`github.com/monadic/complexity`), with AI research assistance from Gemini Neon, ChatGPT Astra, and Claude Fable (Rev. 2, December 2026)  
 **Target arXiv Categories:** `cs.CC`, `math.CO`, `math.NT`, `cs.LO`  
-**Compiled PDF:** [`paper17-algebraic-alternation-trading-phase-map-and-frobenius-rounds.pdf`](../docs/pdfs/paper17-algebraic-alternation-trading-phase-map-and-frobenius-rounds.pdf) (`49 pp.`)  
+**Compiled PDF:** [`paper17-algebraic-alternation-trading-phase-map-and-frobenius-rounds.pdf`](https://monadic.github.io/complexity/pdfs/paper17-algebraic-alternation-trading-phase-map-and-frobenius-rounds.pdf) (`49 pp.`)  
 **arXiv LaTeX Source:** [`paper17-algebraic-alternation-trading-phase-map-and-frobenius-rounds.tex`](paper17-algebraic-alternation-trading-phase-map-and-frobenius-rounds.tex)
 
 ---
@@ -47,7 +47,7 @@ Paper 17 (Rev. 2) draws the exact algebraic phase map on both fronts. On alterna
 
 ## 5. Executable & Formal Verification (PDF, Python, Pure Lean 4)
 
-- **Compiled PDF & LaTeX Source:** [`paper17-algebraic-alternation-trading-phase-map-and-frobenius-rounds.pdf`](../docs/pdfs/paper17-algebraic-alternation-trading-phase-map-and-frobenius-rounds.pdf) (`49 pp.`, compiled cleanly via Tectonic with `0` errors and `0` warnings) from [`paper17-algebraic-alternation-trading-phase-map-and-frobenius-rounds.tex`](paper17-algebraic-alternation-trading-phase-map-and-frobenius-rounds.tex).
+- **Compiled PDF & LaTeX Source:** [`paper17-algebraic-alternation-trading-phase-map-and-frobenius-rounds.pdf`](https://monadic.github.io/complexity/pdfs/paper17-algebraic-alternation-trading-phase-map-and-frobenius-rounds.pdf) (`49 pp.`, compiled cleanly via Tectonic with `0` errors and `0` warnings) from [`paper17-algebraic-alternation-trading-phase-map-and-frobenius-rounds.tex`](paper17-algebraic-alternation-trading-phase-map-and-frobenius-rounds.tex).
 - **Standalone Zero-Dependency Python 3 Verification Suites (`python3 -B`):**
   - [`verify_paper17_alternation_phase_map_and_frobenius_rounds.py`](../verification/python/verify_paper17_alternation_phase_map_and_frobenius_rounds.py): verifies all 24 $\mathcal{B}_1^+$ cubic roots to 15 digits, $2\cos(\pi/7)$ recovery, literal stack-machine Invariant $(H)$, $k = 3$ certificates, $k \ge 5$ miracle identity and 9 positive polynomials, live accepted proofs across $k = 5 \dots 20$, and Frobenius $\mathrm{Val}_{\min}$, $\mathcal{R}_{\mathrm{half}}$, and $2.885 k + 1$ laws.
   - [`verify_paper17_rev2_s4plus_k4_and_inner_reentry.py`](../verification/python/verify_paper17_rev2_s4plus_k4_and_inner_reentry.py): `31,084` standalone exact-rational checks (`31,082` mathematical checks matching Section 6 of the manuscript + bytecode hygiene) verifying all four $k = 4$ closure certificates, $2,245$ $k = 4$ stress points, $360$ live $k = 4$ runs, all $13$ literal fresh-machine proofs across $k = 5 \dots 15$ (including upgraded witnesses at $k = 12$ [$\theta = 0.8977$, $60$ rules] and $k = 13$ [$\theta = 1.0553$, $65$ rules] plus full-tax $\theta = 1$ at $k = 13, 14, 15$), $2,174$ $\theta = 1$ Case (c) checks for $k = 5 \dots 12$ ($0$ violations), universal envelope homogeneity, all $12$ literal proofs beating $c_{\mathrm{top}}$ (including both $k = 50$ proofs), exact $\mathbb{Q}[\sqrt{2}]$ and $\mathbb{Q}[\sqrt{6}]$ optimality certificates, and the literal $9,999$-rule fresh-machine replay of the finite $k = 2500$ $2$-inner-$X$ proof certifying $c/c_{\mathrm{top}} = 10/8.7998 \approx 1.1364$ alongside $1$-inner-$X$ negative controls.

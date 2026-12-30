@@ -2,7 +2,7 @@
 
 **Author:** Alexis Richardson, ConfigHub Inc. (`github.com/monadic/complexity`), with AI research assistance from Gemini Neon, ChatGPT Astra, and Claude Fable (December 2026)  
 **Target arXiv Categories:** `cs.CC`, `cs.DS`, `math.CO`  
-**Compiled PDF:** [`paper14-minor-closed-cvp-wall-divide-and-conquer-and-sub-two-fifths-space.pdf`](../docs/pdfs/paper14-minor-closed-cvp-wall-divide-and-conquer-and-sub-two-fifths-space.pdf)  
+**Compiled PDF:** [`paper14-minor-closed-cvp-wall-divide-and-conquer-and-sub-two-fifths-space.pdf`](https://monadic.github.io/complexity/pdfs/paper14-minor-closed-cvp-wall-divide-and-conquer-and-sub-two-fifths-space.pdf)  
 **arXiv LaTeX Source:** [`paper14-minor-closed-cvp-wall-divide-and-conquer-and-sub-two-fifths-space.tex`](paper14-minor-closed-cvp-wall-divide-and-conquer-and-sub-two-fifths-space.tex)
 
 ---
@@ -49,7 +49,7 @@ This paper maps the complete sub-$\sqrt{T}$ exponent spectrum $\frac{1}{4} < \fr
 
 ## 5. Executable & Formal Verification (PDF, Python, Pure Lean 4)
 
-- **Compiled PDF & LaTeX Source:** [`paper14-minor-closed-cvp-wall-divide-and-conquer-and-sub-two-fifths-space.pdf`](../docs/pdfs/paper14-minor-closed-cvp-wall-divide-and-conquer-and-sub-two-fifths-space.pdf) compiled cleanly with `tectonic` (`0` errors, `0` warnings) from [`paper14-minor-closed-cvp-wall-divide-and-conquer-and-sub-two-fifths-space.tex`](paper14-minor-closed-cvp-wall-divide-and-conquer-and-sub-two-fifths-space.tex).
+- **Compiled PDF & LaTeX Source:** [`paper14-minor-closed-cvp-wall-divide-and-conquer-and-sub-two-fifths-space.pdf`](https://monadic.github.io/complexity/pdfs/paper14-minor-closed-cvp-wall-divide-and-conquer-and-sub-two-fifths-space.pdf) compiled cleanly with `tectonic` (`0` errors, `0` warnings) from [`paper14-minor-closed-cvp-wall-divide-and-conquer-and-sub-two-fifths-space.tex`](paper14-minor-closed-cvp-wall-divide-and-conquer-and-sub-two-fifths-space.tex).
 - **Standalone Zero-Copy Python 3 Suites (`23,429,970` live zero-copy catalytic calls across randomized dirty initial banks + over `3.45M` finite structural assertions, all exiting `0`):**
   1. *Suite 1 (Vortex Oracle & Triangulation, Sec. 2):* `3,343` independent checks + `3,440,009` assertions (`4,744` Theorem 2.5 runs, torus & $\mathbb{R}P^2$ cellular triangulation surgeries, $C_{20}^2$ cyclic lift, width lower bounds, fan-out $\ge 30$ minor density).
   2. *Suite 2 (Goldschlager, Duals, $T^{1/3}$ & Leveled, Secs. 3--4):* `561` checks + `1,918,195` live zero-copy calls (`5.72s`; orthogonal $1$-page arches, skewed-grid $3$-bank evaluator, $105$ exact rational $k$-level duals, $\kappa=2$-pass & $1$-bank $\mathtt{EvalVertex}$, $200$ Blocker-Graph sweeps).

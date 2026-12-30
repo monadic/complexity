@@ -2,7 +2,7 @@
 
 **Author:** Alexis Richardson, ConfigHub Inc. (`github.com/monadic/complexity`), with AI research assistance from Gemini Neon, ChatGPT Astra, and Claude Fable (December 2026)  
 **Target arXiv Categories:** `cs.CC`, `cs.DS`, `cs.IT`, `math.CO`  
-**arXiv LaTeX Source:** [`paper12-possible-worlds-path-calculus-williams-boards-and-motion-entropy.tex`](paper12-possible-worlds-path-calculus-williams-boards-and-motion-entropy.tex) · **PDF:** [`paper12-possible-worlds-path-calculus-williams-boards-and-motion-entropy.pdf`](../docs/pdfs/paper12-possible-worlds-path-calculus-williams-boards-and-motion-entropy.pdf)
+**arXiv LaTeX Source:** [`paper12-possible-worlds-path-calculus-williams-boards-and-motion-entropy.tex`](paper12-possible-worlds-path-calculus-williams-boards-and-motion-entropy.tex) · **PDF:** [`paper12-possible-worlds-path-calculus-williams-boards-and-motion-entropy.pdf`](https://monadic.github.io/complexity/pdfs/paper12-possible-worlds-path-calculus-williams-boards-and-motion-entropy.pdf)
 
 ---
 
@@ -54,7 +54,7 @@ Building on Williams (2025), Cook--Mertz (2024), Beame--Vee (2002), Buhrman--Cle
 
 ## 5. Executable & Formal Verification (PDF, Python, Pure Lean 4)
 
-- **Manuscript & PDF:** [`paper12-possible-worlds-path-calculus-williams-boards-and-motion-entropy.tex`](paper12-possible-worlds-path-calculus-williams-boards-and-motion-entropy.tex) · [`paper12-possible-worlds-path-calculus-williams-boards-and-motion-entropy.pdf`](../docs/pdfs/paper12-possible-worlds-path-calculus-williams-boards-and-motion-entropy.pdf) (recompiled cleanly via Tectonic with `0` errors and `0` warnings).
+- **Manuscript & PDF:** [`paper12-possible-worlds-path-calculus-williams-boards-and-motion-entropy.tex`](paper12-possible-worlds-path-calculus-williams-boards-and-motion-entropy.tex) · [`paper12-possible-worlds-path-calculus-williams-boards-and-motion-entropy.pdf`](https://monadic.github.io/complexity/pdfs/paper12-possible-worlds-path-calculus-williams-boards-and-motion-entropy.pdf) (recompiled cleanly via Tectonic with `0` errors and `0` warnings).
 - **Python 3 Verification Suites (stdlib only, `python3 -B`):**
   - Consolidated self-contained suite: `verify_paper12_path_calculus_and_motion_entropy.py` (`7` suites covering all theorem groups).
   - Six modular verification suites (Section 6.1): `verify_two_stretches_and_path_calculus.py` (`95` Cauchy-grid checks, `300` minor checks, `8`-block Cook--Mertz stress machine, `576`-step majority TM), `verify_multi_world_audit.py` (`352,328` uncached single-bank calls, `7,340` restorations, `4,096`-book Bayesian check, $h=1..4$ head hierarchy up to $n=16{,}384$), `verify_board_paths_audit.py` (`62` checks, `43,539` refunds, depth-$30$ `rem` invariant), `verify_nested_worlds_audit.py` (`32,768`-move torus, `1,364` arithmetic coding words), `verify_discharge_audit.py` (`51` checks, `150` random DAGs, `5`-tick & `10`-tick witnesses, `992` exhaustive $8$-tape runs, live $7$-sweep expander solver), and `verify_partners_audit.py` (`196` checks across $3\ell/2$ sharpness, $3$ reversal obstructions, $M_{\mathrm{leak}}$, and both linear-time $F^{(2)}$ regimes).

@@ -2,7 +2,7 @@
 
 **Author:** Alexis Richardson, ConfigHub Inc. (`github.com/monadic/complexity`), with AI research assistance from Gemini Neon, ChatGPT Astra, and Claude Fable (December 2026)  
 **Target arXiv Categories:** `cs.CC`, `math.AC`  
-**arXiv LaTeX Source:** [`paper6-catalytic-algebraic-pebbling.tex`](paper6-catalytic-algebraic-pebbling.tex) · **PDF:** [`paper6-catalytic-algebraic-pebbling.pdf`](../docs/pdfs/paper6-catalytic-algebraic-pebbling.pdf)
+**arXiv LaTeX Source:** [`paper6-catalytic-algebraic-pebbling.tex`](paper6-catalytic-algebraic-pebbling.tex) · **PDF:** [`paper6-catalytic-algebraic-pebbling.pdf`](https://monadic.github.io/complexity/pdfs/paper6-catalytic-algebraic-pebbling.pdf)
 
 ---
 
