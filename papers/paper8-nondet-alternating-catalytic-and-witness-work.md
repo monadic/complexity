@@ -12,16 +12,16 @@ Paper 6 analyzed deterministic catalytic registers. What happens when we add **n
 
 At first sight, borrowing an arbitrarily huge dirty tape ($c=\infty$) might seem to let Merlin cheat freely. Instead, exact bit-for-bit restoration imposes strict conservation laws linking witness bits $W$, clean bits $s$, catalytic bits $c$, and communication rounds $R$.
 
-Paper 8 uncovers five sharp phase transitions across these models:
-- **Commitment-Order Fingerprint Separation (`MA` vs. `AM`):** On iterated squaring $S_M$, requiring Merlin to commit his witness *before* Arthur's random challenge (`MA-CatBWPeb(1,2)`) succeeds in $M+2$ bilinear MACs with soundness error $1/\lvert\mathbb{F}\rvert$. For $M\ge 3$, that strictly improves upon deterministic $\mathrm{CatReg}(1,c)$'s $2M$ bound. Revealing the challenge first (`AM-CatBWPeb`) lets an adaptive helper pass the linear-combination fingerprint with probability 1 (`125/125` on $S_3/\mathbb{F}_5$).
-- **All-Round Rectangle-Density Conservation & 3-Way $c=\infty$ Separation:** At $R\le 2$ rounds, catalytic width $c$ cancels out completely, even under YES-only restoration and a Merlin who knows $\tau$. This yields unconditional $\mathrm{P}$ vs. $\mathrm{NP}$ vs. $\mathrm{coNP}$ communication separations at $c=\infty$, before collapsing at $R=3$.
+Paper 8 establishes three main groups of results across these models:
+- **Two-Round Everywhere-Restoring Collapse Under Receiver Restoration:** Pyne, Sheffield, and Wang (ITCS 2025, LIPIcs 325, Art. 79) introduced catalytic communication, proved that borrowed bits are useless in at most two rounds when the last speaker leaves the tape restored (Proposition 3), and showed that three rounds with one clean bit compute every function (Proposition 4). Theorem 5.1(1) extends the two-round collapse to the more permissive rule where the receiver of the last message restores the tape using its own input, reducing any such protocol to an ordinary two-round deterministic protocol of $2s + \lceil\log_2 n\rceil + 3$ bits regardless of $c$. Under YES-only restoration, $R=2$ separates deterministic, $\mathrm{NP}$, and $\mathrm{coNP}$ catalytic communication for every finite $c$, before collapsing at $R=3$.
+- **Commitment-Order Fingerprint Separation (`MA` vs. `AM`):** On iterated squaring $S_M$, requiring Merlin to commit his witness *before* Arthur's random challenge (`MA-CatBWPeb(1,2)`) succeeds in $M+2$ bilinear MACs with soundness error $1/\lvert\mathbb{F}\rvert$. For $M\ge 3$, that improves upon deterministic $\mathrm{CatReg}(1,c)$'s $2M$ bound. Revealing the challenge first (`AM-CatBWPeb`) lets an adaptive helper pass the linear-combination fingerprint with probability 1 (`125/125` on $S_3/\mathbb{F}_5$).
 - **Strict Infinite Round Hierarchy & Exterior-Power Phase Transitions:** For bilateral group masking with XOR readout, rank stays bounded by subgroup-max 2-rank $d_{\max}(G)$ at $R\in\{3,4\}$, then jumps via exterior powers $\Lambda^d(\mathbb{F}_2^c)$ to $2\binom{c}{d}+2$ at $R=2^{d+1}-1$. Pointer chasing $\mathrm{PJ}_{R+1,K}$ proves a strict infinite exponential hierarchy between $R+1$ rounds and $R$ rounds of everywhere-restoring `CatComm` for every $R\ge 1$.
 
 ---
 
 ## 2. Headline Results (Compared to Prior Work)
 
-Building on Babai-Frankl-Simon (1986), Buhrman-Cleve-Koucký-Loff-Speelman (2014), Cook and Mertz (2024), Williams (2025), and Shamir/Shen (1992):
+Building on Babai-Frankl-Simon (1986), Buhrman-Cleve-Koucký-Loff-Speelman (2014), Pyne-Sheffield-Wang (2025, the catalytic communication model), Cook and Mertz (2024), Williams (2025), and Shamir/Shen (1992):
 
 | Paper Result | Core Statement | Tight Controls & Scope Boundaries |
 |---|---|---|
@@ -54,10 +54,10 @@ Building on Babai-Frankl-Simon (1986), Buhrman-Cleve-Koucký-Loff-Speelman (2014
 
 ## 5. Executable & Formal Verification (PDF, Python, Pure Lean 4)
 
-- **Manuscript & PDF:** [`paper8-nondet-alternating-catalytic-and-witness-work.tex`](paper8-nondet-alternating-catalytic-and-witness-work.tex) · [`paper8-nondet-alternating-catalytic-and-witness-work.pdf`](https://monadic.github.io/complexity/pdfs/paper8-nondet-alternating-catalytic-and-witness-work.pdf) (recompiled cleanly via Tectonic with `0` errors and `0` warnings).
+- **Manuscript & PDF:** [`paper8-nondet-alternating-catalytic-and-witness-work.tex`](paper8-nondet-alternating-catalytic-and-witness-work.tex) · [`paper8-nondet-alternating-catalytic-and-witness-work.pdf`](https://monadic.github.io/complexity/pdfs/paper8-nondet-alternating-catalytic-and-witness-work.pdf).
 - **Python 3 Verification Suites (stdlib only, `python3 -B`):**
   - `verify_nondet_catalytic_pebbles.py`: exact pyramid BFS ($P_2$ to $P_5$), `256/256` ROM injectivity, formal $\mathbb{F}_p[x,\xi,\tau]$ verification of $S_2$ to $S_6$, `25/125` vs. `125/125` fingerprint commitment-order checks on $S_3/\mathbb{F}_5$, Hypercube $I_3$ to $I_8$, $\mathrm{DISJ}_3$ density counterexample, Hidden-Order Walk finite simulations (`500/500`, `0` FP), and the `107`-line binary degree-2 PC derivation across all `16,384` inputs on Simplex $[7,3,4]$.
   - `verify_alternation_and_crt_compression.py` (Suites 2 to 4): greedy row-block peeling on $c=3$ protocols, $\mathrm{OR}_m\text{-}\mathrm{DISJ}_n$ and parallel-copy bounds, sharp row peeling, $m\ge 21$ $m/7$ invariant, 1-probe raw $\mathrm{MUX}_1$, and `400/400` read-once ROM cuts (`16/16` injective).
   - `verify_open_frontiers_41b.py` (Suites 4 and 5): exhaustive $R=2,s=1,c=0$ 3-row counterexample, $R=4$ collapse on $\mathbb{F}_2^2$ and $\mathbb{Z}_4$, $D_4$ $R=5$ $\ker(C^\top)$ projection across all `528` nullspace basis vectors, $\mathbb{F}_2^4\rtimes\mathbb{Z}_4$ (`6,400` checks), basis-changed $\Lambda^d$ exterior-power protocols across `318,768` states, and $\mathrm{PJ}_{R,K}$ trials across $R=1$ to $10$.
 - **Pure Lean 4.37.1 Mechanization (zero imports, zero Mathlib, zero `sorry`, standard Lean core axioms only):**
-  - `NondetCatalyticPebbles.lean` (`1,048` lines, `28` theorems and lemmas, `5` parametric flagship theorems): `hypercube_complement_protocol_exact` (Thm. 3.1(2)), `nondet_catalytic_injectivity_and_cut_bound` (Thm. 2.3(2b)), `r15_strong_sound_nondet_packing` (Thm. 3.1(1a)), `r2_yes_only_nondet_cauchy_schwarz_packing` (Thm. 3.1(3) at $R=2$), and `am_catbwpeb_exact_polynomial_identities` (Thm. 2.3(3)).
+  - `NondetCatalyticPebbles.lean` (`1,048` lines, `28` theorems and lemmas, `5` parametric theorems): `hypercube_complement_protocol_exact` (Thm. 3.1(2)), `nondet_catalytic_injectivity_and_cut_bound` (Thm. 2.3(2b)), `r15_strong_sound_nondet_packing` (Thm. 3.1(1a)), `r2_yes_only_nondet_cauchy_schwarz_packing` (Thm. 3.1(3) at $R=2$), and `am_catbwpeb_exact_polynomial_identities` (Thm. 2.3(3)).

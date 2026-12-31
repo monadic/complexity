@@ -8,8 +8,8 @@ Default (fast, ~1-2 min):
   21-paper public LaTeX/prose/link/bytecode hygiene audit.
 
 Optional flags:
-  --full   Also run the 4 heavy Paper 19-20 live zero-copy recursive suites
-           (99,054,118 live recursive catalytic calls, ~10 min total).
+  --full   Also run the 4 heavy Paper 19-20 live recursive catalytic suites
+           (~10 min total).
   --lean   Compile and strictly audit all 19 Pure Lean 4.37.1 modules under
            verification/lean/ (0 imports, 0 forbidden constructs, 0 warnings,
            standard Lean core axioms only).
@@ -42,7 +42,7 @@ HEAVY_PYTHON_SUITES = {
 
 ALLOWED_LEAN_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 
-# Expected exact `#print axioms` flagship counts per public Pure Lean 4.37.1 module
+# Expected exact `#print axioms` exported theorem counts per Lean 4.37.1 module
 EXPECTED_LEAN_MODULES = [
     ("AlgebraicAlternationAndFrobeniusLaws.lean", 6),
     ("AutomatonCounterexample.lean", 10),
@@ -297,6 +297,21 @@ def _audit_markdown_tables_and_math(path: str, txt: str, rel: str) -> list[str]:
     return errs
 
 
+def _strip_for_prose_bang_check(txt: str, is_html: bool) -> str:
+    """Remove code blocks, inline code, HTML tags, math, and factorials before checking prose '!'."""
+    s = re.sub(r"```.*?```", " ", txt, flags=re.DOTALL)
+    s = re.sub(r"`[^`\n]+`", " ", s)
+    if is_html:
+        s = re.sub(r"<pre\b[^>]*>.*?</pre>", " ", s, flags=re.DOTALL | re.I)
+        s = re.sub(r"<code\b[^>]*>.*?</code>", " ", s, flags=re.DOTALL | re.I)
+        s = re.sub(r"<[^>]+>", " ", s)
+    s = re.sub(r"\$\$.*?\$\$", " ", s, flags=re.DOTALL)
+    s = re.sub(r"\$[^$\n]+\$", " ", s)
+    s = re.sub(r"\b[A-Za-z0-9]+!", " ", s)
+    s = re.sub(r"!_[0-9]+", " ", s)
+    return s
+
+
 def run_public_hygiene_audit() -> tuple[bool, str]:
     """Verify 21-paper completeness, zero bytecode pollution, clean prose, and valid links."""
     t0 = time.time()
@@ -312,7 +327,7 @@ def run_public_hygiene_audit() -> tuple[bool, str]:
             if fn.endswith(".pyc"):
                 issues.append(f".pyc file found: {os.path.join(rpath, fn)}")
 
-    # 2. Exactly 21 LaTeX manuscripts, 21 summaries, and 21 PDFs
+    # 2. Exactly 21 LaTeX manuscripts, 21 summaries, and 21 PDFs; superseded docs removed
     tex_files = sorted(glob.glob(os.path.join(ROOT, "papers", "paper*.tex")))
     md_files = sorted(glob.glob(os.path.join(ROOT, "papers", "paper*.md")))
     pdf_files = sorted(glob.glob(os.path.join(ROOT, "docs", "pdfs", "paper*.pdf")))
@@ -322,21 +337,27 @@ def run_public_hygiene_audit() -> tuple[bool, str]:
         issues.append(f"Expected 21 .md summaries in papers/, found {len(md_files)}")
     if len(pdf_files) != 21:
         issues.append(f"Expected 21 .pdf files in docs/pdfs/, found {len(pdf_files)}")
+    for removed in ("RESEARCH-GUIDE.md", "reports"):
+        if os.path.exists(os.path.join(ROOT, removed)):
+            issues.append(f"Superseded path still present: {removed}")
 
     # 3. Editorial doctrine check on portal docs & all 21 papers (.tex + .md)
     portal_files = [
         os.path.join(ROOT, "README.md"),
         os.path.join(ROOT, "PRIMER.md"),
-        os.path.join(ROOT, "RESEARCH-GUIDE.md"),
         os.path.join(ROOT, "llms.txt"),
         os.path.join(ROOT, "docs", "llms.txt"),
         os.path.join(ROOT, "docs", "index.html"),
         os.path.join(ROOT, "docs", "primer.html"),
         os.path.join(ROOT, "papers", "README.md"),
-        os.path.join(ROOT, "reports", "README.md"),
+        os.path.join(ROOT, "verification", "README.md"),
     ]
+    shipped_py = {os.path.basename(p) for p in glob.glob(os.path.join(ROOT, "verification", "python", "*.py"))}
+    shipped_cpp = {os.path.basename(p) for p in glob.glob(os.path.join(ROOT, "verification", "cpp", "*.cpp"))}
+
     # Note: Scholarly AI research attribution ("Gemini Neon", "ChatGPT Astra",
     # "Claude Fable") is intentionally permitted; internal lab codes and paths remain blocked.
+    refereed_rx = re.compile(r"\brefereed\b", re.I)
     honest_rx = re.compile(r"\bhonest(?:ly)?\b", re.I)
     emdash_rx = re.compile(r"\u2014")
     host_path_rx = re.compile(r"/Users/")
@@ -345,7 +366,12 @@ def run_public_hygiene_audit() -> tuple[bool, str]:
         ("internal wave tag", re.compile(r"\bWave\s+(?:Z\d*|[A-Z]\d+|\d+)\b")),
         ("internal strike tag", re.compile(r"\bStrike\s+\d+\b")),
         ("internal 66-69 task code", re.compile(r"(?<![.\d])\b(?:66|67|68|69)[A-Z]\b|\b[A-Z](?:66|67|68|69)-")),
-        ("stale staging placeholder", re.compile(r"Technical review copy|staging pending", re.I)),
+        ("stale staging placeholder", re.compile(
+            r"Technical review copy|staging pending|pending final staging|planned but has not yet been released",
+            re.I,
+        )),
+        ("unresolved placeholder", re.compile(r"\[confirm\]|\bTODO\b")),
+        ("Paper 8 threshold overclaim", re.compile(r"pins down the three-round threshold|sharp below", re.I)),
     ]
 
     for path in portal_files + tex_files + md_files:
@@ -354,6 +380,8 @@ def run_public_hygiene_audit() -> tuple[bool, str]:
             continue
         txt = open(path, encoding="utf-8").read()
         rel = os.path.relpath(path, ROOT)
+        if refereed_rx.search(txt):
+            issues.append(f"Disallowed word 'refereed' in {rel}")
         if honest_rx.search(txt):
             issues.append(f"Disallowed word 'honest' in {rel}")
         if emdash_rx.search(txt):
@@ -364,19 +392,80 @@ def run_public_hygiene_audit() -> tuple[bool, str]:
             m = rx.search(txt)
             if m:
                 issues.append(f"Disallowed {label} ({m.group(0)!r}) in {rel}")
+        # Check referenced .py / .cpp script filenames exist in verification/
+        clean_for_scripts = re.sub(r"\\allowbreak(?:\{\}|\s+)", "", txt).replace("\\_", "_")
+        for sm in re.finditer(r"\b([A-Za-z0-9_]+\.(?:py|cpp))\b", clean_for_scripts):
+            fn = sm.group(1)
+            if fn == "verify_all.py":
+                continue
+            if fn.endswith(".py") and fn not in shipped_py:
+                issues.append(f"Unshipped Python script referenced in {rel}: {fn}")
+            elif fn.endswith(".cpp") and fn not in shipped_cpp:
+                issues.append(f"Unshipped C++ script referenced in {rel}: {fn}")
 
-    # 3b. Ensure llms.txt and docs/llms.txt are byte-for-byte identical
+    # 3a. Strict style standard check on portal files, front-row summaries, and front-row abstracts
+    style_banned_rx = re.compile(
+        r"\b(?:flagships?|cross-lane|dual-fork|killers?|gauntlet|hostile|shatters?|shattered|"
+        r"explod(?:e|es|ed|ing)|crush(?:es|ed|ing)?|slams?|slammed|breakthroughs?|miracles?|"
+        r"unbreakable|landmark|literally|rosetta|zero-copy|sealedbank|hardened|"
+        r"negative controls?|tectonic|mutants?|brutal|revolutionary|massive)\b",
+        re.I,
+    )
+    front_row_md = [
+        p for p in md_files
+        if re.search(r"paper(?:6|8|9|10|14|15|18)-", os.path.basename(p))
+    ]
+    for path in portal_files + front_row_md:
+        if not os.path.isfile(path):
+            continue
+        txt = open(path, encoding="utf-8").read()
+        rel = os.path.relpath(path, ROOT)
+        bm = style_banned_rx.search(txt)
+        if bm:
+            issues.append(f"Disallowed style term ({bm.group(0)!r}) in {rel}")
+        prose = _strip_for_prose_bang_check(txt, is_html=path.endswith(".html"))
+        if "!" in prose:
+            issues.append(f"Disallowed prose exclamation mark in {rel}")
+
+    front_row_tex = [
+        p for p in tex_files
+        if re.search(r"paper(?:6|8|9|14|15)-", os.path.basename(p))
+    ]
+    for path in front_row_tex:
+        txt = open(path, encoding="utf-8").read()
+        rel = os.path.relpath(path, ROOT)
+        am = re.search(r"\\begin\{abstract\}(.*?)\\end\{abstract\}", txt, flags=re.DOTALL)
+        if not am:
+            issues.append(f"Missing abstract block in {rel}")
+            continue
+        ab = am.group(1)
+        bm = style_banned_rx.search(ab)
+        if bm:
+            issues.append(f"Disallowed style term ({bm.group(0)!r}) in abstract of {rel}")
+        if "---" in ab:
+            issues.append(f"Disallowed TeX em-dash '---' in abstract of {rel}")
+        if "!" in _strip_for_prose_bang_check(ab, is_html=False):
+            issues.append(f"Disallowed prose exclamation mark in abstract of {rel}")
+
+    # 3b. README.md length cap and llms.txt byte-identity
+    readme_path = os.path.join(ROOT, "README.md")
+    if os.path.isfile(readme_path):
+        readme_words = len(open(readme_path, encoding="utf-8").read().split())
+        if readme_words >= 850:
+            issues.append(f"README.md exceeds 850-word cap ({readme_words} words)")
+
     llms_root = os.path.join(ROOT, "llms.txt")
     llms_docs = os.path.join(ROOT, "docs", "llms.txt")
     if os.path.isfile(llms_root) and os.path.isfile(llms_docs):
         if open(llms_root, "rb").read() != open(llms_docs, "rb").read():
             issues.append("llms.txt and docs/llms.txt differ (must be byte-for-byte identical)")
 
-    # 4. Relative link check + live GitHub Pages PDF/portal URL check
+    # 4. Relative link check + GitHub Pages and GitHub blob/tree URL checks
     md_link_rx = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
     html_href_rx = re.compile(r'href="([^"]+)"')
     gh_pages_prefix = "https://monadic.github.io/complexity/"
-    for path in [p for p in portal_files if p.endswith((".md", ".html"))] + md_files:
+    gh_repo_rx = re.compile(r"^https://github\.com/monadic/complexity/(?:blob|tree)/main/(.+)$")
+    for path in portal_files + md_files:
         if not os.path.isfile(path):
             continue
         txt = open(path, encoding="utf-8").read()
@@ -391,6 +480,17 @@ def run_public_hygiene_audit() -> tuple[bool, str]:
                         issues.append(
                             f"Broken GitHub Pages link in {os.path.relpath(path, ROOT)}: {target} "
                             f"(missing docs/{sub})"
+                        )
+                continue
+            gm = gh_repo_rx.match(target)
+            if gm:
+                sub = gm.group(1).split("#")[0].split("?")[0].rstrip("/")
+                if sub:
+                    resolved = os.path.normpath(os.path.join(ROOT, sub))
+                    if not os.path.exists(resolved):
+                        issues.append(
+                            f"Broken GitHub repo link in {os.path.relpath(path, ROOT)}: {target} "
+                            f"(missing {sub})"
                         )
                 continue
             if target.startswith(("http://", "https://", "mailto:", "#")):
@@ -492,11 +592,11 @@ def run_lean_verification() -> int:
         total_loc += loc
         total_thms += thms
         total_flagships += len(seen)
-        print(f"[PASS] {fname:44s} | {loc:4d} LOC | {thms:3d} thms | {len(seen):2d} flagships | {dt:5.2f}s")
+        print(f"[PASS] {fname:44s} | {loc:4d} LOC | {thms:3d} thms | {len(seen):2d} exported | {dt:5.2f}s")
 
     print(
         f"ALL {len(EXPECTED_LEAN_MODULES)}/{len(EXPECTED_LEAN_MODULES)} LEAN 4 MODULES PASSED "
-        f"({total_loc:,} LOC, {total_thms:,} thms/lemmas, {total_flagships} #print axioms flagships, "
+        f"({total_loc:,} LOC, {total_thms:,} thms/lemmas, {total_flagships} #print axioms exports, "
         f"{time.time() - t_all:.2f}s)."
     )
     return 0
@@ -536,7 +636,7 @@ def main() -> int:
         raise RuntimeError("Run without -O so all assertions are enforced.")
 
     parser = argparse.ArgumentParser(description="Master verification runner for monadic/complexity.")
-    parser.add_argument("--full", action="store_true", help="Include the 4 heavy Paper 19-20 live zero-copy suites (~10 min).")
+    parser.add_argument("--full", action="store_true", help="Include the 4 heavy Paper 19-20 live recursive catalytic suites (~10 min).")
     parser.add_argument("--lean", action="store_true", help="Compile and audit all 19 Pure Lean 4.37.1 modules.")
     parser.add_argument("--cpp", action="store_true", help="Compile all 9 C++17 companion drivers in a temp directory.")
     parser.add_argument("--all", action="store_true", help="Run --full, --lean, and --cpp together.")
@@ -579,8 +679,8 @@ def main() -> int:
     if skipped:
         print("-" * 78)
         print(
-            f"Note: {len(skipped)} heavy Paper 19-20 live zero-copy suites skipped in default mode "
-            f"(99,054,118 live recursive catalytic calls, ~10 min total). Run with --full to include:"
+            f"Note: {len(skipped)} heavy Paper 19-20 live recursive catalytic suites skipped in default mode "
+            f"(~10 min total). Run with --full to include:"
         )
         for s in skipped:
             print(f"  - verification/python/{s}")

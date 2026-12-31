@@ -18,7 +18,7 @@ Paper 6 develops an all-degree homogeneous Jacobian transport calculus valid in 
 
 ## 2. Headline Results (Compared to Prior Work)
 
-Building on Ben-Or and Cleve (1992), Bennett's reversible pebbling (1989), Buhrman-Cleve-Koucký-Loff-Speelman (2014), Cook and Mertz (2024), and Strassen (1969):
+Building on Ben-Or and Cleve (1988, 1992), Cleve (1990), Bennett's reversible pebbling (1989), Buhrman-Cleve-Koucký-Loff-Speelman (2014), Cook and Mertz (2024), and Strassen (1969):
 
 | Paper Result | Core Statement | Comparison / Sharp Boundary |
 |---|---|---|
@@ -51,10 +51,10 @@ Building on Ben-Or and Cleve (1992), Bennett's reversible pebbling (1989), Buhrm
 
 ## 5. Executable & Formal Verification (PDF, Python, Pure Lean 4)
 
-- **Manuscript & PDF:** [`paper6-catalytic-algebraic-pebbling.tex`](paper6-catalytic-algebraic-pebbling.tex) (compiled cleanly via Tectonic to `paper6-catalytic-algebraic-pebbling.pdf`).
+- **Manuscript & PDF:** [`paper6-catalytic-algebraic-pebbling.tex`](paper6-catalytic-algebraic-pebbling.tex) and [`paper6-catalytic-algebraic-pebbling.pdf`](https://monadic.github.io/complexity/pdfs/paper6-catalytic-algebraic-pebbling.pdf).
 - **Python 3 Verification Suites (stdlib only, `python3 -B`):**
   - `verify_catalytic_algebraic_pebbling.py`, `verify_catalytic_pebbling_wave2.py`, and `verify_catalytic_pebbling_wave3.py`: exact symbolic finite-field verification of scalar quadratics, clean-slack thresholds, Twin-Pass linear compilers, Three-Tier width-3 schedules, and degree $2^M$ lower-bound controls.
-- **C++17 Exhaustive Binary Search:** `wave3_search.cpp` and `p6binary.cpp` confirming the exact 6-MAC binary optimum for $(x_1 y_1,x_2 y_2)$ at $s=2,c=1$ over $\mathbb{F}_2$.
+- **C++17 Exhaustive Binary Search:** `wave3_search.cpp` confirming the five-gate binary infeasibility for $(x_1 y_1,x_2 y_2)$ at $s=2,c=1$ over $\mathbb{F}_2$ (small-case four-gate trial counts in Section 4 come from an earlier unarchived check and are subsumed by the five-gate search).
 - **Pure Lean 4.37.1 Mechanization (zero imports, zero Mathlib, zero `sorry`, standard Lean core axioms only):**
-  - `CatalyticTailCollapse.lean` (`332` lines, `8` theorems and lemmas; `4` `#print axioms` flagships): `MacStep.backward_collapse`, `MacProgram.homogeneous_tail_collapse`, `MacProgram.forward_degree_doubling`, and `MacProgram.front_and_tail_zero_for_deg_ge3`.
-  - `ThreeTierWidth3.lean` (`557` lines, `23` theorems and lemmas; `5` `#print axioms` flagships, `4` axiom-free and `three_tier_correct_all` using `[propext]` only): `tierD_step_exact`, `tierT_step_exact`, `tierS_step_exact`, `three_tier_correct_all` (parametric over every `CRing R`, every `ExprTree R`, and arbitrary dirty `(A,B,D)`), and `macT_fullBinTree_values` (`4, 20, 68, 220` for $h=1,2,3,4$).
+  - `CatalyticTailCollapse.lean` (`332` lines, `8` theorems and lemmas; `4` `#print axioms` checks): `MacStep.backward_collapse`, `MacProgram.homogeneous_tail_collapse`, `MacProgram.forward_degree_doubling`, and `MacProgram.front_and_tail_zero_for_deg_ge3`.
+  - `ThreeTierWidth3.lean` (`557` lines, `23` theorems and lemmas; `5` `#print axioms` checks, `4` axiom-free and `three_tier_correct_all` using `[propext]` only): `tierD_step_exact`, `tierT_step_exact`, `tierS_step_exact`, `three_tier_correct_all` (parametric over every `CRing R`, every `ExprTree R`, and arbitrary dirty `(A,B,D)`), and `macT_fullBinTree_values` (`4, 20, 68, 220` for $h=1,2,3,4$).

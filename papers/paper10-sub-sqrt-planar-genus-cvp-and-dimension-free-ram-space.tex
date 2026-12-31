@@ -60,8 +60,7 @@
 \title{\textbf{Oracle-Free Sub-Square-Root Space Evaluation\\of Bounded-Genus Circuits and Dimension-Free\\ $T^{2/3}$ Space Simulation of Multidimensional\\Turing Machines and RAMs}}
 
 \author{Alexis Richardson\\
-\small ConfigHub Inc.\ (\texttt{github.com/monadic/complexity})\\
-\small With AI research assistance from Gemini Neon, ChatGPT Astra, and Claude Fable}
+\small ConfigHub Inc.\ (\texttt{github.com/monadic/complexity})}
 
 \date{December 2026}
 
@@ -701,7 +700,7 @@ for $d$-D TMs and Bit-RAMs (for fixed $k,d$; note $Rw=O((b/u)\log T)\le O((T/u)\
 \end{proof}
 
 \begin{remark}[Single-Bank Compression and Sparse-Clock Generalization]\label{rem:one-bank}
-Model-assisted proof checks of Theorem~\ref{thm:ddim-ram}(2)--(3) (see Acknowledgments) showed that a \emph{single} dirty transcript bank already suffices without changing the asymptotic exponent: because the opening configuration and each round occupy disjoint chunk-aligned slots, during round $r\ge 1$ one scales only the slots belonging to $H_{e,r-1}$ by $\lambda\in\F_{Q^2}^\times$, invokes $\mathrm{Add}(e,r-1)$, accumulates $\mathrm{prod}\cdot\mathrm{pad}_r(Y)$ into the unscaled slots of round $r$ (using the same bank for $\mathtt{EvalCleanScalar}$, which restores all slots identically even while round $r$'s slots hold partial sums), reverses $\mathrm{Add}(e,r-1)$ and $\lambda^{-1}$, and finishes with one unscaled call $\mathrm{Add}(e,r-1)$ to install the earlier prefix. In addition, if a machine has $C\le (n+T+2)^{O(1)}$ bits of hot state and makes only $m$ paid backing-store reads of $v\le O(g)$ bits across $T$ physical ticks (with $g:=\lceil\log_2(n+T+2)\rceil$, ensuring chunk width $w=O(g)$, and all silent hot-register steps and writes replayed locally), applying the sparse-epoch recursion to the $m$ paid events yields deterministic space $O\bigl(C + g + ((m+1)^2 v^2 g)^{1/3}\bigr)$.
+A \emph{single} dirty transcript bank already suffices for Theorem~\ref{thm:ddim-ram}(2)--(3) without changing the asymptotic exponent: because the opening configuration and each round occupy disjoint chunk-aligned slots, during round $r\ge 1$ one scales only the slots belonging to $H_{e,r-1}$ by $\lambda\in\F_{Q^2}^\times$, invokes $\mathrm{Add}(e,r-1)$, accumulates $\mathrm{prod}\cdot\mathrm{pad}_r(Y)$ into the unscaled slots of round $r$ (using the same bank for $\mathtt{EvalCleanScalar}$, which restores all slots identically even while round $r$'s slots hold partial sums), reverses $\mathrm{Add}(e,r-1)$ and $\lambda^{-1}$, and finishes with one unscaled call $\mathrm{Add}(e,r-1)$ to install the earlier prefix. In addition, if a machine has $C\le (n+T+2)^{O(1)}$ bits of hot state and makes only $m$ paid backing-store reads of $v\le O(g)$ bits across $T$ physical ticks (with $g:=\lceil\log_2(n+T+2)\rceil$, ensuring chunk width $w=O(g)$, and all silent hot-register steps and writes replayed locally), applying the sparse-epoch recursion to the $m$ paid events yields deterministic space $O\bigl(C + g + ((m+1)^2 v^2 g)^{1/3}\bigr)$.
 \end{remark}
 
 \subsection{Oblivious Multidimensional TMs, Bit-RAMs, and Word-RAMs via Compulsory RMW}\label{sec:oblivious-rmw}
@@ -852,7 +851,7 @@ All results in this paper are deterministic \emph{space} upper bounds with unres
 
 \section{Open Problems}\label{sec:open-problems}
 
-Three concrete questions remain open across geometric circuit evaluation and multidimensional simulation:
+The first of the three questions below has since been answered for circuit evaluation by our later paper on minor-closed circuit classes, which evaluates every $K_h$-minor-free circuit in space $O_h(T^{2/5}(\log T)^{1/5})$ with no bound on the number of hubs. The other two remain open:
 \begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
   \item \textbf{Unbounded-fan-out $K_h$-minor-free circuits with many hubs and removing $\log^{6/5} T$.} Theorem~\ref{thm:genus-cvp}(1) resolves all $(\tilde{g},k)$-apex circuits (including the apex grid), Theorem~\ref{thm:genus-cvp}(2) resolves $K_h$-minor-free circuits with up to $O(T^{2/5}(\log T)^{7/5})$ arbitrary-fan-out hubs, Theorem~\ref{thm:splitting-barrier} rules out local bounded-degree vertex-splitting reductions, and Proposition~\ref{prop:log-barrier} bounds the logarithmic factor for the stored-list construction from below by $(\log T)^{7/5}$. For a connected $n$-vertex $K_h$-minor-free graph $G$ of unbounded degree and $N\le n$, does $G$ always admit a balanced separator $S$ of $O_h(n/\sqrt{N})$ vertices determined by an $O_h(\sqrt{N}\cdot\polylog\,n)$-bit verifiable descriptor? A positive answer would extend Theorem~\ref{thm:genus-cvp}(2) to arbitrarily many hubs via Lemma~\ref{lem:in-boundary-sdiv}; more ambitiously, an $O_h(\log T)$-bit verifiable descriptor for $K_h$-minor-free separators would remove the $\log^{6/5} T$ gap between parts~(1) and~(2) of Theorem~\ref{thm:genus-cvp}.
   \item \textbf{Improving below $T^{2/3}$ for Bit-RAMs or $d\ge 2$ multitape Turing machines.} By Proposition~\ref{prop:round-ceiling}, unequal rounds and unequal epochs cannot improve below exponent $2/3$ inside the current round design, and by Theorem~\ref{thm:short-reread}, machines without rereads younger than $\lceil\sqrt{T\log T}\rceil$ steps already run in $O_{k,d}(\sqrt{T\log T})$ space via two banks. Can a $b$-step epoch with arbitrary intra-window rereads be simulated deterministically at stack cost $o(\sqrt{b\log T})$ per epoch, thereby simulating non-oblivious $T$-time Bit-RAMs or multi-tape/multi-head $d$-dimensional Turing machines ($d\ge 2$) in $O(T^{2/3-\varepsilon})$ space?
@@ -860,7 +859,7 @@ Three concrete questions remain open across geometric circuit evaluation and mul
 \end{enumerate}
 
 \section*{Code and Reproducibility}
-\begingroup\raggedright All finite controls are implemented in standalone zero-dependency Python~3 verification suites (including \texttt{verify\_\allowbreak{}planar\_\allowbreak{}cvp\_\allowbreak{}multihead\_\allowbreak{}and\_\allowbreak{}stack\_\allowbreak{}book.py}, \texttt{verify\_\allowbreak{}paper10\_\allowbreak{}11\_\allowbreak{}rev2\_\allowbreak{}apex\_\allowbreak{}short\_\allowbreak{}reread\_\allowbreak{}and\_\allowbreak{}golden\_\allowbreak{}ratio.py}, and the standalone epoch-batching, genus-planarization, and sparse-epoch control suites described in Section~\ref{sec:mech}) together with the companion pure Lean~4.37.1 module \texttt{GeometricCatalyticSimulation.lean}. A versioned public archive of the reviewed sources at \texttt{github.com/monadic/complexity} is pending final staging.\par\endgroup
+\begingroup\raggedright All finite controls are implemented in standalone zero-dependency Python~3 verification suites (including \texttt{verify\_\allowbreak{}planar\_\allowbreak{}cvp\_\allowbreak{}multihead\_\allowbreak{}and\_\allowbreak{}stack\_\allowbreak{}book.py}, \texttt{verify\_\allowbreak{}paper10\_\allowbreak{}11\_\allowbreak{}rev2\_\allowbreak{}apex\_\allowbreak{}short\_\allowbreak{}reread\_\allowbreak{}and\_\allowbreak{}golden\_\allowbreak{}ratio.py}, and the standalone epoch-batching, genus-planarization, and sparse-epoch control suites described in Section~\ref{sec:mech}) together with the companion pure Lean~4.37.1 module \texttt{GeometricCatalyticSimulation.lean}. All verification scripts and Lean~4 sources are published at \url{https://github.com/monadic/complexity}.\par\endgroup
 
 \section*{Acknowledgments and AI-Assistance Disclosure}
 This work was conducted in collaboration with multiple large language model systems (Gemini Neon, ChatGPT Astra, and Claude Fable) used for proof exploration, model-assisted proof checks, counterexample discovery (including the five-vertex directed-boundary, planar checkerboard disconnected-leaf, partial-chunk Lagrange degree-leak, multi-head aliasing, and conditional-store counterexamples, as well as the single-bank simplification, universal apex-grid vertex-splitting obstruction, two-bank no-short-reread simulation, and exact round-design ceiling), drafting, and generating executable verification scripts and companion Lean~4 component proofs. As detailed in Section~\ref{sec:mech}, the Lean~4.37.1 file \texttt{GeometricCatalyticSimulation.lean} kernel-checks the algebraic and combinatorial component lemmas ($\F_{16}$ constant-term extraction, three-bank and single-bank restoration, degree safety~\eqref{eq:sparse-epoch-deg}, Example~\ref{ex:five-vertex}, planar fan-out degree/size bounds, rational exponent and AM--GM balances, and Euler-characteristic edge-partition arithmetic) rather than full asymptotic Turing-machine semantics. The mathematical definitions, theorem statements, proofs, and computational revisions in this open preprint remain subject to ongoing independent review, verification, and replication.
@@ -871,7 +870,7 @@ E.~Allender and M.~Mahajan, \emph{The complexity of planarity testing}, Inf.\ Co
 \bibitem{AlonSeymourThomas1990}
 N.~Alon, P.~Seymour, and R.~Thomas, \emph{A separator theorem for nonplanar graphs}, J.\ Amer.\ Math.\ Soc.\ \textbf{3}(4) (1990), 801--808 (preliminary version in Proc.\ 22nd STOC, 1990).
 \bibitem{AnthropicCryptoNote000162}
-Anthropic Crypto-Notes, \emph{Random-access time $t$ fits in space about $t^{2/3}$}, Note~000162, \texttt{github.com/anthropics/crypto-notes}, December 2026.
+Anthropic, \emph{Random-access time $t$ fits in space about $t^{2/3}$}, Crypto-Notes Note~000162, directory \texttt{notes/000162-ram-time-in-less-space}, \texttt{github.com/anthropics/crypto-notes}, 22~December 2026. Not peer reviewed.
 \bibitem{BCKLS2014}
 H.~Buhrman, R.~Cleve, M.~Kouck\'y, B.~Loff, and F.~Speelman, \emph{Computing with a full memory: Catalytic space}, Proc.\ 46th STOC (2014), 857--866.
 \bibitem{CKS1981}
@@ -903,7 +902,7 @@ W.~Mader, \emph{Homomorphieeigenschaften und mittlere Kantendichte von Graphen},
 \bibitem{MoharThomassen2001}
 B.~Mohar and C.~Thomassen, \emph{Graphs on Surfaces}, Johns Hopkins University Press, 2001.
 \bibitem{OpenAILean137}
-OpenAI Math Formalization, \emph{One-tape Turing machine space simulation (Lean~137)}, \texttt{github.com/openai/math}, 2026.
+OpenAI, \emph{Simulating one-tape time in two-fifths-power space}, Lean~4 statement in \texttt{lean/ComparatorChallenges/OneTapeSpace.lean} and proof in \texttt{lean/OAI/Computability/SpaceSimulation/Main.lean}, \texttt{github.com/openai/math}, 8~October 2026. Not peer reviewed.
 \bibitem{Reingold2008}
 O.~Reingold, \emph{Undirected connectivity in log-space}, J.\ ACM \textbf{55}(4) (2008), Art.~17.
 \bibitem{Savitch1970}

@@ -102,8 +102,7 @@ Path-Calculus Board Algebras, Deterministic-Cache\\
 Bit-RAM Compression, and Non-Abelian $A_5$ Holonomy}}
 
 \author{Alexis Richardson\\
-\small ConfigHub Inc.\ (\texttt{github.com/monadic/complexity})\\
-\small With AI research assistance from Gemini Neon, ChatGPT Astra, and Claude Fable}
+\small ConfigHub Inc.\ (\texttt{github.com/monadic/complexity})}
 
 \date{December 2026}
 
@@ -112,7 +111,7 @@ Bit-RAM Compression, and Non-Abelian $A_5$ Holonomy}}
 \maketitle
 
 \begin{abstract}
-We synthesize five lines of research in deterministic catalytic space simulation, path-calculus complexity, compositional board architectures, working-set memory compression, and non-abelian holonomy into a single mathematical framework: \emph{Quantitative Catalytic Linear--Nonlinear Dependent Type Theory} ($\QCLNL$). Within $\QCLNL$, catalytic memory borrowing is typed as a strictly linear morphism $C \otimes A \multimap C \otimes B$ carrying an exact bit-for-bit restoration witness, while auxiliary free-return budgets correspond to Girard's bounded-exponential grades ($!_0, !_1, !_2$). Adaptive possible-worlds branching is governed by dependent $\Sigma/\Pi$ non-commutativity and weighted coproducts $\bigoplus_\pi p_\pi \cdot A_\pi$, multi-tape interactions stratify along linear logic's connectives ($\oplus < \& < \times_T$), and computational lower bounds become constructive type-uninhabitedness theorems ($\IsEmpty(\Solver(Y, w))$) via quantitative logical relations.
+We synthesize five lines of research in deterministic catalytic space simulation, path-calculus complexity, compositional board architectures, working-set memory compression, and non-abelian holonomy into a single mathematical framework: \emph{Quantitative Catalytic Linear--Nonlinear Dependent Type Theory} ($\QCLNL$). Within $\QCLNL$, catalytic memory borrowing is typed as a strictly linear morphism $C \otimes A \multimap C \otimes B$ carrying an exact bit-for-bit restoration witness, while auxiliary free-return budgets correspond to Girard's bounded-exponential grades ($!_0, !_1, !_2$). Adaptive possible-worlds branching is governed by dependent $\Sigma/\Pi$ non-commutativity and weighted coproducts $\bigoplus_\pi p_\pi \cdot A_\pi$, multi-tape interactions stratify along linear logic's connectives ($\oplus < \& < \times_T$), and a lower bound, once proved on paper and supplied as a hypothesis, can be restated as emptiness of a solver type ($\IsEmpty(\Solver(Y, w))$). The Lean development derives no lower bound and does not model machines or measure space.
 
 Building on this unified language, we establish complete, self-contained proofs across five interlocking fronts. First, we formalize $\QCLNL$'s linear catalytic morphism algebra, prove the Fundamental Lemma of Quantitative Logical Relations, and derive an abstract and concrete solver uninhabitedness engine (Section~\ref{sec:qclnl}). Second, we lift non-oblivious multi-tape compression from head reversals to the path-calculus one-free-return profile $F_r(\Sigma_{\mathrm{aux}})$, achieving deterministic space $\min_{r \ge 1} O_{q,h}((F_r + 1)^{3/5} T^{2/5}(r + L)^{2/5} L^{1/5} + (F_r + 1)^{2/3} T^{1/3}(r + L)^{2/3} + (F_r + 1) L)$ ($L := \log_2(T + 2)$). This strictly beats Williams's $O(\sqrt{T\log T})$ bound across the exact open polygon $4\rho + 6\phi < 1$ (including a new full-span $k = \Theta(T)$ zig-zag regime) and forces simultaneous $\DSPACE(n)$ lower bounds on $F_{O(\log T)}$ and $\Lambda$ on both tapes. We also separate $!_1$ from $!_2$ and zero movement entropy ($H(\Sigma_2) = 0$) via an explicit oblivious $3$-visit two-tape Bene\v{s} machine whose dependency graph has treewidth $\tw(G_{\mathrm{Ben}}(m)) \ge m/4 - 1$, contrasted with an $m = 1$ oblivious cutwidth escape (Section~\ref{sec:path-calc}).
 
@@ -237,7 +236,7 @@ Thm.~\ref{thm:board-algebra}, Prop.~\ref{prop:coupling-taxonomy}; Flagships~2 \&
 Working-set cache $C_s$ carried in dirty bank &
 Linearly framed bank state with $S_3$ projection &
 $C_s$ never enters the nonlinear clean stack ($0$ stack bits); short misses stay local inside the clean leaf; Belady guessing triggers char-$2$ annihilation. &
-Thms.~\ref{thm:cache-ram}--\ref{thm:belady-barrier}; live $23.24\text{M}$-call zero-copy audit \\
+Thms.~\ref{thm:cache-ram}--\ref{thm:belady-barrier}; live $23.24\text{M}$-call cache-suite audit (Suite~2 of $92.89\text{M}$ total) \\
 \midrule
 Field / gauge invariance \& stage hiding &
 System~F parametricity $\forall \alpha.\; \tau(\alpha)$ &
@@ -661,7 +660,7 @@ Across time-$T$ deterministic simulations ($T \ge 2$), the three linear-logic co
   \item \emph{Stratified phase coupling ($\&$, single-tape, $!_1$ with $4\rho + 6\phi < 1$, or oblivious $\cw = O(1)$):} space $O(T^{2/5} L^{3/5})$ (tenth power $T^4 L^6$);
   \item \emph{Entangled pullback product ($\times_T$, general coupled two-tape or $!_2$ Bene\v{s} networks):} any two-factor time decomposition $a \cdot b \ge T$ obeys $(a + b)^2 \ge 4 T$ and $\max(a, b)^2 \ge T$ (and by Theorem~\ref{thm:benes-sep}(1), $\tw(G_{\mathrm{Ben}}(m)) \ge m/4 - 1$ locks block-separator space at $\Omega(\sqrt{T/\log T})$), tenth power $\widetilde{\Omega}(T^5)$.
 \end{enumerate}
-For every $T \ge 2$, the strict polynomial separation $T^2 < T^4 < T^5$ holds unconditionally.
+These are three upper bounds reached by three constructions. The inequality $T^2 < T^4 < T^5$ between their tenth powers is arithmetic and separates no machine classes.
 \end{proposition}
 
 \emph{Conceptual insight.} Linear logic predicts the three asymptotic regimes before a single Turing machine step is simulated. Disjoint sub-computations ($\oplus$) never share cross-time state and compress to $T^{1/5}$, whereas stratified sub-computations ($\&$) interact only across low-width boundaries and compress to $T^{2/5}$. Entangled sub-computations ($\times_T$) require simultaneous memory of two orthogonal dimensions and hit the exact AM--GM square-root floor $T^{1/2}$.
@@ -726,7 +725,7 @@ In particular, the epoch-independent parameter-free headline bound is
 \begin{equation}\label{eq:cache-ram-pf}
   S_{\mathrm{cache}}^{\mathrm{PF}}(T, s, W_e, M_a) \;=\; O_k\!\left(s L \;+\; \min\!\Bigl\{W_e L,\; \bigl(\sqrt{W_e} + (W_e M_a)^{1/3}\bigr) L,\; M_a^{2/3} L^{2/3}\Bigr\}\right).
 \end{equation}
-Writing $s = T^\beta$, $W_e = T^{\alpha_e}$, $M_a = T^{\mu_a}$, and $M_s = T^{\mu_s}$ ($\alpha_e \le \mu_a$),~\eqref{eq:cache-ram-pf} strictly beats Williams's $O(\sqrt{T\log T})$ bound (and $O(T^{2/3})$ Bit-RAM bounds even when raw $W = M = T$) across the exact open region
+Writing $s = T^\beta$, $W_e = T^{\alpha_e}$, $M_a = T^{\mu_a}$, and $M_s = T^{\mu_s}$ ($\alpha_e \le \mu_a$),~\eqref{eq:cache-ram-pf} is below $\sqrt{T\log T}$ (a reference curve only: Williams's bound of that form is for multitape machines) and below the $O(T^{2/3})$ bounds for Bit-RAMs, even when raw $W = M = T$, across the open region
 \begin{equation}\label{eq:cache-sub-sqrt}
   \beta \;<\; \frac{1}{2} \qquad\text{and}\qquad \left(\alpha_e \;<\; \frac{1}{2} \quad\text{or}\quad \alpha_e + \mu_a \;<\; \frac{3}{2}\right),
 \end{equation}
@@ -1182,7 +1181,7 @@ Four concrete mathematical frontiers emerge directly from our synthesis:
 \end{enumerate}
 
 \section*{Code and Reproducibility}
-\begingroup\raggedright All live zero-copy recursive catalytic simulations, AST zero-copy audits, exact rational linear-programming dual certificates, oblivious Bene\v{s} treewidth witnesses, constructive Maurer--Rhodes $A_5$ spikes, and negative controls summarized in Table~\ref{tab:verification-suites} are implemented in two standalone zero-dependency Python~3 verification suites, accompanied by the standalone pure zero-Mathlib Lean~4.37.1 module \texttt{Catalytic\allowbreak{}Linear\allowbreak{}Type\allowbreak{}Witnesses.lean} documented in Section~\ref{sec:lean}. A versioned archive of the reviewed sources is pending final public staging.\par\endgroup
+\begingroup\raggedright All live zero-copy recursive catalytic simulations, AST zero-copy audits, exact rational linear-programming dual certificates, oblivious Bene\v{s} treewidth witnesses, constructive Maurer--Rhodes $A_5$ spikes, and negative controls summarized in Table~\ref{tab:verification-suites} are implemented in two standalone zero-dependency Python~3 verification suites, accompanied by the standalone pure zero-Mathlib Lean~4.37.1 module \texttt{Catalytic\allowbreak{}Linear\allowbreak{}Type\allowbreak{}Witnesses.lean} documented in Section~\ref{sec:lean}. All verification scripts and Lean~4 sources are published at \url{https://github.com/monadic/complexity}.\par\endgroup
 
 \section*{Acknowledgments and AI-Assistance Disclosure}
 This work was conducted in collaboration with multiple large language model systems (Gemini Neon, ChatGPT Astra, and Claude Fable). The models assisted with proof exploration, independent proof auditing, structural edge-case discovery, manuscript drafting, and preparation of the standalone Python~3 verification suites and pure zero-Mathlib Lean~4 formalization documented in Section~\ref{sec:verification}. Specific technical refinements developed in this collaboration include the exact sign refinement $g_L g_R^{-1} \in Z(G)$ versus $g_L g_R \in Z(G)$ in the quadratic and canonical commutator stabilizer laws, the $C_G([G, G])$ distinction for full arbitrary-mask commutator gauges, the exact three-regime continuous boundary $B_p L^3 = w^4$ and direct-window $B_p \le w$ accounting in $F_r$-phase compression, the $E \cdot s L$ stack blowup of naive cache nesting and its elimination via $3$-bank $S_3$ header carry in Design~C, the Tape-$1$/RAM cross-term $T^{1/4}\hat{s}^{1/4} M_a^{1/4} L^{3/4}$ in \texttt{H-B}, and characteristic-$2$ \texttt{L2}-annihilation under free victim-slot guessing for Belady $\MIN(s)$. Independent review, verification, and replication of the proofs and computational artifacts remain ongoing in this open preprint.

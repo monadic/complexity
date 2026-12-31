@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Computational Complexity Preprints · monadic/complexity</title>
+  <title>Space-Efficient Simulation and Related Lower Bounds &middot; monadic/complexity</title>
   <style>
     :root {
       --bg: #fafaf8;
@@ -37,191 +37,79 @@
       color: var(--ink);
       line-height: 1.58;
     }
-    .wrap {
-      max-width: 980px;
-      margin: 0 auto;
-      padding: 2.8rem 1.4rem 4rem;
-    }
-    header {
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 1.6rem;
-      margin-bottom: 2rem;
-    }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 2.8rem 1.4rem 4rem; }
+    header { border-bottom: 1px solid var(--border); padding-bottom: 1.6rem; margin-bottom: 2rem; }
     h1 {
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: 2rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      margin: 0 0 0.5rem;
+      font-family: Georgia, "Times New Roman", serif; font-size: 2rem; font-weight: 700;
+      letter-spacing: -0.02em; margin: 0 0 0.5rem;
     }
-    .lead {
-      color: var(--muted);
-      font-size: 1.02rem;
-      margin: 0 0 1.1rem;
-      max-width: 80ch;
+    .lead { color: var(--muted); font-size: 1.0rem; margin: 0 0 1rem; max-width: 82ch; }
+    .scope {
+      border-left: 3px solid var(--accent); background: var(--accent-soft);
+      padding: 0.75rem 1rem; border-radius: 0 8px 8px 0; margin: 1rem 0 1.2rem;
+      font-size: 0.9rem; color: var(--ink);
     }
-    .stats {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.6rem;
-      margin-bottom: 1.1rem;
-    }
+    .stats { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1.1rem; }
     .pill {
-      display: inline-block;
-      font-size: 0.82rem;
-      font-weight: 600;
-      padding: 0.28rem 0.68rem;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--ink);
+      display: inline-block; font-size: 0.82rem; font-weight: 600;
+      padding: 0.28rem 0.68rem; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--card); color: var(--ink);
     }
-    .pill.lean {
-      color: var(--badge-lean);
-      background: var(--badge-lean-bg);
-      border-color: transparent;
-    }
-    .portal-nav {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.6rem;
-    }
+    .pill.lean { color: var(--badge-lean); background: var(--badge-lean-bg); border-color: transparent; }
+    .portal-nav { display: flex; flex-wrap: wrap; gap: 0.6rem; }
     h2 {
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: 1.38rem;
-      margin: 2.3rem 0 1rem;
+      font-family: Georgia, "Times New Roman", serif; font-size: 1.38rem;
+      margin: 2.3rem 0 0.5rem;
     }
-    .start-box {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1.3rem 1.4rem;
-      margin-bottom: 2rem;
+    .tier-note { color: var(--muted); font-size: 0.92rem; margin: 0 0 1.1rem; max-width: 82ch; }
+    .summary-table {
+      width: 100%; border-collapse: collapse; margin: 0.8rem 0 1.8rem; font-size: 0.86rem;
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
     }
-    .start-box h2 {
-      margin: 0 0 0.65rem;
-      font-size: 1.28rem;
+    .summary-table th, .summary-table td {
+      text-align: left; padding: 0.55rem 0.7rem; border-bottom: 1px solid var(--border); vertical-align: top;
     }
-    .ideas {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
-      gap: 0.85rem;
-      margin: 0.8rem 0 1.2rem;
-    }
-    .idea {
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 0.85rem 0.95rem;
-      background: var(--bg);
-    }
-    .idea strong {
-      display: block;
-      font-size: 0.9rem;
-      color: var(--accent);
-      margin-bottom: 0.3rem;
-    }
-    .idea p {
-      margin: 0;
-      font-size: 0.86rem;
-      color: var(--muted);
-    }
-    .tracks {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 0.7rem;
-      border-top: 1px solid var(--border);
-      padding-top: 0.95rem;
-      font-size: 0.86rem;
-    }
-    .tracks div strong {
-      display: block;
-      margin-bottom: 0.2rem;
-      color: var(--ink);
-    }
-    .tracks div span { color: var(--muted); }
-    .grid {
-      display: grid;
-      gap: 1rem;
-    }
+    .summary-table th { background: var(--bg); font-weight: 600; font-size: 0.8rem; }
+    .summary-table tr:last-child td { border-bottom: none; }
+    .grid { display: grid; gap: 1rem; }
     .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 1.15rem 1.3rem;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 1.15rem 1.3rem;
     }
     .card-head {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 0.5rem;
-      margin-bottom: 0.35rem;
+      display: flex; flex-wrap: wrap; align-items: baseline;
+      justify-content: space-between; gap: 0.5rem; margin-bottom: 0.35rem;
     }
     .paper-num {
-      font-size: 0.78rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--accent);
+      font-size: 0.78rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--accent);
     }
     .cats {
-      font-size: 0.78rem;
-      color: var(--muted);
+      font-size: 0.78rem; color: var(--muted);
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     }
     .card h3 {
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: 1.12rem;
-      line-height: 1.35;
-      margin: 0.15rem 0 0.5rem;
+      font-family: Georgia, "Times New Roman", serif; font-size: 1.1rem;
+      line-height: 1.35; margin: 0.15rem 0 0.5rem;
     }
-    .card p {
-      margin: 0 0 0.8rem;
-      color: var(--muted);
-      font-size: 0.94rem;
-    }
-    .links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.55rem;
-      align-items: center;
-    }
+    .card p { margin: 0 0 0.8rem; color: var(--muted); font-size: 0.93rem; }
+    .links { display: flex; flex-wrap: wrap; gap: 0.55rem; align-items: center; }
     a.btn {
-      display: inline-block;
-      font-size: 0.82rem;
-      font-weight: 600;
-      text-decoration: none;
-      padding: 0.3rem 0.65rem;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      color: var(--accent);
-      background: var(--accent-soft);
+      display: inline-block; font-size: 0.82rem; font-weight: 600; text-decoration: none;
+      padding: 0.3rem 0.65rem; border-radius: 6px; border: 1px solid var(--border);
+      color: var(--accent); background: var(--accent-soft);
     }
-    a.btn.primary {
-      background: var(--accent);
-      color: #ffffff;
-      border-color: var(--accent);
-    }
-    a.btn.lean {
-      color: var(--badge-lean);
-      background: var(--badge-lean-bg);
-      border-color: transparent;
-    }
+    a.btn.primary { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+    a.btn.lean { color: var(--badge-lean); background: var(--badge-lean-bg); border-color: transparent; }
     a.btn:hover { opacity: 0.88; }
     code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.88em;
-      background: var(--card);
-      border: 1px solid var(--border);
-      padding: 0.1rem 0.35rem;
-      border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88em;
+      background: var(--card); border: 1px solid var(--border);
+      padding: 0.1rem 0.35rem; border-radius: 4px;
     }
     footer {
-      margin-top: 3rem;
-      padding-top: 1.2rem;
-      border-top: 1px solid var(--border);
-      color: var(--muted);
-      font-size: 0.86rem;
+      margin-top: 3rem; padding-top: 1.2rem; border-top: 1px solid var(--border);
+      color: var(--muted); font-size: 0.86rem;
     }
     footer a { color: var(--accent); text-decoration: none; }
   </style>
@@ -229,87 +117,351 @@
 <body>
   <div class="wrap">
     <header>
-      <h1>Computational Complexity Preprints</h1>
-      <p class="lead" style="margin-bottom:0.65rem;color:var(--ink);font-size:0.95rem;">
-        <strong>Author:</strong> Alexis Richardson, ConfigHub Inc. (<code>github.com/monadic/complexity</code>) &middot;
-        <em>With AI research assistance from Gemini Neon, ChatGPT Astra, and Claude Fable</em>
+      <h1>Space-Efficient Simulation and Related Lower Bounds</h1>
+      <p class="lead" style="margin-bottom:0.55rem;color:var(--ink);font-size:0.95rem;">
+        <strong>Author:</strong> Alexis Richardson, ConfigHub Inc. (<code>github.com/monadic/complexity</code>). With AI research assistance from Gemini Neon, ChatGPT Astra and Claude Fable.<br>
+        <strong>Status:</strong> AI-assisted preprints; cross-checked by three AI systems; not peer reviewed.
       </p>
       <p class="lead">
-        Twenty-one standalone, refereed computational complexity preprints pursuing two classic questions: how far borrowing and restoring pre-filled ("catalytic") memory can compress deterministic computation below &radic;T space (toward sharper time-versus-space separations), and how direct probabilistic, geometric, and non-abelian invariants can force superlinear multi-tape running time without simulating rival programs.
-        Every paper compiles with zero Tectonic warnings and is backed by reproducible Python 3, C++17, and zero-import Pure Lean 4.37.1 verification suites.
+        Twenty-one preprints in computational complexity and the code that checks their finite steps. Building on catalytic computing and Williams&rsquo;s 2025 O(&radic;(T log T)) simulation for multitape Turing machines, we ask how far below &radic;T deterministic space can go on restricted machines and circuits, and which time lower bounds follow.
       </p>
+      <div class="scope">
+        <strong>Scope note:</strong> No claims are made on <code>P</code> vs. <code>NP</code>, <code>L</code> vs. <code>P</code>, or <code>P</code> vs. <code>PSPACE</code>. Every separation governs an explicit bounded-resource model, and every sub-&radic;T simulation runs in super-polynomial time. All main proofs are on paper; the Lean 4 modules check finite algebraic, arithmetic and counting steps, not Turing machines or asymptotic space.
+      </div>
       <div class="stats">
-        <span class="pill">21 Refereed Preprints (0 Tectonic warnings)</span>
-        <span class="pill">46 Zero-Dependency Python 3 Suites</span>
-        <span class="pill lean">19 Pure Lean 4.37.1 Modules (49,155 LOC &middot; 1,959 Theorems &middot; Zero Mathlib &middot; Zero sorry)</span>
+        <span class="pill">21 AI-assisted preprints (not peer reviewed)</span>
+        <span class="pill">46 Python 3 Replay Suites</span>
+        <span class="pill lean">19 Lean 4.37.1 Modules (zero imports, finite/arithmetic steps)</span>
         <span class="pill">9 C++17 Drivers</span>
       </div>
       <div class="portal-nav">
-        <a class="btn primary" href="primer.html">Intuition-First Primer (Toy Examples &amp; Diagrams)</a>
-        <a class="btn" href="https://github.com/monadic/complexity/blob/main/RESEARCH-GUIDE.md">Plain-Text Research Guide</a>
-        <a class="btn" href="llms.txt">AI-Agent Index (llms.txt)</a>
-        <a class="btn lean" href="https://github.com/monadic/complexity/tree/main/verification/lean">Browse 19 Lean 4.37.1 Modules</a>
+        <a class="btn primary" href="primer.html">Intuition-First Primer</a>
+        <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/README.md">Tiered Paper Index</a>
+        <a class="btn lean" href="https://github.com/monadic/complexity/blob/main/verification/README.md">Verification Scope</a>
+        <a class="btn" href="llms.txt">llms.txt</a>
         <a class="btn" href="https://github.com/monadic/complexity">GitHub Repository</a>
       </div>
     </header>
 
-    <section class="start-box">
-      <h2>Start Here: Goal, Core Ideas, Headline Results, &amp; Active Plan</h2>
-      <div class="ideas">
-        <div class="idea">
-          <strong>1. The Goal &amp; Big Picture</strong>
-          <p>We pursue two open problems: pushing catalytic space simulation strictly below Williams&rsquo;s O(&radic;(T log T)) bound to sharpen time-versus-space separations (toward P vs. PSPACE), and proving direct superlinear time lower bounds on multi-tape Turing machines without diagonalization. No claims are made on P vs. NP, L vs. P, or P vs. PSPACE.</p>
-        </div>
-        <div class="idea">
-          <strong>2. Our Core Ideas</strong>
-          <p>An input is a read-only <em>book</em>, and an algorithm plays a <em>spelling bee</em> carving the universe &Omega; of possible worlds into consistent fibers. We fuse a Bayesian and Markov path calculus (fractional bits, parallel path sums, counterfactual sharing) with sheaf geometry, 4-cycle holonomy over the non-abelian simple group A<sub>5</sub>, catalytic Williams spacetime boards, and Curry&ndash;Howard linear types.</p>
-        </div>
-        <div class="idea">
-          <strong>3. Main Results Proved &amp; Still Open</strong>
-          <p><strong>Proved (Papers 1&ndash;21 + Lean 4):</strong> T<sup>2/5</sup> space for non-oblivious 1-tape TMs and all minor-free circuits; sub-T<sup>2/5</sup> and sub-T<sup>3/8</sup> bounded-defect serpentine circuits; sub-&radic;T bounded-reversal multi-tape TMs and cached Bit-RAMs; near-linear Frobenius barriers and exact SAT/PH phase maps; exponential communication gaps between equal-entropy summaries; and &Omega;(N<sup>4/3</sup>) direct-contact multi-tape bounds. <strong>Active under audit:</strong> identical-path-distribution books with polynomial work gaps (n<sup>1/2</sup> vs. n<sup>3/4</sup>) and linear treewidth &Omega;(N) on verdict-ancestor prediction errors alone. <strong>Open:</strong> general planar circuits below T<sup>2/5</sup>, unrestricted 2-tape compression below &radic;(T log T), and coding-capable superlinear multi-tape time.</p>
-        </div>
-        <div class="idea">
-          <strong>4. Tools We Use &amp; Active Plan</strong>
-          <p><strong>Method:</strong> Three-AI cross-adversarial collaboration (Gemini Neon, ChatGPT Astra, Claude Fable), Dual-Fork escape-vs-obstruction attacks, 2-minute finite falsifier sieves, zero-copy dirty-memory harnesses (100M+ live calls), and 49K lines of zero-import Pure Lean 4. <strong>Active Plan:</strong> test small dirty registers on alternating nonlinear protocols (starting with TREE<sub>5</sub>) and extend wall-tree T<sup>3/10</sup> compression toward general planar circuits; tie prediction-error treewidth and A<sub>5</sub> multi-cut redundancy directly to causal paths feeding the verdict.</p>
-        </div>
-      </div>
-      <div class="tracks">
-        <div><strong>Track 1 &middot; Possible Worlds &amp; Surprise</strong><span>Papers 1, 2, 3, 4, 5, 12, 16</span></div>
-        <div><strong>Track 2 &middot; Catalytic Sub-&radic;T Space</strong><span>Papers 6, 7, 8, 10, 14, 15, 18, 19, 20</span></div>
-        <div><strong>Track 3 &middot; Non-Abelian A<sub>5</sub> &amp; 5-Axis Invariants</strong><span>Papers 12, 13, 16, 19, 21</span></div>
-        <div><strong>Track 4 &middot; SAT/PH, Frobenius, &amp; Typed Proofs</strong><span>Papers 9, 11, 17 (Rev. 2), 18, 19, 20, 21</span></div>
-      </div>
-    </section>
+    <h2>Five Main Results</h2>
+    <p class="tier-note">Sorted by reading order rather than paper number, with the explicit model, closest prior work and machine-checked part for each result.</p>
+    <table class="summary-table">
+      <thead>
+        <tr><th>#</th><th>Result</th><th>Model</th><th>Closest Prior Work</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td>Minor-free circuits of T gates in space O<sub>h</sub>(T<sup>2/5</sup> (log T)<sup>1/5</sup>) (Papers 14, 10)</td>
+          <td>Explicit fan-in-2 circuit excluding fixed minor K<sub>h</sub>; no embedding given</td>
+          <td>O<sub>h</sub>(&radic;T) by pebbling with separators (Lipton &amp; Tarjan 1979, 1980; Alon, Seymour &amp; Thomas 1990); O(&radic;(T log T)) all circuits (Shalunov 2026)</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td>SAT needs time n<sup>c</sup> for c &lt; 1.33359 (1.20528 in 2D, 1.14679 in 3D) via exact closed algebraic Bellman roots (deg. 10 in 1D, deg. 6 in d &ge; 2) (Paper 9)</td>
+          <td>Separate read-only input (random access or own tape); one unbounded work tape</td>
+          <td>n<sup>1.3009</sup> / 1.1887 / 1.1372 (Williams 2013, Art. 6, Thm. 7.5). Combined single-tape Model A already has &Omega;(n<sup>1+1/d</sup>) (Hennie 1965, 1966; Maass 1985)</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td>One work tape in O(T<sup>2/5</sup> log<sup>3/5</sup> T); q extra tapes with k reversals in O((k+1)<sup>3/5</sup> T<sup>2/5</sup> log<sup>3/5</sup> T + (k+1) log T) (Papers 15, 18)</td>
+          <td>One read/write work tape and fixed number of read-only input heads</td>
+          <td>O(T<sup>2/5</sup> (log T)<sup>e</sup>), e unspecified (OpenAI, 8 Oct. 2026); exponent 2/5 is theirs, explicit log factor and extensions are ours</td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td>Product x<sub>1</sub>&cdots;x<sub>N</sub> in O(N<sup>1.5457</sup>) multiplications (Paper 6)</td>
+          <td>Strictly 3 registers (1 zero, 2 borrowed and restored); additions free</td>
+          <td>O(N<sup>2</sup>) with 3 registers (Ben-Or &amp; Cleve 1988, 1992); O(N<sup>1+&epsilon;</sup>) with width growing as &epsilon; shrinks (Cleve, STOC 1990)</td>
+        </tr>
+        <tr>
+          <td>5</td>
+          <td>In 2 rounds, borrowed bits help almost nothing even when the last receiver restores them: ordinary protocol of 2s + &lceil;log<sub>2</sub> n&rceil; + 3 bits (Paper 8)</td>
+          <td>Catalytic communication: s clean bits plus unbounded borrowed bits restored on every input</td>
+          <td>Pyne, Sheffield &amp; Wang (ITCS 2025, Props. 3&ndash;4): useless in 2 rounds when last speaker restores; 3 rounds and 1 clean bit compute every function</td>
+        </tr>
+      </tbody>
+    </table>
 
-    <h2>Latest Flagships &middot; Papers 19, 20, &amp; 21</h2>
+    <h2>Papers (Five Main Results)</h2>
+    <p class="tier-note">These seven documents carry the five main results above. Section 4 of Paper 10 is also a standalone note; Sections 4 and 5 of Paper 18 are a technical report on Frobenius rounds.</p>
     <div class="grid">
       <article class="card">
         <div class="card-head">
-          <span class="paper-num">Paper 21 &middot; New</span>
-          <span class="cats">cs.CC &middot; cs.IT &middot; cs.LO &middot; math.GR &middot; math.CO</span>
+          <span class="paper-num">Paper 14 &middot; Result 1</span>
+          <span class="cats">cs.CC &middot; cs.DS &middot; math.CO</span>
         </div>
-        <h3>The Five-Axis Compound Invariant Algebra: Non-Abelian Multi-Cut Redundancy, Mod-1 Rank Rigidity, Global Dispersion Hierarchies, and Pure Lean 4 Mechanization</h3>
-        <p>Single-axis lower bounds repeatedly hit constructive escapes, such as static parity codes stalling at (1 + c)N or 8-pass stride interleavers beating fixed-grid dispersion. Paper 21 unifies obstructions into a composable Ten-Law Five-Axis Compound Invariant Algebra mechanized in zero-import Pure Lean 4 (<code>CompoundAxisLaws.lean</code>: 4,258 LOC, 179 theorems). Using simple-group A<sub>5</sub> commutator generation (&langle;([a,y],[b,y])&rangle; = G &times; G), exact group-inversion rectangle multiplicativity (hitting 100% entropy 60/3600 on A<sub>5</sub>), and Shearer&rsquo;s lemma, it forces &Omega;(r&epsilon;N) multi-cut scaling and a 100% free-broadcast total-correlation churn floor. It also proves fractional-part (mod 1) rank rigidity, sub-quadratic split rank O(M<sup>1.88373</sup>), K<sup>d</sup>(2L&minus;1) monotone-path support, and direct-contact bounds &Omega;<sub>p</sub>(N<sup>4/3</sup>) and &Omega;<sub>p</sub>(N<sup>11/8</sup>). Combining all five axes gives &Psi;<sub>global</sub>, which scores exact 0.0000 on all 5 known O(N) 1D killers versus 0.4917&ndash;0.7375 on persistently diffuse T<sub>3</sub> &times; A<sub>5</sub> cascades.</p>
+        <h3>Minor-Closed Circuit Evaluation in Sub-&radic;T Space: Vortices, Universal T<sup>2/5</sup> Nesting Conservation, T<sup>1/3</sup> Bounded-Pass Bounds, T<sup>3/8</sup> Seam Divide-and-Conquer, and o(D) Serret-Tower Nesting</h3>
+        <p>Every explicit fan-in-2 Boolean circuit excluding a fixed minor K<sub>h</sub> evaluates in O<sub>h</sub>(T<sup>2/5</sup> (log T)<sup>1/5</sup>) deterministic space without any embedding or separator oracle, improving on the O<sub>h</sub>(&radic;T) pebbling bound via separators (Lipton &amp; Tarjan 1979, 1980; Alon, Seymour &amp; Thomas 1990). Paper 14 also shows why nested r-divisions stall at T<sup>2/5</sup>, gives O<sub>h</sub>(T<sup>1/3</sup> log<sup>1/3</sup> T) bounded-pass and O(T<sup>3/8</sup> log<sup>1/2</sup> T) seam divide-and-conquer bounds, and re-proves the general-circuit O(&radic;(T log T)) bound via grid layouts. Lean checks the nesting-bound arithmetic.</p>
         <div class="links">
-          <a class="btn primary" href="pdfs/paper21-five-axis-compound-invariant-algebra-and-nonabelian-multicut-redundancy.pdf">PDF (47 pp.)</a>
-          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper21-five-axis-compound-invariant-algebra-and-nonabelian-multicut-redundancy.md">5-Part Summary</a>
-          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper21-five-axis-compound-invariant-algebra-and-nonabelian-multicut-redundancy.tex">LaTeX</a>
-          <a class="btn" href="https://github.com/monadic/complexity/blob/main/verification/python/verify_paper21_compound_5axis_multicut_redundancy.py">Python (5-Axis)</a>
-          <a class="btn" href="https://github.com/monadic/complexity/blob/main/verification/python/verify_paper21_psi_global_4way_corner.py">Python (&Psi;<sub>global</sub>)</a>
-          <a class="btn lean" href="https://github.com/monadic/complexity/blob/main/verification/lean/CompoundAxisLaws.lean">Lean 4 (4,258 LOC)</a>
+          <a class="btn primary" href="pdfs/paper14-minor-closed-cvp-wall-divide-and-conquer-and-sub-two-fifths-space.pdf">PDF (47 pp.)</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper14-minor-closed-cvp-wall-divide-and-conquer-and-sub-two-fifths-space.md">Summary</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper14-minor-closed-cvp-wall-divide-and-conquer-and-sub-two-fifths-space.tex">LaTeX</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/verification/python/verify_paper14_minor_closed_cvp_seam_dc_and_serret_towers.py">Python</a>
+          <a class="btn lean" href="https://github.com/monadic/complexity/blob/main/verification/lean/ConstructiveHolonomyAndSubTwoFifths.lean">Lean 4</a>
         </div>
       </article>
 
       <article class="card">
         <div class="card-head">
-          <span class="paper-num">Paper 20 &middot; New</span>
-          <span class="cats">cs.CC &middot; cs.DS &middot; math.CO &middot; math.NT</span>
+          <span class="paper-num">Paper 10 &middot; Result 1 (Part A) &amp; Note (Section 4)</span>
+          <span class="cats">cs.CC &middot; cs.DS &middot; math.CO</span>
         </div>
+        <h3>Oracle-Free Sub-Square-Root Space Evaluation of Bounded-Genus Circuits and Dimension-Free T<sup>2/3</sup> Space Simulation of Multidimensional Turing Machines and RAMs</h3>
+        <p>Sections 2 and 3 prove the first part of Result 1: every planar, bounded-Euler-genus and (g, k)-apex fan-in-2 circuit evaluates in O<sub>g,k</sub>(T<sup>2/5</sup> log<sup>1/5</sup> T) space without a given drawing. Section 4 simulates non-oblivious d-dimensional Turing machines and Bit-RAMs in O(T<sup>2/3</sup> log<sup>1/3</sup> T) space (O(T<sup>2/3</sup> log T) for Word-RAMs; compare Anthropic Crypto-Notes Note 000162, 22 December 2026). Lean checks the finite-field extraction, bank restoration and exponent arithmetic.</p>
+        <div class="links">
+          <a class="btn primary" href="pdfs/paper10-sub-sqrt-planar-genus-cvp-and-dimension-free-ram-space.pdf">PDF (38 pp.)</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper10-sub-sqrt-planar-genus-cvp-and-dimension-free-ram-space.md">Summary</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper10-sub-sqrt-planar-genus-cvp-and-dimension-free-ram-space.tex">LaTeX</a>
+          <a class="btn lean" href="https://github.com/monadic/complexity/blob/main/verification/lean/GeometricCatalyticSimulation.lean">Lean 4</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <span class="paper-num">Paper 9 &middot; Result 2</span>
+          <span class="cats">cs.CC</span>
+        </div>
+        <h3>Exact Algebraic Time Lower Bounds for Satisfiability and the Polynomial Hierarchy on Non-Oblivious Multidimensional Single-Tape Machines</h3>
+        <p>On deterministic machines with a separate read-only input (by random access or on its own tape) and one unbounded d-dimensional work tape, SAT is not solvable in time n<sup>c</sup> for any c &lt; 1.33359 (1D), 1.20528 (2D) or 1.14679 (3D), improving on Williams (2013, Art. 6, Thm. 7.5: 1.3009, 1.1887, 1.1372) by solving the separator-alternation Bellman operator in exact closed algebraic form (degree 10 in 1D, degree 6 in d &ge; 2) rather than finite-depth LP search. Not claimed for combined single-tape machines holding the input, where Hennie (1965, 1966) and Maass (1985) give &Omega;(n<sup>1+1/d</sup>). Lean checks the trading-rule system; the machine transfer is proved on paper.</p>
+        <div class="links">
+          <a class="btn primary" href="pdfs/paper9-exact-algebraic-sat-ph-separator-bounds.pdf">PDF (25 pp.)</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper9-exact-algebraic-sat-ph-separator-bounds.md">Summary</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper9-exact-algebraic-sat-ph-separator-bounds.tex">LaTeX</a>
+          <a class="btn lean" href="https://github.com/monadic/complexity/blob/main/verification/lean/SeparatorAlternationLaws.lean">Lean 4</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <span class="paper-num">Paper 15 &middot; Result 3</span>
+          <span class="cats">cs.CC &middot; cs.DS &middot; math.CO</span>
+        </div>
+        <h3>Sub-Square-Root Deterministic Space for Non-Oblivious One-Tape Turing Machines, Serret-Tower Reversal Compression, and Hybrid-Memory Phase Diagrams</h3>
+        <p>Every deterministic non-oblivious machine with one read/write work tape and a fixed number of read-only input heads can be simulated in O(T<sup>2/5</sup> log<sup>3/5</sup> T) space (combined single-tape Model A: O(T<sup>2/5</sup> log<sup>1/5</sup> T)). The exponent 2/5 for this model was first published by OpenAI (<a href="https://github.com/openai/math">github.com/openai/math</a>, <code>lean/ComparatorChallenges/OneTapeSpace.lean</code>, 8 October 2026) with an unspecified power of log T; Paper 15 supplies the explicit log factor, adds reversal-layered O(T<sup>3/8</sup> log T) bounds and maps hybrid-memory phase diagrams. Lean checks the shift-averaging lemma and exponent arithmetic.</p>
+        <div class="links">
+          <a class="btn primary" href="pdfs/paper15-nonoblivious-one-tape-sub-sqrt-space-and-hybrid-phase-diagrams.pdf">PDF (43 pp.)</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper15-nonoblivious-one-tape-sub-sqrt-space-and-hybrid-phase-diagrams.md">Summary</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper15-nonoblivious-one-tape-sub-sqrt-space-and-hybrid-phase-diagrams.tex">LaTeX</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/verification/python/verify_paper15_nonoblivious_one_tape_and_hybrids.py">Python</a>
+          <a class="btn lean" href="https://github.com/monadic/complexity/blob/main/verification/lean/NonObliviousOneTapeAndBayesianLaws.lean">Lean 4</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <span class="paper-num">Paper 18 &middot; Result 3 (Extension) &amp; Technical Report (Sections 4&ndash;5)</span>
+          <span class="cats">cs.CC &middot; cs.DS &middot; math.NT &middot; math.CO</span>
+        </div>
+        <h3>Bounded-Reversal Multi-Tape Compression Below Square-Root Space and Arbitrary-Wrap Frobenius Barriers over F<sub>2<sup>k</sup></sub></h3>
+        <p>Sections 2 and 3 extend Result 3: one unrestricted work tape plus q auxiliary tapes making at most k combined head reversals runs in O((k+1)<sup>3/5</sup> T<sup>2/5</sup> log<sup>3/5</sup> T + (k+1) log T) space (below &radic;T up to k = o(T<sup>1/6</sup>/log T)). Sections 4 and 5 study limits of sharing one interpolation variable across Frobenius composed rounds over F<sub>2<sup>k</sup></sub>: an unconditional all-k subexponential bound 2<sup>O(&radic;k log<sup>2</sup>k)</sup>, collapsing to polynomial 186 k<sup>6</sup> + 6 k<sup>3</sup> when 2<sup>k</sup> &minus; 1 is a Mersenne prime (for composite 2<sup>k</sup> &minus; 1, polynomial collapse is conditional on a ternary-annihilator conjecture). Lean checks the H&ouml;lder, wrap-count and Chebyshev inequalities.</p>
+        <div class="links">
+          <a class="btn primary" href="pdfs/paper18-bounded-reversal-multitape-and-frobenius-barriers.pdf">PDF (47 pp.)</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper18-bounded-reversal-multitape-and-frobenius-barriers.md">Summary</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper18-bounded-reversal-multitape-and-frobenius-barriers.tex">LaTeX</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/verification/python/verify_paper18_non_oblivious_multitape_reversals.py">Python (Multi-Tape)</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/verification/python/verify_paper18_unconditional_polynomial_frobenius_barrier.py">Python (Frobenius)</a>
+          <a class="btn lean" href="https://github.com/monadic/complexity/blob/main/verification/lean/BoundedReversalAndFrobeniusSubexpLaws.lean">Lean 4</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <span class="paper-num">Paper 6 &middot; Result 4</span>
+          <span class="cats">cs.CC &middot; math.AC</span>
+        </div>
+        <h3>Catalytic Algebraic Pebbling and Exact Multiplication-Accumulation Lower Bounds</h3>
+        <p>In straight-line programs where additions are free and borrowed registers must be restored, the product x<sub>1</sub>&cdots;x<sub>N</sub> is computed with strictly three registers (one starting at zero, two borrowed) in O(N<sup>1.5457</sup>) multiplications, improving on the O(N<sup>2</sup>) three-register bound of Ben-Or and Cleve (STOC 1988; SIAM J. Comput. 1992) while keeping register count fixed at 3 (whereas Cleve, STOC 1990, reaches O(s<sup>1+&epsilon;</sup>) with width growing as &epsilon; shrinks). Paper 6 also proves exact 2M and 2M + 1 lower bounds on degree-2<sup>M</sup> products. Lean checks the three routines and homogeneous tail-collapse identities.</p>
+        <div class="links">
+          <a class="btn primary" href="pdfs/paper6-catalytic-algebraic-pebbling.pdf">PDF (28 pp.)</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper6-catalytic-algebraic-pebbling.md">Summary</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper6-catalytic-algebraic-pebbling.tex">LaTeX</a>
+          <a class="btn lean" href="https://github.com/monadic/complexity/blob/main/verification/lean/CatalyticTailCollapse.lean">Lean 4 (Tail)</a>
+          <a class="btn lean" href="https://github.com/monadic/complexity/blob/main/verification/lean/ThreeTierWidth3.lean">Lean 4 (Width-3)</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <span class="paper-num">Paper 8 &middot; Result 5</span>
+          <span class="cats">cs.CC &middot; cs.DS</span>
+        </div>
+        <h3>Nondeterministic and Alternating Catalytic Computation and Witness&ndash;Work Cliffs</h3>
+        <p>In the catalytic communication model of Pyne, Sheffield and Wang (ITCS 2025, LIPIcs 325, Art. 79), Proposition 3 already proves that borrowed bits are useless in two rounds when the last speaker must leave the tape restored, and Proposition 4 shows that three rounds with one clean bit compute every function. Paper 8 extends the two-round collapse to the more permissive rule in which the receiver of the last message restores the tape using its own input, giving an ordinary two-round protocol of 2s + &lceil;log<sub>2</sub> n&rceil; + 3 bits; it also proves a strict all-R pointer-chasing hierarchy and separations for nondeterministic and alternating catalytic pebbling. Lean checks the hypercube YES-only equality protocol and R &le; 2 counting bounds (not Theorem 5.1(1)).</p>
+        <div class="links">
+          <a class="btn primary" href="pdfs/paper8-nondet-alternating-catalytic-and-witness-work.pdf">PDF (27 pp.)</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper8-nondet-alternating-catalytic-and-witness-work.md">Summary</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper8-nondet-alternating-catalytic-and-witness-work.tex">LaTeX</a>
+          <a class="btn lean" href="https://github.com/monadic/complexity/blob/main/verification/lean/NondetCatalyticPebbles.lean">Lean 4</a>
+        </div>
+      </article>
+    </div>
+
+    <h2>Notes</h2>
+    <p class="tier-note">Each note holds one standalone result (Section 4 of Paper 10 above also belongs here). They are longer than they need to be and will be shortened.</p>
+    <div class="grid">
+      <article class="card">
+        <div class="card-head"><span class="paper-num">Paper 1 &middot; Note</span><span class="cats">cs.DS &middot; cs.CC &middot; math.CO</span></div>
+        <h3>Certainty versus Approximation on Balanced Alternating Trees Under Hard Query Deadlines</h3>
+        <p>On balanced alternating game trees under hard query caps, minimum-rank depth-first search is optimal across all heights for 2D Hamming-weight slices, while unrestricted max-partner priority holds at depths 3 and 4. Paper 1 proves exact 8-, 12- and 16-leaf structural thresholds and separates greedy 1-step mutual information from multi-step lookahead.</p>
+        <div class="links">
+          <a class="btn primary" href="pdfs/paper1-certainty-vs-approximation-trees.pdf">PDF (24 pp.)</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper1-certainty-vs-approximation-trees.md">Summary</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper1-certainty-vs-approximation-trees.tex">LaTeX</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head"><span class="paper-num">Paper 2 &middot; Note</span><span class="cats">cs.CC &middot; cs.DS</span></div>
+        <h3>Discovery-Order Dissipation and Tight Hard-Deadline Certainty Cliffs in Adaptive Mixed-Test Queries</h3>
+        <p>Adaptive mixed-test query protocols lose information when discoveries arrive in the wrong order, producing sharp cliffs between low expected work and hard-cap certainty. Paper 2 resolves the exact dual-quotient avoidance counts and finite automaton counterexamples, checked in two zero-import Lean 4 modules.</p>
+        <div class="links">
+          <a class="btn primary" href="pdfs/paper2-order-dissipation-and-hard-deadline-cliffs.pdf">PDF (11 pp.)</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper2-order-dissipation-and-hard-deadline-cliffs.md">Summary</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper2-order-dissipation-and-hard-deadline-cliffs.tex">LaTeX</a>
+          <a class="btn lean" href="https://github.com/monadic/complexity/blob/main/verification/lean/AvoidanceCount.lean">Lean 4 (Avoidance)</a>
+          <a class="btn lean" href="https://github.com/monadic/complexity/blob/main/verification/lean/AutomatonCounterexample.lean">Lean 4 (Automaton)</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head"><span class="paper-num">Paper 3 &middot; Note</span><span class="cats">cs.IT &middot; math.CO &middot; cs.CC</span></div>
+        <h3>A Discontinuous R&eacute;nyi Entropy Phase Transition Across Rearranged Perspectives</h3>
+        <p>Measuring a balanced sign function across k rearranged perspectives reveals a discontinuous phase transition in R&eacute;nyi entropy at order &alpha;<sub>c</sub> = 1. Paper 3 derives the 3-class critical-window variational formula and solves the m = 2 regime in closed form.</p>
+        <div class="links">
+          <a class="btn primary" href="pdfs/paper3-renyi-entropy-phase-transition.pdf">PDF (12 pp.)</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper3-renyi-entropy-phase-transition.md">Summary</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper3-renyi-entropy-phase-transition.tex">LaTeX</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head"><span class="paper-num">Paper 4 &middot; Note</span><span class="cats">cs.CC &middot; cs.DS</span></div>
+        <h3>Structural versus Semantic Certainty Under Hard Deadlines and Bounded State</h3>
+        <p>On shared-node DAGs, structural short-circuiting black pebbling separates from order-free bounded-state semantic certainty. Paper 4 constructs a 2-pebble exact predictor on Cyclic-Butterfly-4, introduces a Z/4Z[X] shifted-Hankel reduction, and analyzes linear-gate F<sub>q</sub>-DAGs via Schur complements.</p>
+        <div class="links">
+          <a class="btn primary" href="pdfs/paper4-structural-vs-semantic-certainty-bounded-state.pdf">PDF (18 pp.)</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper4-structural-vs-semantic-certainty-bounded-state.md">Summary</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper4-structural-vs-semantic-certainty-bounded-state.tex">LaTeX</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head"><span class="paper-num">Paper 5 &middot; Note</span><span class="cats">cs.IT &middot; math.CO &middot; cs.CC</span></div>
+        <h3>Explicit O(log N)-Space Multi-Layout Shannon Expanders</h3>
+        <p>Explicit O(log N)-space Lubotzky&ndash;Phillips&ndash;Sarnak pair-graph couplings over PGL<sub>2</sub>(F<sub>q</sub>) replace random permutations, achieving (1 &minus; o(1)) log<sub>2</sub> min(&radic;m, N) Shannon entropy across all even N, sharpening the odd-k constant to (15 &minus; &radic;113)/8, and proving affine matroid and moment obstructions.</p>
+        <div class="links">
+          <a class="btn primary" href="pdfs/paper5-explicit-shannon-layouts.pdf">PDF (23 pp.)</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper5-explicit-shannon-layouts.md">Summary</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper5-explicit-shannon-layouts.tex">LaTeX</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head"><span class="paper-num">Paper 7 &middot; Note</span><span class="cats">cs.CC &middot; math.GR</span></div>
+        <h3>Dirty Cross-Characteristic Converters and Mixed-Radix CRT Tree Evaluation</h3>
+        <p>AGL<sub>1</sub> dirty-to-dirty cross-characteristic converters reach depth L* = 2 alongside a companion theorem showing 2<sup>b</sup> must divide |R|, and mixed-radix CRT folding simulates structured TC<sup>0</sup> tree evaluation in O((b + h) log log b) borrowed bits with zero clean scratch. Lean checks the finite-ring converter identities and metabelian call bounds.</p>
+        <div class="links">
+          <a class="btn primary" href="pdfs/paper7-dirty-cross-char-and-mixed-radix-crt.pdf">PDF (23 pp.)</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper7-dirty-cross-char-and-mixed-radix-crt.md">Summary</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper7-dirty-cross-char-and-mixed-radix-crt.tex">LaTeX</a>
+          <a class="btn lean" href="https://github.com/monadic/complexity/blob/main/verification/lean/DirtyCrossCharLift.lean">Lean 4 (Lift)</a>
+          <a class="btn lean" href="https://github.com/monadic/complexity/blob/main/verification/lean/UnifiedConverterAndCompanion.lean">Lean 4 (Companion)</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head"><span class="paper-num">Paper 11 &middot; Note</span><span class="cats">cs.CC &middot; cs.DS</span></div>
+        <h3>Reread Surprises, Stack-Book Phase Transitions, and Unlimited-Contact Bounded-Crossing-Depth Lower Bounds for Satisfiability</h3>
+        <p>Paper 11 relates reread surprises to simultaneous time-space classes, proves Golden Ratio (&phi; &approx; 1.618034) SAT bounds for predictable-reread and bounded-crossing-depth p-stack machines, and resolves the p = 1, 2, &ge; 3 Stack-Book phase transition with an explicit 3-stack Gabber&ndash;Galil expander reaching treewidth &Omega;(m / log m) in 32n log<sub>2</sub>n + 33n contacts. Lean checks finite frontier maps, radix-2 stack bounds and S<sub>4</sub><sup>+</sup> rule-system derivations.</p>
+        <div class="links">
+          <a class="btn primary" href="pdfs/paper11-reread-surprises-stack-book-and-crossing-depth-sat.pdf">PDF (44 pp.)</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper11-reread-surprises-stack-book-and-crossing-depth-sat.md">Summary</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper11-reread-surprises-stack-book-and-crossing-depth-sat.tex">LaTeX</a>
+          <a class="btn lean" href="https://github.com/monadic/complexity/blob/main/verification/lean/RereadSpaceSpectrum.lean">Lean 4 (Reread)</a>
+          <a class="btn lean" href="https://github.com/monadic/complexity/blob/main/verification/lean/StackBookPhaseTransition.lean">Lean 4 (Stack-Book)</a>
+          <a class="btn lean" href="https://github.com/monadic/complexity/blob/main/verification/lean/GoldenRatioReentryLaws.lean">Lean 4 (S4+)</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head"><span class="paper-num">Paper 12 &middot; Note</span><span class="cats">cs.CC &middot; cs.IT &middot; cs.DS</span></div>
+        <h3>Compositional Possible-Worlds Path Calculus, Williams-Board Trees, Forward Meetings, and Motion-Entropy Blocker Conservation</h3>
+        <p>Paper 12 develops an associative path calculus for Turing machine runs, relates deterministic space and time geometrically via long-return complexity &Lambda;(&pi;), establishes Bayesian cylinder concentration and doubled-graph forward-meeting thinning (k/2 &le; p &le; k), and proves a multi-head time hierarchy and motion-entropy conservation law. Lean checks the finite fragment monoid, rectangle witness, thinning and entropy identities.</p>
+        <div class="links">
+          <a class="btn primary" href="pdfs/paper12-possible-worlds-path-calculus-williams-boards-and-motion-entropy.pdf">PDF (51 pp.)</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper12-possible-worlds-path-calculus-williams-boards-and-motion-entropy.md">Summary</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper12-possible-worlds-path-calculus-williams-boards-and-motion-entropy.tex">LaTeX</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/verification/python/verify_paper12_path_calculus_and_motion_entropy.py">Python</a>
+          <a class="btn lean" href="https://github.com/monadic/complexity/blob/main/verification/lean/PossibleWorldsPathAndEntropy.lean">Lean 4</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head"><span class="paper-num">Paper 13 &middot; Note</span><span class="cats">cs.CC &middot; cs.DS &middot; cs.IT &middot; math.CO &middot; math.CT</span></div>
+        <h3>Constructive Holonomy, Non-Abelian A<sub>5</sub> Fiber Sheaves, Weakly-Terminal Gauge Orbits, and Physical Work Conservation</h3>
+        <p>Paper 13 proves that 4-cycle holonomy is gauge invariant on bipartite graphs and distinguishes public summaries with identical Shannon entropy, mutual information and local marginals; lifting to A<sub>5</sub> commutator sheaves gives summaries invisible to every abelian character while enforcing &Omega;(m) communication via Peter&ndash;Weyl decay. It gives a logspace algorithm for solvable groups and NC<sup>1</sup>-completeness for A<sub>5</sub> (it does not separate L from NC<sup>1</sup>). Lean checks 4-cycle gauge invariance, flat-iff-section and the commutator identity.</p>
+        <div class="links">
+          <a class="btn primary" href="pdfs/paper13-constructive-holonomy-nonabelian-sheaves-and-weakly-terminal-orbits.pdf">PDF (49 pp.)</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper13-constructive-holonomy-nonabelian-sheaves-and-weakly-terminal-orbits.md">Summary</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper13-constructive-holonomy-nonabelian-sheaves-and-weakly-terminal-orbits.tex">LaTeX</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/verification/python/verify_paper13_holonomy_nonabelian_sheaves_and_orbits.py">Python</a>
+          <a class="btn lean" href="https://github.com/monadic/complexity/blob/main/verification/lean/ConstructiveHolonomyAndSubTwoFifths.lean">Lean 4</a>
+        </div>
+      </article>
+    </div>
+
+    <h2>Technical Reports</h2>
+    <p class="tier-note">These documents record methods, limits of methods and work in progress (Sections 4 and 5 of Paper 18 above also belong here). Read them for the constructions; check each paper&rsquo;s scope section before citing headline statements.</p>
+    <div class="grid">
+      <article class="card">
+        <div class="card-head"><span class="paper-num">Paper 16 &middot; Technical Report</span><span class="cats">cs.CC &middot; cs.DS &middot; cs.IT &middot; math.CO &middot; math.GR</span></div>
+        <h3>Nonlinear Certificates, Overlapping Skip-Tree Rounds, Basis-Leaving A<sub>5</sub> Forecasting, and Self-Modifying Non-Abelian Table Walks</h3>
+        <p>Paper 16 maps derived-length extinction across finite groups (C<sub>2</sub> &lt; S<sub>3</sub>, A<sub>4</sub> &lt; S<sub>4</sub> &lt; GL<sub>2</sub>(F<sub>3</sub>) &lt; A<sub>5</sub>), solves a 15-state exact rational signed-propagation automaton, proves 1-input topological AND-splitting with height-5 A<sub>5</sub> Peter&ndash;Weyl decay, and improves the overlapping-sibling skip-tree H&ouml;lder exponent from 12.67M to 201.85 via a submartingale. Lean checks the bias-threshold, AND-splitting and skip-tree inequalities.</p>
+        <div class="links">
+          <a class="btn primary" href="pdfs/paper16-nonlinear-certificates-skip-tree-rounds-and-nonabelian-forecasting.pdf">PDF (47 pp.)</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper16-nonlinear-certificates-skip-tree-rounds-and-nonabelian-forecasting.md">Summary</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper16-nonlinear-certificates-skip-tree-rounds-and-nonabelian-forecasting.tex">LaTeX</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/verification/python/verify_paper16_nonlinear_certificates_skip_trees_and_forecasting.py">Python</a>
+          <a class="btn lean" href="https://github.com/monadic/complexity/blob/main/verification/lean/NonObliviousOneTapeAndBayesianLaws.lean">Lean 4</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head"><span class="paper-num">Paper 17 &middot; Technical Report</span><span class="cats">cs.CC &middot; math.CO &middot; math.NT &middot; cs.LO</span></div>
+        <h3>An Algebraic Phase Map of Alternation-Trading Calculi and Frobenius-Power Composed Catalytic Rounds</h3>
+        <p>Paper 17 solves two formal systems of trading rules (B<sub>1</sub><sup>+</sup> and S<sub>4</sub><sup>+</sup>) exactly, characterizing closure of S<sub>4</sub><sup>+</sup> for k &isin; {2, 3, 4} and bracketing taxed inner re-entry at 5 &le; k<sub>min</sub>(1) &le; 13, alongside a non-wrapping Frobenius composed-round bound R &lt; 2.885k + 1. These are results about the formal rule systems; machine soundness for S<sub>4</sub><sup>+</sup> is not proved and no new bound for SAT is claimed. Lean checks six parametric calculus and Frobenius identities.</p>
+        <div class="links">
+          <a class="btn primary" href="pdfs/paper17-algebraic-alternation-trading-phase-map-and-frobenius-rounds.pdf">PDF (49 pp.)</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper17-algebraic-alternation-trading-phase-map-and-frobenius-rounds.md">Summary</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper17-algebraic-alternation-trading-phase-map-and-frobenius-rounds.tex">LaTeX</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/verification/python/verify_paper17_alternation_phase_map_and_frobenius_rounds.py">Python (Part 1)</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/verification/python/verify_paper17_rev2_s4plus_k4_and_inner_reentry.py">Python (Part 2)</a>
+          <a class="btn lean" href="https://github.com/monadic/complexity/blob/main/verification/lean/AlgebraicAlternationAndFrobeniusLaws.lean">Lean 4</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head"><span class="paper-num">Paper 19 &middot; Technical Report</span><span class="cats">cs.CC &middot; cs.LO &middot; cs.DS &middot; math.GR &middot; math.CO</span></div>
+        <h3>Quantitative Catalytic Linear&ndash;Nonlinear Type Theory, Path-Calculus Board Algebras, Deterministic-Cache Bit-RAM Compression, and Non-Abelian A<sub>5</sub> Holonomy</h3>
+        <p>Paper 19 writes borrowed-memory constructions as typed reversible morphisms (<code>CatBoard</code>), proves sub-&radic;T multi-tape compression on the 1-free-return polygon 4&rho; + 6&phi; &lt; 1 alongside a 2-free-return Bene&scaron; treewidth obstacle (a limit of block-separator methods, not a lower bound), builds 7-bank board trees and 3-bank cached Bit-RAM simulations, and proves the outer-gauge stabilizer law |G<sub>out</sub>(G)| = |Z<sub>2</sub>(G)|&middot;|Z(G)|. Lean checks the typed restoration records, polygon and Bene&scaron; arithmetic, and stabilizer identity (lower-bound emptiness takes the bound as a hypothesis).</p>
+        <div class="links">
+          <a class="btn primary" href="pdfs/paper19-quantitative-catalytic-type-theory-board-algebras-and-cache-compression.pdf">PDF (45 pp.)</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper19-quantitative-catalytic-type-theory-board-algebras-and-cache-compression.md">Summary</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper19-quantitative-catalytic-type-theory-board-algebras-and-cache-compression.tex">LaTeX</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/verification/python/verify_paper19_path_calculus_boards_and_a5_holonomy.py">Python (Part 1)</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/verification/python/verify_paper19_non_oblivious_cache_compression.py">Python (Part 2)</a>
+          <a class="btn lean" href="https://github.com/monadic/complexity/blob/main/verification/lean/CatalyticLinearTypeWitnesses.lean">Lean 4</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head"><span class="paper-num">Paper 20 &middot; Technical Report</span><span class="cats">cs.CC &middot; cs.DS &middot; math.CO &middot; math.NT</span></div>
         <h3>Unified Non-Oblivious Catalytic Space Compression, Heavy-Hitter Bit-RAM Barriers, Near-Linear Frobenius Closure, and the Monotone Serpentine Crossover Dichotomy</h3>
-        <p>Backed by 1,934,667 deterministic assertions and 12,408,703 live zero-copy recursive calls, Paper 20 advances four connected catalytic frontiers. First, shared-4-bank tree-leaf evaluation widens the multi-tape sub-&radic;T return polygon by 50% to symmetric 4&rho; + 4&phi; &lt; 1 and tightens short-sweep compression to (k+1)<sup>2/3</sup> T<sup>1/3</sup> log T with a matching floor and 2.005&times; online doubling. Second, a hardened &Omega;(T<sup>2/3</sup> log<sup>1/3</sup> T) multi-level epoch-tree barrier covers arbitrary Bit-RAMs, while deterministic Misra&ndash;Gries heavy-hitter caching inside 3-bank dirty memory hits the exact Zipf curve 2/(2&zeta; + 1) (beating &radic;T for &zeta; &gt; 3/2, and &zeta; &gt; 2 coupled to a work tape). Third, Kneser and Hal&aacute;sz anti-concentration close fixed and universal dirty-history tailored Frobenius shift tables over F<sub>2<sup>k</sup></sub> to k<sup>1+o(1)</sup> rounds, locking composed-round peak accounting at T<sup>2/5 &minus; o(1)</sup>. Fourth, separating Gray-code differencing from Cook&ndash;Mertz line interpolation and proving a sharp monotone serpentine crossover dichotomy yield an arithmetized defect-guess evaluator breaking T<sup>2/5</sup> for all K = o(T<sup>3/5</sup>) and T<sup>3/8</sup> for all K = o(T<sup>1/2</sup>).</p>
+        <p>Paper 20 widens the multi-tape sub-&radic;T return polygon to symmetric 4&rho; + 4&phi; &lt; 1, shows that the epoch method cannot do better than T<sup>2/3</sup> log<sup>1/3</sup> T on arbitrary Bit-RAMs (a limit of the method, not a lower bound; compare Anthropic Note 000162) while Misra&ndash;Gries caching hits the Zipf curve 2/(2&zeta; + 1), closes tailored Frobenius shift tables over F<sub>2<sup>k</sup></sub> to k<sup>1+o(1)</sup> rounds, and evaluates serpentine grids with K defects in below T<sup>2/5</sup> space when K = o(T<sup>3/5</sup>) on the tall grid shape (width T<sup>2/5</sup>) and below T<sup>3/8</sup> when K = o(T<sup>1/2</sup>) on the square shape.</p>
         <div class="links">
           <a class="btn primary" href="pdfs/paper20-unified-non-oblivious-space-compression-and-frobenius-closure.pdf">PDF (53 pp.)</a>
-          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper20-unified-non-oblivious-space-compression-and-frobenius-closure.md">5-Part Summary</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper20-unified-non-oblivious-space-compression-and-frobenius-closure.md">Summary</a>
           <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper20-unified-non-oblivious-space-compression-and-frobenius-closure.tex">LaTeX</a>
           <a class="btn" href="https://github.com/monadic/complexity/blob/main/verification/python/verify_paper20_unified_shared_bank_multitape.py">Python (Multi-Tape)</a>
           <a class="btn" href="https://github.com/monadic/complexity/blob/main/verification/python/verify_paper20_bitram_epoch_barrier_and_zipf.py">Python (Bit-RAM)</a>
@@ -320,290 +472,25 @@
       </article>
 
       <article class="card">
-        <div class="card-head">
-          <span class="paper-num">Paper 19</span>
-          <span class="cats">cs.CC &middot; cs.LO &middot; cs.DS &middot; math.GR &middot; math.CO</span>
-        </div>
-        <h3>Quantitative Catalytic Linear&ndash;Nonlinear Type Theory, Path-Calculus Board Algebras, Deterministic-Cache Bit-RAM Compression, and Non-Abelian A<sub>5</sub> Holonomy</h3>
-        <p>Paper 19 frames catalytic complexity inside a Curry&ndash;Howard linear-type system (QCLNL): space-compression algorithms are typed reversible morphisms (<code>CatBoard</code>) guaranteed to restore dirty memory, while lower bounds are quantitative logical relations proving solver types uninhabited. It lifts multi-tape compression to the 1-free-return polygon 4&rho; + 6&phi; &lt; 1 and contrasts it with the sharp 2-free-return Bene&scaron; treewidth cliff (zero movement entropy, 3 visits per cell, tw &ge; m/4 &minus; 1). It constructs a 7-bank doubly-catalytic binary board tree with m<sup>2/5</sup> direct-sum savings (O(T<sup>1/5</sup> log<sup>3/5</sup> T)) and 3-bank working-set caches beating &radic;T on Bit-RAMs even when every step writes. On non-abelian holonomy, it proves the universal outer-gauge stabilizer law |G<sub>out</sub>(G)| = |Z<sub>2</sub>(G)|&middot;|Z(G)|, a 58-step Maurer&ndash;Rhodes explosion to all 60<sup>60</sup> maps on A<sub>5</sub>, and a 16&times; linear-hiding multiplier.</p>
+        <div class="card-head"><span class="paper-num">Paper 21 &middot; Technical Report</span><span class="cats">cs.CC &middot; cs.IT &middot; cs.LO &middot; math.GR &middot; math.CO</span></div>
+        <h3>The Five-Axis Compound Invariant Algebra: Non-Abelian Multi-Cut Redundancy, Mod-1 Rank Rigidity, Global Dispersion Hierarchies, and Pure Lean 4 Mechanization</h3>
+        <p>Paper 21 combines ten inequalities across five axes (Bayesian mass, non-abelian gluing, chronology, physical locality and forced redundancy; Law L2 is not proved in this paper), proving simple-group diagonal commutator generation on A<sub>5</sub>, group-inversion rectangle multiplicativity, fractional-part (mod 1) rank rigidity, and time bounds &Omega;<sub>p</sub>(N<sup>4/3</sup>) and &Omega;<sub>p</sub>(N<sup>11/8</sup>) for direct-contact machines (machines that must bring each pair of cells under two heads at once; general multi-tape machines are not covered). Lean checks the finite group, fiber, layer and Boolean-record identities.</p>
         <div class="links">
-          <a class="btn primary" href="pdfs/paper19-quantitative-catalytic-type-theory-board-algebras-and-cache-compression.pdf">PDF (45 pp.)</a>
-          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper19-quantitative-catalytic-type-theory-board-algebras-and-cache-compression.md">5-Part Summary</a>
-          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper19-quantitative-catalytic-type-theory-board-algebras-and-cache-compression.tex">LaTeX</a>
-          <a class="btn" href="https://github.com/monadic/complexity/blob/main/verification/python/verify_paper19_path_calculus_boards_and_a5_holonomy.py">Python (Part 1)</a>
-          <a class="btn" href="https://github.com/monadic/complexity/blob/main/verification/python/verify_paper19_non_oblivious_cache_compression.py">Python (Part 2)</a>
-          <a class="btn lean" href="https://github.com/monadic/complexity/blob/main/verification/lean/CatalyticLinearTypeWitnesses.lean">Lean 4 (2,264 LOC)</a>
-        </div>
-      </article>
-    </div>
-
-    <h2>Core Sub-&radic;T, Holonomy, &amp; Algebraic Tradeoffs &middot; Papers 9&ndash;18</h2>
-    <div class="grid">
-      <article class="card">
-        <div class="card-head">
-          <span class="paper-num">Paper 18</span>
-          <span class="cats">cs.CC &middot; cs.DS &middot; math.NT &middot; math.CO</span>
-        </div>
-        <h3>Bounded-Reversal Multi-Tape Compression Below Square-Root Space and Arbitrary-Wrap Frobenius Barriers over F<sub>2<sup>k</sup></sub></h3>
-        <p>Attaching q full-speed auxiliary work tapes (or k-turn pushdowns) making at most k combined head reversals to one unrestricted non-oblivious work tape still runs in O((k+1)<sup>3/5</sup> T<sup>2/5</sup> log<sup>3/5</sup> T + (k+1) log T) space, staying below &radic;T up to k = o(T<sup>1/6</sup>/log T). Multi-tape Serret towers push further to O(T<sup>3/8</sup> log T) and O&#771;(T<sup>10/33</sup>), forcing &Omega;(n<sup>5/3</sup>/(T<sup>2/3</sup> log T)) reversals simultaneously on both tapes of any fast two-tape DSPACE(n) decider. For arbitrary-wrap Frobenius composed rounds over F<sub>2<sup>k</sup></sub>, three-row suffix-power packing proves the first unconditional all-k subexponential barrier 2<sup>O(&radic;k log<sup>2</sup>k)</sup>. On every Mersenne-prime field, this collapses to polynomial 186 k<sup>6</sup> + 6 k<sup>3</sup> (Toeplitz: 186 k<sup>4</sup> + 6 k), ruling out T<sup>1/3</sup> unconditionally, while bounded-shift Toeplitz rules close at O(k) and composite 2<sup>k</sup> &minus; 1 reduces to a single ternary-annihilator conjecture (0/47,252 exceptions).</p>
-        <div class="links">
-          <a class="btn primary" href="pdfs/paper18-bounded-reversal-multitape-and-frobenius-barriers.pdf">PDF (47 pp.)</a>
-          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper18-bounded-reversal-multitape-and-frobenius-barriers.md">5-Part Summary</a>
-          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper18-bounded-reversal-multitape-and-frobenius-barriers.tex">LaTeX</a>
-          <a class="btn" href="https://github.com/monadic/complexity/blob/main/verification/python/verify_paper18_non_oblivious_multitape_reversals.py">Python (Multi-Tape)</a>
-          <a class="btn" href="https://github.com/monadic/complexity/blob/main/verification/python/verify_paper18_unconditional_polynomial_frobenius_barrier.py">Python (Frobenius)</a>
-          <a class="btn lean" href="https://github.com/monadic/complexity/blob/main/verification/lean/BoundedReversalAndFrobeniusSubexpLaws.lean">Lean 4 (3,069 LOC)</a>
-        </div>
-      </article>
-
-      <article class="card">
-        <div class="card-head">
-          <span class="paper-num">Paper 17 &middot; Rev. 2</span>
-          <span class="cats">cs.CC &middot; math.CO &middot; math.NT &middot; cs.LO</span>
-        </div>
-        <h3>An Algebraic Phase Map of Alternation-Trading Calculi and Frobenius-Power Composed Catalytic Rounds</h3>
-        <p>Paper 17 maps the exact algebraic boundaries of alternation-trading proof systems. For the B<sub>1</sub><sup>+</sup> calculus, it proves a universal cubic law P<sub>k</sub>(c) = 0 across all k &ge; 1 and &gamma; &in; [0, 1), recovering cyclotomic 2 cos(&pi;/7) via an exact stack-machine bijection. For S<sub>4</sub><sup>+</sup>, it closes k = 3 and k = 4 completely, proving that top-level rules are exact if and only if k &in; {2, 3, 4}, whereas zero-tax inner re-entry refutes them for every k &ge; 5. Under full tax, it establishes the bracket 5 &le; k<sub>min</sub>(1) &le; 13 (checking k = 5&ndash;12 exhaustively, with upgraded witnesses &theta; = 0.8977 at k = 12 and 1.0553 at k = 13). It also proves the exact ridge-family limit 2 &minus; &radic;(2/3) uniquely at r = 2 chained re-entries (9,999-rule k = 2500 replay at ratio 1.1364). For Frobenius composed rounds, it proves an exact O(k<sup>2</sup>) cyclic-value oracle Val<sub>min</sub>(E) &le; 2<sup>k</sup> &minus; 2, the Lucas family R<sub>half</sub> (32.77% density), and the non-wrapping barrier R &lt; 2.885k + 1.</p>
-        <div class="links">
-          <a class="btn primary" href="pdfs/paper17-algebraic-alternation-trading-phase-map-and-frobenius-rounds.pdf">PDF (49 pp.)</a>
-          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper17-algebraic-alternation-trading-phase-map-and-frobenius-rounds.md">5-Part Summary</a>
-          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper17-algebraic-alternation-trading-phase-map-and-frobenius-rounds.tex">LaTeX</a>
-          <a class="btn" href="https://github.com/monadic/complexity/blob/main/verification/python/verify_paper17_alternation_phase_map_and_frobenius_rounds.py">Python (Part 1)</a>
-          <a class="btn" href="https://github.com/monadic/complexity/blob/main/verification/python/verify_paper17_rev2_s4plus_k4_and_inner_reentry.py">Python (Rev. 2)</a>
-          <a class="btn lean" href="https://github.com/monadic/complexity/blob/main/verification/lean/AlgebraicAlternationAndFrobeniusLaws.lean">Lean 4 (2,554 LOC)</a>
-        </div>
-      </article>
-
-      <article class="card">
-        <div class="card-head">
-          <span class="paper-num">Paper 16</span>
-          <span class="cats">cs.CC &middot; cs.DS &middot; cs.IT &middot; math.CO &middot; math.GR</span>
-        </div>
-        <h3>Nonlinear Certificates, Overlapping Skip-Tree Rounds, Basis-Leaving A<sub>5</sub> Forecasting, and Self-Modifying Non-Abelian Table Walks</h3>
-        <p>Paper 16 charts how algebraic structure governs nonlinear query certificates across finite groups. It establishes the exact derived-length extinction ladder C<sub>2</sub> &lt; S<sub>3</sub>, A<sub>4</sub> &lt; S<sub>4</sub> &lt; GL<sub>2</sub>(F<sub>3</sub>) &lt; A<sub>5</sub> alongside a constant 5-cycle closure hitting degree 2<sup>D</sup> over F<sub>2</sub>, F<sub>3</sub>, F<sub>5</sub>, and Q. It solves a 15-state exact rational signed-propagation automaton (&gamma;<sub>15</sub> = 0.720955576), proves a <code>1-of-k</code> bifurcation between k = 5 and k &ge; 6, and establishes 1-input topological AND-splitting with height-5 A<sub>5</sub> Peter&ndash;Weyl decay (&rho;<sub>5</sub> = 0.513592) and self-modifying table walks. On overlapping-sibling skip trees (17/32 &lt; 9/16), a 5-line submartingale slashes the H&ouml;lder exponent from 12.67M down to 201.85.</p>
-        <div class="links">
-          <a class="btn primary" href="pdfs/paper16-nonlinear-certificates-skip-tree-rounds-and-nonabelian-forecasting.pdf">PDF (47 pp.)</a>
-          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper16-nonlinear-certificates-skip-tree-rounds-and-nonabelian-forecasting.md">5-Part Summary</a>
-          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper16-nonlinear-certificates-skip-tree-rounds-and-nonabelian-forecasting.tex">LaTeX</a>
-          <a class="btn" href="https://github.com/monadic/complexity/blob/main/verification/python/verify_paper16_nonlinear_certificates_skip_trees_and_forecasting.py">Python Verifier</a>
-          <a class="btn lean" href="https://github.com/monadic/complexity/blob/main/verification/lean/NonObliviousOneTapeAndBayesianLaws.lean">Lean 4 (2,159 LOC)</a>
-        </div>
-      </article>
-
-      <article class="card">
-        <div class="card-head">
-          <span class="paper-num">Paper 15</span>
-          <span class="cats">cs.CC &middot; cs.DS &middot; math.CO</span>
-        </div>
-        <h3>Sub-Square-Root Deterministic Space for Non-Oblivious One-Tape Turing Machines, Serret-Tower Reversal Compression, and Hybrid-Memory Phase Diagrams</h3>
-        <p>Every deterministic non-oblivious offline single-work-tape Turing machine (with any fixed number h of read-only input heads) can be simulated in O(T<sup>2/5</sup> log<sup>3/5</sup> T) deterministic space (Model A: O(T<sup>2/5</sup> log<sup>1/5</sup> T)). The construction combines Paterson&rsquo;s shifted spatial tiling with 4-bank characteristic-2 catalytic epoching, packed Lagrange indicators L<sub>y</sub>(z), and 3-element S<sub>3</sub> extraction. Paper 15 proves that d = 1 is the unique dimension below &radic;T for this approach, reaches O(T<sup>3/8</sup> log T) and Serret-tower space on reversal-layered traces, maps the complete hybrid-memory phase diagram (including joint write-and-reread Bit-RAMs), and derives all-polynomial-clock DSPACE(n) lower bounds.</p>
-        <div class="links">
-          <a class="btn primary" href="pdfs/paper15-nonoblivious-one-tape-sub-sqrt-space-and-hybrid-phase-diagrams.pdf">PDF (44 pp.)</a>
-          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper15-nonoblivious-one-tape-sub-sqrt-space-and-hybrid-phase-diagrams.md">5-Part Summary</a>
-          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper15-nonoblivious-one-tape-sub-sqrt-space-and-hybrid-phase-diagrams.tex">LaTeX</a>
-          <a class="btn" href="https://github.com/monadic/complexity/blob/main/verification/python/verify_paper15_nonoblivious_one_tape_and_hybrids.py">Python Verifier</a>
-          <a class="btn lean" href="https://github.com/monadic/complexity/blob/main/verification/lean/NonObliviousOneTapeAndBayesianLaws.lean">Lean 4 (2,159 LOC)</a>
-        </div>
-      </article>
-
-      <article class="card">
-        <div class="card-head">
-          <span class="paper-num">Paper 14</span>
-          <span class="cats">cs.CC &middot; cs.DS &middot; math.CO</span>
-        </div>
-        <h3>Minor-Closed Circuit Evaluation in Sub-&radic;T Space: Vortices, Universal T<sup>2/5</sup> Nesting Conservation, T<sup>1/3</sup> Bounded-Pass Bounds, T<sup>3/8</sup> Seam Divide-and-Conquer, and o(D) Serret-Tower Nesting</h3>
-        <p>Every proper K<sub>h</sub>-minor-free circuit class evaluates in O<sub>h</sub>(T<sup>2/5</sup> (log T)<sup>1/5</sup>) deterministic space without any embedding or separator oracle, using root-path vortex apex separators and an embedding-free descriptor oracle. Paper 14 also proves a universal k-independent conservation barrier showing why naive nested r-divisions stall at T<sup>2/5</sup>. On structured layouts, bounded-pass evaluation reaches O<sub>h</sub>(T<sup>1/3</sup> log<sup>1/3</sup> T) and four-bank seam divide-and-conquer reaches O(T<sup>3/8</sup> log<sup>1/2</sup> T). Nested Serret trinomial towers &Phi;<sub>3<sup>c+1</sup></sub>(x) push further to o(D) space across all &alpha; &in; (0, 1/2] (down to T<sup>76/395</sup> log T).</p>
-        <div class="links">
-          <a class="btn primary" href="pdfs/paper14-minor-closed-cvp-wall-divide-and-conquer-and-sub-two-fifths-space.pdf">PDF (48 pp.)</a>
-          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper14-minor-closed-cvp-wall-divide-and-conquer-and-sub-two-fifths-space.md">5-Part Summary</a>
-          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper14-minor-closed-cvp-wall-divide-and-conquer-and-sub-two-fifths-space.tex">LaTeX</a>
-          <a class="btn" href="https://github.com/monadic/complexity/blob/main/verification/python/verify_paper14_minor_closed_cvp_seam_dc_and_serret_towers.py">Python Verifier</a>
-          <a class="btn lean" href="https://github.com/monadic/complexity/blob/main/verification/lean/ConstructiveHolonomyAndSubTwoFifths.lean">Lean 4 (2,822 LOC)</a>
-        </div>
-      </article>
-
-      <article class="card">
-        <div class="card-head">
-          <span class="paper-num">Paper 13</span>
-          <span class="cats">cs.CC &middot; cs.DS &middot; cs.IT &middot; math.CO &middot; math.CT</span>
-        </div>
-        <h3>Constructive Holonomy, Non-Abelian A<sub>5</sub> Fiber Sheaves, Weakly-Terminal Gauge Orbits, and Physical Work Conservation</h3>
-        <p>Why can two public summaries have identical Shannon entropy, mutual information, and local marginals yet differ exponentially in communication cost? Paper 13 proves that 4-cycle holonomy is gauge invariant on bipartite graphs and vanishes if and only if 1-bit sections exist. Lifting to A<sub>5</sub> commutator fiber sheaves produces summaries invisible to every abelian character ([A<sub>5</sub>, A<sub>5</sub>] = A<sub>5</sub>, 77-orbit Krylov spectral radius &lt; 1/20, Peter&ndash;Weyl c = &Omega;(m)). The paper also formalizes Left Kan Extension rewrite-closure infima, weakly-terminal gauge orbits, the Grothendieck&ndash;Krivine sparse density law, a 3-chart C<sub>6</sub> &Ccaron;ech H<sup>1</sup> &ne; 0 obstruction, and literal 1-pass reread-surprise conservation without log log T loss.</p>
-        <div class="links">
-          <a class="btn primary" href="pdfs/paper13-constructive-holonomy-nonabelian-sheaves-and-weakly-terminal-orbits.pdf">PDF (49 pp.)</a>
-          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper13-constructive-holonomy-nonabelian-sheaves-and-weakly-terminal-orbits.md">5-Part Summary</a>
-          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper13-constructive-holonomy-nonabelian-sheaves-and-weakly-terminal-orbits.tex">LaTeX</a>
-          <a class="btn" href="https://github.com/monadic/complexity/blob/main/verification/python/verify_paper13_holonomy_nonabelian_sheaves_and_orbits.py">Python Verifier</a>
-          <a class="btn lean" href="https://github.com/monadic/complexity/blob/main/verification/lean/ConstructiveHolonomyAndSubTwoFifths.lean">Lean 4 (2,822 LOC)</a>
-        </div>
-      </article>
-
-      <article class="card">
-        <div class="card-head">
-          <span class="paper-num">Paper 12</span>
-          <span class="cats">cs.CC &middot; cs.IT &middot; cs.DS</span>
-        </div>
-        <h3>Compositional Possible-Worlds Path Calculus, Williams-Board Trees, Forward Meetings, and Motion-Entropy Blocker Conservation</h3>
-        <p>Paper 12 develops an associative path calculus for Turing machine runs (P<sub>AC</sub> = P<sub>AB</sub> &#8728; P<sub>BC</sub>) and characterizes deterministic space and polynomial time geometrically via long-return complexity &Lambda;(&pi;), showing that granting two free returns per cell collapses the invariant. It proves Bayesian cylinder concentration, positive-semidefinite Gram and Watanabe total-correlation laws, refundable Williams-board tree replay, and doubled-graph forward-meeting thinning (k/2 &le; p &le; k). Finally, it establishes unrestricted motion-entropy blocker conservation linking head entropy directly to crossing work.</p>
-        <div class="links">
-          <a class="btn primary" href="pdfs/paper12-possible-worlds-path-calculus-williams-boards-and-motion-entropy.pdf">PDF (52 pp.)</a>
-          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper12-possible-worlds-path-calculus-williams-boards-and-motion-entropy.md">5-Part Summary</a>
-          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper12-possible-worlds-path-calculus-williams-boards-and-motion-entropy.tex">LaTeX</a>
-          <a class="btn" href="https://github.com/monadic/complexity/blob/main/verification/python/verify_paper12_path_calculus_and_motion_entropy.py">Python Verifier</a>
-          <a class="btn lean" href="https://github.com/monadic/complexity/blob/main/verification/lean/PossibleWorldsPathAndEntropy.lean">Lean 4 (6,332 LOC)</a>
-        </div>
-      </article>
-
-      <article class="card">
-        <div class="card-head">
-          <span class="paper-num">Paper 11 &middot; Rev. 2</span>
-          <span class="cats">cs.CC &middot; cs.DS</span>
-        </div>
-        <h3>Reread Surprises, Stack-Book Phase Transitions, and Unlimited-Contact Bounded-Crossing-Depth Lower Bounds for Satisfiability</h3>
-        <p>How much space does a machine need if it is rarely surprised when rereading old tape cells? Paper 11 proves an exact spectrum connecting reread surprises to simultaneous time-space classes (P-Reread &sube; SC) and derives unconditional Golden Ratio (&phi; &approx; 1.618034) lower bounds for SAT and Metallic Mean bounds for &Sigma;<sub>k</sub>SAT. Using Materialized Source-Block Replay, it extends the RAM Golden Ratio bound to unlimited-contact p-stack machines of crossing depth D. It also resolves the exact p = 1, p = 2, and p &ge; 3 Stack-Book phase transition with an explicit 3-stack Gabber&ndash;Galil expander reaching treewidth &Omega;(m / log m) in 32n log<sub>2</sub>n + 33n contacts.</p>
-        <div class="links">
-          <a class="btn primary" href="pdfs/paper11-reread-surprises-stack-book-and-crossing-depth-sat.pdf">PDF (44 pp.)</a>
-          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper11-reread-surprises-stack-book-and-crossing-depth-sat.md">5-Part Summary</a>
-          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper11-reread-surprises-stack-book-and-crossing-depth-sat.tex">LaTeX</a>
-          <a class="btn lean" href="https://github.com/monadic/complexity/blob/main/verification/lean/RereadSpaceSpectrum.lean">Lean 4 (2,346 LOC)</a>
-          <a class="btn lean" href="https://github.com/monadic/complexity/blob/main/verification/lean/StackBookPhaseTransition.lean">Lean 4 (3,587 LOC)</a>
-          <a class="btn lean" href="https://github.com/monadic/complexity/blob/main/verification/lean/GoldenRatioReentryLaws.lean">Lean 4 (4,799 LOC)</a>
-        </div>
-      </article>
-
-      <article class="card">
-        <div class="card-head">
-          <span class="paper-num">Paper 10 &middot; Rev. 2</span>
-          <span class="cats">cs.CC &middot; cs.DS &middot; math.CO</span>
-        </div>
-        <h3>Oracle-Free Sub-Square-Root Space Evaluation of Bounded-Genus Circuits and Dimension-Free T<sup>2/3</sup> Space Simulation of Multidimensional Turing Machines and RAMs</h3>
-        <p>Every planar, bounded-Euler-genus, and (g, k)-apex fan-in-2 circuit (with arbitrary fan-out and no given drawing) evaluates in deterministic space O<sub>g,k</sub>(T<sup>2/5</sup> log<sup>1/5</sup> T), and few-hub K<sub>h</sub>-minor-free circuits evaluate in O<sub>h,&Delta;</sub>(T<sup>2/5</sup> log<sup>7/5</sup> T). Paper 10 also establishes the single-head d-dimensional Turing machine ladder T<sup>2d/(3d+2)</sup> and simulates arbitrary non-oblivious d-dimensional Turing machines and Bit-RAMs dimension-freely in O(T<sup>2/3</sup> log<sup>1/3</sup> T) space (O(T<sup>2/3</sup> log T) for Word-RAMs), alongside O(&radic;(T log T)) oblivious and short-reread-free 2-bank simulations.</p>
-        <div class="links">
-          <a class="btn primary" href="pdfs/paper10-sub-sqrt-planar-genus-cvp-and-dimension-free-ram-space.pdf">PDF (38 pp.)</a>
-          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper10-sub-sqrt-planar-genus-cvp-and-dimension-free-ram-space.md">5-Part Summary</a>
-          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper10-sub-sqrt-planar-genus-cvp-and-dimension-free-ram-space.tex">LaTeX</a>
-          <a class="btn lean" href="https://github.com/monadic/complexity/blob/main/verification/lean/GeometricCatalyticSimulation.lean">Lean 4 (2,842 LOC)</a>
-        </div>
-      </article>
-
-      <article class="card">
-        <div class="card-head">
-          <span class="paper-num">Paper 9</span>
-          <span class="cats">cs.CC</span>
-        </div>
-        <h3>Exact Algebraic Time Lower Bounds for Satisfiability and the Polynomial Hierarchy on Non-Oblivious Multidimensional Single-Tape Machines</h3>
-        <p>Paper 9 solves the two-variable (t, u) alternation-trading recurrence in exact closed algebraic form: degree 6 for dimensions d &ge; 2 and degree 10 for d = 1. Inside the continuous zero-epsilon proof calculus, this produces kernel-checked refutations of the rational candidates 4/3, 47/39, and 39/34. It upgrades 1D single-tape time lower bounds for &Sigma;<sub>2</sub>SAT (to 1.68405) and &Sigma;<sub>3</sub>SAT (to 1.84518), separates oracle-free from explicit-region planar circuit bounds, and proves barrier-tight convergence &Sigma;<sub>k</sub>SAT &rarr; 1 + 1/d.</p>
-        <div class="links">
-          <a class="btn primary" href="pdfs/paper9-exact-algebraic-sat-ph-separator-bounds.pdf">PDF (25 pp.)</a>
-          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper9-exact-algebraic-sat-ph-separator-bounds.md">5-Part Summary</a>
-          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper9-exact-algebraic-sat-ph-separator-bounds.tex">LaTeX</a>
-          <a class="btn lean" href="https://github.com/monadic/complexity/blob/main/verification/lean/SeparatorAlternationLaws.lean">Lean 4 (2,978 LOC)</a>
-        </div>
-      </article>
-    </div>
-
-    <h2>Foundational Core &middot; Papers 1&ndash;8</h2>
-    <div class="grid">
-      <article class="card">
-        <div class="card-head"><span class="paper-num">Paper 1</span><span class="cats">cs.DS &middot; cs.CC &middot; math.CO</span></div>
-        <h3>Certainty versus Approximation on Balanced Alternating Trees Under Hard Query Deadlines</h3>
-        <p>On balanced alternating game trees under hard query caps, minimum-rank depth-first search is optimal across all heights for 2D Hamming-weight slices, while unrestricted max-partner priority holds at depths 3 and 4. Paper 1 proves exact 8-, 12-, and 16-leaf structural shattering thresholds and shows that greedy 1-step mutual information follows DFS while separating sharply from multi-step lookahead.</p>
-        <div class="links">
-          <a class="btn primary" href="pdfs/paper1-certainty-vs-approximation-trees.pdf">PDF (24 pp.)</a>
-          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper1-certainty-vs-approximation-trees.md">5-Part Summary</a>
-          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper1-certainty-vs-approximation-trees.tex">LaTeX</a>
-        </div>
-      </article>
-
-      <article class="card">
-        <div class="card-head"><span class="paper-num">Paper 2</span><span class="cats">cs.CC &middot; cs.DS</span></div>
-        <h3>Discovery-Order Dissipation and Tight Hard-Deadline Certainty Cliffs in Adaptive Mixed-Test Queries</h3>
-        <p>Adaptive mixed-test query protocols lose information when discoveries arrive in the wrong order, producing sharp cliffs between low expected work and hard-cap certainty. Paper 2 resolves the exact dual-quotient avoidance counts and stopping-time obstructions, formally mechanized in two zero-import Lean 4 modules.</p>
-        <div class="links">
-          <a class="btn primary" href="pdfs/paper2-order-dissipation-and-hard-deadline-cliffs.pdf">PDF (11 pp.)</a>
-          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper2-order-dissipation-and-hard-deadline-cliffs.md">5-Part Summary</a>
-          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper2-order-dissipation-and-hard-deadline-cliffs.tex">LaTeX</a>
-          <a class="btn lean" href="https://github.com/monadic/complexity/blob/main/verification/lean/AvoidanceCount.lean">Lean 4 (2,689 LOC)</a>
-          <a class="btn lean" href="https://github.com/monadic/complexity/blob/main/verification/lean/AutomatonCounterexample.lean">Lean 4 (1,056 LOC)</a>
-        </div>
-      </article>
-
-      <article class="card">
-        <div class="card-head"><span class="paper-num">Paper 3</span><span class="cats">cs.IT &middot; math.CO &middot; cs.CC</span></div>
-        <h3>A Discontinuous R&eacute;nyi Entropy Phase Transition Across Rearranged Perspectives</h3>
-        <p>Measuring a balanced sign function across k rearranged perspectives reveals an exact discontinuous phase transition in R&eacute;nyi entropy right at the Shannon threshold &alpha;<sub>c</sub> = 1. Paper 3 derives the exact 3-class critical-window variational formula and solves the m = 2 regime in closed form.</p>
-        <div class="links">
-          <a class="btn primary" href="pdfs/paper3-renyi-entropy-phase-transition.pdf">PDF (12 pp.)</a>
-          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper3-renyi-entropy-phase-transition.md">5-Part Summary</a>
-          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper3-renyi-entropy-phase-transition.tex">LaTeX</a>
-        </div>
-      </article>
-
-      <article class="card">
-        <div class="card-head"><span class="paper-num">Paper 4</span><span class="cats">cs.CC &middot; cs.DS</span></div>
-        <h3>Structural versus Semantic Certainty Under Hard Deadlines and Bounded State</h3>
-        <p>On shared-node DAGs, structural short-circuiting black pebbling strictly separates from order-free bounded-state semantic certainty. Paper 4 constructs a 2-pebble 16/16 exact predictor on Cyclic-Butterfly-4, introduces a Z/4Z[X] shifted-Hankel reduction, and calibrates linear-gate F<sub>q</sub>-DAGs via Schur complements.</p>
-        <div class="links">
-          <a class="btn primary" href="pdfs/paper4-structural-vs-semantic-certainty-bounded-state.pdf">PDF (18 pp.)</a>
-          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper4-structural-vs-semantic-certainty-bounded-state.md">5-Part Summary</a>
-          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper4-structural-vs-semantic-certainty-bounded-state.tex">LaTeX</a>
-        </div>
-      </article>
-
-      <article class="card">
-        <div class="card-head"><span class="paper-num">Paper 5</span><span class="cats">cs.IT &middot; math.CO &middot; cs.CC</span></div>
-        <h3>Explicit O(log N)-Space Multi-Layout Shannon Expanders</h3>
-        <p>Explicit O(log N)-space Lubotzky&ndash;Phillips&ndash;Sarnak pair-graph couplings over PGL<sub>2</sub>(F<sub>q</sub>) replace random permutations, achieving (1 &minus; o(1)) log<sub>2</sub> min(&radic;m, N) Shannon entropy across all even N. Paper 5 sharpens the odd-k constant to (15 &minus; &radic;113)/8 and proves exact m + 1 affine matroid, projective &Omega;<sub>4</sub> collinearity, and Rosenthal moment obstructions.</p>
-        <div class="links">
-          <a class="btn primary" href="pdfs/paper5-explicit-shannon-layouts.pdf">PDF (24 pp.)</a>
-          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper5-explicit-shannon-layouts.md">5-Part Summary</a>
-          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper5-explicit-shannon-layouts.tex">LaTeX</a>
-        </div>
-      </article>
-
-      <article class="card">
-        <div class="card-head"><span class="paper-num">Paper 6</span><span class="cats">cs.CC &middot; math.AC</span></div>
-        <h3>Catalytic Algebraic Pebbling and Exact Multiplication-Accumulation Lower Bounds</h3>
-        <p>Paper 6 determines exact multiplication-accumulation costs in zero-oracle reversible catalytic register machines, proving sharp clean-slack cliffs and an exact 6-operation binary optimum for (x<sub>1</sub>y<sub>1</sub>, x<sub>2</sub>y<sub>2</sub>). It also builds a Three-Tier width-3 O(N<sup>1.545701</sup>) compiler beating log<sub>2</sub>(3), proves all-characteristic 2M and 2M + 1 lower bounds, and notes a conditional superpolynomial corollary.</p>
-        <div class="links">
-          <a class="btn primary" href="pdfs/paper6-catalytic-algebraic-pebbling.pdf">PDF (28 pp.)</a>
-          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper6-catalytic-algebraic-pebbling.md">5-Part Summary</a>
-          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper6-catalytic-algebraic-pebbling.tex">LaTeX</a>
-          <a class="btn lean" href="https://github.com/monadic/complexity/blob/main/verification/lean/CatalyticTailCollapse.lean">Lean 4 (333 LOC)</a>
-          <a class="btn lean" href="https://github.com/monadic/complexity/blob/main/verification/lean/ThreeTierWidth3.lean">Lean 4 (557 LOC)</a>
-        </div>
-      </article>
-
-      <article class="card">
-        <div class="card-head"><span class="paper-num">Paper 7</span><span class="cats">cs.CC &middot; math.GR</span></div>
-        <h3>Dirty Cross-Characteristic Converters and Mixed-Radix CRT Tree Evaluation</h3>
-        <p>Unified AGL<sub>1</sub> dirty-to-dirty cross-characteristic converters reach optimal depth L* = 2, paired with an exact companion theorem showing 2<sup>b</sup> must divide |R|. Combining Wilson Homogenized Telescoping with Global Half-Width MSB Folding simulates structured TC<sup>0</sup> tree evaluation in O((b + h) log log b) pure dirty bits (zero clean scratch).</p>
-        <div class="links">
-          <a class="btn primary" href="pdfs/paper7-dirty-cross-char-and-mixed-radix-crt.pdf">PDF (23 pp.)</a>
-          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper7-dirty-cross-char-and-mixed-radix-crt.md">5-Part Summary</a>
-          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper7-dirty-cross-char-and-mixed-radix-crt.tex">LaTeX</a>
-          <a class="btn lean" href="https://github.com/monadic/complexity/blob/main/verification/lean/DirtyCrossCharLift.lean">Lean 4 (1,725 LOC)</a>
-          <a class="btn lean" href="https://github.com/monadic/complexity/blob/main/verification/lean/UnifiedConverterAndCompanion.lean">Lean 4 (1,737 LOC)</a>
-        </div>
-      </article>
-
-      <article class="card">
-        <div class="card-head"><span class="paper-num">Paper 8</span><span class="cats">cs.CC &middot; cs.DS</span></div>
-        <h3>Nondeterministic and Alternating Catalytic Computation and Witness&ndash;Work Cliffs</h3>
-        <p>Paper 8 explores nondeterminism and alternation inside catalytic pebbling, separating MA-CatBWPeb from AM-CatBWPeb and proving a three-way P/NP/coNP split at infinite catalytic slack. It establishes Hidden-Order Walk witness-cliff duality, an all-k alternating hierarchy, an exterior-power &Lambda;<sup>d</sup> phase transition, and a strict infinite catalytic communication round hierarchy.</p>
-        <div class="links">
-          <a class="btn primary" href="pdfs/paper8-nondet-alternating-catalytic-and-witness-work.pdf">PDF (27 pp.)</a>
-          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper8-nondet-alternating-catalytic-and-witness-work.md">5-Part Summary</a>
-          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper8-nondet-alternating-catalytic-and-witness-work.tex">LaTeX</a>
-          <a class="btn lean" href="https://github.com/monadic/complexity/blob/main/verification/lean/NondetCatalyticPebbles.lean">Lean 4 (1,048 LOC)</a>
+          <a class="btn primary" href="pdfs/paper21-five-axis-compound-invariant-algebra-and-nonabelian-multicut-redundancy.pdf">PDF (47 pp.)</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper21-five-axis-compound-invariant-algebra-and-nonabelian-multicut-redundancy.md">Summary</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/papers/paper21-five-axis-compound-invariant-algebra-and-nonabelian-multicut-redundancy.tex">LaTeX</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/verification/python/verify_paper21_compound_5axis_multicut_redundancy.py">Python (5-Axis)</a>
+          <a class="btn" href="https://github.com/monadic/complexity/blob/main/verification/python/verify_paper21_psi_global_4way_corner.py">Python (&Psi;<sub>global</sub>)</a>
+          <a class="btn lean" href="https://github.com/monadic/complexity/blob/main/verification/lean/CompoundAxisLaws.lean">Lean 4</a>
         </div>
       </article>
     </div>
 
     <footer>
-      <strong>Alexis Richardson, ConfigHub Inc.</strong> (with AI research assistance from Gemini Neon, ChatGPT Astra, and Claude Fable)
-      &middot; Reproduce all 46 Python suites, 19 Pure Lean 4.37.1 modules, and 9 C++17 builds locally with <code>python3 -B verify_all.py --all</code>
-      (fast default: <code>python3 -B verify_all.py --lean --cpp</code>)
+      <strong>Alexis Richardson, ConfigHub Inc.</strong> (with AI research assistance from Gemini Neon, ChatGPT Astra and Claude Fable)
+      &middot; Reproduce locally with <code>python3 -B verify_all.py</code> (add <code>--lean</code>, <code>--cpp</code>, <code>--full</code> or <code>--all</code>)
       &middot; <a href="primer.html">Primer</a>
+      &middot; <a href="https://github.com/monadic/complexity/blob/main/verification/README.md">Verification Scope</a>
       &middot; <a href="llms.txt">llms.txt</a>
       &middot; <a href="https://github.com/monadic/complexity/blob/main/LICENSE">MIT + CC-BY-4.0</a>
       &middot; <a href="https://github.com/monadic/complexity">github.com/monadic/complexity</a>

@@ -8,9 +8,9 @@
 
 ## 1. The New Idea in Plain English
 
-Can we prove unconditional superlinear time lower bounds for $\mathrm{SAT}$ and the Polynomial Hierarchy ($\Sigma_k\mathrm{SAT}$) on **unrestricted-space, non-oblivious single-work-tape Turing machines in dimension $d\ge 1$**? Here the machine may allocate arbitrary physical space $S_{\mathrm{phys}}\le T$ and reread tape cells without restriction.
+Can we prove superlinear time lower bounds for $\mathrm{SAT}$ and the Polynomial Hierarchy ($\Sigma_k\mathrm{SAT}$) on **unrestricted-space, non-oblivious single-work-tape Turing machines in dimension $d\ge 1$ with a separate random-access or two-way read-only input tape**? Here the machine may allocate arbitrary physical space $S_{\mathrm{phys}}\le T$ and reread tape cells without restriction. (On combined single-tape machines where the input sits on the work tape, classical crossing-sequence arguments of Hennie 1965/1966 and Maass 1985 already give $\Omega(n^{1+1/d})$.)
 
-Classical alternation-trading proofs (Fortnow and van Melkebeek 2000; Williams 2008; Buss and Williams 2015) require small space ($\gamma=0$). With zero boundary cost, arbitrarily deep nested splits generate an infinite cascade of slopes.
+Small-space alternation-trading proofs (Fortnow and van Melkebeek 2000; Williams 2008; Buss and Williams 2015) operate at $\gamma=0$, while van Melkebeek and Raz (2005) and Williams (*ACM Trans. Comput. Theory* 5(2), 2013, Art. 6, Thm. 7.5: exponents $1.3009$, $1.1887$, $1.1372$ for $d=1,2,3$) extended alternation trading to separate-input single-work-tape machines in dimension $d$.
 
 Paper 9 shows that on a single-tape machine in $d$ dimensions, geometric boundary locality enforces a positive separator exponent $\gamma = d/(d+1)$. **That positive boundary tax causes the entire alternation-trading Bellman operator to close in finite exact algebraic form:**
 - For every dimension $d\ge 2$ ($\gamma=d/(d+1)\ge 2/3$), the optimal exponent of the proof calculus `(S1)` to `(S3)` satisfies one closed **degree-6 algebraic equation** across every level $k\ge 1$ of $\mathrm{PH}$.
@@ -20,7 +20,7 @@ Paper 9 shows that on a single-tape machine in $d$ dimensions, geometric boundar
 
 ## 2. Headline Results (Compared to Prior Work)
 
-Building on Hennie (1965/1966), Maass (1985), Maass-Schorr (1987), Lipton-Tarjan (1979), Batcher (1968), Fortnow and van Melkebeek (2000), Williams (2008, Thm. 7.5), and Buss and Williams (2015), Paper 9 strictly separates (i) finite exact-rational literal lower-bound floors, (ii) 10-digit truncated algebraic roots of `(S1)` to `(S3)`, and (iii) continuous zero-epsilon monotone-invariant ceilings on `(S1)` to `(S3)`:
+Building on Hennie (1965/1966), Maass (1985), Maass-Schorr (1987), Lipton-Tarjan (1979), Batcher (1968), Fortnow and van Melkebeek (2000), Williams (2013, Thm. 7.5), and Buss and Williams (2015), Paper 9 strictly separates (i) finite exact-rational literal lower-bound floors, (ii) 10-digit truncated algebraic roots of `(S1)` to `(S3)`, and (iii) continuous zero-epsilon monotone-invariant ceilings on `(S1)` to `(S3)`:
 
 | Paper Result | Core Statement | Tight Controls & Benchmarks |
 |---|---|---|
@@ -51,9 +51,9 @@ Building on Hennie (1965/1966), Maass (1985), Maass-Schorr (1987), Lipton-Tarjan
 
 ## 5. Executable & Formal Verification (PDF, Python, Pure Lean 4)
 
-- **Manuscript & PDF:** [`paper9-exact-algebraic-sat-ph-separator-bounds.tex`](paper9-exact-algebraic-sat-ph-separator-bounds.tex) · [`paper9-exact-algebraic-sat-ph-separator-bounds.pdf`](https://monadic.github.io/complexity/pdfs/paper9-exact-algebraic-sat-ph-separator-bounds.pdf) (compiled cleanly via Tectonic with `0` errors and `0` warnings).
+- **Manuscript & PDF:** [`paper9-exact-algebraic-sat-ph-separator-bounds.tex`](paper9-exact-algebraic-sat-ph-separator-bounds.tex) · [`paper9-exact-algebraic-sat-ph-separator-bounds.pdf`](https://monadic.github.io/complexity/pdfs/paper9-exact-algebraic-sat-ph-separator-bounds.pdf).
 - **Python 3 Exact-Rational Verification Suites (`fractions.Fraction`, stdlib only, `python3 -B`):**
   - `verify_separator_and_ddim_sat_ph.py` (`5/5` suites, `4,303` checks): `152` live 2D/3D TM runs (Models A/B1/B2), `98` match + `89` mismatch two-level nested box certificates, `1,110` adversarial forgeries rejected, `90` guarded exact-`Fraction` DAGs, live Batcher bitonic networks, depth-1 Seed-BFS planar circuits (including the $\partial=\{v_{\mathrm{out}}\}$ rejection), and RAM/wire-subdivision controls.
   - Exact algebraic-law and continuous-ceiling verification suite (`6/6` suites, `2,160` checks) plus independent grid-bracket/random-tree stress suite (`34,459` assertions): `19` continuous zero-epsilon Lemma 3.7 ceilings (`min(T(Psi)-Psi) == 0`), exact literal refutations of `4/3` (`63` rules), `47/39` (`31` rules), and `39/34`, `18` `50`-digit algebraic roots, `4,898`-rule $\gamma=0,k=2$ floor at `2.9030`, and `15` $\Sigma_2/\Sigma_3$ literal proofs across $d=1..6$ at $u_0=10^{-6}$.
 - **Pure Lean 4.37.1 Mechanization (zero imports, zero Mathlib, zero `sorry`, standard Lean core axioms only):**
-  - `SeparatorAlternationLaws.lean` (`2,976` lines, `143` theorems and lemmas, `8` flagship theorems): `thm_tree_stack_equivalence_and_T_mono` (including `literalRun_flattenTree_root`), `thm_alpha_scaling_law`, `ceiling_one_over_gamma`, `thm_deg6_and_deg10_algebraic_laws`, `thm_refute_four_thirds` (`63` rules), `thm_refute_47_39` (`31` rules), `thm_refute_39_34_ceiling` (continuous invariant over all rationals via `lemma_stack_machine_sound`), and `thm_sigma2_d1_beats_16814` (`38` rules) inside `(S1)` to `(S3)` at $u_0=0$ (positive $u_0=10^{-6}$ checked in Python; Theorem 4.1 machine transfer proved by hand).
+  - `SeparatorAlternationLaws.lean` (`2,976` lines, `143` theorems and lemmas, `8` checked theorems): `thm_tree_stack_equivalence_and_T_mono` (including `literalRun_flattenTree_root`), `thm_alpha_scaling_law`, `ceiling_one_over_gamma`, `thm_deg6_and_deg10_algebraic_laws`, `thm_refute_four_thirds` (`63` rules), `thm_refute_47_39` (`31` rules), `thm_refute_39_34_ceiling` (continuous invariant over all rationals via `lemma_stack_machine_sound`), and `thm_sigma2_d1_beats_16814` (`38` rules) inside `(S1)` to `(S3)` at $u_0=0$ (positive $u_0=10^{-6}$ checked in Python; Theorem 4.1 machine transfer proved by hand).

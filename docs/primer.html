@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Intuition First: Conceptual Primer · monadic/complexity</title>
+  <title>Intuition First: Worked Examples Before Any Theorem &middot; monadic/complexity</title>
   <style>
     :root {
       --bg: #fafaf8;
@@ -39,222 +39,81 @@
       color: var(--ink);
       line-height: 1.64;
     }
-    .wrap {
-      max-width: 920px;
-      margin: 0 auto;
-      padding: 2.5rem 1.4rem 4.2rem;
-    }
-    nav.topbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.55rem;
-      margin-bottom: 1.6rem;
-    }
+    .wrap { max-width: 920px; margin: 0 auto; padding: 2.5rem 1.4rem 4.2rem; }
+    nav.topbar { display: flex; flex-wrap: wrap; gap: 0.55rem; margin-bottom: 1.6rem; }
     a.btn {
-      display: inline-block;
-      font-size: 0.82rem;
-      font-weight: 600;
-      text-decoration: none;
-      padding: 0.32rem 0.68rem;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      color: var(--accent);
-      background: var(--accent-soft);
+      display: inline-block; font-size: 0.82rem; font-weight: 600; text-decoration: none;
+      padding: 0.32rem 0.68rem; border-radius: 6px; border: 1px solid var(--border);
+      color: var(--accent); background: var(--accent-soft);
     }
-    a.btn.primary {
-      background: var(--accent);
-      color: #ffffff;
-      border-color: var(--accent);
-    }
-    a.btn.lean {
-      color: var(--badge-lean);
-      background: var(--badge-lean-bg);
-      border-color: transparent;
-    }
+    a.btn.primary { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+    a.btn.lean { color: var(--badge-lean); background: var(--badge-lean-bg); border-color: transparent; }
     a.btn:hover { opacity: 0.88; }
-    header {
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 1.5rem;
-      margin-bottom: 2rem;
-    }
+    header { border-bottom: 1px solid var(--border); padding-bottom: 1.5rem; margin-bottom: 2rem; }
     h1 {
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: 1.95rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      line-height: 1.25;
-      margin: 0 0 0.65rem;
+      font-family: Georgia, "Times New Roman", serif; font-size: 1.95rem; font-weight: 700;
+      letter-spacing: -0.02em; line-height: 1.25; margin: 0 0 0.65rem;
     }
-    .lead {
-      color: var(--muted);
-      font-size: 1.02rem;
-      margin: 0 0 1rem;
-      max-width: 78ch;
-    }
+    .lead { color: var(--muted); font-size: 1.0rem; margin: 0 0 0.9rem; max-width: 78ch; }
     .toc {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 1rem 1.25rem;
-      margin: 1.5rem 0 2rem;
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 1rem 1.25rem; margin: 1.4rem 0 2rem;
     }
     .toc strong {
-      display: block;
-      font-size: 0.86rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--accent);
-      margin-bottom: 0.45rem;
+      display: block; font-size: 0.84rem; text-transform: uppercase;
+      letter-spacing: 0.05em; color: var(--accent); margin-bottom: 0.45rem;
     }
-    .toc ul {
-      margin: 0;
-      padding-left: 1.2rem;
-      columns: 2;
-      column-gap: 1.6rem;
-    }
-    @media (max-width: 680px) {
-      .toc ul { columns: 1; }
-    }
+    .toc ul { margin: 0; padding-left: 1.2rem; columns: 2; column-gap: 1.6rem; }
+    @media (max-width: 680px) { .toc ul { columns: 1; } }
     .toc li { margin: 0.25rem 0; font-size: 0.92rem; }
     .toc a { color: var(--ink); text-decoration: none; }
     .toc a:hover { color: var(--accent); text-decoration: underline; }
     h2 {
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: 1.45rem;
-      margin: 2.6rem 0 1rem;
-      padding-bottom: 0.35rem;
-      border-bottom: 1px solid var(--border);
+      font-family: Georgia, "Times New Roman", serif; font-size: 1.42rem;
+      margin: 2.4rem 0 1rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--border);
     }
-    h3 {
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: 1.15rem;
-      margin: 1.8rem 0 0.55rem;
-      color: var(--ink);
-    }
+    h3 { font-family: Georgia, "Times New Roman", serif; font-size: 1.14rem; margin: 1.4rem 0 0.5rem; }
     p { margin: 0 0 0.9rem; }
     ul, ol { margin: 0 0 1rem; padding-left: 1.4rem; }
     li { margin-bottom: 0.35rem; }
     .step-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 1.2rem 1.35rem;
-      margin: 1.1rem 0;
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 1.2rem 1.35rem; margin: 1.1rem 0;
     }
     .step-tag {
-      display: inline-block;
-      font-size: 0.74rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--accent);
-      background: var(--accent-soft);
-      padding: 0.16rem 0.5rem;
-      border-radius: 999px;
-      margin-bottom: 0.4rem;
+      display: inline-block; font-size: 0.74rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--accent); background: var(--accent-soft);
+      padding: 0.16rem 0.5rem; border-radius: 999px; margin-bottom: 0.4rem;
     }
     .step-card h3 { margin-top: 0.2rem; }
     pre {
-      background: var(--code-bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 0.9rem 1rem;
-      overflow-x: auto;
+      background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px;
+      padding: 0.9rem 1rem; overflow-x: auto;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.84rem;
-      line-height: 1.48;
-      margin: 0.7rem 0 1rem;
+      font-size: 0.84rem; line-height: 1.48; margin: 0.7rem 0 1rem;
     }
     code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.87em;
-      background: var(--code-bg);
-      border: 1px solid var(--border);
-      padding: 0.08rem 0.32rem;
-      border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.87em;
+      background: var(--code-bg); border: 1px solid var(--border);
+      padding: 0.08rem 0.32rem; border-radius: 4px;
     }
-    pre code {
-      background: transparent;
-      border: none;
-      padding: 0;
-      font-size: inherit;
-    }
+    pre code { background: transparent; border: none; padding: 0; font-size: inherit; }
     .callout {
-      border-left: 3px solid var(--accent);
-      background: var(--accent-soft);
-      padding: 0.85rem 1.05rem;
-      border-radius: 0 8px 8px 0;
-      margin: 1rem 0 1.2rem;
-      font-size: 0.94rem;
-    }
-    .callout.lean {
-      border-left-color: var(--badge-lean);
-      background: var(--badge-lean-bg);
+      border-left: 3px solid var(--accent); background: var(--accent-soft);
+      padding: 0.85rem 1.05rem; border-radius: 0 8px 8px 0; margin: 1rem 0 1.2rem; font-size: 0.94rem;
     }
     table {
-      width: 100%;
-      border-collapse: collapse;
-      margin: 0.9rem 0 1.2rem;
-      font-size: 0.88rem;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      overflow: hidden;
+      width: 100%; border-collapse: collapse; margin: 0.9rem 0 1.2rem; font-size: 0.88rem;
+      background: var(--card); border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
     }
     th, td {
-      text-align: left;
-      padding: 0.55rem 0.72rem;
-      border-bottom: 1px solid var(--border);
-      vertical-align: top;
+      text-align: left; padding: 0.55rem 0.72rem; border-bottom: 1px solid var(--border); vertical-align: top;
     }
-    th {
-      background: var(--code-bg);
-      font-weight: 600;
-      font-size: 0.82rem;
-    }
+    th { background: var(--code-bg); font-weight: 600; font-size: 0.82rem; }
     tr:last-child td { border-bottom: none; }
-    .ladder {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 0.65rem;
-      margin: 1rem 0 1.4rem;
-    }
-    .ladder-box {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 0.75rem 0.85rem;
-      font-size: 0.84rem;
-    }
-    .ladder-box strong {
-      display: block;
-      color: var(--accent);
-      margin-bottom: 0.25rem;
-    }
-    .track-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
-      gap: 1rem;
-      margin-top: 1rem;
-    }
-    @media (max-width: 520px) {
-      .track-grid { grid-template-columns: 1fr; }
-    }
-    .track-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 1.05rem 1.2rem;
-    }
-    .track-card h3 { margin-top: 0; font-size: 1.05rem; }
-    .track-card a { color: var(--accent); text-decoration: none; font-weight: 600; }
-    .track-card a:hover { text-decoration: underline; }
     footer {
-      margin-top: 3rem;
-      padding-top: 1.2rem;
-      border-top: 1px solid var(--border);
-      color: var(--muted);
-      font-size: 0.86rem;
+      margin-top: 3rem; padding-top: 1.2rem; border-top: 1px solid var(--border);
+      color: var(--muted); font-size: 0.86rem;
     }
     footer a { color: var(--accent); text-decoration: none; }
   </style>
@@ -262,78 +121,60 @@
 <body>
   <div class="wrap">
     <nav class="topbar">
-      <a class="btn" href="index.html">&larr; All 21 Preprints</a>
-      <a class="btn primary" href="https://github.com/monadic/complexity/blob/main/PRIMER.md">Markdown Primer</a>
-      <a class="btn" href="https://github.com/monadic/complexity/blob/main/RESEARCH-GUIDE.md">Research Guide</a>
+      <a class="btn primary" href="index.html">&larr; All 21 Papers</a>
+      <a class="btn" href="https://github.com/monadic/complexity/blob/main/PRIMER.md">Markdown Source</a>
+      <a class="btn lean" href="https://github.com/monadic/complexity/blob/main/verification/README.md">Verification Scope</a>
       <a class="btn" href="llms.txt">llms.txt</a>
-      <a class="btn lean" href="https://github.com/monadic/complexity/tree/main/verification/lean">19 Pure Lean 4 Modules</a>
+      <a class="btn" href="https://github.com/monadic/complexity">GitHub Repository</a>
     </nav>
 
     <header>
-      <h1>Intuition First: A Step-by-Step Primer on Possible-Worlds Computing, Catalytic Memory, and Non-Abelian Holonomy</h1>
-      <p class="lead" style="margin-bottom:0.65rem;color:var(--ink);font-size:0.95rem;">
-        <strong>Author:</strong> Alexis Richardson, ConfigHub Inc. (<code>github.com/monadic/complexity</code>) &middot;
-        <em>With AI research assistance from Gemini Neon, ChatGPT Astra, and Claude Fable</em>
+      <h1>Intuition First: Worked Examples Before Any Theorem</h1>
+      <p class="lead" style="color:var(--ink);font-size:0.94rem;">
+        <strong>Author:</strong> Alexis Richardson, ConfigHub Inc. (<code>github.com/monadic/complexity</code>), with AI research assistance from Gemini Neon, ChatGPT Astra and Claude Fable.<br>
+        <strong>Status:</strong> AI-assisted preprints; cross-checked by three AI systems; not peer reviewed.
       </p>
       <p class="lead">
-        A plain-English conceptual guide for engineers, mathematicians, complexity theorists, and AI research agents.
-        You need only comfort with binary strings, XOR, and basic probability. Every primitive begins with a tiny example you can trace by hand before opening our 21 preprints and 19 Pure Lean 4.37.1 modules (49,155 LOC, 1,959 theorems, zero Mathlib).
+        When a deterministic computer solves a problem in T steps, how much memory does it need to replay the calculation, and what structural barriers force a machine to spend time? Every idea below starts with a small example you can trace by hand before opening a formal proof.
       </p>
+      <div class="callout">
+        <strong>Scope note:</strong> This work makes <strong>no claims</strong> on <code>P</code> vs. <code>NP</code>, <code>L</code> vs. <code>P</code>, or <code>P</code> vs. <code>PSPACE</code>. Every separation governs an explicit bounded-resource model, and every simulation below &radic;T space runs in super-polynomial time. The Lean 4 modules check finite algebraic, arithmetic and counting steps; all asymptotic machine simulations and lower bounds are proved on paper.
+      </div>
     </header>
-
-    <div class="callout">
-      <strong>The Goal, Core Ideas, Results, &amp; Method behind <code>monadic/complexity</code>:</strong>
-      We pursue two open problems: pushing catalytic space simulation strictly below Williams&rsquo;s O(&radic;(T log T)) bound (toward sharper time-versus-space separations and P vs. PSPACE), and building direct probabilistic, geometric, non-abelian, and resource-typed invariants that force superlinear multi-tape running time without diagonalization.
-      All 21 papers and 19 zero-import Pure Lean 4.37.1 modules live in one connected world (books &rarr; possible worlds &Omega; &rarr; Bayesian/Markov path calculus &rarr; A<sub>5</sub> sheaf holonomy &rarr; catalytic Williams boards &amp; Curry&ndash;Howard linear types), developed through cross-adversarial collaboration across Gemini Neon, ChatGPT Astra, and Claude Fable using Dual-Fork attacks, 2-minute finite falsifier sieves, and zero-copy dirty-memory harnesses.
-      <em>(No claims are made on P vs. NP, L vs. P, or P vs. PSPACE; all proved separations govern explicit bounded-resource models.)</em>
-    </div>
 
     <div class="toc">
       <strong>Contents</strong>
       <ul>
-        <li><a href="#part1">Part I: The 5-Step Conceptual Ladder</a></li>
-        <li><a href="#step1">Step 1: What Is a Book?</a></li>
-        <li><a href="#step2">Step 2: 2D X &times; Y Books &amp; Tables</a></li>
-        <li><a href="#step3">Step 3: Spelling-Bee Games</a></li>
-        <li><a href="#step4">Step 4: Universe &Omega; of Possible Worlds</a></li>
-        <li><a href="#step5">Step 5: Williams Spacetime Boards</a></li>
-        <li><a href="#part2">Part II: Six Software-Docs Primitives</a></li>
-        <li><a href="#prim1">1. Fractional Bits</a></li>
-        <li><a href="#prim2">2. Adding Parallel Paths &amp; Dated Books</a></li>
-        <li><a href="#prim3">3. Borrowing Dirty Memory (XOR &amp; Trees)</a></li>
-        <li><a href="#prim4">4. Flat Ribbon vs. Bene&scaron; Harness</a></li>
-        <li><a href="#prim5">5. Join-Key vs. Metadata Hash &amp; A<sub>5</sub></a></li>
-        <li><a href="#prim6">6. Proofs as Programs (QCLNL Rosetta)</a></li>
-        <li><a href="#part3">Part III: Four Thematic Reading Tracks</a></li>
+        <li><a href="#part1">Part I: The Five-Step Ladder (Steps 1&ndash;5)</a></li>
+        <li><a href="#mech1">Mechanism 1: Borrowing Dirty Memory (XOR &amp; Product)</a></li>
+        <li><a href="#mech2">Mechanism 2: 12-Step Shifted Tile Cutting on One Tape</a></li>
+        <li><a href="#mech3">Mechanism 3: Equal-Entropy Summaries &amp; 4-Cycle Holonomy</a></li>
+        <li><a href="#next">Where to Go Next and How to Check</a></li>
       </ul>
     </div>
 
-    <h2 id="part1">Part I: The 5-Step Conceptual Ladder</h2>
+    <h2 id="part1">Part I: The Five-Step Ladder</h2>
 
-    <div class="ladder">
-      <div class="ladder-box"><strong>1. Book</strong>8-bit read-only input string on disk.</div>
-      <div class="ladder-box"><strong>2. 2D X &times; Y Book</strong>Pages &times; fields, or Alice &times; Bob product grid.</div>
-      <div class="ladder-box"><strong>3. Game on a Book</strong>Query budget &rarr; single winning bit Y(B).</div>
-      <div class="ladder-box"><strong>4. Universe &Omega;</strong>Shrinking fibers S<sub>t</sub> &sube; &Omega; of surviving worlds.</div>
-      <div class="ladder-box"><strong>5. Williams Board</strong>X &times; T spacetime tiling &rarr; upper &amp; lower bounds.</div>
-    </div>
-
-    <div class="step-card" id="step1">
+    <div class="step-card">
       <span class="step-tag">Step 1</span>
-      <h3>What Is a <em>Book</em>? (A Concrete Input Instance)</h3>
-      <p>A <strong>book</strong> is simply a read-only input file of n bits sitting on disk before the program starts. Nothing changes inside the book while the algorithm runs.</p>
+      <h3>A Book (A Concrete Input Instance)</h3>
+      <p>A <strong>book</strong> is a read-only input file of n bits sitting on disk before the program starts. Think of an 8-bit book B &isin; {0, 1}<sup>8</sup>:</p>
 <pre><code>Index:     0   1   2   3   4   5   6   7
          +---+---+---+---+---+---+---+---+
 Book B:  | 1 | 0 | 1 | 1 | 0 | 1 | 0 | 0 |
          +---+---+---+---+---+---+---+---+
                    ^
              read-only cursor</code></pre>
+      <p>Nothing changes inside the book while the algorithm runs. You may inspect bits one by one, compute parities across regions or scan the book in several passes, while the book itself stays fixed.</p>
     </div>
 
-    <div class="step-card" id="step2">
+    <div class="step-card">
       <span class="step-tag">Step 2</span>
-      <h3>What Is a <em>2D X &times; Y Book</em>? (Pages, Tables, and Two-Party Records)</h3>
-      <p>Real programs organize input bits into rows and columns. Our papers use two concrete layouts: a <strong>Page-and-Field Table</strong> (P pages holding a heading a<sub>i</sub>, a pointer w<sub>i</sub>, and a rare correction flag e<sub>i</sub>) and a <strong>Two-Page Product Book</strong> (Alice holds row x &isin; X, while Bob holds column y &isin; Y).</p>
+      <h3>A 2D X &times; Y Book (Pages, Tables and Two-Party Records)</h3>
+      <p>A <strong>2D X &times; Y book</strong> organizes the same n bits into rows and columns. Two views recur across the repository:</p>
+      <ol>
+        <li><strong>A Page-and-Field Table (Pointer Book):</strong> P pages by structured fields. Here is a 4 &times; 4 book where each page stores a 1-bit heading a<sub>i</sub>, a 2-bit pointer w<sub>i</sub>, and a 1-bit rare correction e<sub>i</sub>:</li>
+      </ol>
 <pre><code>         Heading   Pointer (2 bits)   Correction
            a_i       w_i (next page)     e_i
         +---------+------------------+------------+
@@ -342,41 +183,43 @@ Page 1  |    0    |    11  (-&gt; P3)   |     0      |
 Page 2  |    0    |    01  (-&gt; P1)   |     1      |
 Page 3  |    1    |    00  (-&gt; P0)   |     0      |
         +---------+------------------+------------+</code></pre>
+      <ol start="2">
+        <li><strong>A Two-Page Product Book (X &times; Y):</strong> Split the book into a left page x (held by Alice) and a right page y (held by Bob). Communication protocols and public summaries slice this 2D grid into sub-tables (rectangles or bipartite graphs).</li>
+      </ol>
     </div>
 
-    <div class="step-card" id="step3">
+    <div class="step-card">
       <span class="step-tag">Step 3</span>
-      <h3>What Is a <em>Game on a Book</em>? (The Spelling Bee)</h3>
-      <p>Nature draws a secret book B from a known prior, and a rule Y(B) &isin; {0, 1} defines the single winning bit. The player tries to announce Y(B) inside a strict resource cap: a hard query deadline, bounded rounds, a small public summary, or limited RAM.</p>
-      <p>Rule on the 4 &times; 4 pointer book: <em>&ldquo;Start at Page 0, follow one pointer to target page J, and output Y(B) = a<sub>J</sub> XOR e<sub>J</sub>.&rdquo;</em></p>
+      <h3>A Game on a Book (The Spelling Bee)</h3>
+      <p>Nature draws a secret book B from a known prior, a rule Y(B) &isin; {0, 1} defines the winning bit, and a player must announce Y(B) within an explicit resource budget. Take the 4 &times; 4 pointer book with the rule: <em>start at Page 0, follow one pointer to target page J, and output Y(B) = a<sub>J</sub> &oplus; e<sub>J</sub></em>.</p>
 <pre><code>Step 1: Player reads Page 0 pointer  --&gt;  w_0 = 10  (target page is J = 2)
 Step 2: Player jumps to Page 2       --&gt;  reads a_2 = 0 and correction e_2 = 1
-Step 3: Player computes verdict      --&gt;  Y(B) = 0 XOR 1 = 1  (Winner announced!)</code></pre>
-      <p>If e<sub>2</sub> is 1 only 1% of the time, reading w<sub>0</sub> and a<sub>2</sub> yields 99% accuracy, whereas 100% certainty forces reading e<sub>2</sub> as well. Papers 1&ndash;4 measure the exact cliffs separating 99% prediction from 100% logical certainty.</p>
+Step 3: Player computes verdict      --&gt;  Y(B) = 0 XOR 1 = 1  (verdict announced)</code></pre>
+      <p>Now impose a hard deadline of <strong>3 bit-probes</strong>, where the rare correction e<sub>2</sub> equals <code>1</code> only 1% of the time. Reading the 2-bit pointer <code>w_0</code> and the 1-bit heading <code>a_2</code> uses all 3 probes and gets the verdict right 99% of the time, whereas <strong>100% logical certainty</strong> requires a 4th probe to read <code>e_2</code>. Papers 1 to 4 study the cliffs separating near-certainty from 100% certainty under such deadlines.</p>
     </div>
 
-    <div class="step-card" id="step4">
+    <div class="step-card">
       <span class="step-tag">Step 4</span>
-      <h3>From <em>One Book</em> to the Universe &Omega; of Possible Worlds</h3>
-      <p>On a single fixed book, the trivial program <code>return 1</code> reads zero bits and gets the right answer. Work exists only because the same algorithm must succeed across the entire universe &Omega; = {0, 1}<sup>n</sup> of possible books. Each observation splits the surviving worlds S<sub>t</sub> &sube; &Omega; into disjoint <strong>fibers</strong>; the player can stop safely as soon as S<sub>t</sub> becomes monochromatic in Y.</p>
-      <p>Toy example on 16 worlds &Omega; = {0, 1}<sup>4</sup> with rule: if b<sub>0</sub> = 0 output b<sub>1</sub> XOR b<sub>2</sub>; if b<sub>0</sub> = 1 output b<sub>2</sub> XOR b<sub>3</sub>.</p>
+      <h3>From One Book to the Universe &Omega; of Possible Worlds</h3>
+      <p>Watching one run on one book cannot explain why computation costs work: <code>return 1</code> succeeds on the single toy book above and fails only on <em>other</em> books. To measure work, we track the surviving subset S<sub>t</sub> &sube; &Omega; = {0, 1}<sup>n</sup> of consistent worlds as observations arrive, splitting S<sub>t</sub> into disjoint <strong>fibers</strong> until every surviving world agrees on Y(B) (a <strong>monochromatic fiber</strong>).</p>
+      <p>Let &Omega; = {0, 1}<sup>4</sup> with verdict Y = b<sub>1</sub> &oplus; b<sub>2</sub> if b<sub>0</sub> = 0 and Y = b<sub>2</sub> &oplus; b<sub>3</sub> if b<sub>0</sub> = 1. Queries carve &Omega; from 16 to 8 to 4 to 2 worlds:</p>
 <pre><code>Level 0:  All 16 worlds in Omega (8 with Y=1, 8 with Y=0)
           |
           +-- query b_0 = 1 --&gt;  8 worlds survive: (1, *, *, *)  [4 win, 4 lose]
                                  |
-                                 +-- query b_2 = 0 --&gt;  4 worlds survive: (1, *, 0, *)
+                                 +-- query b_2 = 0 --&gt;  4 worlds survive: (1, *, 0, *)  [2 win, 2 lose]
                                                         |
                                                         +-- query b_3 = 1 --&gt;  2 worlds survive:
                                                                                (1, 0, 0, 1) -&gt; Y = 1
                                                                                (1, 1, 0, 1) -&gt; Y = 1
-                                                                               [MONOCHROMATIC! OUTPUT 1]</code></pre>
-      <p>You do not need to narrow down to 1 world: stopping at 2 worlds skips reading b<sub>1</sub> completely. Furthermore, two queries that both cut 16 worlds down to 8 can have opposite computational usefulness depending on how their fibers align with Y.</p>
+                                                                               [MONOCHROMATIC: STOP AND OUTPUT 1]</code></pre>
+      <p>Stopping at a 2-world monochromatic fiber lets the player skip b<sub>1</sub> completely, and two queries that both cut 16 worlds to 8 (the same 1-bit entropy drop) can align very differently with the verdict.</p>
     </div>
 
-    <div class="step-card" id="step5">
+    <div class="step-card">
       <span class="step-tag">Step 5</span>
-      <h3>Bridge to Turing Machines and Williams&rsquo;s X &times; T Spacetime Boards</h3>
-      <p>A time-T deterministic Turing machine traces a 2D spacetime grid: tape position X horizontally, time t vertically. Following Paterson (1972) and Williams (2025), we tile this grid into local rectangular <strong>Williams boards</strong> of tape width a and time height b.</p>
+      <h3>Turing Machines and Spacetime Boards</h3>
+      <p>A deterministic Turing machine running for T steps traces a 2D spacetime grid (tape position X horizontally, time t vertically). Michael Paterson (1972) introduced spatial tiling for single-tape machines; in 2025, Ryan Williams combined spacetime tiling with James Cook and Ian Mertz&rsquo;s catalytic tree evaluation (2024) to simulate multitape Turing machines in O(&radic;(T log T)) space. Tiling the X &times; T grid into width-a, height-b <strong>boards</strong> splits every tile&rsquo;s boundary into vertical tape states (bottom &rarr; top) and horizontal head-crossing seams (left &harr; right):</p>
 <pre><code>Time t
   ^     +----------------+----------------+----------------+
   |     |  top tape out  |  top tape out  |  top tape out  |
@@ -388,195 +231,109 @@ Step 3: Player computes verdict      --&gt;  Y(B) = 0 XOR 1 = 1  (Winner announc
   |     |  Tile (e-1, 0) &lt;=+== head seam  |  Tile (e-1, 2) |
   |     |  bot tape in   |  bot tape in   |  bot tape in   |
   +-----+----------------+----------------+----------------+---&gt; Tape X</code></pre>
-      <p><strong>Upper bounds</strong> compose these boards while sharing dirty catalytic memory, dropping space to O(T<sup>2/5</sup> log<sup>3/5</sup> T) on 1 work tape, bounded-reversal or 1-free-return multi-tape machines, and minor-closed circuits. <strong>Lower bounds</strong> prove that the geometry of possible worlds &Omega; forces too many crossings, reversals, long returns, or unglued holonomy twists across every valid tiling.</p>
     </div>
 
-    <h2 id="part2">Part II: Six Core Primitives Explained Like Great Software Docs</h2>
+    <h2>Part II: Three Concrete Mechanisms</h2>
 
-    <div class="step-card" id="prim1">
-      <span class="step-tag">Primitive 1</span>
-      <h3>What Is a <em>Fractional Bit</em>?</h3>
-      <p>One whole bit cuts the surviving worlds cleanly in half. A <strong>fractional bit</strong> quantifies partial progress when probabilities shift slightly or rare events occur:</p>
-      <ul>
-        <li><strong>The 51% Coin:</strong> Nudging a fair coin from 50/50 to 51/49 lowers Shannon entropy from 1.00000 to 0.99971 bits (removing just <strong>0.00029 bits</strong>). Even so, earning tiny fractions of predictive confidence on hard-deadline trees can cost far more probes than reading an entire irrelevant bit (Papers 1&ndash;3).</li>
-        <li><strong>Bayesian Surprise (&minus;log<sub>2</sub> P(Z)):</strong> Seeing an event of prior probability 3/4 generates 0.415 bits of surprise; seeing a 1-in-1000 event generates 9.966 bits. Reread surprises add up along execution paths and obey strict conservation laws against workspace (Papers 11&ndash;12).</li>
-        <li><strong>Fractional Hiding Premium ((1 &minus; 2p)/P):</strong> In a P-page spelling bee with rare correction rate p = 2<sup>&minus;b</sup>, masking a page inside a shared parity forces an exact fractional excess of (1 &minus; 2p)/P queries per masked page. At P = 64 and p = 2<sup>&minus;12</sup>, that equals 2047/131072 &approx; 0.015617 queries (Papers 13 &amp; 19).</li>
-      </ul>
-    </div>
-
-    <div class="step-card" id="prim2">
-      <span class="step-tag">Primitive 2</span>
-      <h3>How Do We <em>Add Up Parallel Paths</em>? (And Why Path Distributions Alone Are Blind)</h3>
-      <p>Branching partitions &Omega; into disjoint root-to-leaf path buckets &Omega;<sub>&pi;</sub> of probability mass p<sub>&pi;</sub>, and expected work is the probability-weighted sum E[Work] = &Sigma;<sub>&pi;</sub> p<sub>&pi;</sub> &middot; Work(&pi;):</p>
-<pre><code>                      [Omega: 16 worlds]
-                       /              \
-            (prob 1/2)                  (prob 1/2)
-            Path pi_1                    [8 worlds]
-            Work = 2                      /      \
-                                (prob 1/4)        (prob 1/4)
-                                Path pi_2          [4 worlds]
-                                Work = 3            /      \
-                                          (prob 1/8)        (prob 1/8)
-                                          Path pi_3         Path pi_4
-                                          Work = 4          Work = 4
-
-Expected Work = (1/2)*2 + (1/4)*3 + (1/8)*4 + (1/8)*4 = 2.75 queries</code></pre>
-      <p>Along each individual path, Paper 12&rsquo;s associative path calculus (P<sub>AC</sub> = P<sub>AB</sub> &#8728; P<sub>BC</sub>) scores trajectory geometry via long-return complexity &Lambda;(&pi;) = min<sub>r &ge; 1</sub>(r + &radic;(F<sub>r</sub>(&pi;) log<sub>2</sub>(F<sub>r</sub>(&pi;)+2))).</p>
-      <div class="callout">
-        <strong>Why path distributions alone miss computational work:</strong>
-        Compare an <em>Ordinary Pointer Book</em> (row u points to A(u)) against a <em>First-Visit Dated Pointer Book</em> (row u points to A(u) XOR b<sub>i(u)</sub>, where i(u) is the step of the first visit to u). A measure-preserving bijection on &Omega; gives both games the exact same probability distribution over every execution trace and winner. Under bounded batches, however, the Dated Book stops branches reaching row u at different counterfactual dates from sharing preparatory queries, separating expected cost polynomially (n<sup>1/2</sup> vs. n<sup>3/4</sup>).
-      </div>
-    </div>
-
-    <div class="step-card" id="prim3">
-      <span class="step-tag">Primitive 3</span>
-      <h3>How Do You <em>Borrow Dirty Memory</em> Without Wiping It? (Catalytic Computing)</h3>
-      <p>Suppose your service has 1 KB of clean RAM next to a 10 GB customer buffer holding unknown secret data <code>c</code>, and every bit of that buffer must match <code>c</code> on return. Reversible XOR borrowing lets you store <code>x</code> temporarily (<code>buf ^= x</code>, use it, then <code>buf ^= x</code> to restore <code>c</code>). You can even compute a <strong>nonlinear product</strong> <code>x * y</code> into dirty output <code>buf_z</code> in four reversible steps where every dirty cross-term cancels mod 2:</p>
+    <div class="step-card" id="mech1">
+      <span class="step-tag">Mechanism 1</span>
+      <h3>Borrowing Dirty Memory Without Wiping It (Catalytic Computing)</h3>
+      <p>Suppose your program has 1 KB of clean RAM next to a 10 GB buffer owned by another process that must be returned bit-for-bit unchanged. Buhrman, Cleve, Kouck&yacute;, Loff and Speelman (2014) proved that this arbitrary pre-filled (&ldquo;dirty&rdquo;) buffer still helps. Cook and Mertz (2024) gave an O(log n &middot; log log n)-space catalytic algorithm for tree evaluation, and Williams (2025) combined spacetime tiling with tree evaluation to simulate multitape Turing machines running in time T in O(&radic;(T log T)) space.</p>
+      <p>To borrow a dirty register <code>buf</code> holding unknown bits <code>c</code>:</p>
+<pre><code>Start:      buf = c                 (unknown data; must be preserved)
+1. Borrow:  buf = buf XOR x         (buf now holds c XOR x)
+2. Use:     ... read buf while tracking the offset ...
+3. Restore: buf = buf XOR x         (buf is now (c XOR x) XOR x = c)</code></pre>
+      <p>To compute a nonlinear product <code>x * y</code> when <code>buf_a = c_a ^ x</code> and <code>buf_b = c_b ^ y</code>, XORing into a dirty output register <code>buf_z</code> across four reversible steps cancels every dirty cross-term modulo 2:</p>
       <table>
         <thead>
-          <tr><th>Step</th><th>Dirty <code>buf_a</code></th><th>Dirty <code>buf_b</code></th><th>Value XORed into <code>buf_z</code></th></tr>
+          <tr><th>Step</th><th><code>buf_a</code></th><th><code>buf_b</code></th><th>Value XORed into <code>buf_z</code></th></tr>
         </thead>
         <tbody>
-          <tr><td>1</td><td><code>c_a ^ x</code></td><td><code>c_b ^ y</code></td><td><code>c_a*c_b ^ c_a*y ^ x*c_b ^ x*y</code></td></tr>
-          <tr><td>2</td><td><code>c_a</code> (toggle x off)</td><td><code>c_b ^ y</code></td><td><code>c_a*c_b ^ c_a*y</code></td></tr>
-          <tr><td>3</td><td><code>c_a ^ x</code> (toggle x on)</td><td><code>c_b</code> (toggle y off)</td><td><code>c_a*c_b ^ x*c_b</code></td></tr>
-          <tr><td>4</td><td><code>c_a</code> (toggle x off)</td><td><code>c_b</code></td><td><code>c_a*c_b</code></td></tr>
-          <tr><td><strong>Net</strong></td><td><strong>restored to <code>c_a</code></strong></td><td><strong>restored to <code>c_b</code></strong></td><td><strong>All dirt cancels: <code>buf_z = c_z ^ (x*y)</code></strong></td></tr>
+          <tr><td>1</td><td><code>c_a ^ x</code></td><td><code>c_b ^ y</code></td><td><code>c_a c_b ^ c_a y ^ x c_b ^ x y</code></td></tr>
+          <tr><td>2</td><td><code>c_a</code> (toggle <code>x</code> off)</td><td><code>c_b ^ y</code></td><td><code>c_a c_b ^ c_a y</code></td></tr>
+          <tr><td>3</td><td><code>c_a ^ x</code> (toggle <code>x</code> on)</td><td><code>c_b</code> (toggle <code>y</code> off)</td><td><code>c_a c_b ^ x c_b</code></td></tr>
+          <tr><td>4</td><td><code>c_a</code> (toggle <code>x</code> off)</td><td><code>c_b</code></td><td><code>c_a c_b</code></td></tr>
+          <tr><td><strong>Net</strong></td><td><strong>restored to <code>c_a</code></strong></td><td><strong>restored to <code>c_b</code></strong></td><td><strong>all dirt cancels: <code>buf_z = c_z ^ (x * y)</code></strong></td></tr>
         </tbody>
       </table>
-      <p>Over finite fields F<sub>2<sup>2&mu;</sup></sub> (using packed Lagrange indicators L<sub>y</sub>(z) = 1 &oplus; (z &oplus; y)<sup>2<sup>&mu;</sup>&minus;1</sup>), Paper 19 stacks two catalytic layers at once. An inner 4-bank non-oblivious 1-tape board runs inside an outer 3-bank Cook&ndash;Mertz binary tree (7 dirty banks total), dropping the recursion-depth multiplier d on interface width I while restoring all 7 dirty banks bit-for-bit.</p>
+      <p>Papers 6, 7, 10, 14, 15, 18 and 19 extend this cancellation to three-register straight-line products, packed finite-field indicators and nested catalytic board trees.</p>
     </div>
 
-    <div class="step-card" id="prim4">
-      <span class="step-tag">Primitive 4</span>
-      <h3>Ribbon vs. Tangled Harness (1 Tape vs. Bounded-Reversal vs. 2-Tape Bene&scaron;)</h3>
-<pre><code>FLAT RIBBON (1 Work Tape)                  TANGLED HARNESS (2 Freely Reversing Tapes / Benes)
-+----+----+----+----+----+                 In:   0    1    2    3    4    5    6    7
-| T0 | T1 | T2 | T3 | T4 |                       | \/ |    | \/ |    | \/ |    | \/ |
-+----+----+----+----+----+                       | /\ |    | /\ |    | /\ |    | /\ |
-  clean local seams between                      |    \____/    \____/    \____/    |
-  adjacent width-a tiles                         |____/    \____/    \____/    \____|
-  --&gt; O(T^{2/5} log^{3/5} T)                     |    \________/    \________/      |
-                                                 |________/    \________/           |
-                                           Out:  pi(0) pi(1) ... routes ALL cyclic shifts!
-                                                 treewidth &gt;= m/4 - 1  --&gt;  Omega(sqrt(T / log T))</code></pre>
-      <ul>
-        <li><strong>One Unrestricted Tape (Paper 15):</strong> Paterson shifted tiling and 4-bank char-2 catalytic epoching achieve <strong>O(T<sup>2/5</sup> log<sup>3/5</sup> T)</strong> space.</li>
-        <li><strong>1 Unrestricted Tape + !_0 / !_1 Auxiliary Tapes (Papers 18&ndash;20):</strong> Attaching q full-speed auxiliary tapes making &le; k reversals gives O((k+1)<sup>3/5</sup> T<sup>2/5</sup> log<sup>3/5</sup> T) in Paper 18. Paper 20&rsquo;s shared-bank tree-leaf evaluator sharpens this to O((k+1)<sup>2/5</sup> T<sup>2/5</sup> log T + (k+1)<sup>2/3</sup> T<sup>1/3</sup> log T) (below &radic;T up to k = o(T<sup>1/4</sup>)). With 1 free long return per cell (grade <code>!_1</code>), Paper 19 stays below &radic;T on <strong>4&rho; + 6&phi; &lt; 1</strong>, which Paper 20 widens by 50% to the symmetric polygon <strong>4&rho; + 4&phi; &lt; 1</strong>.</li>
-        <li><strong>Two Freely Reversing Tapes (Paper 19):</strong> Granting 2 free long returns (3 visits, grade <code>!_2</code>) shatters the ribbon. Even with <strong>zero movement entropy</strong> (oblivious heads), a 2-tape Bene&scaron; network reaches treewidth tw &ge; m/4 &minus; 1, locking block-separator simulations at &Omega;(&radic;(T/log T)).</li>
-      </ul>
+    <div class="step-card" id="mech2">
+      <span class="step-tag">Mechanism 2</span>
+      <h3>Cutting a One-Tape Execution With Shifted Tiles (12-Step Walkthrough)</h3>
+      <p>Why does a single read/write work tape allow space O(T<sup>2/5</sup> log<sup>3/5</sup> T) (exponent 2/5 first published by OpenAI, October 2026; explicit log factor in Paper 15)? Even when a head moves non-obliviously and lingers over one hot spot, averaging over tile shifts isolates that hot spot inside a single tile (Paterson&rsquo;s shifted tile-cutting lemma).</p>
+      <p>Trace T = 12 steps of a 1-tape head starting at cell <code>0</code> and bouncing repeatedly across cells <code>3, 4, 5</code>:</p>
+<pre><code>Time t:   0   1   2   3   4   5   6   7   8   9  10  11  12
+Cell x:   0 -&gt;1 -&gt;2 -&gt;3 -&gt;4 -&gt;3 -&gt;4 -&gt;5 -&gt;4 -&gt;3 -&gt;4 -&gt;5 -&gt;4</code></pre>
+      <p>Partition the tape into tiles of width a = 3 by choosing a shift r &isin; {0, 1, 2} and placing seams between cells u and u + 1 whenever u &equiv; r (mod 3):</p>
       <table>
         <thead>
-          <tr><th>Linear-Logic Coupling</th><th>Symbol</th><th>Architecture</th><th>Deterministic Space</th><th>10th-Power Separation</th></tr>
+          <tr><th>Shift r</th><th>Seam locations</th><th>Steps crossing a seam</th><th>Crossings</th></tr>
         </thead>
         <tbody>
-          <tr><td>Additive Direct Sum</td><td><code>&oplus;</code></td><td>m independent boards sharing 1 restored bank pool</td><td>O(T<sup>1/5</sup> log<sup>3/5</sup> T) at m = &radic;T</td><td>T<sup>2</sup></td></tr>
-          <tr><td>Stratified Phases (With)</td><td><code>&amp;</code></td><td>1 unrestricted tape + !_0 / !_1 aux tapes</td><td>O(T<sup>2/5</sup> log<sup>3/5</sup> T) on 4&rho; + 6&phi; &lt; 1 (symmetric 4&rho; + 4&phi; &lt; 1 in Paper 20)</td><td>T<sup>4</sup></td></tr>
-          <tr><td>Entangled Product</td><td><code>&times;<sub>T</sub></code></td><td>2 mutually coupled !_2 tapes (Bene&scaron; harness)</td><td>O(&radic;(T log T)) (dual 4T &le; (a+b)<sup>2</sup>)</td><td>T<sup>5</sup></td></tr>
+          <tr><td>r = 0</td><td><code>0|1</code>, <code>3|4</code>, <code>6|7</code></td><td>steps 1, 4, 5, 6, 9, 10</td><td><strong>6</strong></td></tr>
+          <tr><td>r = 1</td><td><code>1|2</code>, <code>4|5</code>, <code>7|8</code></td><td>steps 2, 7, 8, 11, 12</td><td><strong>5</strong></td></tr>
+          <tr><td>r = 2</td><td><code>2|3</code>, <code>5|6</code>, <code>8|9</code></td><td>step 3</td><td><strong>1</strong></td></tr>
         </tbody>
       </table>
+      <p>Every step crosses one residue class modulo 3, so the counts sum to 6 + 5 + 1 = 12 = T and their average is T/a = 4. Shift r = 2 puts the entire hot spot <code>{3, 4, 5}</code> inside a single tile <code>[3, 4, 5]</code>, cutting seam traffic from 6 crossings down to 1. Choosing the sparsest shift bounds horizontal seam records by O(T/a) while vertical tile interfaces have width a; pairing this with 4-bank characteristic-2 catalytic epoching balances total space at O(T<sup>2/5</sup> log<sup>3/5</sup> T).</p>
     </div>
 
-    <div class="step-card" id="prim5">
-      <span class="step-tag">Primitive 5</span>
-      <h3>Join-Key Hash vs. Metadata Hash (Why Shannon Entropy Is Blind &amp; Why A<sub>5</sub> Holonomy Matters)</h3>
-      <p>Alice holds (x<sub>1</sub>, P, A(x)) and Bob holds (y<sub>1</sub>, Q, B(y)), wanting the masked inner product Y(x, y) = (&minus;1)<sup>x<sub>1</sub> + y<sub>1</sub> + A(x)&middot;B(y)</sup>. Compare two m-bit public hashes: the <strong>Join-Key Hash</strong> H = A(x) XOR B(y) and the <strong>Metadata Hash</strong> D = P XOR Q.</p>
+    <div class="step-card" id="mech3">
+      <span class="step-tag">Mechanism 3</span>
+      <h3>Five Statistics That Cannot Tell Two Summaries Apart, and One That Can</h3>
+      <p>Alice holds a record x and Bob holds a record y, each with three independent uniform parts: a 1-bit sign (x<sub>1</sub>, y<sub>1</sub>), an m-bit metadata header (P, Q), and an m-bit join key (A(x), B(y)). They want the masked inner-product verdict Y(x, y) = (&minus;1)<sup>x<sub>1</sub> + y<sub>1</sub> + A(x)&middot;B(y)</sup>, given one m-bit public summary: either the <strong>Join-Key Hash</strong> H = A(x) &oplus; B(y) or the <strong>Metadata Hash</strong> D = P &oplus; Q.</p>
       <table>
         <thead>
-          <tr><th>Measurement</th><th>Join-Key Hash H = A(x) XOR B(y)</th><th>Metadata Hash D = P XOR Q</th></tr>
+          <tr><th>Measurement</th><th>Join-Key Hash H = A(x) &oplus; B(y)</th><th>Metadata Hash D = P &oplus; Q</th></tr>
         </thead>
         <tbody>
-          <tr><td>Shannon entropy / I(hash; Y) / I(x; y | hash)</td><td>m bits / 0 bits / m bits</td><td><strong>Identical:</strong> m bits / 0 bits / m bits</td></tr>
-          <tr><td>Alice&rsquo;s and Bob&rsquo;s full local joint distributions</td><td>Product uniform</td><td><strong>Identical</strong> product uniform</td></tr>
-          <tr><td><strong>Communication needed to compute Y</strong></td><td><strong>2 bits (100% exact certainty)</strong></td><td><strong>&Omega;(m) bits (bias &le; 2<sup>(c&minus;m)/2</sup>)</strong></td></tr>
+          <tr><td>Shannon entropy</td><td>m bits</td><td>m bits</td></tr>
+          <tr><td>Mutual information with verdict I(hash; Y)</td><td>0 bits</td><td>0 bits</td></tr>
+          <tr><td>Alice&rsquo;s joint distribution (x, hash, Y)</td><td>product uniform</td><td>identical product uniform</td></tr>
+          <tr><td>Bob&rsquo;s joint distribution (y, hash, Y)</td><td>product uniform</td><td>identical product uniform</td></tr>
+          <tr><td>Residual conditional mutual info I(x; y | hash)</td><td>m bits</td><td>m bits</td></tr>
+          <tr><td><strong>Join-key conditional mutual info I(A(x); B(y) | hash)</strong></td><td><strong>m bits</strong></td><td><strong>0 bits</strong></td></tr>
+          <tr><td><strong>Interactive communication needed to find Y</strong></td><td><strong>2 bits (exact)</strong></td><td><strong>&Omega;(m) bits (bias &le; 2<sup>(c&minus;m)/2</sup>)</strong></td></tr>
         </tbody>
       </table>
-      <p>What detects the difference? Look at <strong>4-cycle holonomy</strong> around compatible loops (x, y) &rarr; (x, y&prime;) &rarr; (x&prime;, y&prime;) &rarr; (x&prime;, y) inside a fixed summary value. The one-time pads cancel, leaving Hol<sub>Y</sub>(C<sub>4</sub>) = (&minus;1)<sup>(A(x)&oplus;A(x&prime;))&middot;(B(y)&oplus;B(y&prime;))</sup>. That loop product is flat (+1) inside every H-fiber and curved (&plusmn;1) inside every D-fiber.</p>
-      <p>Lifting headings from abelian Z<sub>2</sub> to the simple non-abelian group <strong>A<sub>5</sub></strong> (Papers 13, 19, and 21) kills all abelian traces because [A<sub>5</sub>, A<sub>5</sub>] = A<sub>5</sub>. Our Lean-verified stabilizer law <strong>|G<sub>out</sub>(G)| = |Z<sub>2</sub>(G)| &middot; |Z(G)|</strong> collapses outer-factorable gauge symmetries to 1 on S<sub>3</sub> and A<sub>5</sub> (versus 16 on D<sub>4</sub>). On word maps, A<sub>5</sub> explodes from 162 functions (on S<sub>3</sub>) to all <strong>60<sup>60</sup></strong> functions (Maurer&ndash;Rhodes), while multiplying F<sub>2</sub>-linear hiding cost by <strong>16&times;</strong> (+80 vs. +5 at r = 6).</p>
+      <p>Multiply four verdicts around any 4-cycle (x, y) &rarr; (x, y&prime;) &rarr; (x&prime;, y&prime;) &rarr; (x&prime;, y) &rarr; (x, y) inside a single summary fiber:</p>
+<pre><code>   (x,  y)  ----same row x----&gt;  (x,  y')
+      ^                             |
+  same col y                    same col y'
+      |                             v
+   (x', y)  &lt;---same row x'----  (x', y')
+
+Hol_Y(C_4) = Y(x,y) * Y(x,y') * Y(x',y') * Y(x',y)
+           = (-1)^{(A(x) XOR A(x')) . (B(y) XOR B(y'))}
+             (the pads x_1, x'_1, y_1, y'_1 appear twice and cancel)</code></pre>
+      <p>On any fiber H = h, sharing x forces B(y) = B(y&prime;) and sharing y forces A(x&prime;) = A(x), so Hol<sub>Y</sub>(C<sub>4</sub>) &equiv; +1 (flat, admitting a 2-bit protocol). On a fiber of D, A and B vary freely, so Hol<sub>Y</sub>(C<sub>4</sub>) oscillates between +1 and &minus;1 (curved, forcing &Omega;(m) communication). Paper 13 lifts this obstruction from Z<sub>2</sub> to the non-abelian simple group A<sub>5</sub>, where [A<sub>5</sub>, A<sub>5</sub>] = A<sub>5</sub> kills every abelian character while Peter&ndash;Weyl decay preserves the &Omega;(m) lower bound.</p>
     </div>
 
-    <div class="step-card" id="prim6">
-      <span class="step-tag">Primitive 6</span>
-      <h3>Proofs as Programs, Lower Bounds as Empty Types (QCLNL Rosetta Stone)</h3>
-      <p>Paper 19 and <a href="https://github.com/monadic/complexity/blob/main/verification/lean/CatalyticLinearTypeWitnesses.lean"><code>CatalyticLinearTypeWitnesses.lean</code></a> unify the suite inside <strong>Quantitative Catalytic Linear&ndash;Nonlinear Dependent Type Theory (QCLNL)</strong>. Every space-compression upper bound is an executable witness <code>CatBoard C I O</code> with a kernel-checked restoration proof, while every lower bound is a quantitative logical relation proving <code>IsEmpty (Solver Y budget)</code>. Paper 21 (<a href="https://github.com/monadic/complexity/blob/main/verification/lean/CompoundAxisLaws.lean"><code>CompoundAxisLaws.lean</code></a>) extends this framework into the Five-Axis Compound Invariant Algebra.</p>
-      <table>
-        <thead>
-          <tr><th>Computing Idea</th><th>QCLNL Type Construct</th><th>Complexity Meaning</th><th>Lean 4 Witness</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>Borrow dirty RAM &amp; restore</td><td>C &otimes; A &#8888; C &otimes; B (Benton LNL)</td><td>Catalytic Williams board &amp; ping-pong chain</td><td><code>CatBoard.chain</code></td></tr>
-          <tr><td>Shared-bank recursion tree</td><td>Indexed <code>BoardTree C I d</code></td><td>7-bank doubly-catalytic tree &amp; m<sup>2/5</sup> direct sum</td><td><code>BoardTree.evalCat</code></td></tr>
-          <tr><td>Auxiliary return budget</td><td>Girard BLL grades !_0, !_1, !_2</td><td>Open polygon 4&rho; + 6&phi; &lt; 1 (4&rho; + 4&phi; &lt; 1 in Paper 20) &amp; !_2 cliff</td><td><code>sub_sqrt_open_polygon_iff</code></td></tr>
-          <tr><td>Board spacetime coupling</td><td>Linear connectives &oplus;, &amp;, &times;<sub>T</sub></td><td>Hierarchy T<sup>2</sup> &lt; T<sup>4</sup> &lt; T<sup>5</sup> &amp; Bene&scaron; tw &ge; m/4 &minus; 1</td><td><code>benes_treewidth_quarter_bound</code></td></tr>
-          <tr><td>Adaptive branching &amp; impossibility</td><td>&Sigma;/&Pi; + <code>QuantitativeLR</code></td><td>Weighted path sum + <code>IsEmpty (Solver Y w)</code></td><td><code>uninhabited_solver_from_logical_relation</code></td></tr>
-          <tr><td>Rewrite-closure infimum</td><td>System F / Left Kan Extension</td><td>Gauge collapse |G<sub>out</sub>| = |Z<sub>2</sub>|&middot;|Z| (A<sub>5</sub> vs. D<sub>4</sub>)</td><td><code>simple_full_comm_outer_gauge_collapse</code></td></tr>
-        </tbody>
-      </table>
-      <div class="callout lean">
-        <strong>Active Open Frontier (Crack 1 &amp; Crack 2):</strong>
-        <strong>Crack 1 (Space Compression):</strong> Breaking below O(&radic;(T log T)) deterministic space for unrestricted two-work-tape Turing machines sits squarely inside the four-way corner of grade <code>!_2</code> (3-visit Bene&scaron; wiring), nonlinear <code>AND</code> coupling, large space S &ge; Pr, and offline masks, alongside escaping the T<sup>2/3</sup> epoch wall on arbitrary Bit-RAMs (Papers 17&ndash;21).
-        <strong>Crack 2 (Superlinear Multi-Tape Time):</strong> Closing the remaining contraction-and-steering escape behind &Psi;<sub>global</sub> to extend our unconditional direct-contact &Omega;<sub>p</sub>(N<sup>4/3</sup>) and &Omega;<sub>p</sub>(N<sup>11/8</sup>) bounds to coding-capable bit-level multi-tape machines.
-      </div>
-    </div>
-
-    <h2 id="part3">Part III: Four Thematic Reading Tracks (All 21 Papers)</h2>
-    <div class="track-grid">
-      <div class="track-card">
-        <h3>Track 1: Possible Worlds, Surprise, &amp; Hard Deadlines</h3>
+    <h2 id="next">Where to Go Next and How to Check</h2>
+    <ul>
+      <li><a href="index.html"><strong>Portal (all 21 PDFs)</strong></a> and <a href="https://github.com/monadic/complexity/blob/main/README.md"><strong>README.md</strong></a>: the five main results with models, closest prior work and Lean 4 scope.</li>
+      <li><a href="https://github.com/monadic/complexity/blob/main/papers/README.md"><strong>papers/README.md</strong></a>: all 21 documents sorted into Papers, Notes and Technical reports:
         <ul>
-          <li><a href="pdfs/paper1-certainty-vs-approximation-trees.pdf">Paper 1</a>: Certainty vs. approximation on alternating trees</li>
-          <li><a href="pdfs/paper2-order-dissipation-and-hard-deadline-cliffs.pdf">Paper 2</a>: Discovery-order dissipation &amp; hard-cap cliffs</li>
-          <li><a href="pdfs/paper3-renyi-entropy-phase-transition.pdf">Paper 3</a>: Discontinuous R&eacute;nyi transition at &alpha;<sub>c</sub> = 1</li>
-          <li><a href="pdfs/paper4-structural-vs-semantic-certainty-bounded-state.pdf">Paper 4</a>: Structural pebbling vs. semantic certainty</li>
-          <li><a href="pdfs/paper5-explicit-shannon-layouts.pdf">Paper 5</a>: Explicit O(log N)-space Shannon expanders</li>
-          <li><a href="pdfs/paper12-possible-worlds-path-calculus-williams-boards-and-motion-entropy.pdf">Paper 12</a>: Path calculus, Williams boards, &amp; motion entropy</li>
-          <li><a href="pdfs/paper16-nonlinear-certificates-skip-tree-rounds-and-nonabelian-forecasting.pdf">Paper 16</a>: Nonlinear certificates &amp; skip-tree submartingales</li>
+          <li>Row 1 (minor-closed circuits): <a href="pdfs/paper14-minor-closed-cvp-wall-divide-and-conquer-and-sub-two-fifths-space.pdf">Paper 14 PDF</a>, <a href="pdfs/paper10-sub-sqrt-planar-genus-cvp-and-dimension-free-ram-space.pdf">Paper 10 PDF</a></li>
+          <li>Row 2 (one-tape SAT time bounds): <a href="pdfs/paper9-exact-algebraic-sat-ph-separator-bounds.pdf">Paper 9 PDF</a></li>
+          <li>Row 3 (one work tape and few-reversal extensions): <a href="pdfs/paper15-nonoblivious-one-tape-sub-sqrt-space-and-hybrid-phase-diagrams.pdf">Paper 15 PDF</a>, <a href="pdfs/paper18-bounded-reversal-multitape-and-frobenius-barriers.pdf">Paper 18 PDF</a></li>
+          <li>Row 4 (three-register product): <a href="pdfs/paper6-catalytic-algebraic-pebbling.pdf">Paper 6 PDF</a></li>
+          <li>Row 5 (two-round catalytic communication): <a href="pdfs/paper8-nondet-alternating-catalytic-and-witness-work.pdf">Paper 8 PDF</a></li>
         </ul>
-      </div>
-      <div class="track-card">
-        <h3>Track 2: Catalytic Memory &amp; Sub-&radic;T Compression</h3>
-        <ul>
-          <li><a href="pdfs/paper6-catalytic-algebraic-pebbling.pdf">Paper 6</a>: Catalytic algebraic pebbling &amp; MAC cliffs</li>
-          <li><a href="pdfs/paper7-dirty-cross-char-and-mixed-radix-crt.pdf">Paper 7</a>: Dirty cross-char converters &amp; CRT TreeEval</li>
-          <li><a href="pdfs/paper8-nondet-alternating-catalytic-and-witness-work.pdf">Paper 8</a>: Nondeterministic &amp; alternating catalytic classes</li>
-          <li><a href="pdfs/paper10-sub-sqrt-planar-genus-cvp-and-dimension-free-ram-space.pdf">Paper 10 (Rev. 2)</a>: Bounded-genus T<sup>2/5</sup> &amp; T<sup>2/3</sup> RAMs</li>
-          <li><a href="pdfs/paper14-minor-closed-cvp-wall-divide-and-conquer-and-sub-two-fifths-space.pdf">Paper 14</a>: Minor-closed T<sup>2/5</sup>, T<sup>3/8</sup> seam D&amp;C, &amp; Serret</li>
-          <li><a href="pdfs/paper15-nonoblivious-one-tape-sub-sqrt-space-and-hybrid-phase-diagrams.pdf">Paper 15</a>: Non-oblivious 1-tape T<sup>2/5</sup> &amp; hybrid diagrams</li>
-          <li><a href="pdfs/paper18-bounded-reversal-multitape-and-frobenius-barriers.pdf">Paper 18</a>: Bounded-reversal multi-tape &amp; Frobenius barriers</li>
-          <li><a href="pdfs/paper19-quantitative-catalytic-type-theory-board-algebras-and-cache-compression.pdf">Paper 19</a>: !_1 polygon, 7-bank board trees, &amp; cached RAMs</li>
-          <li><a href="pdfs/paper20-unified-non-oblivious-space-compression-and-frobenius-closure.pdf">Paper 20</a>: Shared-bank 4&rho;+4&phi;&lt;1, Zipf Bit-RAMs, &amp; bounded-defect circuits</li>
-        </ul>
-      </div>
-      <div class="track-card">
-        <h3>Track 3: Non-Abelian A<sub>5</sub> Holonomy &amp; 5-Axis Invariants</h3>
-        <ul>
-          <li><a href="pdfs/paper12-possible-worlds-path-calculus-williams-boards-and-motion-entropy.pdf">Paper 12</a>: Path calculus &amp; forward meetings</li>
-          <li><a href="pdfs/paper13-constructive-holonomy-nonabelian-sheaves-and-weakly-terminal-orbits.pdf">Paper 13</a>: 4-cycle holonomy, A<sub>5</sub> sheaves, &amp; Kan extensions</li>
-          <li><a href="pdfs/paper16-nonlinear-certificates-skip-tree-rounds-and-nonabelian-forecasting.pdf">Paper 16</a>: Derived-length extinction ladder &amp; A<sub>5</sub> Peter&ndash;Weyl</li>
-          <li><a href="pdfs/paper19-quantitative-catalytic-type-theory-board-algebras-and-cache-compression.pdf">Paper 19</a>: |Z<sub>2</sub>|&middot;|Z| stabilizer collapse &amp; 60<sup>60</sup> word maps</li>
-          <li><a href="pdfs/paper21-five-axis-compound-invariant-algebra-and-nonabelian-multicut-redundancy.pdf">Paper 21</a>: 5-Axis Compound Algebra, multi-cut &Omega;(r&epsilon;N), &amp; &Psi;<sub>global</sub></li>
-        </ul>
-      </div>
-      <div class="track-card">
-        <h3>Track 4: Unconditional SAT/PH &amp; QCLNL Type Theory</h3>
-        <ul>
-          <li><a href="pdfs/paper9-exact-algebraic-sat-ph-separator-bounds.pdf">Paper 9</a>: Exact degree-6 &amp; degree-10 algebraic SAT/PH bounds</li>
-          <li><a href="pdfs/paper11-reread-surprises-stack-book-and-crossing-depth-sat.pdf">Paper 11 (Rev. 2)</a>: Golden Ratio reread surprises &amp; Stack-Book</li>
-          <li><a href="pdfs/paper17-algebraic-alternation-trading-phase-map-and-frobenius-rounds.pdf">Paper 17 (Rev. 2)</a>: B<sub>1</sub><sup>+</sup> cubic, S<sub>4</sub><sup>+</sup> k &isin; {2,3,4} iff, &amp; Frobenius</li>
-          <li><a href="pdfs/paper18-bounded-reversal-multitape-and-frobenius-barriers.pdf">Paper 18</a>: Arbitrary-wrap Frobenius &amp; symmetric 2-tape DSPACE(n)</li>
-          <li><a href="pdfs/paper19-quantitative-catalytic-type-theory-board-algebras-and-cache-compression.pdf">Paper 19</a>: Full QCLNL Curry&ndash;Howard&ndash;Lambek Lean 4 kernel</li>
-          <li><a href="pdfs/paper20-unified-non-oblivious-space-compression-and-frobenius-closure.pdf">Paper 20</a>: Near-linear k<sup>1+o(1)</sup> Frobenius closure &amp; monotone crossover</li>
-          <li><a href="pdfs/paper21-five-axis-compound-invariant-algebra-and-nonabelian-multicut-redundancy.pdf">Paper 21</a>: 5-Axis QCLNL Algebra mechanized in Lean 4 (4,258 LOC)</li>
-        </ul>
-      </div>
-    </div>
+      </li>
+      <li><a href="https://github.com/monadic/complexity/blob/main/verification/README.md"><strong>verification/README.md</strong></a>: paper-by-paper table separating proofs on paper, Lean 4 scope and Python/C++ replay scripts.</li>
+      <li>Run local checks from the repository root with <code>python3 -B verify_all.py</code> (add <code>--lean</code>, <code>--cpp</code>, <code>--full</code> or <code>--all</code>).</li>
+    </ul>
 
     <footer>
-      <strong>Alexis Richardson, ConfigHub Inc.</strong> (with AI research assistance from Gemini Neon, ChatGPT Astra, and Claude Fable)
-      &middot; Verify locally with <code>python3 -B verify_all.py --lean</code> (46 Python suites, 19 Pure Lean 4.37.1 modules totaling 49,155 LOC, 9 C++17 drivers)
-      &middot; <a href="index.html">Preprints Portal</a>
+      <strong>Alexis Richardson, ConfigHub Inc.</strong> (with AI research assistance from Gemini Neon, ChatGPT Astra and Claude Fable)
+      &middot; <a href="index.html">All 21 Papers</a>
+      &middot; <a href="https://github.com/monadic/complexity/blob/main/verification/README.md">Verification Scope</a>
       &middot; <a href="llms.txt">llms.txt</a>
-      &middot; <a href="https://github.com/monadic/complexity">github.com/monadic/complexity</a>
+      &middot; <a href="https://github.com/monadic/complexity/blob/main/LICENSE">MIT + CC-BY-4.0</a>
     </footer>
   </div>
 </body>

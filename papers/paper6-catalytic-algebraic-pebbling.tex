@@ -42,8 +42,7 @@
 \title{\textbf{Catalytic Multiply-Accumulate Complexity:\\Exact Scalar Quadratics, Clean-Slack Thresholds,\\and Sub-$\log_2 3$ Width-3 Product Trees}}
 
 \author{Alexis Richardson\\
-\small ConfigHub Inc.\ (\texttt{github.com/monadic/complexity})\\
-\small With AI research assistance from Gemini Neon, ChatGPT Astra, and Claude Fable}
+\small ConfigHub Inc.\ (\texttt{github.com/monadic/complexity})}
 
 \date{December 2026}
 
@@ -52,25 +51,16 @@
 \maketitle
 
 \begin{abstract}
-We determine exact formal multiply-accumulate (MAC) counts for scalar quadratic targets in several regimes and give recursive upper bounds for products and trees in the reversible in-place catalytic register model $\CatReg_{\F}(s,c)$ over an arbitrary field $\F$. In this model, $s$ clean registers start at $0$, while $c$ catalytic registers start at independent indeterminates $\tau_0,\dots,\tau_{c-1}$ and must be restored identically. Linear operations are free in the MAC count, and every MAC $R_i \leftarrow R_i + \alpha R_j R_k$ ($i \notin \{j,k\}$) acts reversibly in place.
-
-Using an all-degree homogeneous Jacobian transport framework valid in every characteristic, we prove five main results.
-First, let $Q(z)$ be any nonzero scalar homogeneous quadratic formal polynomial of product length $p$ and square-only length $d$ (Theorem~\ref{thm:scalar-quad}). Uniformly over all finite $c$, the exact MAC optimum is $p+2$ at $(s=1,c\ge 2)$ strict (rising to $p+3$ over $\F_2$ when $p$ is odd), $p+1$ at $(s=2,c\ge 1)$ strict, $\min(p+1,d)$ at $(s=2,c\ge 1)$ with squares allowed, and $p$ at $s\ge 3$.
-
-Second, for $k$ simultaneous disjoint inner products $(\IP_{r_0},\dots,\IP_{r_{k-1}})$ with $R=\sum r_a$, the MAC complexity depends on the clean slack $\sigma=s-k$ uniformly over every finite $c$: exact $R$ for $\sigma\ge 2$, exact $R+1$ for $\sigma=1$ (with the $k=1,c=0$ exception), and at least $R+2$ for $\sigma=0$. For $(x_1 y_1, x_2 y_2)$ at $s=2$, this sharpens to exact $5$ over $|\F|\ge 3$ ($c\ge 1$) and exact $6$ over $\F_2$ at $c=1$. By contrast, $n\times n$ matrix multiplication ($n\ge 2$) stays within $\RMM(n)+2n+4$ even at $\sigma=0,c=0$ (Theorems~\ref{thm:slack-cliff}--\ref{thm:two-output}).
-
-Third, a linear-time twin-pass compiler computes $P_d=x_1\cdots x_d$ in $7d-10$ MACs at $(s=1,c=d)$ and in $O(N^{1+\varepsilon})$ MACs at constant width over every field including $\F_2$, ruling out uniform-in-$c$ superlinear lower bounds for $P_N$ (Theorem~\ref{thm:twin-pass}).
-
-Fourth, a three-tier $(\mathcal{T},\mathcal{S},\mathcal{D})$ parallelogram-cancellation compiler at minimal strict width $w=3$ ($s=1,c=2$) over every field including $\F_2$ evaluates $P_N$ in $O(N^{1.545701})$ steps and MACs (strictly below $\log_2 3\approx 1.584963$) and complete depth-$h$ binary product-sum trees $F_h$ ($M=2^h-1$ multiplications) in $O(M^{1.654175})$ MACs (Theorems~\ref{thm:three-tier}--\ref{thm:nonlinear-dags}).
-
-Fifth, via homogeneous tail collapse and a split at the degree-doubling gate, exact restoration forces $\TMAC(P_3;1,c)\ge 5$, $\TMAC(P_4;1,c)\ge 5$, and $\TMAC(P_d;1,c)\ge d$ for $d\ge 3$. It also gives an unconditional infinite-family $+1$-MAC separation $\TMAC(x_0^{2^M};1,c)\ge 2M$ uniformly over all finite $c$, whereas a clean program with zero garbage attains the optimum $2M-1$ for every $M\ge 2$ (Theorems~\ref{thm:higher-deg-lb}--\ref{thm:two-m-sep}).
+We study straight-line programs over a field that work on a fixed number of registers, where additions and scalar multiples are free, each step $R_i \leftarrow R_i + \alpha R_j R_k$ costs one, some registers start at zero, and the others start with unknown contents that must be restored at the end. We prove that the product $x_1 x_2 \cdots x_N$ can be computed with three registers, one starting at zero and two borrowed, in $O(N^{1.5457})$ steps over every field. The best previous bound for this model was $O(N^2)$, by Ben-Or and Cleve (1988, 1992), whose three-register construction costs $4^h$ steps for a formula of depth $h$; Cleve (1990) evaluates formulas of size $s$ in $O(s^{1+\varepsilon})$ steps, but with a number of registers that grows as $\varepsilon$ shrinks, whereas here it stays at three. The proof uses three mutually recursive routines, each of which adds the wanted product to one register and a controlled error term to one or two others, arranged so that the error terms cancel; the exponent is $1 + 1/\log_2(1/r)$, where $2r^2 + 3r = 1$. In the other direction, with one register starting at zero and any number of borrowed registers, every polynomial of degree $2^M$ with $M \ge 2$ needs at least $2M$ steps, while $x^{2^M}$ takes only $2M-1$ steps when every register starts at zero. These are statements about formal polynomial identities in this model; they do not bound general algorithms or Turing-machine time.
 \end{abstract}
+
+\noindent\textbf{Status.} AI-assisted preprint; cross-checked by three AI systems; not peer reviewed. (a)~The cost recurrences, the exponent and the lower bounds are proved on paper. (b)~The Lean~4 module \texttt{ThreeTierWidth3.lean} checks that each of the three routines computes what it claims and restores the borrowed registers, and \texttt{Catalytic\allowbreak TailCollapse.lean} checks the tail-collapse identities used in the lower bounds. (c)~The Python suite \texttt{verify\_catalytic\_\allowbreak algebraic\_\allowbreak pebbling.py} runs the programs on small instances.
 
 \noindent\textbf{Keywords:} catalytic computation, algebraic straight-line programs, multiply-accumulate complexity, polar bilinear forms, bounded-width product trees, reversible pebbling.
 
 \section{Introduction}\label{sec:intro}
 
-In algebraic complexity, Ben-Or and Cleve~\cite{BenOrCleve1992} showed that three registers suffice to evaluate any arithmetic formula of depth $h$ in $O(4^h)$ operations by reusing occupied registers as additive shifts that cancel around a commutator. Buhrman, Cleve, Kouck\'y, Loff, and Speelman~\cite{BCKLS2014} formalized this phenomenon as catalytic computation, where a space-bounded machine receives a large full tape initialized to arbitrary unknown contents $\tau$ that must be restored unchanged at termination. Cook and Mertz~\cite{CookMertz2024} used catalytic register reuse to evaluate trees in less space than classical black pebbling would suggest. Williams~\cite{Williams2025} applied tree evaluation to deterministic time simulation.
+In algebraic complexity, Ben-Or and Cleve~\cite{BenOrCleve1992} showed that three registers suffice to evaluate any arithmetic formula of depth $h$ in $O(4^h)$ operations by reusing occupied registers as additive shifts that cancel around a commutator. Cleve~\cite{Cleve1990} later evaluated formulas of size $s$ in $O(s^{1+\varepsilon})$ operations for every $\varepsilon>0$, using a constant number of registers that grows as $\varepsilon$ shrinks. Theorem~\ref{thm:twin-pass}(3) is a bound of that kind in our model, and Theorem~\ref{thm:three-tier} keeps the number of registers at three. Buhrman, Cleve, Kouck\'y, Loff, and Speelman~\cite{BCKLS2014} formalized this phenomenon as catalytic computation, where a space-bounded machine receives a large full tape initialized to arbitrary unknown contents $\tau$ that must be restored unchanged at termination. Cook and Mertz~\cite{CookMertz2024} used catalytic register reuse to evaluate trees in less space than classical black pebbling would suggest. Williams~\cite{Williams2025} applied tree evaluation to deterministic time simulation.
 
 These constructions suggest two questions about the cost of register reuse. First, when linear register operations are free and only nonlinear multiply-accumulate (MAC) instructions are counted, what is the \emph{exact} MAC penalty of holding only $s$ clean registers when arbitrarily many finite catalytic registers $c$ are available? Second, at minimal constant width $w = s + c = 3$ over arbitrary fields (including $\F_2$, where width $2$ cannot compute even $x_1 x_2$), how fast can reversible strictly bilinear programs evaluate $N$-fold products $P_N = x_1 \cdots x_N$ and nonlinear DAGs?
 
@@ -397,7 +387,7 @@ The displayed cubic expressions are affine jointly in the hidden bits $w_t,h_t,h
 \text{Four plus one unretained product}&8{,}828{,}160
 \end{array}
 \]
-The independent C++17 implementations agree on the five-gate infeasibility. The direct four-gate count is from \texttt{p6binary.cpp}. A four-gate solution would also survive insertion of a final unretained zero product. Peeling supplies a six-MAC witness, proving $\TMAC^*((x_1y_1,x_2y_2);2,1)=6$ over $\F_2$.
+The shipped C++17 search driver \texttt{wave3\_\allowbreak{}search.cpp} verifies the five-gate infeasibility; the direct four-gate trial count above comes from an earlier unarchived binary search (a four-gate solution would also survive insertion of a final unretained zero product). Peeling supplies a six-MAC witness, proving $\TMAC^*((x_1y_1,x_2y_2);2,1)=6$ over $\F_2$.
 
 \medskip\noindent\emph{Part~(3) (All-$c$ analytical binary $(3,2,0)$ proof).} Work over $\F_2$ with arbitrary finite $c\ge 1$. Call the three $e_0$-only gates $A$ and the two $e_1$-only gates $B$, and set $X=(x_1,y_1)$, $F=x_1 y_1$, $G=x_2 y_2$. By Part~(1)'s pure-$X$ extraction at the last $B$ gate, the final gate $t=5$ must be in $A$. By Lemma~\ref{lem:polar-sat}, the $B$ pair is saturated with one dirty direction; after a dirty shear its products involve no $X$ and take the form $P = D U + \varepsilon D^2$, $P' = D' U + \varepsilon (D')^2$, with $V := D+D'$ clean, $U$ clean, $\varepsilon\in\{0,1\}$, and $G = V(U+\varepsilon V)$ (so $U,V$ are independent in block $1$). Indeed the dirty coefficients of the two products must cancel in both degrees, giving the common $U$ and $\varepsilon$. Normalize the final dirty linear matrix to $I_c$ by an invertible change of final dirty coordinates. Any distinct-source gate $t$ with one dirty direction $\beta$ and product $T J + \varepsilon T^2$ ($T$ dirty, $J$ clean) has clean combination row equal to the other output covector and $T$-row component along its own output equal to $\beta\cdot w_t$, giving cubic injection
 \begin{equation}\label{eq:f2-cubic}
@@ -680,18 +670,20 @@ summed over all $(n-1)!$ single $n$-cycles $\pi$. Specializing every dirty indet
 \end{enumerate}
 
 \section*{Code and Reproducibility}
-This open preprint uses symbolic Python~3 verification suites, two independent C++17 searches for the binary case of Theorem~\ref{thm:two-output} (including \texttt{p6binary.cpp}), finite scalar quadratic controls, and Lean~4 formalizations (\texttt{CatalyticTailCollapse.lean}, \texttt{ThreeTierWidth3.lean}) that check selected statements. A versioned public archive of the exact reviewed sources at \texttt{github.com/monadic/complexity} is planned but has not yet been released.
+\begingroup\raggedright This open preprint is accompanied by three symbolic Python~3 verification suites (\texttt{verify\_\allowbreak{}catalytic\_\allowbreak{}algebraic\_\allowbreak{}pebbling.py}, \texttt{verify\_\allowbreak{}catalytic\_\allowbreak{}pebbling\_\allowbreak{}wave2.py}, and \texttt{verify\_\allowbreak{}catalytic\_\allowbreak{}pebbling\_\allowbreak{}wave3.py}), the C++17 binary search driver \texttt{wave3\_\allowbreak{}search.cpp} for Theorem~\ref{thm:two-output}, and two Lean~4 formalizations (\texttt{Catalytic\allowbreak{}TailCollapse.lean}, \texttt{ThreeTier\allowbreak{}Width3.lean}) that check the algebraic routines and tail-collapse identities. All verification scripts and Lean~4 sources are published at \url{https://github.com/monadic/complexity}.\par\endgroup
 
 \section*{Acknowledgments and AI-Assistance Disclosure}
 This work was conducted in collaboration with large language model systems (Gemini Neon, ChatGPT Astra, and Claude Fable) used for proof exploration, additional proof checks, counterexample search, drafting, and generating executable verification scripts. The mathematical definitions, theorem statements, proofs, and computational revisions in this open preprint remain subject to ongoing independent review, verification, and replication.
 
 \begin{thebibliography}{10}\raggedright
 \bibitem{BenOrCleve1992}
-M.~Ben-Or and R.~Cleve, \emph{Computing algebraic formulas using a constant number of registers}, SIAM J.\ Comput.\ \textbf{21}(1) (1992), 54--58.
+M.~Ben-Or and R.~Cleve, \emph{Computing algebraic formulas using a constant number of registers}, SIAM J.\ Comput.\ \textbf{21}(1) (1992), 54--58. Preliminary version in Proc.\ 20th STOC (1988).
 \bibitem{Bennett1989}
 C.~H.~Bennett, \emph{Time/space trade-offs for reversible computation}, SIAM J.\ Comput.\ \textbf{18}(4) (1989), 766--776.
 \bibitem{BCKLS2014}
 H.~Buhrman, R.~Cleve, M.~Kouck\'y, B.~Loff, and F.~Speelman, \emph{Computing with a full memory: Catalytic space}, Proc.\ 46th STOC (2014), 857--866.
+\bibitem{Cleve1990}
+R.~Cleve, \emph{Towards optimal simulations of formulas by bounded-width programs}, Proc.\ 22nd STOC (1990), 271--277.
 \bibitem{CookMertz2024}
 J.~Cook and I.~Mertz, \emph{Tree evaluation is in space $O(\log n \cdot \log\log n)$}, Proc.\ 56th STOC (2024), 1268--1278.
 \bibitem{Strassen1969}
